@@ -1109,3 +1109,5 @@
 @media (min-width: 721px) { .dk--report .dk-row--rep { grid-template-columns: 100px minmax(0, 1fr) 130px 72px; } }
 
 .sh-report__next { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--rd-ink-2); }
+
+.dk--report .dk-kpis--2 { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 0 72px; }

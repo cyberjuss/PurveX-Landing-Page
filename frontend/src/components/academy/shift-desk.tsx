@@ -229,8 +229,11 @@ const dur = (s: number | null) => (s === null ? "–" : s < 60 ? `${s}s` : `${Ma
 export function DeskSummary({ r, headline, totals }: { r: DeskReport; headline: string; totals: string }) {
   const { ask } = useCoach();
   if (!r.metrics) return null;
+  // Nothing closed or handed up: there is no timing or order to show, only zeros.
+  const worked = r.triage.worked !== false;
   return (
     <section className="sdr">
+      {worked && (
       <div className="sdr__metrics">
         <div>
           <b>{dur(r.metrics.timeToAckSec)}</b>
@@ -247,9 +250,10 @@ export function DeskSummary({ r, headline, totals }: { r: DeskReport; headline: 
             {r.triage.score}/{r.triage.max}
           </b>
           <span>Severity order</span>
-          <small>{r.triage.worked === false ? "Nothing closed so no order to judge" : r.triage.misses.length ? `${r.triage.misses.length} time${r.triage.misses.length === 1 ? "" : "s"} a higher one waited` : "Highest first every time"}</small>
+          <small>{r.triage.misses.length ? `${r.triage.misses.length} time${r.triage.misses.length === 1 ? "" : "s"} a higher one waited` : "Highest first every time"}</small>
         </div>
       </div>
+      )}
 
       {r.triage.misses.length > 0 && (
         <ul className="sdr__misses">

@@ -1120,7 +1120,6 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
     } catch {}
   }, []);
   const pct = report.maxScore ? Math.round((report.totalScore / report.maxScore) * 100) : 0;
-  const left = Math.max(0, report.incidents.length - report.resolvedCount - report.escalatedCount);
   const pri = (sev: string) => (sev === "P1" ? 1 : sev === "P2" ? 2 : 3);
   return (
     <div className="shift-app shift-app--center" data-academy-theme={theme}>
@@ -1143,7 +1142,7 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
           </div>
         </header>
 
-        <dl className="dk-kpis dk-kpis--4">
+        <dl className="dk-kpis dk-kpis--2">
           <div>
             <dt>Score</dt>
             <dd className={pct >= 85 ? "rd-text-good" : pct < 50 ? "rd-text-bad" : ""}>{pct}%</dd>
@@ -1157,17 +1156,7 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
               {report.resolvedCount}
               <small className="dk-kpis__of">/{report.incidents.length}</small>
             </dd>
-            <span className="dk-kpis__note">fixed in your lab</span>
-          </div>
-          <div>
-            <dt>Escalated</dt>
-            <dd>{report.escalatedCount}</dd>
-            <span className="dk-kpis__note">handed to tier 2</span>
-          </div>
-          <div>
-            <dt>Left open</dt>
-            <dd className={left ? "rd-text-bad" : ""}>{left}</dd>
-            <span className="dk-kpis__note">when the shift ended</span>
+            <span className="dk-kpis__note">{report.escalatedCount ? `fixed in your lab · ${report.escalatedCount} to tier 2` : "fixed in your lab"}</span>
           </div>
         </dl>
 
@@ -1188,9 +1177,9 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
                     </span>
                     <span className="dk-ticket">
                       <strong>{i.title}</strong>
-                      {i.call && (
+                      {i.call?.chose && (
                         <span className={`dk-call${i.call.points === i.call.max ? " is-good" : i.call.points ? " is-near" : " is-bad"}`}>
-                          {i.call.chose ? `Your call ${SEV_WORD[i.call.chose as Sev] ?? i.call.chose} · Actual ${SEV_WORD[i.call.actual as Sev] ?? i.call.actual}` : `Never triaged · Actual ${SEV_WORD[i.call.actual as Sev] ?? i.call.actual}`} · {i.call.points}/{i.call.max}
+                          You called it {SEV_WORD[i.call.chose as Sev] ?? i.call.chose} · it was {SEV_WORD[i.call.actual as Sev] ?? i.call.actual} · {i.call.points}/{i.call.max}
                         </span>
                       )}
                       <span className="dk-tags">
