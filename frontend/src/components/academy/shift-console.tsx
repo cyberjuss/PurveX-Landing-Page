@@ -898,7 +898,15 @@ function IncidentDetail({ inc, no, age, busy, post, lead }: { inc: Incident; no:
                 <span className="sx-k">
                   <Info className="h-3.5 w-3.5" /> Why it matters
                 </span>
-                <p>{inc.why}</p>
+                <ul className="sx-why">
+                  {inc.why
+                    .split(/(?<=[.!?])\s+/)
+                    .map((line) => line.replace(/[.\s]+$/, "").trim())
+                    .filter(Boolean)
+                    .map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                </ul>
               </section>
             )}
             {inc.attack && (

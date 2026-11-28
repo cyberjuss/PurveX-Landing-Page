@@ -1111,3 +1111,8 @@
 .sh-report__next { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--rd-ink-2); }
 
 .dk--report .dk-kpis--2 { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 0 72px; }
+
+/* Why it matters as short bullets, not a paragraph. */
+.sx-panel--why .sx-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.sx-panel--why .sx-why li { position: relative; padding-left: 15px; font-size: 0.9rem; line-height: 1.5; color: var(--rd-ink-2); }
+.sx-panel--why .sx-why li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--rd-accent); }

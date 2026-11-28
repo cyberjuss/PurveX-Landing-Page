@@ -447,7 +447,7 @@ function JobTasks({ jobs, security }: { jobs: JobRow[]; security: boolean }) {
               <div className="dr-jobsheet__head">
                 <div>
                   <span>Work you have done</span>
-                  <p>Use this when you apply · It lists only real work your lab shows</p>
+                  <p>Use this when you apply · Only work your lab confirmed</p>
                 </div>
                 <button type="button" className="dr-jobsheet__close" onClick={() => setOpen(false)}>
                   <X className="h-4 w-4" />
@@ -457,12 +457,12 @@ function JobTasks({ jobs, security }: { jobs: JobRow[]; security: boolean }) {
                 {!security && jobs.some((j) => j.security) && (
                   <p className="dr-jobs__note">
                     {hostedLab
-                      ? "Security settings show up here once your lab reports them"
+                      ? "Security settings appear here once your lab reports them"
                       : "Run the updated lab script from Build the Environment to show security settings here"}
                   </p>
                 )}
                 {done.length === 0 ? (
-                  <p className="dr-jobs__empty">Nothing here yet · Changes your lab shows are added here</p>
+                  <p className="dr-jobs__empty">Nothing here yet · Work your lab confirms is added here</p>
                 ) : (
                   <ul className="dr-jobs__list">
                     {done.map((j) => (
@@ -472,7 +472,7 @@ function JobTasks({ jobs, security }: { jobs: JobRow[]; security: boolean }) {
                         </span>
                         <span className="dr-jobs__name">
                           {j.label}
-                          <em>{j.security ? "Security configuration in your lab" : "Seen in your lab"}</em>
+                          <em>{j.security ? "Security setting in your lab" : "Confirmed in your lab"}</em>
                         </span>
                       </li>
                     ))}
