@@ -16,6 +16,20 @@ Everything the browser sends is in the user's control, from the address and form
 2. What role that person has.
 3. Whether that role may do this to this item.
 
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin:1rem 0 0.3rem;">
+<span style="font-family:var(--font-mono, ui-monospace, monospace);font-size:0.85em;padding:0.45rem 0.7rem;background:color-mix(in srgb, var(--rd-accent) 10%, transparent);">GET /statements?id=10452</span>
+<span aria-hidden style="color:var(--rd-ink-3, #94a3b8);">→</span>
+<span style="padding:0.45rem 0.7rem;border:1px solid var(--rd-line, rgba(127,127,127,0.25));font-size:0.85em;">Whose session?</span>
+<span aria-hidden style="color:var(--rd-ink-3, #94a3b8);">→</span>
+<span style="padding:0.45rem 0.7rem;border:1px solid var(--rd-line, rgba(127,127,127,0.25));font-size:0.85em;">What role?</span>
+<span aria-hidden style="color:var(--rd-ink-3, #94a3b8);">→</span>
+<span style="padding:0.45rem 0.7rem;border:1px solid var(--rd-line, rgba(127,127,127,0.25));font-size:0.85em;">May this role open this item?</span>
+</div>
+<div style="display:flex;gap:4px;margin:0 0 1rem;font-family:var(--font-mono, ui-monospace, monospace);font-size:0.8em;">
+<span style="flex:1;padding:0.4rem 0.6rem;border-bottom:3px solid var(--rd-good, #16a34a);">yes → 200 · the record</span>
+<span style="flex:1;padding:0.4rem 0.6rem;border-bottom:3px solid var(--rd-bad, #dc2626);">no → 403 · refused</span>
+</div>
+
 That's why hiding a button isn't access control. Removing a link changes what a user is invited to do, not what the server does when someone types the address.
 
 **Three common forms:**

@@ -20,6 +20,29 @@ Three pieces share that work:
 - **Authorization** takes an identity the system already trusts and decides what it may reach.
 - **Access control** enforces that decision on every single request, not just once at sign-in.
 
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin:1rem 0;">
+<span style="flex:1 1 130px;padding:0.6rem 0.7rem;border-top:3px solid var(--rd-accent);background:color-mix(in srgb, var(--rd-accent) 7%, transparent);">
+<span style="display:block;font-family:var(--font-mono, ui-monospace, monospace);font-size:0.72em;color:var(--rd-accent);">01</span>
+<strong style="display:block;font-size:0.92em;">Authentication</strong>
+<span style="font-size:0.8em;color:var(--rd-ink-3, #94a3b8);">Who are you?</span>
+</span>
+<span style="flex:1 1 130px;padding:0.6rem 0.7rem;border-top:3px solid var(--rd-good, #16a34a);background:color-mix(in srgb, var(--rd-good, #16a34a) 7%, transparent);">
+<span style="display:block;font-family:var(--font-mono, ui-monospace, monospace);font-size:0.72em;color:var(--rd-good, #16a34a);">02</span>
+<strong style="display:block;font-size:0.92em;">Authorization</strong>
+<span style="font-size:0.8em;color:var(--rd-ink-3, #94a3b8);">What may you reach?</span>
+</span>
+<span style="flex:1 1 130px;padding:0.6rem 0.7rem;border-top:3px solid var(--rd-warn, #d97706);background:color-mix(in srgb, var(--rd-warn, #d97706) 7%, transparent);">
+<span style="display:block;font-family:var(--font-mono, ui-monospace, monospace);font-size:0.72em;color:var(--rd-warn, #d97706);">03</span>
+<strong style="display:block;font-size:0.92em;">Access control</strong>
+<span style="font-size:0.8em;color:var(--rd-ink-3, #94a3b8);">Checked on every request</span>
+</span>
+<span style="flex:1 1 130px;padding:0.6rem 0.7rem;border-top:3px solid var(--rd-ink-3, #94a3b8);background:color-mix(in srgb, var(--rd-ink-3, #94a3b8) 7%, transparent);">
+<span style="display:block;font-family:var(--font-mono, ui-monospace, monospace);font-size:0.72em;color:var(--rd-ink-3, #94a3b8);">04</span>
+<strong style="display:block;font-size:0.92em;">Accounting</strong>
+<span style="font-size:0.8em;color:var(--rd-ink-3, #94a3b8);">What did you do?</span>
+</span>
+</div>
+
 Deciding what someone may do and enforcing it on every request are different steps, and that gap is where most things go wrong. You'll also hear these ideas grouped as "Triple A": authentication, authorization and accounting, where accounting is the record of who did what.
 
 Most real breaches start right here, rather than with clever malware. Each of these well-documented cases failed at a different point in that chain:
