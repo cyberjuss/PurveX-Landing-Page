@@ -56,7 +56,7 @@ function migrate(deck: Record<string, Concept>): Record<string, Concept> {
     const key = keyOf(entry.term);
     if (key !== k || c.term !== entry.term) changed = true;
     const had = out[key];
-    if (!had || c.box > had.box) out[key] = { ...c, term: entry.term, sentence: entry.means };
+    if (!had || c.box > had.box) out[key] = { ...c, term: entry.term, sentence: entry.gist };
     else changed = true;
   }
   if (changed) {

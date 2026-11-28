@@ -60,7 +60,7 @@ function glossaryRecap(text: string): RecapItem[] {
   const add = (entry: GlossaryEntry) => {
     if (seen.has(entry) || out.length >= RECAP_MAX) return;
     seen.add(entry);
-    out.push({ term: entry.term, sentence: entry.means });
+    out.push({ term: entry.term, sentence: entry.gist });
   };
   found.sort((a, b) => a.at - b.at).forEach((f) => add(f.entry));
   if (out.length < RECAP_MIN) {
