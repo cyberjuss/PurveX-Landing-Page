@@ -101,102 +101,89 @@ export function LabSetupScreen() {
   // of it.
   if (typeof document === "undefined") return null;
 
+  // The machines are never shown Online here: this screen closes the moment
+  // the lab is ready, so the last step is Connecting, not done.
+  const machineState = current === 0 ? "Starting" : current < steps.length - 1 ? "Booting" : "Connecting";
+  const machineTone = current === 0 ? "start" : current < steps.length - 1 ? "boot" : "link";
+  const tip = TIPS[Math.floor(elapsed / TIP_SECONDS) % TIPS.length];
+  // Each step's segment fills on its own, so the bar shows where in the boot it is.
+  const segFill = (i: number) => {
+    const start = i ? steps[i - 1].until : 0;
+    return Math.max(0, Math.min(1, (elapsed - start) / (steps[i].until - start)));
+  };
+
   return createPortal(
-    <div className="ls" data-academy-theme={theme} role="status" aria-live="polite">
-      <div className="ls__inner ls__inner--split">
-        <div className="ls__main">
-        <p className="ls__brand">
-          <Image src="/logo.png" alt="" width={34} height={34} priority />
+    <div className="ls lsx" data-academy-theme={theme} role="status" aria-live="polite">
+      <div className="lsx__card">
+        <p className="lsx__brand">
+          <Image src="/logo.png" alt="" width={22} height={22} priority />
           <span>PurveX</span>
-          <i aria-hidden="true" />
           <b>Range</b>
         </p>
 
-        <p className="ls__kicker">Building your environment</p>
-        <h1 className="ls__title">
-          <span className="ls__prompt" aria-hidden="true">&gt;</span>
-          <span key={current} className="ls__title-text">{steps[current].label}</span>
-          <span className="ls__cursor" aria-hidden="true" />
-        </h1>
+        <h1 className="lsx__title">{firstBoot ? "Building your lab" : "Starting your lab"}</h1>
+        <p className="lsx__sub">PurveX Financial · purvexfinancial.local</p>
 
-        <div
-          className="ls__meter"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(pct)}
-          aria-label="Setup progress"
-        >
-          <div className="ls__meter-track">
-            <div className="ls__meter-fill" style={{ width: `${pct}%` }} />
+        <div className="lsx__progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Setup progress">
+          <div className="lsx__segs" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
+            {steps.map((st, i) => (
+              <span key={st.label} className={`lsx__seg${i < current ? " is-done" : i === current ? " is-now" : ""}`}>
+                <i style={{ transform: `scaleX(${i < current ? 1 : i === current ? Math.min(0.96, segFill(i)) : 0})` }} />
+              </span>
+            ))}
           </div>
-          <em className="ls__meter-pct">{Math.round(pct)}%</em>
+          <ol className="lsx__steps" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
+            {steps.map((st, i) => {
+              const state = i < current ? "done" : i === current ? "now" : "next";
+              const took = Math.round(st.until - (i ? steps[i - 1].until : 0));
+              return (
+                <li key={st.label} className={`is-${state}`}>
+                  {state === "done" ? <Check aria-hidden="true" /> : <i aria-hidden="true" />}
+                  <span>{st.label}</span>
+                  {state === "done" && <small>{took}s</small>}
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
-        <ul className="ls__log" aria-hidden="true">
-          {steps.map((s, i) => {
-            const Icon = i < current ? Check : s.icon;
-            const rowState = i < current ? "done" : i === current ? "now" : "pending";
-            // How long the finished step took, so the screen visibly moves.
-            const took = Math.round(s.until - (i ? steps[i - 1].until : 0));
-            return (
-              <li key={s.label} className={`ls__log-row is-${rowState}`}>
-                <Icon aria-hidden="true" />
-                <span>{s.label}</span>
-                {rowState === "done" && <small className="ls__took">{took}s</small>}
-              </li>
-            );
-          })}
-        </ul>
-
-        <p className="ls__eta">
-          {/* A first build is usually about five minutes, but Active Directory
-              can be slow to come up and the whole thing can run to twenty.
-              Saying "almost there" for a quarter of an hour reads as broken. */}
-          {elapsed <= total
-            ? `About ${left} min left`
-            : firstBoot
-              ? "Taking longer than usual · The first time can take 20 minutes"
-              : "Almost there · Running the last checks"}
-        </p>
-
-        <button type="button" className="ls__hide" onClick={() => setHidden(true)}>
-          <X aria-hidden="true" /> Keep reading while it builds
-        </button>
-        </div>
-
-        <aside className="ls__side" aria-label="Your environment">
-          <p className="ls__kicker">Your environment</p>
+        <div className="lsx__machines">
           {[
-            { name: "dc01", os: "Windows Server 2022", role: "Domain controller · purvexfinancial.local", icon: Server, live: current >= steps.length - 1 ? "on" : current >= 1 ? "boot" : "off" },
-            { name: "web01", os: "Ubuntu 24.04", role: "Linux server", icon: Monitor, live: current >= steps.length - 1 ? "on" : current >= 1 ? "boot" : "off" },
+            { name: "dc01", os: "Windows Server 2022", icon: Server },
+            { name: "web01", os: "Ubuntu 24.04", icon: Monitor },
           ].map((m) => {
             const Icon = m.icon;
             return (
-              <div key={m.name} className={`ls__node is-${m.live}`}>
-                <span className="ls__node-icon">
-                  <Icon aria-hidden="true" />
-                </span>
-                <span className="ls__node-main">
+              <div key={m.name} className={`lsx__machine is-${machineTone}`}>
+                <Icon aria-hidden="true" />
+                <span className="lsx__machine-id">
                   <b>{m.name}</b>
-                  <small>
-                    {m.os} · {m.role}
-                  </small>
+                  <small>{m.os}</small>
                 </span>
-                <span className="ls__node-state">
+                <span className="lsx__machine-state">
                   <i aria-hidden="true" />
-                  {m.live === "on" ? "Online" : m.live === "boot" ? "Booting" : "Off"}
+                  {machineState}
                 </span>
               </div>
             );
           })}
-          <div className="ls__tip" key={Math.floor(elapsed / TIP_SECONDS)}>
-            <p className="ls__kicker">
-              <Lightbulb aria-hidden="true" /> While you wait
-            </p>
-            <p>{TIPS[Math.floor(elapsed / TIP_SECONDS) % TIPS.length]}</p>
-          </div>
-        </aside>
+        </div>
+
+        <p className="lsx__tip" key={tip}>
+          <Lightbulb aria-hidden="true" />
+          {tip}
+        </p>
+
+        <div className="lsx__foot">
+          <span className="lsx__eta">
+            {/* A first build is usually about five minutes but can run to twenty. */}
+            {elapsed <= total ? `About ${left} min left` : firstBoot ? "Taking longer than usual · The first time can take 20 minutes" : "Almost there · Running the last checks"}
+            <em>{Math.round(pct)}%</em>
+          </span>
+          <button type="button" className="lsx__hide" onClick={() => setHidden(true)}>
+            <X aria-hidden="true" /> Keep reading while it builds
+          </button>
+        </div>
       </div>
     </div>,
     document.body
