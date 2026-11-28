@@ -40,8 +40,8 @@ const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
 const COMMUNITY_POINTS = [
   "Hints when you're stuck, never answers",
   "Help getting your lab built and connected",
-  "A new ticket every Friday to work together",
-  "Resume, interview and cert study help",
+  "A ticket of the week to work together",
+  "Resume and interview and cert study help",
 ];
 
 // A small picture of the server, using the channels scripts/discord/setup.ts
@@ -55,14 +55,14 @@ const DISCORD_PREVIEW: { category: string; locked?: boolean; channels: { name: s
 
 
 const FEATURES: Item[] = [
-  { Icon: IconBook, title: "Guided course", body: "Weekly lessons on IT and security fundamentals, with security phases on the way." },
-  { Icon: IconShield, title: "Personal lab", body: "Their own company network, built on their own machine." },
-  { Icon: IconTicket, title: "Real tickets", body: "Help desk tasks that are checked automatically." },
-  { Icon: IconAlert, title: "Security alerts", body: "Investigate a suspicious login one step at a time." },
-  { Icon: IconSchedule, title: "Daily drills", body: "One question a day from their lab, plus a timed round of five." },
-  { Icon: IconChecks, title: "Weekly challenge", body: "A capture the flag puzzle built from their own lab." },
-  { Icon: IconMic, title: "Interview and resume prep", body: "Scored mock interviews, plus resume lines built from proven work." },
-  { Icon: IconEvidence, title: "Readiness report", body: "Seven job skills scored, with what to work on next." },
+  { Icon: IconBook, title: "Guided course", body: "Short weekly lessons on IT and security fundamentals · more phases on the way" },
+  { Icon: IconShield, title: "Personal lab", body: "Their own company network on their own PC or in the cloud" },
+  { Icon: IconTicket, title: "Real tickets", body: "Help desk work that passes only when their lab shows the fix" },
+  { Icon: IconSchedule, title: "The Desk", body: "A new case from their own lab every day" },
+  { Icon: IconChecks, title: "Weekly investigation", body: "One hard security alert drawn from their own Security log" },
+  { Icon: IconAlert, title: "Live shift", body: "Thirty minutes on call while real incidents hit their lab" },
+  { Icon: IconMic, title: "Interview and resume prep", body: "Scored mock interviews and resume lines built from proven work" },
+  { Icon: IconEvidence, title: "Rank and readiness", body: "Six job skills tracked and a rank that only goes up" },
 ];
 
 
@@ -149,12 +149,12 @@ const TIERS: {
     price: "Free",
     forWho: "The whole curriculum free for as long as you want it",
     perks: [
-      "Every lesson, including each new phase",
+      "Every lesson including each new phase",
       "The whole Ticket Queue and every challenge",
-      "Every lab, on your own Windows PC",
+      "Every lab on your own Windows PC",
       "Your readiness score from day one",
       "The Range Discord community",
-      "No card. No trial clock.",
+      "No card and no trial clock",
     ],
     cta: "Start free",
     href: "/range",
@@ -169,6 +169,7 @@ const TIERS: {
       "Everything in Explore",
       "Your own cloud lab in a browser tab",
       "A real Windows domain built just for you",
+      "A live shift every week",
       "An AI coach that reads your lab and never hands you the answer",
       "A Proof Profile any employer can verify",
       "Private Pro channels in the Range Discord",
@@ -189,7 +190,7 @@ const TIERS: {
     forWho: "Schools and workforce programs running a cohort",
     perks: [
       "Everything in Pro on every seat",
-      "Watch every student work in real time",
+      "See where every student is and who is stuck",
       "Your own classes with their own join links",
       "Labs provisioned and run for you",
       "Instructor onboarding and training",
@@ -208,7 +209,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section" id="benefits">
         <div className="pg-head">
           <h2>What students walk away with</h2>
-          <p>Real practice. Help when they need it. Proof they can show an employer.</p>
+          <p>Real practice · help when they are stuck · proof an employer can check</p>
         </div>
         <TrainingBenefits />
       </section>
@@ -216,7 +217,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section tp-proof" id="proof">
         <div className="pg-head">
           <h2>Proof employers can check</h2>
-          <p>Pro and class students get a shareable portfolio of work confirmed in their own lab. It carries a credential ID any employer can verify.</p>
+          <p>Pro and class students get a portfolio of work their own lab confirmed · each one carries a credential ID any employer can verify</p>
         </div>
         <div className="tp-proof__grid" data-r>
           <figure className="tp-proof__shot">
@@ -234,7 +235,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section tp-features" id="features">
         <div className="tp-features__head">
           <h2>Everything in Range</h2>
-          <p>One portal for the whole course. Students sign in and everything is there.</p>
+          <p>One portal for the whole course · sign in and everything is there</p>
           <Link href="/range" className="tp-link">
             Open the portal <ArrowRight size={14} />
           </Link>
@@ -257,8 +258,8 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           <span className="tp-discord-badge" aria-hidden="true">
             <DiscordLogo size={26} />
           </span>
-          <h2>Learn alongside the Range</h2>
-          <p>The Range has its own Discord full of people working the same tickets as you. Ask for a hint and get your lab running. Then share the wins.</p>
+          <h2>Learn alongside other students</h2>
+          <p>The Range Discord is full of people working the same tickets · ask for a hint · get your lab running · share your wins</p>
           <ul className="tp-dc__points">
             {COMMUNITY_POINTS.map((point) => (
               <li key={point}>
@@ -326,7 +327,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section" id="course">
         <div className="pg-head">
           <h2>The course starts with the fundamentals</h2>
-          <p>Phase 1 is open now and the security phases follow. Each one pairs short lessons with hands-on work in the lab.</p>
+          <p>Phase 1 is open now · each phase pairs short lessons with work in the lab</p>
         </div>
         <Course outline={outline} />
       </section>
@@ -337,8 +338,8 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
 
       <section className="pg-section tp-pricing" id="pricing">
         <div className="pg-head">
-          <h2>Start free. Go Pro when you want the job.</h2>
-          <p>Every lesson is free forever. Pro adds the cloud lab and the AI coach. It also adds proof an employer can check.</p>
+          <h2>Start free · go Pro when you want the job</h2>
+          <p>Every lesson is free · Pro adds the cloud lab · the AI coach · the live shift · and proof an employer can check</p>
         </div>
         <ul className="tp-tiers" data-r>
           {TIERS.map((t) => (
@@ -378,14 +379,14 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
             </li>
           ))}
         </ul>
-        <p className="tp-pricing__note">No contracts. No setup fees. Pro cancels in one click.</p>
+        <p className="tp-pricing__note">No contracts · no setup fees · Pro cancels in one click</p>
       </section>
 
 
       <section className="pg-close" data-r>
         <div className="pg-close__copy">
           <h2>Start a cohort</h2>
-          <p className="pg-close__sub">A short call to plan your class. Already enrolled? Sign in to the portal.</p>
+          <p className="pg-close__sub">A short call to plan your class · already enrolled? Sign in to the portal</p>
           <div className="pg-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="pg-close__book">
               Book a cohort <ArrowRight size={16} />

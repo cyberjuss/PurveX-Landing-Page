@@ -6,7 +6,7 @@ import { isPhaseLocked } from "@/lib/academy-locks";
 
 const title = "Cybersecurity Training";
 const description =
-  "Hands-on cybersecurity training. Students practice on their own company network, get help from an AI coach, and finish with proof employers trust.";
+  "Hands-on cybersecurity training. Students practice on their own company network with an AI coach and finish with proof employers can check.";
 
 export const metadata: Metadata = {
   title,

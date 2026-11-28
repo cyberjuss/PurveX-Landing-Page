@@ -108,7 +108,7 @@ export function CoachShowcase() {
         <span className="pg-dark__kicker">PurveX Coach</span>
         <h2>A coach that never hands over the answer</h2>
         <p className="pg-dark__lead">
-          Coach knows their lab because the lab syncs, and it can read and assess the ticket, the drill, and the CTF. It helps from that live picture, and it never hands over the answer.
+          Coach reads their live lab and the ticket they are on · it helps from that picture and never hands over the answer
         </p>
         <div className="cs__tabs" role="tablist" aria-label="Coach modes">
           {MODES.map((t, i) => (

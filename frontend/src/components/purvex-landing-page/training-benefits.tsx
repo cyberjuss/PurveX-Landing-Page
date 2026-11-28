@@ -35,7 +35,7 @@ export function TrainingBenefits() {
         <Head
           Icon={IconLog}
           title="Learn by doing"
-          body="Every student builds a small company network on their own computer and fixes real problems in it."
+          body="Every student gets a small company network and fixes real problems in it"
         />
         <div className="tb-co">
           <header>
@@ -58,7 +58,7 @@ export function TrainingBenefits() {
         <Head
           Icon={IconLifebuoy}
           title="Help that teaches"
-          body="An AI coach gives the next step when they are stuck. It never hands over the answer."
+          body="An AI coach gives the next step when they are stuck · never the answer"
         />
         <div className="tb-chat" aria-hidden="true">
           <p className="tb-chat__me">Can you just tell me the answer?</p>
@@ -73,7 +73,7 @@ export function TrainingBenefits() {
         <Head
           Icon={IconValidate}
           title="Skills that are checked"
-          body="Work passes only when their lab shows the fix. There is no credit for guessing."
+          body="Work passes only when their lab shows the fix · no credit for guessing"
         />
         <ol className="tb-verify" aria-hidden="true">
           <li><i><Check size={13} strokeWidth={3} /></i>Student marks the ticket done</li>
@@ -90,7 +90,7 @@ export function TrainingBenefits() {
         <Head
           Icon={IconBriefcase}
           title="Proof for hiring"
-          body="They finish with a readiness score and a record of real work a hiring manager can read."
+          body="They finish with a rank and a record of real work a hiring manager can check"
         />
         <div className="tb-proof">
           <div className="tb-proof__score">

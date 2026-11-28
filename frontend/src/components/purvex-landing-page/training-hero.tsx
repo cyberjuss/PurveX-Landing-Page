@@ -27,12 +27,12 @@ type MapNode = {
 
 // Tour order is course order. Coordinates are in the SVG's 100 x 69 box.
 const NODES: MapNode[] = [
-  { key: "server", x: 50, y: 35, Icon: Server, name: "Server", title: "Build the network", body: "They set up the server that runs a small company. Everything else connects to it." },
-  { key: "users", x: 14, y: 28, Icon: Users, name: "Users", title: "Manage who has access", body: "Create accounts, give the right access, and remove it safely when someone leaves." },
-  { key: "finance", x: 25, y: 57, Icon: Laptop, name: "Finance PC", title: "Fix help desk tickets", body: "Locked accounts and lost access, solved in their own lab and checked automatically." },
-  { key: "internet", x: 50, y: 8, Icon: Globe, name: "Internet", title: "Read network traffic", body: "Look at what goes in and out of the company, and spot what does not belong." },
-  { key: "logs", x: 86, y: 28, Icon: FileText, name: "Logs", title: "Catch threats early", body: "Read the trail every attack leaves behind and turn it into an alert." },
-  { key: "ops", x: 75, y: 57, Icon: Laptop, name: "Ops PC", title: "Respond to an attack", body: "A suspicious 2 AM sign-in. They investigate, contain it, and keep the evidence.", alert: true },
+  { key: "server", x: 50, y: 35, Icon: Server, name: "Server", title: "Build the network", body: "They set up the server that runs a small company" },
+  { key: "users", x: 14, y: 28, Icon: Users, name: "Users", title: "Manage who has access", body: "Create accounts and remove access safely when someone leaves" },
+  { key: "finance", x: 25, y: 57, Icon: Laptop, name: "Finance PC", title: "Fix help desk tickets", body: "Locked accounts and lost access solved in their own lab and checked automatically" },
+  { key: "internet", x: 50, y: 8, Icon: Globe, name: "Internet", title: "Read network traffic", body: "See what goes in and out of the company and spot what does not belong" },
+  { key: "logs", x: 86, y: 28, Icon: FileText, name: "Logs", title: "Catch threats early", body: "Read the trail an attack leaves and turn it into an alert" },
+  { key: "ops", x: 75, y: 57, Icon: Laptop, name: "Ops PC", title: "Respond to an attack", body: "A suspicious 2 AM sign-in they investigate and contain with the evidence kept", alert: true },
 ];
 
 const HUB = NODES[0];
@@ -45,19 +45,19 @@ type Tool = { name: string; Icon: LucideIcon; use: string };
 
 const TOOL_ROWS: Tool[][] = [
   [
-    { name: "Active Directory", Icon: Network, use: "Manage accounts, groups, and who can access what." },
-    { name: "Windows Server", Icon: Server, use: "Stand up the server that runs their company." },
-    { name: "PowerShell", Icon: SquareTerminal, use: "Build the lab and script everyday fixes." },
-    { name: "Wireshark", Icon: Activity, use: "Capture traffic and see who talked to whom, on which port." },
-    { name: "Group Policy", Icon: FileCog, use: "Set security rules for every computer at once." },
-    { name: "Burp Suite", Icon: Bug, use: "Test whether a web app lets the wrong person in." },
+    { name: "Active Directory", Icon: Network, use: "Manage accounts and groups and who can reach what" },
+    { name: "Windows Server", Icon: Server, use: "Stand up the server that runs their company" },
+    { name: "PowerShell", Icon: SquareTerminal, use: "Build the lab and script everyday fixes" },
+    { name: "Wireshark", Icon: Activity, use: "Capture traffic and see who talked to whom on which port" },
+    { name: "Group Policy", Icon: FileCog, use: "Set security rules for every computer at once" },
+    { name: "Burp Suite", Icon: Bug, use: "Test whether a web app lets the wrong person in" },
   ],
   [
-    { name: "Splunk", Icon: ChartColumn, use: "Search logs for the signs an attack leaves behind." },
-    { name: "Event Viewer", Icon: ScrollText, use: "Read Windows sign-in and security events." },
-    { name: "Sysmon", Icon: Eye, use: "Record what runs on a computer, and when." },
-    { name: "Microsoft Sentinel", Icon: ShieldAlert, use: "Work security alerts in a cloud SIEM." },
-    { name: "MITRE ATT&CK", Icon: Crosshair, use: "Name the technique an attacker used." },
+    { name: "CyberChef", Icon: ChartColumn, use: "Decode and hash data to see what it really is" },
+    { name: "Event Viewer", Icon: ScrollText, use: "Read Windows sign-in and security events" },
+    { name: "Sysmon", Icon: Eye, use: "Record what runs on a computer and when" },
+    { name: "Microsoft Sentinel", Icon: ShieldAlert, use: "Work security alerts in a cloud SIEM" },
+    { name: "MITRE ATT&CK", Icon: Crosshair, use: "Name the technique an attacker used" },
   ],
 ];
 
@@ -234,8 +234,8 @@ export function TrainingHero() {
           <span>Job-ready</span> cybersecurity training
         </h1>
         <p className="th-sub">
-          Students practice on their own company network and get help from an AI coach. They finish with proof
-          employers trust.
+          Students practice on their own company network with an AI coach · they finish with proof employers
+          can check
         </p>
         <div className="th-actions">
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">

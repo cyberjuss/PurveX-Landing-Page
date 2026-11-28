@@ -34,12 +34,12 @@ const AUDIENCES: Audience[] = [
     who: "Students and career changers",
     short: "Students",
     headline: "Get the experience the first job asks for",
-    sub: "Practice the real work before anyone is paying you to do it.",
+    sub: "Practice the real work before anyone pays you to do it",
     steps: [
-      "Join with a class passcode",
+      "Sign up free or join with a class code",
       "Build your company network",
       "Fix tickets with Coach's help",
-      "Earn a score employers can read",
+      "Earn a rank and a portfolio employers can check",
     ],
     footLabel: "Prepares you for",
     foot: ROLE_CHIPS,
@@ -51,7 +51,7 @@ const AUDIENCES: Audience[] = [
     who: "Schools and workforce programs",
     short: "Schools",
     headline: "One course for the whole class",
-    sub: "Every student gets the same hands-on course. You see how each one is doing.",
+    sub: "Every student gets the same hands-on course · you see how each one is doing",
     steps: [
       "Book a short call",
       "Get a class passcode",
@@ -68,7 +68,7 @@ const AUDIENCES: Audience[] = [
     who: "Employers and public agencies",
     short: "Employers",
     headline: "See who is ready before they start",
-    sub: "Train new hires or upskill a team on the tasks they will actually do.",
+    sub: "Train new hires or upskill a team on the tasks they will actually do",
     steps: [
       "Book a short call",
       "Enroll your people",
