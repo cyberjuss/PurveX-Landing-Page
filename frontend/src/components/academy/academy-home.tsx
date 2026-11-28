@@ -98,7 +98,7 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
       <header className="rd-mast">
         <div className="ax-welcome">
           <div className="ax-titleblock">
-            <h1>{firstName ? `${greeting}${dayPart && returning ? "," : ""} ${firstName}` : greeting}</h1>
+            <h1>{firstName ? `${greeting} ${firstName}` : greeting}</h1>
             <p>Work the same problems a new hire sees</p>
           </div>
           <Link href={READINESS_PATH} className="ax-status__score" data-tour="readiness">
