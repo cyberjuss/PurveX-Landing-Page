@@ -1119,7 +1119,6 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
       }
     } catch {}
   }, []);
-  const pct = report.maxScore ? Math.round((report.totalScore / report.maxScore) * 100) : 0;
   const pri = (sev: string) => (sev === "P1" ? 1 : sev === "P2" ? 2 : 3);
   return (
     <div className="shift-app shift-app--center" data-academy-theme={theme}>
@@ -1143,13 +1142,6 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
         </header>
 
         <dl className="dk-kpis dk-kpis--2">
-          <div>
-            <dt>Score</dt>
-            <dd className={pct >= 85 ? "rd-text-good" : pct < 50 ? "rd-text-bad" : ""}>{pct}%</dd>
-            <span className="dk-kpis__note">
-              {report.totalScore} of {report.maxScore} points
-            </span>
-          </div>
           <div>
             <dt>Closed</dt>
             <dd>
