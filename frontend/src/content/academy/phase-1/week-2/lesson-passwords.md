@@ -2,28 +2,22 @@
 
 **The ticket:** a vendor several PurveX staff used was breached, and its user table is online. Alex Rivera asks: "How bad is this for us, and what do we do first?"
 
-Start with how passwords should be stored. A password system never needs to know your password:
+A password system never needs to know your password, only to recognize it when you type it again. So it stores a value calculated from the password and compares at sign-in. Good storage has two jobs:
 
 <ul>
-<li>It only needs to recognize the right one when you type it again</li>
-<li>So it stores a value calculated from the password, then runs the same calculation at sign-in and compares the two</li>
-<li>The password itself is never written down, so a stolen database doesn't immediately hand an attacker working credentials</li>
+<li>Two people with the same password must end up with different stored values, or the table shows who shares a password</li>
+<li>The calculation must be slow, because an attacker with a copy of the table can guess as often as they like</li>
 </ul>
-
-There are two further requirements, and they're where most real systems fall short:
-
-- Two users who chose the same password must still end up with **different stored values**, or the table itself reveals which accounts share a password.
-- The calculation has to be **slow enough that bulk guessing is impractical**, because an attacker with a copy of the table can guess as often as they like and the system never knows.
 
 ### Good storage in one line
 <!-- art: salt -->
 
-So a system should store a **salted, slow hash** of each password, and each half of that phrase does a different job:
+**A salted, slow hash.** Each half does a different job:
 
-- **Salt:** a random value added per user. Two people with the same password get different hashes, so reuse is hidden.
-- **Slow hash:** Argon2id or bcrypt. One high-end graphics card tries about 22 billion SHA-256 guesses a second. At bcrypt's minimum recommended cost of 10, the same card manages about 6,000.
+- **Salt** is a random value added per user, so the same password gives different hashes and reuse stays hidden.
+- **Slow hash** means Argon2id or bcrypt. One graphics card tries about 22 billion SHA-256 guesses a second, but only about 6,000 against bcrypt at cost 10.
 
-Without both halves, tools such as Hashcat and John the Ripper can work through common passwords across the whole table at once. Against a fast, unsalted hash, they do it so quickly that cracking becomes trivial. That's exactly what happened to LinkedIn in 2012. It's also why the way a breached company stored its passwords tells you far more about the danger than the size of the breach does.
+Without both halves, cracking tools work through common passwords across the whole table at once. That's why how a breached company stored passwords matters far more than how big the breach was.
 
 ```sort
 prompt: A vendor was breached. How exposed are PurveX staff, based on how the vendor stored passwords?
@@ -34,28 +28,7 @@ Time to respond, reset anyway: Salted bcrypt at cost 12
 
 ### Why their breach is your problem
 
-Another company's breach lands on your desk because people reuse passwords across services, whatever any policy says, and attackers know it. They take a leaked list of emails and passwords and try the same pairs on other sign-in pages to see where else they work. That's called **credential stuffing**, and it takes no skill at all.
-
-The defense that holds up against it is **MFA**, because it changes what a stolen password is worth. With MFA turned on, a correct password on its own no longer gets anyone in.
-
-### What to do first after a vendor breach
-
-Here's the order to work in when a vendor is breached:
-
-1. Find out how the passwords were stored, because that determines how urgent everything else is.
-   - **Encoded:** every password is already exposed. The method offered no protection at all.
-   - **Encrypted:** the passwords are exposed if the key was taken with the data. You can rarely confirm that it was not, so treat them as exposed.
-   - **Hashed fast and unsalted:** most common passwords will be cracked within days, so treat them as exposed.
-   - **Salted and slow:** you have time, but weak passwords still fall to guessing. Reset them anyway.
-2. Force resets for affected staff, starting with those confirmed as exposed.
-3. Turn on MFA for those accounts, and watch their sign-ins.
-
-While you work through those steps, there are two things you should never do:
-
-<ul>
-<li><strong>Don't test the leaked passwords against real accounts.</strong> That produces the same sign-in pattern as a credential-stuffing attack, and may lock out the very people you're protecting</li>
-<li><strong>Never email anyone their password.</strong> That puts a working credential on mail servers you don't control</li>
-</ul>
+People reuse passwords, and attackers know it. **Credential stuffing** means trying leaked email and password pairs on other sign-in pages to see where they still work. It takes no skill. **MFA** is the defense that holds, because with it a correct password alone no longer gets anyone in.
 
 ```order
 prompt: A vendor was breached. Put your first moves in order.
@@ -65,47 +38,18 @@ Force resets for affected staff, confirmed exposures first
 Turn on MFA for those accounts and watch their sign-ins
 ```
 
-### A salted hash, read left to right
+Two things you never do while you work:
 
-```
-$ openssl passwd -6 -salt N4tQ2x 'Harbor2026'
-$6$N4tQ2x$YkiZ5pKGVV3yPjoKhMV4oWEqyPJNVynJGzKwvp37hoCLb//X7KoVHJyXe8KXcZ2U7axpFTZFxABOn4py32W0v.
-```
-
-The `$6$` at the start names the algorithm, and the salt and the hash follow it. The salt isn't hidden, because it doesn't need to be secret. Its only job is to make every hash unique.
-
-A bcrypt hash follows the same idea: `$2b$12$1.A448CMPszJoJNh8XDqPeL1ZvsWBt7AjjvYj57Rfr1M4tDk/7Oye`. Here the `12` is the cost setting, which you raise over time as computers get faster.
+<ul>
+<li><strong>Don't test leaked passwords on real accounts.</strong> It looks exactly like credential stuffing and can lock out the people you're protecting</li>
+<li><strong>Never email anyone a password.</strong> It puts a working credential on mail servers you don't control</li>
+</ul>
 
 ### How Windows stores passwords
 
-Windows does it differently:
-
-<ul>
-<li>Active Directory stores an <strong>NT hash</strong>, which is both fast and unsalted</li>
-<li>An attacker who steals one can sometimes sign in with the hash itself, without ever cracking it. That's called <strong>pass-the-hash</strong></li>
-<li>That's why domain controllers and admin accounts are guarded so tightly, and why Windows LAPS gives every machine's local admin account its own password</li>
-</ul>
-
-### Resetting a password safely
-
-On the help desk, you'll reset passwords regularly. When you do:
-
-- Verify the caller with a callback to the number on file, never a number they give you.
-- Never ask for or learn a user's password. Set a temporary one and tick **User must change password at next logon**.
-- A locked account whose password is still right only needs unlocking. Find out why it locked first.
-
-Current NIST guidance asks for:
-
-<ul>
-<li>At least 15 characters when the password is the only factor</li>
-<li>No forced symbol rules</li>
-<li>No scheduled changes. Passwords change after a compromise instead</li>
-<li>Known-breached passwords blocked</li>
-</ul>
+Active Directory stores an **NT hash**, which is fast and unsalted. An attacker who steals one can sometimes sign in with the hash itself without cracking it, which is called **pass-the-hash**. That's why domain controllers and admin accounts are guarded so tightly.
 
 ### What password attacks look like in the logs
-
-When passwords are under attack, it shows up in the Windows logs as these events:
 
 | Event ID | Meaning |
 |---|---|
@@ -113,15 +57,16 @@ When passwords are under attack, it shows up in the Windows logs as these events
 | 4624 | Successful sign-in |
 | 4740 | Account locked out |
 
-The pattern tells you which attack you're looking at. Many 4625s on one account is **brute force**, while one or two 4625s across many accounts from the same source is **password spraying**.
+The pattern names the attack:
 
-### Check yourself
+- **Brute force** is many 4625s on one account.
+- **Password spraying** is one or two 4625s across many accounts from the same source.
 
-Here's one to think through. A leaked table shows two users with the same value in the password column. What does that tell you, and would a salt have changed it?
-
-<details class="lk-answer">
-<summary>Compare your answer</summary>
-
-Identical values mean those two users chose the same password, and that the system stored them without a salt. With a salt, each user gets a random value mixed in, so even the same password produces two different stored values and the reuse stays hidden. It also means cracking one cracks both, so reset both accounts.
-
-</details>
+```check
+prompt: A leaked table shows two users with exactly the same value in the password column. What does that tell you?
+level: 2
+* They chose the same password and it was stored without a salt, so cracking one cracks both :: A salt would have made the two stored values different. Reset both accounts.
+The two accounts belong to the same person :: Two people with the same password produce the same unsalted hash. It says nothing about who owns them.
+The values are encrypted, so they're safe :: A matching value means a fast, unsalted calculation, which is the weakest kind of storage.
+why: Identical values reveal reuse, and one crack unlocks every account that shares it.
+```

@@ -1,32 +1,28 @@
 ### Broken Access Control
 
-If authorization is the decision, access control is the enforcement. Deciding that a role may read a record achieves nothing on its own, because something still has to apply that decision on every request before any data goes back. **Broken access control** is what we call it when the server skips that check, letting a user reach data or take actions beyond their permissions.
+If authorization is the decision, access control is the enforcement: something has to apply that decision on every request before any data goes back. **Broken access control** is when the server skips that check. When it fails:
+
+<ul>
+<li>A user reaches data or actions beyond their permissions</li>
+<li>No error appears, because the server simply answered</li>
+<li>It sits at the top of the OWASP Top 10 as A01</li>
+</ul>
 
 ### The rule: never trust the client
 
-Every fix in this section rests on one rule: **nothing arriving from the browser can be trusted.** Everything the browser sends is under the control of whoever is using it:
-
-- the address
-- form fields
-- hidden fields
-- cookies
-- the body of the request
-
-Changing those values takes no special skill. The developer tools built into every browser are enough, and proxies such as Burp Suite or OWASP ZAP make editing a request routine. So the server can't take identity or permission from the request itself. On every request, it has to establish three things from its own records:
+Everything the browser sends is in the user's control, from the address and form fields to hidden fields and cookies, and browser tools or a proxy like Burp Suite edit them in seconds. So on every request the server works out from its own records:
 
 1. Who this session belongs to.
 2. What role that person has.
-3. Whether that role may perform this action on this item.
+3. Whether that role may do this to this item.
 
-That's also why hiding a button is not access control. Removing a link from a menu changes what a user is invited to do, but it changes nothing about what the server will do if someone types the address directly.
+That's why hiding a button isn't access control. Removing a link changes what a user is invited to do, not what the server does when someone types the address.
 
-### Common forms
+**Three common forms:**
 
-Broken access control tends to show up in three recognizable forms:
-
-- **Insecure direct object reference (IDOR):** changing an ID in a request returns someone else's record. First American Financial exposed about 885 million documents this way in 2019. This week's challenge ends with this flaw.
-- **Forced browsing:** requesting a page the user was never shown, such as `/admin`.
-- **Parameter tampering:** sending a value the server should set itself, such as a role or account ID.
+- **IDOR** means changing an ID returns someone else's record. First American Financial exposed about 885 million documents this way in 2019.
+- **Forced browsing** means requesting a page the user was never shown, like `/admin`.
+- **Parameter tampering** means sending a value the server should decide, like a role.
 
 ```sort
 prompt: Three reports came in about the client portal. Name the flaw behind each.
@@ -36,60 +32,29 @@ Forced browsing: A regular user types /admin and the admin page loads
 Parameter tampering: The sign-up form sends role=admin and the server accepts it
 ```
 
-### Fixes
+**Controls:** server-side checks, deny by default and ignoring what the user shouldn't set.
 
-The fixes all follow from that rule:
-
-- **Check on the server, every time.** Take identity and role from the session rather than the request, and confirm ownership of each item before returning it.
-- **Deny by default.** An action stays closed unless a rule opens it for this role. A new feature is then safe until somebody decides otherwise, rather than exposed until somebody notices.
-- **Ignore fields the user should not set.** The server decides the role, the price and the account number. A value supplied for any of them is discarded, not validated.
-- **Unguessable IDs help but fix nothing.** A long random ID only makes a record harder to find by guessing. A leaked link still works unless the server checks ownership when it is used.
-- **Log refused requests.** A sudden run of denials from one source is often the first visible sign that somebody is testing the boundaries.
-
-### Testing
-
-Before you try this yourself:
-
-<ul>
-<li>Changing identifiers on a system you don't have written permission to test counts as unauthorized access, even if you only looked and the flaw was obvious</li>
-<li>Good intentions aren't a defense, and finding a real vulnerability doesn't make the access authorized</li>
-<li>Practice on the PortSwigger Web Security Academy labs instead, which exist for this purpose</li>
-<li>On the job, this kind of testing always needs a signed scope, agreed in advance</li>
-</ul>
+- **Check on the server every time,** taking identity from the session and confirming ownership of each item.
+- **Deny by default,** so a new feature is closed until a rule opens it.
+- **Ignore fields the user shouldn't set,** like role, price or account number.
+- **Log refused requests,** because a run of 403s from one source is often the first sign of probing.
 
 ### When a user reports it
 
-When a user reports seeing someone else's data:
-
 1. Ask them not to try any more addresses.
-2. Record what they saw: the address, the time, their account and whose data appeared.
-3. Do not reproduce it yourself on the live system.
-4. Escalate to security immediately. Exposed client data can trigger legal notice deadlines.
+2. Record the address, the time, their account and whose data appeared.
+3. Don't reproduce it yourself on the live system.
+4. Escalate to security right away, since exposed client data can start legal deadlines.
 
-### Logs
+Testing this on any system without written permission is unauthorized access, even if you only looked. Practice on the PortSwigger Web Security Academy labs instead.
 
-In web and application logs, these are the signs that someone is probing access control:
+**Signs of probing in the logs:** item numbers requested in sequence, a regular user getting 200 instead of 403 on admin pages, a rise in 403s from one source, and a field like `role` the normal page never sends.
 
-- one session requesting item numbers in sequence, such as `10450` → `10451` → `10452`
-- a regular user requesting admin pages, especially with success (200) instead of refusal (403)
-- a rise in refused requests (403) from one source
-- a request field such as `role` or `roleid` that the normal page never sends
-
-### Check yourself
-
-Here's one to think through before the challenge. A developer tells you the admin link is safe because it only appears in the menu for admins. What question would you ask them, and how would you prove the answer?
-
-<details class="lk-answer">
-<summary>Compare your answer</summary>
-
-Ask whether the server checks the user's role when the admin page is requested directly, not just whether the menu hides the link. To prove it, on a test system you're authorized to test:
-
-<ul>
-<li>Sign in as an ordinary user</li>
-<li>Type the admin address straight into the browser</li>
-<li>Expect the server to refuse with a 403</li>
-</ul>
-
-If the page loads, hiding the link was the only thing protecting it.
-
-</details>
+```check
+prompt: A developer says the admin page is safe because its link only appears in the menu for admins. What would you check?
+level: 2
+* Whether the server checks the role when the admin address is requested directly :: On an authorized test system, sign in as an ordinary user, type the admin address and expect a 403.
+Whether the link is hidden for every non-admin role :: Hiding the link was never the protection. The server's check is.
+Whether the admin page uses HTTPS :: Encryption protects the traffic, not who is allowed to load the page.
+why: If the page loads for an ordinary user, hiding the link was the only thing protecting it.
+```
