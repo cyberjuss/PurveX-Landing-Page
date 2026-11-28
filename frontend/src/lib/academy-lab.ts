@@ -102,7 +102,11 @@ const MAX_ITEMS = 300;
 const MAX_MEMBERS = 300;
 
 function str(v: unknown, max = 300): string {
-  return typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").slice(0, max) : "";
+  // A student controls their own lab, so an account or group could be named
+  // "<img onerror=...>". React escapes every render of this data today, but
+  // stripping angle brackets and backticks here kills any future HTML-injection
+  // path at the source. No Active Directory object name legitimately uses them.
+  return typeof v === "string" ? v.replace(/[\u0000-\u001f<>`]/g, " ").slice(0, max) : "";
 }
 
 function bool(v: unknown): boolean {
