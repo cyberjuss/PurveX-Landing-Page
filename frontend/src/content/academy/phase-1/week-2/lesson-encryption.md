@@ -2,44 +2,32 @@
 
 **The ticket:** Sam Whitfield's laptop restarted for an update overnight. Now a blue screen says **BitLocker recovery** and asks for a 48-digit key. "Is my laptop broken?"
 
-The first thing to tell Sam is that the laptop is fine, and saying so early will settle the rest of the call. BitLocker encrypts the whole drive and simply won't unlock it until it's given the right key, so nothing has been damaged or lost.
+Tell Sam early that nothing is broken, because that settles the rest of the call. Encryption uses a key to turn data into something that looks random to anyone without that key. When encryption is working:
 
-### What encryption does
-
-Encryption uses a key to transform data so that it looks like random characters to anyone who doesn't hold that key. Supply the same key and the transformation reverses, giving you back the original byte for byte.
-
-The key itself is a secret value, often derived from a passphrase such as `Tide-Lamp-42`. Change even one character of the key and decryption doesn't return something close to the original. It fails outright, as the table shows.
+<ul>
+<li>The data is still all there, just unreadable</li>
+<li>The right key turns it back into the original, byte for byte</li>
+<li>A key that is even one character off doesn't get close, it fails outright</li>
+</ul>
 
 | Encrypted note | Key tried | What comes out |
 |---|---|---|
 | `U2FsdGVkX1+q3…` | `Tide-Lamp-42` | Fee schedule v3 is approved. |
 | `U2FsdGVkX1+q3…` | `Tide-Lamp-41` | Nothing. Decryption fails. |
-| `U2FsdGVkX1+q3…` | No key | Nothing |
 
-Anybody can reverse encoding and nobody can reverse a hash, but encryption reverses fully for whoever holds the key. It follows that encrypted data is only as safe as its key, which is why attackers almost always go after the key rather than the mathematics.
+Encrypted data is only as safe as its key, which is why attackers almost always go after the key rather than the mathematics.
 
-### Two kinds of keys
+**Two kinds:** symmetric and asymmetric.
 
-The first, **symmetric encryption**, uses one shared key to both lock and unlock.
+- **Symmetric encryption** uses one shared key to lock and unlock. It is fast, so it carries bulk data. **AES** is the standard behind BitLocker and most VPNs.
+- **Asymmetric encryption** uses a key pair. The public key can go to anybody and the private key never leaves its owner. It is slow, so it agrees keys and signs files instead of carrying data.
 
-- One key does both jobs, so it is fast.
-- That makes it the right choice wherever there is a lot of data.
-- **AES** is the standard, and what BitLocker, most VPNs and this week's lab use underneath.
-
-The second, **asymmetric encryption**, uses a pair of keys instead.
-
-- The public key can be given to anybody. The private key never leaves its owner.
-- Anything locked with one of the pair opens only with the other.
-- Pairs are much slower, so they are not used for bulk data. Their job is establishing trust between parties who have never met, and signing files to prove who published them.
-
-HTTPS is a good example of the two working together:
+HTTPS uses both, which is the part people usually miss:
 
 <ul>
-<li>Your browser and the website use their key pairs to agree on a fresh shared key for the session, usually AES</li>
-<li>That shared key protects everything sent afterwards</li>
+<li>The browser and the site use their key pairs to agree on a fresh AES key for the session</li>
+<li>That shared key then protects everything sent afterwards</li>
 </ul>
-
-In other words, the slow method solves the problem of agreeing on a secret in public, and then the fast method does the actual work.
 
 ```match
 prompt: Which kind of encryption is doing the work in each case?
@@ -49,56 +37,24 @@ Asymmetric = A vendor signing an installer to prove they published it
 Both together = Your browser agreeing a key with a site, then protecting the whole session
 ```
 
-### Back to Sam: the recovery key call
+### The recovery key call
 
-BitLocker keeps the drive's key inside the laptop's TPM, a security chip on the motherboard, and the TPM only releases that key when the machine's startup looks the same as it did last time. That fussiness is deliberate, because a changed startup could mean someone is trying to get at the drive in a way its owner never intended.
+BitLocker keeps the drive's key in the laptop's TPM, a security chip that only releases it when the startup looks the same as last time. The overnight firmware update changed the startup, so the TPM held the key back and BitLocker asked for the recovery key IT saved when the drive was encrypted. That key unlocks every file, so it goes to the right person only:
 
-Here's what happened on Sam's laptop:
-
-<ul>
-<li>The overnight firmware update changed the startup, so the TPM did its job and held the key back</li>
-<li>BitLocker fell back to asking for the 48-digit recovery key</li>
-<li>IT saved that key to the directory when the drive was first encrypted</li>
-</ul>
-
-Your task on this call is to get that key to the right person, and only to the right person.
-
-1. **Verify the caller** with the approved method, such as a callback to the number on file. The recovery key unlocks every file on the drive.
-2. **Match the Key ID** on Sam's screen to the recovery key stored for that laptop in Active Directory or Microsoft Entra ID.
+1. **Verify the caller** with a callback to the number on file.
+2. **Match the Key ID** on Sam's screen to the key stored for that laptop in Active Directory or Microsoft Entra ID.
 3. **Read out the 48 digits** once both checks pass.
 4. **Document** who called, how you verified them and the Key ID.
 
-**Escalate** if the caller can't be verified or wants the key to a laptop that isn't theirs. Escalate as well if several laptops hit the recovery screen at once, because one machine in recovery is a firmware update, but a fleet of them is a change that went out badly or something worth investigating properly.
+**Escalate** if the caller can't be verified, wants a key for someone else's laptop, or several laptops hit recovery at once. One machine is a firmware update, a fleet of them is worth investigating.
 
-### Where encryption fails
+### Where it fails, and what it doesn't cover
 
-Attackers go after the key, or after mistakes in how the encryption was set up. When encrypted data leaks, these are the mistakes to check for:
+When encrypted data leaks, look for a setup mistake rather than broken mathematics:
 
-- **The key sits next to the data.** A key saved in a config file on the same server is stolen in the same breach, and the attacker decrypts everything.
-- **The same input gives the same output.** Without a random value mixed in, users who share a password share an encrypted value.
-- **Clues sit beside the encrypted value.** Password hints stored in plain text in the next column give away what the encryption was meant to hide.
-
-Adobe's 2013 breach is a real example of the last two. About 150 million encrypted passwords were exposed, and because equal passwords had equal encrypted values and the hints were readable, attackers could work out the common passwords without ever having the key.
-
-### Try it with OpenSSL
-
-```
-$ openssl enc -aes-256-cbc -pbkdf2 -a -in memo.txt -out memo.enc -pass pass:Tide-Lamp-42
-$ openssl enc -d -aes-256-cbc -pbkdf2 -a -in memo.enc -pass pass:Tide-Lamp-41
-bad decrypt
-$ openssl enc -d -aes-256-cbc -pbkdf2 -a -in memo.enc -pass pass:Tide-Lamp-42
-Fee schedule v3 is approved.
-```
-
-You can watch that unforgiving key behavior for yourself:
-
-<ul>
-<li>The first command encrypts the memo</li>
-<li>The second uses a key that is one character off, and fails</li>
-<li>The third uses the right key and returns the memo exactly</li>
-</ul>
-
-### What encryption does not cover
+- **The key sits next to the data,** so the same breach steals both.
+- **The same input gives the same output,** so people who share a password share an encrypted value.
+- **Clues sit beside the encrypted value,** like plain-text password hints in the next column.
 
 | Data is | Example | Protected by |
 |---|---|---|
@@ -106,23 +62,7 @@ You can watch that unforgiving key behavior for yourself:
 | In transit | Signing in to a web portal | HTTPS, VPN |
 | In use | A file open in an app | Access control and endpoint security |
 
-Once Sam signs in, the drive is unlocked, so any malware running as Sam can read files exactly the way Sam does. BitLocker protects a laptop that's lost or stolen, but it does nothing against malware on a laptop that's already unlocked.
-
-### Admin commands
-
-```
-manage-bde -status C:
-manage-bde -protectors -get C:
-```
-
-When you need to check BitLocker yourself, these two commands cover most cases. The first shows whether the drive is encrypted, and the second lists its key protectors, including the recovery password ID.
-
-### Two patterns the SOC watches
-
-Encryption also shows up on the attacking side, in two patterns:
-
-- Ransomware uses the same encryption against its victims and sells the key back.
-- Phishing emails often carry an encrypted ZIP with the password in the email body. Mail scanners cannot look inside the ZIP, and attackers rely on that.
+Once Sam signs in, the drive is unlocked, so malware running as Sam reads files the same way Sam does. BitLocker protects a lost or stolen laptop, not one that's already unlocked.
 
 ```match
 prompt: Which protection covers each situation?
@@ -132,21 +72,11 @@ HTTPS or a VPN = Jordan signs in to the bank portal on hotel Wi-Fi
 Access control and endpoint security = Malware runs while Sam is signed in
 ```
 
-### Check yourself
-
-Here's one to think through before the challenge. A caller says they're Morgan Lee, traveling and locked out by BitLocker, and they want the recovery key sent to a personal email address. What do you do?
-
-<details class="lk-answer">
-<summary>Compare your answer</summary>
-
-You don't send it. Instead:
-
-<ul>
-<li>Verify the caller with a callback to the number on file</li>
-<li>Match the Key ID on their screen to the stored recovery key</li>
-<li>Read the digits out only over that verified call</li>
-</ul>
-
-A recovery key never goes to a personal email address. Notice the pressure in the request, too: travel, urgency and a new channel are exactly how attackers talk their way past disk encryption, so document the call and escalate if they push back.
-
-</details>
+```check
+prompt: A caller says they're Morgan Lee, traveling and locked out by BitLocker, and wants the recovery key sent to a personal email address. What do you do?
+level: 2
+* Verify with a callback to the number on file, match the Key ID, and read the key out only on that call :: The key unlocks every file, so it travels only over a channel you've verified.
+Email it to the personal address so Morgan can get back to work :: A new channel plus urgency is exactly how attackers talk their way past disk encryption.
+Tell Morgan the drive can't be recovered :: The key is stored for exactly this, so there is no need to wipe anything.
+why: Travel, urgency and a new channel are the pressure pattern to notice. Document the call and escalate if they push back.
+```

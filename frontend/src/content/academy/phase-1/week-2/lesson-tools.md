@@ -16,6 +16,8 @@ The second is PowerShell on your domain controller, which covers the rest of the
 | :---- | :---- |
 | `Get-FileHash` | Hashes a file with SHA-256 |
 | `Set-ADUser <name> -ChangePasswordAtLogon $true` | Makes a user choose a new password at their next sign-in |
+| `manage-bde -status C:` | Shows whether a drive is encrypted with BitLocker |
+| `manage-bde -protectors -get C:` | Lists the drive's key protectors, including the recovery password ID |
 
 **Try it:** paste `SGVsbG8gUHVydmVY` into CyberChef and add **From Base64**. If the output reads as a greeting, you've just decoded your first value.
 
