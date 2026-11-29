@@ -27,12 +27,12 @@ type MapNode = {
 
 // Tour order is course order. Coordinates are in the SVG's 100 x 69 box.
 const NODES: MapNode[] = [
-  { key: "server", x: 50, y: 35, Icon: Server, name: "Server", title: "Build the network", body: "They set up the server that runs a small company" },
-  { key: "users", x: 14, y: 28, Icon: Users, name: "Users", title: "Manage who has access", body: "Create accounts and remove access safely when someone leaves" },
-  { key: "finance", x: 25, y: 57, Icon: Laptop, name: "Finance PC", title: "Fix help desk tickets", body: "Locked accounts and lost access solved in their own lab and checked automatically" },
-  { key: "internet", x: 50, y: 8, Icon: Globe, name: "Internet", title: "Read network traffic", body: "See what goes in and out of the company and spot what does not belong" },
-  { key: "logs", x: 86, y: 28, Icon: FileText, name: "Logs", title: "Catch threats early", body: "Read the trail an attack leaves and turn it into an alert" },
-  { key: "ops", x: 75, y: 57, Icon: Laptop, name: "Ops PC", title: "Respond to an attack", body: "A suspicious 2 AM sign-in they investigate and contain with the evidence kept", alert: true },
+  { key: "server", x: 50, y: 35, Icon: Server, name: "Server", title: "Build the network", body: "Stand up the server a real company runs on" },
+  { key: "users", x: 14, y: 28, Icon: Users, name: "Users", title: "Manage who has access", body: "Give the right people access · cut it off the day someone leaves" },
+  { key: "finance", x: 25, y: 57, Icon: Laptop, name: "Finance PC", title: "Fix help desk tickets", body: "Solve the tickets every help desk sees · the lab checks the fix" },
+  { key: "internet", x: 50, y: 8, Icon: Globe, name: "Internet", title: "Read network traffic", body: "Watch what leaves the company · spot what does not belong" },
+  { key: "logs", x: 86, y: 28, Icon: FileText, name: "Logs", title: "Catch threats early", body: "Read the trail an attacker leaves · turn it into an alert" },
+  { key: "ops", x: 75, y: 57, Icon: Laptop, name: "Ops PC", title: "Respond to an attack", body: "A 2 AM sign-in that should not be there · find it · contain it · keep the evidence", alert: true },
 ];
 
 const HUB = NODES[0];
@@ -229,13 +229,13 @@ export function TrainingHero() {
   return (
     <section className="th">
       <div className="th-copy">
-        <span className="sp-tag">Training</span>
+        <span className="sp-tag">Cybersecurity training</span>
         <h1>
-          <span>Job-ready</span> cybersecurity training
+          <span>Do the work</span> before you get the job
         </h1>
         <p className="th-sub">
-          Students practice on their own company network with an AI coach · they finish with proof employers
-          can check
+          Every entry-level job asks for experience · students get it here · real tickets on their own company
+          network · proof any employer can check
         </p>
         <div className="th-actions">
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">

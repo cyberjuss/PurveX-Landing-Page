@@ -34,12 +34,12 @@ const AUDIENCES: Audience[] = [
     who: "Students and career changers",
     short: "Students",
     headline: "Get the experience the first job asks for",
-    sub: "Practice the real work before anyone pays you to do it",
+    sub: "Do the real work before anyone pays you for it · walk into interviews with stories that are true",
     steps: [
       "Sign up free or join with a class code",
       "Build your company network",
       "Fix tickets with Coach's help",
-      "Earn a rank and a portfolio employers can check",
+      "Leave with proof employers can check",
     ],
     footLabel: "Prepares you for",
     foot: ROLE_CHIPS,
@@ -50,8 +50,8 @@ const AUDIENCES: Audience[] = [
     pick: "I run a school or program",
     who: "Schools and workforce programs",
     short: "Schools",
-    headline: "One course for the whole class",
-    sub: "Every student gets the same hands-on course · you see how each one is doing",
+    headline: "Graduates who can do the work",
+    sub: "Every student gets the same hands-on lab · you see who is stuck before they fall behind",
     steps: [
       "Book a short call",
       "Get a class passcode",
@@ -59,7 +59,7 @@ const AUDIENCES: Audience[] = [
       "Track every student",
     ],
     footLabel: "What your program gets",
-    foot: ["Labs run in the cloud for every student", "One course for every student", "A progress report per student"],
+    foot: ["Cloud labs with nothing to install", "Early warning on stuck students", "A progress report per student"],
   },
   {
     key: "employers",
@@ -67,13 +67,13 @@ const AUDIENCES: Audience[] = [
     pick: "I hire or lead a team",
     who: "Employers and public agencies",
     short: "Employers",
-    headline: "See who is ready before they start",
-    sub: "Train new hires or upskill a team on the tasks they will actually do",
+    headline: "Know who can do the job before day one",
+    sub: "Train new hires on the tasks they will actually do · their lab shows what each one can handle",
     steps: [
       "Book a short call",
       "Enroll your people",
       "They practice real tasks",
-      "Review each report",
+      "Review what each person proved",
     ],
     footLabel: "Built for roles like",
     foot: ROLE_CHIPS,
@@ -99,7 +99,7 @@ export function TrainingAudiences() {
   return (
     <div className="ta">
       <div className="ta-side">
-        <h2>Built for learners and the teams that train them</h2>
+        <h2>What changes for you</h2>
         <div className="ta-pick" role="tablist" aria-label="Who it is for" aria-orientation="vertical" onKeyDown={onKey}>
           {AUDIENCES.map((t, n) => (
             <button

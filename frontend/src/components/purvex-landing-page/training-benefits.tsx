@@ -34,8 +34,8 @@ export function TrainingBenefits() {
       <article className="tb-cell tb-cell--lab">
         <Head
           Icon={IconLog}
-          title="Learn by doing"
-          body="Every student gets a small company network and fixes real problems in it"
+          title="Real work from day one"
+          body="Each student runs a small company network · they fix what breaks in it"
         />
         <div className="tb-co">
           <header>
@@ -57,14 +57,14 @@ export function TrainingBenefits() {
       <article className="tb-cell tb-cell--coach">
         <Head
           Icon={IconLifebuoy}
-          title="Help that teaches"
-          body="An AI coach gives the next step when they are stuck · never the answer"
+          title="Unstuck without the shortcut"
+          body="The AI coach points to the next step · they still do the thinking · that is what sticks"
         />
         <div className="tb-chat" aria-hidden="true">
           <p className="tb-chat__me">Can you just tell me the answer?</p>
           <div className="tb-chat__reply">
             <p className="tb-chat__dots"><i /><i /><i /></p>
-            <p className="tb-chat__bot"><b>Coach</b>Not yet. Open the account first. What does it tell you?</p>
+            <p className="tb-chat__bot"><b>Coach</b>Not yet · open the account first · what does it tell you?</p>
           </div>
         </div>
       </article>
@@ -72,8 +72,8 @@ export function TrainingBenefits() {
       <article className="tb-cell tb-cell--check">
         <Head
           Icon={IconValidate}
-          title="Skills that are checked"
-          body="Work passes only when their lab shows the fix · no credit for guessing"
+          title="No credit for guessing"
+          body="A ticket passes only when their lab shows the fix · every skill on their record is real"
         />
         <ol className="tb-verify" aria-hidden="true">
           <li><i><Check size={13} strokeWidth={3} /></i>Student marks the ticket done</li>
@@ -89,8 +89,8 @@ export function TrainingBenefits() {
       <article className="tb-cell tb-cell--proof">
         <Head
           Icon={IconBriefcase}
-          title="Proof for hiring"
-          body="They finish with a rank and a record of real work a hiring manager can check"
+          title="Answers for the interview"
+          body="When a hiring manager asks what have you done · they have real work to point to"
         />
         <div className="tb-proof">
           <div className="tb-proof__score">
