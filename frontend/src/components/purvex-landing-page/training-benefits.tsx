@@ -58,7 +58,7 @@ export function TrainingBenefits() {
         <Head
           Icon={IconLifebuoy}
           title="Unstuck without the shortcut"
-          body="The AI coach points to the next step · they still do the thinking · that is what sticks"
+          body="With Pro the AI coach points to the next step · they still do the thinking · that is what sticks"
         />
         <div className="tb-chat" aria-hidden="true">
           <p className="tb-chat__me">Can you just tell me the answer?</p>

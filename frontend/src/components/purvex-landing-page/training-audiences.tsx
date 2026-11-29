@@ -38,7 +38,7 @@ const AUDIENCES: Audience[] = [
     steps: [
       "Sign up free or join with a class code",
       "Build your company network",
-      "Fix tickets with Coach's help",
+      "Fix real tickets in your own lab",
       "Leave with proof employers can check",
     ],
     footLabel: "Prepares you for",

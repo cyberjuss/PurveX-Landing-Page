@@ -29,7 +29,7 @@ export type CourseOutline = {
   entries: { title: string; summary: string; live: boolean; lessons: string[] }[];
 }[];
 
-type Item = { title: string; body: string; Icon: BrandIcon };
+type Item = { title: string; body: string; Icon: BrandIcon; pro?: boolean };
 
 // The Range's Discord. The invite is inlined at build time. Until it is set,
 // the button sends people to sign up instead, which is where the portal's own
@@ -56,12 +56,12 @@ const DISCORD_PREVIEW: { category: string; locked?: boolean; channels: { name: s
 
 const FEATURES: Item[] = [
   { Icon: IconBook, title: "Guided course", body: "Short weekly lessons on the basics every job expects · new phases keep coming" },
-  { Icon: IconShield, title: "Personal lab", body: "A company network of their own · on their PC or in the cloud" },
+  { Icon: IconShield, title: "Personal lab", body: "A company network of their own · free on their PC · in the cloud with Pro" },
   { Icon: IconTicket, title: "Real tickets", body: "Help desk work that only passes when the lab shows the fix" },
   { Icon: IconSchedule, title: "The Desk", body: "A fresh case from their own lab every day · speed comes from reps" },
   { Icon: IconChecks, title: "Weekly investigation", body: "One hard alert pulled from their own Security log" },
-  { Icon: IconAlert, title: "Live shift", body: "Thirty minutes on call while incidents hit their lab · pressure before the real thing" },
-  { Icon: IconMic, title: "Interview and resume prep", body: "Scored mock interviews · resume lines built from work they proved" },
+  { Icon: IconAlert, title: "Live shift", body: "Thirty minutes on call while incidents hit their lab · pressure before the real thing", pro: true },
+  { Icon: IconMic, title: "Interview and resume prep", body: "Scored mock interviews · resume lines built from work they proved", pro: true },
   { Icon: IconEvidence, title: "Rank and readiness", body: "Six job skills tracked · a rank that only goes up" },
 ];
 
@@ -189,7 +189,7 @@ const TIERS: {
     price: "Talk to us",
     forWho: "For schools and workforce programs that answer for outcomes",
     perks: [
-      "Everything in Pro on every seat",
+      "Everything in Pro on every seat for 12 weeks",
       "See where every student is and who is stuck",
       "Your own classes with their own join links",
       "Labs provisioned and run for you",
@@ -241,11 +241,11 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           </Link>
         </div>
         <ul className="tp-feature-list" data-r>
-          {FEATURES.map(({ Icon, title, body }) => (
+          {FEATURES.map(({ Icon, title, body, pro }) => (
             <li key={title}>
               <i><Icon size={20} /></i>
               <div>
-                <strong>{title}</strong>
+                <strong>{title}{pro && <em className="tp-pro">Pro</em>}</strong>
                 <p>{body}</p>
               </div>
             </li>
@@ -477,6 +477,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           background: var(--accent-soft); color: var(--accent-deep); border: 1px solid rgba(106,92,255,.18);
         }
         .tp-feature-list strong { display: block; font-size: 1.05rem; font-weight: 650; letter-spacing: -.014em; color: var(--ink) }
+        .tp-pro { display: inline-block; margin-left: 8px; padding: 1px 6px; vertical-align: 2px; background: var(--accent-soft); color: var(--accent-deep); font-style: normal; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase }
         .tp-feature-list p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5 }
 
         .tp-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch }
