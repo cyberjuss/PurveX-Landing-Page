@@ -183,6 +183,17 @@
 .pp-clips--carousel .pp-clip { flex: 0 0 300px; scroll-snap-align: start; }
 .pp-clips--carousel::-webkit-scrollbar { height: 8px; }
 .pp-clips--carousel::-webkit-scrollbar-thumb { background: var(--pp-line); border-radius: 4px; }
+.pp-clips--carousel:focus-visible { outline: 2px solid var(--pp-accent); outline-offset: 3px; }
+
+/* Carousel prev/next controls, so the row is reachable without a trackpad. */
+.pp-clips-wrap { position: relative; }
+.pp-clips-nav { position: absolute; top: 45%; transform: translateY(-50%); z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--pp-line); border-radius: 50%; background: var(--pp-bg); color: var(--pp-ink); cursor: pointer; box-shadow: 0 2px 8px -2px rgba(17, 24, 39, 0.25); }
+.pp-clips-nav:hover { border-color: var(--pp-accent); color: var(--pp-accent); }
+.pp-clips-nav--prev { left: -14px; }
+.pp-clips-nav--next { right: -14px; }
+.pp-clips-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 560px) { .pp-clips-nav { display: none; } }
+@media print { .pp-clips-nav { display: none; } }
 
 @media (max-width: 560px) {
   .pp-clips--one .pp-clip { grid-template-columns: 1fr; }
