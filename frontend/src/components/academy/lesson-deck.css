@@ -1563,9 +1563,11 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 
 /* Difficulty on a Try it slide, so the climb through a week is visible. */
 .lk__level { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 1px; }
-.lk__level--1 { background: color-mix(in srgb, #16a34a 14%, transparent); color: #15803d; }
-.lk__level--2 { background: color-mix(in srgb, #d97706 16%, transparent); color: #b45309; }
-.lk__level--3 { background: color-mix(in srgb, #dc2626 14%, transparent); color: #b91c1c; }
+/* Difficulty on the shared semantic tokens, so the badges match the rest of the
+   portal and adapt to the dark theme instead of staying light-mode green/amber/red. */
+.lk__level--1 { background: color-mix(in srgb, var(--rd-good) 14%, transparent); color: var(--rd-good); }
+.lk__level--2 { background: color-mix(in srgb, var(--rd-warn) 16%, transparent); color: var(--rd-warn); }
+.lk__level--3 { background: color-mix(in srgb, var(--rd-bad) 14%, transparent); color: var(--rd-bad); }
 
 /* "Compare your answer" and "What you should see": the model answer stays
    folded until the student has thought it through. */
