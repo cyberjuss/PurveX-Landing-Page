@@ -6604,6 +6604,70 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 @media (max-width: 1180px) { .dk-split { grid-template-columns: minmax(0, 1fr); } .dk-feed__list { max-height: 300px; } }
 @media (prefers-reduced-motion: reduce) { .dk-feed__live i, .dk-feed__list li { animation: none; } }
 
+/* ── Premium polish ──────────────────────────────────────────────────────
+   Depth comes from light, never from grey slabs: panels keep their hairline
+   edge and square corners and gain a faint top sheen, as if lit from above.
+   The clock-in banner is the one lit object; accents glow rather than fill. */
+.academy-bg[data-academy-theme="dark"] .dk-kpis,
+.academy-bg[data-academy-theme="dark"] .dk-queue,
+.academy-bg[data-academy-theme="dark"] .dk-feed {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 140px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* The headset mark reads as a pressed badge: an accent face lit top-left, a
+   soft halo below, a bright inner top edge. */
+.dk-mark {
+  background-image: linear-gradient(158deg, color-mix(in srgb, #fff 24%, var(--rd-accent)), var(--rd-accent) 60%);
+  box-shadow: 0 10px 30px -10px var(--rd-accent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Clock-in banner: a layered accent wash and a soft lift make it the hero.
+   The left rail becomes a lit gradient; the glow is dark-theme only so light
+   mode stays calm. */
+.dk-clockin:not(.is-locked)::before {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 55%, var(--rd-accent)), var(--rd-accent));
+}
+.academy-bg[data-academy-theme="dark"] .dk-clockin:not(.is-locked) {
+  border-color: color-mix(in srgb, var(--rd-accent) 48%, var(--rd-line));
+  background-image: linear-gradient(110deg, color-mix(in srgb, var(--rd-accent) 17%, transparent), transparent 58%);
+  box-shadow: 0 22px 60px -34px color-mix(in srgb, var(--rd-accent) 92%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* CTAs get a vertical gradient, a bright top edge and a lift on hover, so the
+   primary action feels raised rather than printed on. */
+.dk-clockin__go, .dk-go:not(.dk-go--quiet) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 16%, var(--rd-accent)), var(--rd-accent));
+  box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--rd-accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: filter var(--ax-dur-fast, 0.15s), transform var(--ax-dur-fast, 0.15s), box-shadow var(--ax-dur-fast, 0.15s);
+}
+.dk-clockin__go:hover, .dk-go:not(.dk-go--quiet):hover:not(:disabled) {
+  box-shadow: 0 16px 36px -12px color-mix(in srgb, var(--rd-accent) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* KPI figures in the display face read as crafted numerals, not UI text;
+   the word values (level, rank) stay in the sans for legibility. */
+.dk-kpis dd { font-family: var(--font-display, inherit); letter-spacing: -0.015em; }
+.dk-kpis dd.dk-kpis__word { font-family: inherit; letter-spacing: 0; }
+
+/* LIVE reads as a signal: the dot carries a soft halo rather than being a flat bullet. */
+.dk-feed__live:not(.is-off) i {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-good) 22%, transparent), 0 0 10px color-mix(in srgb, var(--rd-good) 55%, transparent);
+}
+
+/* Ticket rows: a smoother accent wash, a hairline accent frame, and a
+   priority rail that brightens and glows on hover. */
+.dk-queue li.dk-row { transition: background 0.2s ease, box-shadow 0.2s ease; }
+.dk-queue li.dk-row:hover {
+  background: color-mix(in srgb, var(--rd-accent) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-accent) 14%, transparent);
+}
+.dk-queue li.dk-row:hover::before { filter: brightness(1.3); box-shadow: 0 0 10px -1px var(--dk-pri); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-clockin__go, .dk-go:not(.dk-go--quiet), .dk-queue li.dk-row { transition: none; }
+}
+
 /* Requested by: the lead, with their role under it. */
 .dk-who > span { display: grid; gap: 1px; }
 .dk-who > span { color: var(--rd-ink); font-weight: 600; }
