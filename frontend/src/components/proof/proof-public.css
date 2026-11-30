@@ -161,6 +161,31 @@
    and a stamp tying it to the solve date and the student's credential. */
 .pp-clips { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
 .pp-clip { border: 1px solid var(--pp-line); border-radius: 2px; overflow: hidden; background: var(--pp-bg); }
+
+/* One clip reads as a featured item: the video beside its details so it fills
+   the width instead of sitting small in a corner. */
+.pp-clips--one { display: block; }
+.pp-clips--one .pp-clip { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; max-width: 760px; }
+.pp-clips--one .pp-clip__frame { height: 100%; }
+.pp-clips--one .pp-clip__video { height: 100%; aspect-ratio: auto; }
+.pp-clips--one .pp-clip__stamp { justify-content: center; border-top: 0; border-left: 1px solid var(--pp-line); gap: 6px; }
+
+/* Four or more: a snap-scrolling row so they do not stack into a tall wall. */
+.pp-clips--carousel { display: flex; grid-template-columns: none; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
+.pp-clips--carousel .pp-clip { flex: 0 0 300px; scroll-snap-align: start; }
+.pp-clips--carousel::-webkit-scrollbar { height: 8px; }
+.pp-clips--carousel::-webkit-scrollbar-thumb { background: var(--pp-line); border-radius: 4px; }
+
+@media (max-width: 560px) {
+  .pp-clips--one .pp-clip { grid-template-columns: 1fr; }
+  .pp-clips--one .pp-clip__frame { height: auto; }
+  .pp-clips--one .pp-clip__video { aspect-ratio: 16 / 9; }
+  .pp-clips--one .pp-clip__stamp { border-left: 0; border-top: 1px solid var(--pp-line); }
+}
+@media print {
+  .pp-clips--one, .pp-clips--carousel { display: block; }
+  .pp-clips--one .pp-clip, .pp-clips--carousel .pp-clip { display: block; }
+}
 .pp-clip__frame { position: relative; background: #111827; }
 .pp-clip__video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #111827; object-fit: contain; }
 .pp-clip__video--off { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: var(--ty-note); color: #cbd5e1; }

@@ -253,7 +253,7 @@ export function ProofPublicView({
             <p className="pp-note">
               Unedited screen recordings of {first} solving real tasks, start to finish. Each is verified and dated.
             </p>
-            <ul className="pp-clips">
+            <ul className={`pp-clips${clips.length === 1 ? " pp-clips--one" : clips.length >= 4 ? " pp-clips--carousel" : ""}`}>
               {clips.map((c) => {
                 const src = clipSrc(c.id);
                 return (
