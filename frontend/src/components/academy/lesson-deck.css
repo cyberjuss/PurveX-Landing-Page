@@ -58,8 +58,11 @@
   display: grid;
   grid-template-columns: minmax(150px, 250px) minmax(0, 1fr);
   gap: clamp(24px, 4vw, 56px);
-  align-items: center;
+  align-items: start;
 }
+/* The illustration follows the reader down the left column instead of leaving
+   it blank under a short drawing while the prose runs long. */
+.lk__body > .lk__art { position: sticky; top: clamp(16px, 6vh, 56px); align-self: start; }
 .lk__slide--media .lk__body { grid-template-columns: minmax(0, 1fr); align-items: start; }
 
 /* The drawing sits on a stage: a dot grid, a slow glow that breathes, and a
@@ -767,7 +770,7 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
    its own build step, and bold terms carry a soft marker so the eye lands
    on them first. */
 .lk__flow { gap: 12px; }
-.lk__flow .lk__prose { max-width: 62ch; font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.6; }
+.lk__flow .lk__prose { max-width: 72ch; font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.6; }
 .lk__flow > .lk-build:first-child .lk__prose { font-size: clamp(17.5px, 1.45vw, 21px); color: var(--rd-ink); }
 .lk__prose strong {
   color: var(--rd-ink);
