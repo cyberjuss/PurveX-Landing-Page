@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, ClipboardList, RefreshCw, Timer, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, RefreshCw, Timer, X } from "lucide-react";
 import { useCoach } from "@/components/academy/coach-context";
 import { useHostedLab } from "@/components/academy/hosted-lab-button";
 import { academyFetch, localDay, READINESS_PATH, useResults } from "@/lib/academy-client";
@@ -13,7 +12,6 @@ import { lessonFor } from "@/lib/academy-job-lessons";
 import { currentRank } from "@/lib/academy-badges";
 import { askForProofShot } from "@/lib/academy-proof";
 import { SKILLS, type Skill } from "@/lib/academy-score";
-import { useMounted } from "@/lib/use-mounted";
 
 // A lab fix the check just confirmed can go on the Proof Profile with a screenshot.
 function offerProofShot(entry: DrillEntry) {
@@ -383,120 +381,6 @@ function VerifyLab({ verified, onVerified }: { verified: boolean; onVerified: ()
       )}
       {!open && note && <p className="dr-verify__note">{note}</p>}
     </section>
-  );
-}
-
-function academyChrome() {
-  const root = document.querySelector(".academy-bg");
-  const header = root?.querySelector("header");
-  return {
-    theme: root?.getAttribute("data-academy-theme") === "dark" ? "dark" : "light",
-    top: header ? Math.round(header.getBoundingClientRect().bottom) : 0,
-  };
-}
-
-function JobTasks({ jobs, security }: { jobs: JobRow[]; security: boolean }) {
-  // A hosted student has no script to run, so the note must not ask for one.
-  const { available: hostedLab } = useHostedLab();
-  const { ask } = useCoach();
-  const [open, setOpen] = useState(false);
-  const mounted = useMounted();
-  const [, setLayout] = useState(0);
-  const done = jobs.filter((j) => j.status === "proven" && j.lab);
-  useEffect(() => {
-    if (!open) return;
-    const sync = () => setLayout((n) => n + 1);
-    sync();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const prevBody = document.body.style.overflow;
-    const prevHtml = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", sync);
-    window.addEventListener("scroll", sync, true);
-    return () => {
-      document.body.style.overflow = prevBody;
-      document.documentElement.style.overflow = prevHtml;
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", sync);
-      window.removeEventListener("scroll", sync, true);
-    };
-  }, [open]);
-
-  const { theme, top } = mounted ? academyChrome() : { theme: "light", top: 0 };
-
-  return (
-    <>
-      <button type="button" className="dr-clip" aria-expanded={open} aria-label="Work you have done" onClick={() => setOpen(true)}>
-        <ClipboardList />
-        {done.length > 0 && <em>{done.length}</em>}
-      </button>
-      {mounted &&
-        createPortal(
-          <div
-            className="dr-jobsheet"
-            data-open={open ? "true" : "false"}
-            data-academy-theme={theme}
-            style={{ ["--js-top"]: `${top}px` } as CSSProperties}
-          >
-            <button type="button" className="dr-jobsheet__scrim" aria-label="Close job tasks" onClick={() => setOpen(false)} />
-            <aside className="dr-jobsheet__panel" role="dialog" aria-label="Work you have done">
-              <div className="dr-jobsheet__head">
-                <div>
-                  <span>Work you have done</span>
-                  <p>Use this when you apply · Only work your lab confirmed</p>
-                </div>
-                <button type="button" className="dr-jobsheet__close" onClick={() => setOpen(false)}>
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="dr-jobsheet__body">
-                {!security && jobs.some((j) => j.security) && (
-                  <p className="dr-jobs__note">
-                    {hostedLab
-                      ? "Security settings appear here once your lab reports them"
-                      : "Run the updated lab script from Build the Environment to show security settings here"}
-                  </p>
-                )}
-                {done.length === 0 ? (
-                  <p className="dr-jobs__empty">Nothing here yet · Work your lab confirms is added here</p>
-                ) : (
-                  <ul className="dr-jobs__list">
-                    {done.map((j) => (
-                      <li key={j.id} className="is-proven">
-                        <span className="dr-jobs__mark" aria-hidden>
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
-                        <span className="dr-jobs__name">
-                          {j.label}
-                          <em>{j.security ? "Security setting in your lab" : "Confirmed in your lab"}</em>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <button
-                  type="button"
-                  className="dr-jobs__bullet"
-                  onClick={() => {
-                    const proven = done.map((j) => j.label).join(", ") || "none yet";
-                    setOpen(false);
-                    ask(
-                      `Write my resume bullets from work I have already done. Use your resume-bullet rule. One line each. Each line must say what I did, the tool by its full name, how I did it, and the impact.\n\nAlready in my lab: ${proven}.`
-                    );
-                  }}
-                >
-                  Ask Coach for a project bullet
-                </button>
-              </div>
-            </aside>
-          </div>,
-          document.body
-        )}
-    </>
   );
 }
 
@@ -1090,7 +974,6 @@ export function DrillRunner() {
         <>
           <DeskQueue
             tickets={[weekly, daily].filter((t): t is DeskTicket => Boolean(t))}
-            tools={<JobTasks jobs={status.jobs} security={status.lab.security} />}
             shift={
               hostedLab && status.shiftDone
                 ? { href: "/range/shift", label: "See this week's report", note: "One shift a week · Your next shift opens Monday", locked: true }
