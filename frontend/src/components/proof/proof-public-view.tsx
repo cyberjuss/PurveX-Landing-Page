@@ -178,11 +178,80 @@ export function ProofPublicView({
           )}
         </header>
 
+        {/* Only the skills worth an employer's attention: Proficient or Verified. */}
+        {(data.competencies ?? []).some((c) => c.tier === "proficient" || c.tier === "verified") && (
+          <section className="pp-sec">
+            <h2>Core competencies</h2>
+            <p className="pp-note">
+              Rated from the hands-on work below. Proficient means at least half the tasks in an area were proven; Verified means all of them.
+            </p>
+            <ul className="pp-jobskills">
+              {(data.competencies ?? [])
+                .filter((c) => c.tier === "proficient" || c.tier === "verified")
+                .sort((a, b) => Number(b.tier === "verified") - Number(a.tier === "verified"))
+                .map((c) => (
+                  <li key={c.id} className={`pp-skill is-${c.tier}`}>
+                    <span className="pp-skill__seal" aria-hidden="true">
+                      {badgeInitials(c.title)}
+                    </span>
+                    <div>
+                      <h3>
+                        {c.title} <em>{TIER_LABEL[c.tier!]}</em>
+                      </h3>
+                      <p>{c.why}</p>
+                      <small>
+                        {c.proven} of {c.total} tasks proven
+                      </small>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="pp-sec">
+          <h2>Hands-on experience</h2>
+          <p className="pp-note">
+            {first} completed this work in a live Active Directory environment modeled on a wealth-management firm, with each task checked automatically in their lab.
+            {data.items.some((it) => it.verified) && " Tasks marked Verified by Range were confirmed in an environment Range built, not self-reported."}
+            {data.lastLabCheck && ` Last checked ${day(data.lastLabCheck)}.`}
+          </p>
+          <ul className="pp-jobs">
+            {data.items.map((it) => {
+              const shots = shotsFor(it.job);
+              return (
+                <li key={it.job} className={shots.length ? "has-shots" : ""}>
+                  <div className="pp-job">
+                    <h3>
+                      {it.title}
+                      {it.verified && (
+                        <span className="pp-verified" title="From a pod Range built, not a self-report">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
+                            <path d="M8.5 12l2.5 2.5 4.5-5" />
+                          </svg>
+                          Verified by Range
+                        </span>
+                      )}
+                    </h3>
+                    <ul className="pp-act">
+                      {it.actions.map((a) => (
+                        <li key={a}>{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <ProofGallery title={it.title} shots={shots.map((s) => ({ src: shotSrc(s.id), caption: s.caption }))} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
         {clips.length > 0 && (
           <section className="pp-sec">
             <h2>Recorded challenges</h2>
             <p className="pp-note">
-              {first} recorded these challenges while working them. Range adds a clip to this page only after recording every question in the challenge as solved, and stamps the solve date on it.
+              Unedited screen recordings of {first} solving real tasks, start to finish. Each is verified and dated.
             </p>
             <ul className="pp-clips">
               {clips.map((c) => {
@@ -244,75 +313,6 @@ export function ProofPublicView({
             </ul>
           </section>
         )}
-
-        {/* Only the skills worth an employer's attention: Proficient or Verified. */}
-        {(data.competencies ?? []).some((c) => c.tier === "proficient" || c.tier === "verified") && (
-          <section className="pp-sec">
-            <h2>Core competencies</h2>
-            <p className="pp-note">
-              Rated from the hands-on tasks below. Proficient means at least half of a competency&apos;s tasks were proven, Verified means all of them.
-            </p>
-            <ul className="pp-jobskills">
-              {(data.competencies ?? [])
-                .filter((c) => c.tier === "proficient" || c.tier === "verified")
-                .sort((a, b) => Number(b.tier === "verified") - Number(a.tier === "verified"))
-                .map((c) => (
-                  <li key={c.id} className={`pp-skill is-${c.tier}`}>
-                    <span className="pp-skill__seal" aria-hidden="true">
-                      {badgeInitials(c.title)}
-                    </span>
-                    <div>
-                      <h3>
-                        {c.title} <em>{TIER_LABEL[c.tier!]}</em>
-                      </h3>
-                      <p>{c.why}</p>
-                      <small>
-                        {c.proven} of {c.total} tasks proven
-                      </small>
-                    </div>
-                  </li>
-                ))}
-            </ul>
-          </section>
-        )}
-
-        <section className="pp-sec">
-          <h2>Hands-on experience</h2>
-          <p className="pp-note">
-            {first} completed this work in a live Active Directory environment modeled on a wealth-management firm. Each task was checked automatically in their own lab.
-            {data.items.some((it) => it.verified) && " Tasks marked Verified by Range came from a pod Range built, not a self-report."}
-            {data.lastLabCheck && ` Last checked ${day(data.lastLabCheck)}.`}
-          </p>
-          <ul className="pp-jobs">
-            {data.items.map((it) => {
-              const shots = shotsFor(it.job);
-              return (
-                <li key={it.job} className={shots.length ? "has-shots" : ""}>
-                  <div className="pp-job">
-                    <h3>
-                      {it.title}
-                      {it.verified && (
-                        <span className="pp-verified" title="From a pod Range built, not a self-report">
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
-                            <path d="M8.5 12l2.5 2.5 4.5-5" />
-                          </svg>
-                          Verified by Range
-                        </span>
-                      )}
-                    </h3>
-                    <ul className="pp-act">
-                      {it.actions.map((a) => (
-                        <li key={a}>{a}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <ProofGallery title={it.title} shots={shots.map((s) => ({ src: shotSrc(s.id), caption: s.caption }))} />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
 
         {settings.showSkills && data.skills.length > 0 && (
           <section className="pp-sec">
