@@ -101,7 +101,8 @@ export function ProofPublicView({
     .sort((a, b) => b.items.length - a.items.length)
     .slice(0, 3)
     .map((s) => s.group.replace(/\s*\(.*?\)/g, "").trim());
-  const summary = topAreas.length ? `Proven hands-on experience in ${list(topAreas)}.` : "";
+  // The student's own line wins; otherwise an auto one from their strongest areas.
+  const summary = settings.headline?.trim() || (topAreas.length ? `Proven hands-on experience in ${list(topAreas)}.` : "");
   // Where, when and eligibility as small tags, and a cert or two beside them rather than a whole section.
   const tags = [settings.location, settings.availability, settings.workAuth, settings.clearance].filter((t): t is string => Boolean(t));
   const certsInHead = certs.length > 0 && certs.length <= 2;

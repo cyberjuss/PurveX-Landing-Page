@@ -22,6 +22,8 @@ export type ProofSettings = {
   linkedinUrl?: string | null;
   githubUrl?: string | null;
   websiteUrl?: string | null;
+  /** A one-line professional summary the student writes; falls back to an auto one. */
+  headline?: string | null;
   location?: string | null;
   /** One of AVAILABILITY. */
   availability?: string | null;
@@ -56,6 +58,7 @@ function fromRow(r: Record<string, unknown>): ProofSettings {
     linkedinUrl: typeof r.linkedin_url === "string" ? r.linkedin_url : null,
     githubUrl: typeof r.github_url === "string" ? r.github_url : null,
     websiteUrl: typeof r.website_url === "string" ? r.website_url : null,
+    headline: typeof r.headline === "string" ? r.headline : null,
     location: typeof r.location === "string" ? r.location : null,
     availability: typeof r.availability === "string" ? r.availability : null,
     workAuth: typeof r.work_auth === "string" ? r.work_auth : null,
@@ -107,6 +110,7 @@ export async function saveProofSettings(userId: string, s: ProofSettings): Promi
       linkedin_url: s.linkedinUrl ?? null,
       github_url: s.githubUrl ?? null,
       website_url: s.websiteUrl ?? null,
+      headline: s.headline ?? null,
       location: s.location ?? null,
       availability: s.availability ?? null,
       work_auth: s.workAuth ?? null,

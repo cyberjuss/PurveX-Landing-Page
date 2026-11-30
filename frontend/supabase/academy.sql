@@ -199,6 +199,8 @@ alter table public.academy_public_profiles add column if not exists contact_emai
 alter table public.academy_public_profiles add column if not exists linkedin_url text;
 alter table public.academy_public_profiles add column if not exists github_url text;
 alter table public.academy_public_profiles add column if not exists website_url text;
+-- A one-line professional summary the student writes for the top of their portfolio.
+alter table public.academy_public_profiles add column if not exists headline text;
 alter table public.academy_public_profiles add column if not exists location text;
 alter table public.academy_public_profiles add column if not exists availability text;
 alter table public.academy_public_profiles add column if not exists extra_certs jsonb not null default '[]'::jsonb;

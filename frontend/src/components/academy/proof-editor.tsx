@@ -25,6 +25,7 @@ type Settings = {
   linkedinUrl?: string | null;
   githubUrl?: string | null;
   websiteUrl?: string | null;
+  headline?: string | null;
   location?: string | null;
   availability?: string | null;
   workAuth?: string | null;
@@ -95,7 +96,7 @@ export function ProofEditor() {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [avatar, setAvatar] = useState<string | null>(null);
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
-  const [contact, setContact] = useState({ contactEmail: "", linkedinUrl: "", githubUrl: "", websiteUrl: "", location: "", availability: "", workAuth: "", clearance: "" });
+  const [contact, setContact] = useState({ contactEmail: "", linkedinUrl: "", githubUrl: "", websiteUrl: "", headline: "", location: "", availability: "", workAuth: "", clearance: "" });
   const { editGoals } = useAcademyGoals();
   const [certDraft, setCertDraft] = useState<ExtraCert>({ name: "", status: "earned", date: "" });
   const urlsRef = useRef(urls);
@@ -123,6 +124,7 @@ export function ProofEditor() {
       linkedinUrl: body.settings.linkedinUrl ?? "",
       githubUrl: body.settings.githubUrl ?? "",
       websiteUrl: body.settings.websiteUrl ?? "",
+      headline: body.settings.headline ?? "",
       location: body.settings.location ?? "",
       availability: body.settings.availability ?? "",
       workAuth: body.settings.workAuth ?? "",
@@ -403,6 +405,7 @@ export function ProofEditor() {
               linkedinUrl: withScheme(contact.linkedinUrl),
               githubUrl: withScheme(contact.githubUrl),
               websiteUrl: withScheme(contact.websiteUrl),
+              headline: contact.headline || null,
               location: contact.location || null,
               availability: contact.availability || null,
               workAuth: contact.workAuth || null,
@@ -530,6 +533,10 @@ export function ProofEditor() {
               <label>
                 <span>Name employers see</span>
                 <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+              </label>
+              <label>
+                <span>Headline (one line, optional)</span>
+                <input value={contact.headline} maxLength={120} placeholder="e.g. SOC analyst focused on Active Directory security" onChange={(e) => setContact({ ...contact, headline: e.target.value })} />
               </label>
               <label>
                 <span>Email for employers</span>

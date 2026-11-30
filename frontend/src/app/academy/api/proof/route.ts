@@ -143,6 +143,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Enter your website like yourname.com" }, { status: 400 });
     }
   }
+  const headline = text(body.headline, prev?.headline, 120);
   const location = text(body.location, prev?.location, 60);
   const availability = text(body.availability, prev?.availability, 40);
   if (availability && !(AVAILABILITY as readonly string[]).includes(availability)) return NextResponse.json({ error: "Pick when you can start from the list" }, { status: 400 });
@@ -182,6 +183,7 @@ export async function PUT(request: Request) {
     linkedinUrl,
     githubUrl,
     websiteUrl,
+    headline,
     location,
     availability,
     workAuth,
