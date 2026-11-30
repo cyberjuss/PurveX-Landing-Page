@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientError } from "@/components/error-reporter";
 
 export default function GlobalError({
   error,
@@ -10,9 +11,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    if (process.env.NODE_ENV === "development") {
-      console.error(error);
-    }
+    if (process.env.NODE_ENV === "development") console.error(error);
+    reportClientError("boundary", error.message || "global render error", error.stack, { digest: error.digest, global: true });
   }, [error]);
 
   return (

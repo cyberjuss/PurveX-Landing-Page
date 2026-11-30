@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
+import { reportClientError } from "@/components/error-reporter";
 
 export default function Error({
   error,
@@ -12,10 +13,9 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log digest only in production to avoid leaking stack traces
-    if (process.env.NODE_ENV === "development") {
-      console.error(error);
-    }
+    if (process.env.NODE_ENV === "development") console.error(error);
+    // A rendered boundary means a real crash on this surface: report it.
+    reportClientError("boundary", error.message || "render error", error.stack, { digest: error.digest });
   }, [error]);
 
   return (

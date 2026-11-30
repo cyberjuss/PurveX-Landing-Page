@@ -643,3 +643,19 @@ drop policy if exists "Students read their own coach memory" on public.academy_c
 create policy "Students read their own coach memory"
   on public.academy_coach_memory for select
   using (auth.uid() = user_id);
+
+-- Captured errors: client (JS, CSP, render boundary) and server, written only by
+-- the service role via the error log. RLS on with no policy keeps it server-only.
+create table if not exists public.error_log (
+  id uuid primary key default gen_random_uuid(),
+  at timestamptz not null default now(),
+  source text not null,
+  message text,
+  stack text,
+  url text,
+  user_agent text,
+  context jsonb
+);
+create index if not exists error_log_at on public.error_log (at desc);
+create index if not exists error_log_source_at on public.error_log (source, at desc);
+alter table public.error_log enable row level security;
