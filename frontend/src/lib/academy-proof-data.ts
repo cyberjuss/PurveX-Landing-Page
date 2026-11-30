@@ -5,8 +5,8 @@ import { listClips } from "@/lib/academy-clips";
 import { competencyBadges, type CompetencyBadge } from "@/lib/academy-competencies";
 import { jobProgress } from "@/lib/academy-drills";
 import { currentRank } from "@/lib/academy-badges";
-import { summarize } from "@/lib/academy-score";
-import { CHALLENGE_LABELS } from "@/lib/academy-missions";
+import { summarize, type Results } from "@/lib/academy-score";
+import { CHALLENGE_LABELS, MISSION_CATALOG } from "@/lib/academy-missions";
 import { listShots, loadProofSettings, type ProofSettings, type ProofShot } from "@/lib/academy-proof-store";
 import { loadDrills, loadLabState, loadProfile, loadProgress } from "@/lib/academy-store";
 
@@ -34,6 +34,20 @@ export type ProofData = {
 };
 
 export type ProofClip = { id: string; title: string; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean };
+
+// A clip is titled by the exact ticket it recorded, not the broad challenge.
+// The clip's solve time is one of the student's own solves, so it maps back to
+// the mission that earned it; the challenge label is the fallback.
+function clipTitle(results: Results, challenge: string, solvedAt: string | null): string {
+  if (solvedAt) {
+    const id = Object.keys(results).find(
+      (k) => MISSION_CATALOG[k]?.challenge === challenge && results[k]?.solved && results[k]?.at === solvedAt
+    );
+    const title = id ? MISSION_CATALOG[id]?.title : null;
+    if (title) return title;
+  }
+  return CHALLENGE_LABELS[challenge as keyof typeof CHALLENGE_LABELS];
+}
 
 /** Everything the profile shows, read fresh from the student's own records. */
 export async function loadProofData(userId: string): Promise<ProofData> {
@@ -66,7 +80,7 @@ export async function loadProofData(userId: string): Promise<ProofData> {
     competencies,
     rank: rankShown(results),
     ready: summarize(results).level === "ready",
-    clips: clips.map((c) => ({ id: c.id, title: CHALLENGE_LABELS[c.challenge], durationSec: c.durationSec, solvedAt: c.solvedAt, recordedAt: c.recordedAt, hasPoster: Boolean(c.posterPath) })),
+    clips: clips.map((c) => ({ id: c.id, title: clipTitle(results, c.challenge, c.solvedAt), durationSec: c.durationSec, solvedAt: c.solvedAt, recordedAt: c.recordedAt, hasPoster: Boolean(c.posterPath) })),
   };
 }
 
