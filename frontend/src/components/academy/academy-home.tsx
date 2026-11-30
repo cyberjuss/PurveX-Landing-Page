@@ -60,9 +60,12 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
   useEffect(() => {
     if (readiness.finished === 0) return;
     try {
-      const prev = Number(localStorage.getItem("pvx-readiness-seen"));
+      // Only a real prior visit counts: a missing value is a first look, not a
+      // jump from zero, so the badge stays hidden until the score actually moves.
+      const raw = localStorage.getItem("pvx-readiness-seen");
+      const prev = raw === null ? null : Number(raw);
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (Number.isFinite(prev) && readiness.overall > prev) setGain(readiness.overall - prev);
+      if (prev !== null && Number.isFinite(prev) && readiness.overall > prev) setGain(readiness.overall - prev);
       localStorage.setItem("pvx-readiness-seen", String(readiness.overall));
     } catch {}
   }, [readiness.overall, readiness.finished]);
