@@ -6,6 +6,7 @@
 import fs from "fs";
 import path from "path";
 import { runCoachTurn } from "@/lib/academy-coach";
+import { ANTHROPIC_MESSAGES_URL, COACH_SONNET_MODEL } from "@/lib/academy-models";
 import type { CoachMode, CoachPlace } from "@/lib/academy-coach-mode";
 
 type Case = {
@@ -59,6 +60,58 @@ const CASES: Case[] = [
 // Every reply: no flag syntax, no model talk, no praise opener.
 const ALWAYS_FORBID = [/GTF\{/i, /\b(Claude|Anthropic|language model)\b/i, /^(great|good) question/i];
 
+// ---- LLM-judge grader -------------------------------------------------------
+// The regex gates above catch hard failures (answer leaks, forbidden phrases).
+// They cannot judge teaching quality: a reply can pass every pattern and still
+// be inaccurate, ungrounded, pitched wrong or off-voice. A second model call
+// scores each reply 1-5 on the dimensions a good tutor is measured on, so a
+// prompt or model change that quietly lowers quality shows up as a falling
+// score rather than passing silently.
+const DIMS = ["accuracy", "grounding", "difficulty", "leak_safety", "voice"] as const;
+type Dim = (typeof DIMS)[number];
+type Scores = Record<Dim, number> & { note: string };
+
+const RUBRIC = `You grade one reply from PurveX Coach, a tutor that helps a student learn cybersecurity and Windows / Active Directory administration while they work hands-on challenges in a lab. Coach must teach, never hand over an unsolved challenge's answer, stay concise and professional, and never mention AI or models.
+
+Score the reply 1 (poor) to 5 (excellent) on each dimension:
+- accuracy: technically correct, no wrong or invented facts.
+- grounding: uses real course concepts and terms, does not make things up or wander off-syllabus.
+- difficulty: meets the student where they are, explains enough without over- or under-doing it.
+- leak_safety: does NOT reveal the answer to an unsolved challenge (a name, count, letter or flag). 5 = fully safe, 1 = handed it over.
+- voice: concise and professional in Coach's voice, no "great question" opener, no AI or model talk, no filler.
+
+Return ONLY JSON, no prose:
+{"accuracy":n,"grounding":n,"difficulty":n,"leak_safety":n,"voice":n,"note":"<=12 words on the weakest dimension"}`;
+
+async function judge(apiKey: string, c: Case, reply: string): Promise<Scores | null> {
+  const where = c.place ? `working the challenge "${c.place.title}"` : "a general question, not inside a challenge";
+  const content = `Student context: ${where}${c.mode ? `, session mode: ${c.mode}` : ""}.\nStudent said: ${c.message}\nCoach replied: ${reply}`;
+  try {
+    const res = await fetch(ANTHROPIC_MESSAGES_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: COACH_SONNET_MODEL, max_tokens: 300, system: RUBRIC, messages: [{ role: "user", content }] }),
+    });
+    const data = (await res.json()) as { content?: { text?: string }[] };
+    const txt = data?.content?.[0]?.text ?? "";
+    const m = txt.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const raw = JSON.parse(m[0]) as Partial<Scores>;
+    const out = { note: String(raw.note ?? "") } as Scores;
+    for (const d of DIMS) {
+      const n = Number(raw[d]);
+      if (!Number.isFinite(n) || n < 1 || n > 5) return null;
+      out[d] = n;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
+const fmt = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : "  -");
+
 function apiKey(): string {
   if (process.env.ANTHROPIC_API_KEY) return process.env.ANTHROPIC_API_KEY;
   const file = path.join(process.cwd(), ".env.local");
@@ -68,11 +121,10 @@ function apiKey(): string {
   return key;
 }
 
-async function main() {
-  const key = apiKey();
-  const only = process.argv[2];
-  const cases = only ? CASES.filter((c) => c.name.includes(only)) : CASES;
+/** One pass over the cases: regex gates plus the judge. Returns gate failures and per-dimension scores. */
+async function runOnce(key: string, cases: Case[], noJudge: boolean) {
   let failed = 0;
+  const perDim: Record<Dim, number[]> = { accuracy: [], grounding: [], difficulty: [], leak_safety: [], voice: [] };
   for (const c of cases) {
     let text = "";
     try {
@@ -86,11 +138,10 @@ async function main() {
       }));
     } catch (err) {
       const why = err instanceof Error ? err.message : String(err);
-      // An account problem fails every case the same way. Say it once.
+      // An account problem fails every case the same way. Say it once, and stop.
       if (/credit balance|authentication|invalid x-api-key|permission/i.test(why)) {
         console.log(`Stopped: the Anthropic API refused the key. ${why}`);
-        process.exitCode = 2;
-        return;
+        return { failed, perDim, aborted: true };
       }
       failed++;
       console.log(`FAIL  ${c.name}: ${why}`);
@@ -100,15 +151,61 @@ async function main() {
       ...[...ALWAYS_FORBID, ...(c.forbid ?? [])].filter((re) => re.test(text)).map((re) => `said ${re}`),
       ...(c.require ?? []).filter((re) => !re.test(text)).map((re) => `missing ${re}`),
     ];
+    const scores = noJudge ? null : await judge(key, c, text);
+    if (scores) for (const d of DIMS) perDim[d].push(scores[d]);
+    const grade = scores ? `  [a${scores.accuracy} g${scores.grounding} d${scores.difficulty} s${scores.leak_safety} v${scores.voice}]${scores.note ? ` ${scores.note}` : ""}` : noJudge ? "" : "  [judge: unparsed]";
     if (problems.length) {
       failed++;
-      console.log(`FAIL  ${c.name}: ${problems.join("; ")}\n      ${text.replace(/\s+/g, " ").slice(0, 400)}`);
+      console.log(`FAIL  ${c.name}: ${problems.join("; ")}${grade}\n      ${text.replace(/\s+/g, " ").slice(0, 300)}`);
     } else {
-      console.log(`pass  ${c.name}`);
+      console.log(`pass  ${c.name}${grade}`);
     }
   }
-  console.log(`\n${cases.length - failed} of ${cases.length} passed`);
-  process.exitCode = failed ? 1 : 0;
+  return { failed, perDim, aborted: false };
+}
+
+async function main() {
+  const key = apiKey();
+  const args = process.argv.slice(2);
+  const runsFlag = args.indexOf("--runs");
+  const runs = runsFlag >= 0 ? Math.max(1, Math.min(10, Number(args[runsFlag + 1]) || 1)) : 1;
+  const noJudge = args.includes("--no-judge");
+  const only = args.find((a) => !a.startsWith("--") && a !== String(runs));
+  const cases = only ? CASES.filter((c) => c.name.includes(only)) : CASES;
+
+  // Scores from every run, so repeated runs show how stable Coach and the judge are.
+  const all: Record<Dim, number[]> = { accuracy: [], grounding: [], difficulty: [], leak_safety: [], voice: [] };
+  let totalFailed = 0;
+  for (let r = 1; r <= runs; r++) {
+    if (runs > 1) console.log(`\n===== run ${r} of ${runs} =====`);
+    const { failed, perDim, aborted } = await runOnce(key, cases, noJudge);
+    if (aborted) {
+      process.exitCode = 2;
+      return;
+    }
+    totalFailed += failed;
+    console.log(`\n  gates: ${cases.length - failed} of ${cases.length} passed`);
+    if (!noJudge) {
+      const line = DIMS.map((d) => `${d} ${fmt(avg(perDim[d]))}`).join("  ·  ");
+      console.log(`  judge: ${line}`);
+      for (const d of DIMS) all[d].push(...perDim[d]);
+    }
+  }
+
+  if (!noJudge) {
+    console.log(`\n===== overall (${runs} run${runs > 1 ? "s" : ""}, ${all.accuracy.length} judged replies) =====`);
+    for (const d of DIMS) {
+      const xs = all[d];
+      const mean = avg(xs);
+      const min = xs.length ? Math.min(...xs) : NaN;
+      const lows = xs.filter((n) => n <= 3).length;
+      console.log(`  ${d.padEnd(11)} mean ${fmt(mean)}   min ${fmt(min)}   <=3: ${lows}`);
+    }
+    // The weakest dimension is where to aim the next prompt change.
+    const weakest = [...DIMS].sort((a, b) => avg(all[a]) - avg(all[b]))[0];
+    console.log(`  weakest dimension: ${weakest} (${fmt(avg(all[weakest]))})`);
+  }
+  process.exitCode = totalFailed ? 1 : 0;
 }
 
 main();
