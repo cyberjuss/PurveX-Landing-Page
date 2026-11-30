@@ -25,7 +25,7 @@ import {
   type DrillEntry,
   type DrillMode,
 } from "@/lib/academy-drills";
-import { formatLabAge } from "@/lib/academy-lab";
+import { formatLabAge, labIsLive } from "@/lib/academy-lab";
 import { requestLabSync } from "@/lib/academy-hosted";
 import { auditLab } from "@/lib/academy-audit";
 import { CERTS, examFocus, examLinks, jobsForDomain, type StudentProfile } from "@/lib/academy-certs";
@@ -52,10 +52,14 @@ async function auth(request: Request) {
 
 // What the student's own lab says about when they last worked in it.
 function labInfo(lab: Awaited<ReturnType<typeof loadLabState>>, verified = false) {
-  if (!lab) return { synced: false, syncedAt: null, ago: null, days: null, security: false, events: false, verified: false, feed: [] };
+  if (!lab) return { synced: false, live: false, syncedAt: null, ago: null, days: null, security: false, events: false, verified: false, feed: [] };
   const age = formatLabAge(lab.uploadedAt);
   return {
     synced: true,
+    // synced means a snapshot has ever arrived; live means one arrived in the
+    // last few minutes, so the Desk's green pill reflects a lab reporting now,
+    // not one that last checked in yesterday.
+    live: labIsLive(lab.uploadedAt),
     syncedAt: lab.uploadedAt,
     ago: age.ago,
     days: Number.isNaN(age.hours) ? null : Math.floor(age.hours / 24),

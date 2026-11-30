@@ -34,7 +34,7 @@ export type DrillStatus = {
     lastTimed: DrillEntry | null;
     lastDay: string | null;
   };
-  lab: { synced: boolean; syncedAt: string | null; ago: string | null; days: number | null; security: boolean; events: boolean; verified?: boolean; feed?: FeedRow[] };
+  lab: { synced: boolean; live: boolean; syncedAt: string | null; ago: string | null; days: number | null; security: boolean; events: boolean; verified?: boolean; feed?: FeedRow[] };
   focus: string | null;
   level: { n: number; name: string };
   ctf: { week: string; entry: DrillEntry | null };
@@ -1104,7 +1104,7 @@ export function DrillRunner() {
             rank={rank ? { title: rank.title, href: `${READINESS_PATH}#rank` } : null}
             feed={status.lab.feed ?? []}
             feedAgo={status.lab.ago}
-            labOn={status.lab.synced}
+            labOn={status.lab.live}
           />
           {error && !errorMode && <p className="dr-error">{error}</p>}
           {/* A hosted lab is verified by Range itself, so there is no code to plant. */}
