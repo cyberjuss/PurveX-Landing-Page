@@ -32,6 +32,9 @@ const BUCKET = "proof-clips";
 const TABLE = "academy_challenge_clips";
 /** How long a playback link works. Long enough to watch and scrub a 15-minute clip. */
 const PLAY_SECONDS = 4 * 60 * 60;
+/** A pending clip older than this never confirmed: its upload was abandoned, so
+ *  its row and any bytes it reserved are cleaned up rather than left to accrue. */
+const STALE_PENDING_MS = 2 * 60 * 60 * 1000;
 
 export const isChallengeKey = (v: unknown): v is ChallengeKey => typeof v === "string" && Object.hasOwn(CHALLENGE_PATHS, v);
 
@@ -117,6 +120,15 @@ export async function listClips(userId: string, readyOnly = false): Promise<Chal
 }
 
 /** Reserves a clip and returns where the browser uploads it. */
+/** Delete this student's pending clips whose upload was abandoned, with the bytes they reserved. */
+async function purgeStalePending(userId: string): Promise<void> {
+  if (!supabaseAdmin) return;
+  const { data } = await supabaseAdmin.from(TABLE).select("*").eq("user_id", userId).eq("status", "pending");
+  for (const clip of (data ?? []).map(fromRow)) {
+    if (Date.now() - Date.parse(clip.createdAt) > STALE_PENDING_MS) await removeClip(userId, clip);
+  }
+}
+
 export async function startClip(
   userId: string,
   challenge: ChallengeKey,
@@ -127,6 +139,8 @@ export async function startClip(
   contentType?: string
 ): Promise<{ id: string; uploadUrl: string; posterUploadUrl: string | null } | null> {
   if (!supabaseAdmin) return null;
+  // Starting a clip is a natural moment to sweep this student's abandoned uploads.
+  await purgeStalePending(userId);
   const id = randomUUID();
   const path = `${userId}/${challenge}-${id}.${extFor(contentType)}`;
   const { error } = await supabaseAdmin.from(TABLE).insert({
