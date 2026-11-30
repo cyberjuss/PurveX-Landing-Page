@@ -39,10 +39,14 @@ export type ProofClip = { id: string; title: string; durationSec: number; solved
 // The clip's solve time is one of the student's own solves, so it maps back to
 // the mission that earned it; the challenge label is the fallback.
 function clipTitle(results: Results, challenge: string, solvedAt: string | null): string {
-  if (solvedAt) {
-    const id = Object.keys(results).find(
-      (k) => MISSION_CATALOG[k]?.challenge === challenge && results[k]?.solved && results[k]?.at === solvedAt
-    );
+  // solved_at is a timestamptz and comes back in a different string shape than
+  // the ISO 'at' stored in results, so match on the instant, not the text.
+  const target = solvedAt ? Date.parse(solvedAt) : NaN;
+  if (!Number.isNaN(target)) {
+    const id = Object.keys(results).find((k) => {
+      const r = results[k];
+      return MISSION_CATALOG[k]?.challenge === challenge && r?.solved && r?.at && Date.parse(r.at) === target;
+    });
     const title = id ? MISSION_CATALOG[id]?.title : null;
     if (title) return title;
   }
