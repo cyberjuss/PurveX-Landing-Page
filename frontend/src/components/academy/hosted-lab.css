@@ -219,16 +219,14 @@ html[data-academy-theme="dark"] .hl-note,
 .hl-pop { position: fixed; z-index: 90; animation: hl-pop-in 0.22s var(--ax-ease) both; }
 @keyframes hl-pop-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* ---- lab status colors for the top-bar chip: the lab light's colors ---- */
-.hl-lab--on { color: #16a34a; }
-.hl-lab--wait { color: #e8a13a; }
-.hl-lab--off { color: #e5484d; }
+/* ---- the lab light, on the portal's shared good / warn / bad tokens so it
+   matches every other status and adapts to the theme on its own ---- */
+.hl-lab--on { color: var(--rd-good); }
+.hl-lab--wait { color: var(--rd-warn); }
+.hl-lab--off { color: var(--rd-bad); }
 .hl-lab--wait svg { animation: ad-lab-flash 1.6s ease-in-out infinite; }
 /* The chip's own failure mark, for a start that broke after the menu closed. */
-.hl-chip__bad { width: 6px; height: 6px; border-radius: 50%; background: #e5484d; }
-html[data-academy-theme="dark"] .hl-lab--on { color: #34d399; }
-html[data-academy-theme="dark"] .hl-lab--off { color: #f87171; }
-html[data-academy-theme="dark"] .hl-chip__bad { background: #f87171; }
+.hl-chip__bad { width: 6px; height: 6px; border-radius: 50%; background: var(--rd-bad); }
 
 /* ---- Home Lab setup tabs: your lab is hosted ---- */
 .hl-note {
