@@ -13,6 +13,15 @@ function slugify(label: string) {
   return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+// MediaRecorder stamps a blob with its full codec string, e.g.
+// "video/mp4;codecs=avc1.42E01E,mp4a.40.2". Storage buckets with a MIME
+// allowlist match the base type exactly and reject the parameterised form, so
+// the upload is sent and stored as the plain "video/mp4" / "video/webm" that a
+// <video> element needs anyway.
+function baseType(t: string | undefined) {
+  return (t ?? "").split(";")[0].trim().toLowerCase();
+}
+
 function pickMimeType() {
   // MP4/H.264 first: Safari and iPhone play it, so an employer opening the
   // portfolio on any device sees the clip. webm is the fallback for browsers
@@ -174,26 +183,30 @@ export function ChallengeRecorder({ label, challenge = null }: { label: string; 
     if (!take || !challenge) return;
     setClip({ kind: "busy" });
     const fail = (text: string, upgrade = false) => setClip({ kind: "error", text, upgrade });
+    const type = baseType(take.blob.type) || "video/webm";
     try {
       const res = await academyFetch("/academy/api/proof/clip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ challenge, sizeBytes: take.blob.size, durationSec: take.seconds, recordedAt: take.recordedAt, clientNow: new Date().toISOString(), contentType: take.blob.type }),
+        body: JSON.stringify({ challenge, sizeBytes: take.blob.size, durationSec: take.seconds, recordedAt: take.recordedAt, clientNow: new Date().toISOString(), contentType: type }),
       });
       const body = (await res.json().catch(() => ({}))) as { id?: string; uploadUrl?: string; posterUploadUrl?: string | null; error?: string; upgrade?: string };
       if (!res.ok || !body.id || !body.uploadUrl) return fail(body.error ?? "Could not add the clip · Try again", res.status === 403);
       const put = await fetch(body.uploadUrl, {
         method: "PUT",
         // The stored content type is what the download URL serves, so send the
-        // real one or the <video> gets the wrong type and will not play.
-        headers: { "Content-Type": take.blob.type || "video/webm", "x-upsert": "false" },
+        // base video type (no codec string) or a bucket MIME check rejects it
+        // and the <video> gets the wrong type and will not play.
+        headers: { "Content-Type": type, "x-upsert": "false" },
         body: take.blob,
       });
       if (!put.ok) {
+        // Carry the real status, so a failure that is not the size cap can be
+        // told apart instead of always reading as a generic "try again".
         return fail(
           put.status === 413
             ? "That recording is too large · Record a shorter clip"
-            : "The upload did not finish · Try again"
+            : `The upload did not finish · Try again (${put.status})`
         );
       }
       if (body.posterUploadUrl && posterRef.current) {
