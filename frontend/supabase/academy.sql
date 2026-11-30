@@ -270,10 +270,13 @@ create policy "Students read their own challenge clips"
   on public.academy_challenge_clips for select
   using (auth.uid() = user_id);
 
--- 100 MB per clip, WebM videos and their JPEG still frames only. The project's own storage upload limit
--- (Dashboard, Storage, Settings) must be at least this for the cap to apply.
+-- 100 MB per clip, MP4 and WebM videos and their JPEG still frames. MP4 is the
+-- recorder's first choice so the clip plays on Safari and iPhone; WebM is the
+-- fallback. Without MP4 here the upload PUT is rejected with a 400. The project's
+-- own storage upload limit (Dashboard, Storage, Settings) must be at least this
+-- for the cap to apply.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('proof-clips', 'proof-clips', false, 104857600, array['video/webm', 'image/jpeg'])
+values ('proof-clips', 'proof-clips', false, 104857600, array['video/mp4', 'video/webm', 'image/jpeg'])
 on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 -- Optional, self-reported work eligibility shown to employers.
