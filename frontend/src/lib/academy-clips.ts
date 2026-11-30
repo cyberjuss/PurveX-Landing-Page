@@ -1,9 +1,17 @@
 import "server-only";
 import { randomUUID } from "crypto";
+import { execFile } from "child_process";
+import { readFile, unlink, writeFile } from "fs/promises";
+import { tmpdir } from "os";
+import { join } from "path";
+import { promisify } from "util";
+import ffmpegPath from "ffmpeg-static";
 import { CHALLENGE_PATHS, MISSION_CATALOG, type MissionCatalogEntry } from "@/lib/academy-missions";
 import type { Results } from "@/lib/academy-score";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { CLIP_MAX_BYTES, CLIP_MAX_SECONDS } from "@/lib/academy-clip-limits";
+
+const run = promisify(execFile);
 
 // Verified challenge clips. A student records a challenge in the browser and,
 // once a question in it is answered correctly while the recording is running,
@@ -155,6 +163,41 @@ export async function startClip(
   return { id, uploadUrl: signed.data.signedUrl, posterUploadUrl: poster.data?.signedUrl ?? null };
 }
 
+/**
+ * MediaRecorder writes a fragmented MP4 (a small moov followed by moof/mdat
+ * fragments) that many players -- Safari and iPhone above all -- refuse to play
+ * in a <video> element. The video is already H.264, so a lossless `-c copy`
+ * remux rebuilds it as a progressive, faststart MP4 that plays everywhere, with
+ * no re-encoding. WebM clips need no remux. On any failure the original upload
+ * is kept, so a clip is never lost to this step. Returns the new byte size, or
+ * null when the remux was skipped or failed and the original stands.
+ */
+async function remuxToProgressive(path: string): Promise<number | null> {
+  if (!supabaseAdmin || !ffmpegPath || !/\.mp4$/i.test(path)) return null;
+  const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(path);
+  if (error || !data) return null;
+  const tag = randomUUID();
+  const inPath = join(tmpdir(), `clip-${tag}-in.mp4`);
+  const outPath = join(tmpdir(), `clip-${tag}-out.mp4`);
+  try {
+    await writeFile(inPath, Buffer.from(await data.arrayBuffer()));
+    await run(ffmpegPath, ["-y", "-i", inPath, "-c", "copy", "-movflags", "+faststart", outPath], { timeout: 110_000, maxBuffer: 1 << 20 });
+    const out = await readFile(outPath);
+    if (out.length <= 0 || out.length > CLIP_MAX_BYTES) return null;
+    const up = await supabaseAdmin.storage.from(BUCKET).upload(path, out, { contentType: "video/mp4", upsert: true });
+    if (up.error) {
+      console.error("proof clip remux upload failed", up.error.message);
+      return null;
+    }
+    return out.length;
+  } catch (err) {
+    console.error("proof clip remux failed", err instanceof Error ? err.message : err);
+    return null;
+  } finally {
+    await Promise.allSettled([unlink(inPath), unlink(outPath)]);
+  }
+}
+
 /** Marks an uploaded clip live once the file is really there, and retires the challenge's older clip. */
 export async function confirmClip(userId: string, id: string): Promise<ChallengeClip | null> {
   if (!supabaseAdmin) return null;
@@ -166,16 +209,19 @@ export async function confirmClip(userId: string, id: string): Promise<Challenge
   const file = (found ?? []).find((f) => f.name === name);
   const size = Number((file?.metadata as { size?: number } | null)?.size ?? 0);
   if (!file || size <= 0 || size > CLIP_MAX_BYTES) return null;
+  // Rebuild the fragmented MediaRecorder MP4 into a progressive one so it plays
+  // in every browser. The original (and its size) stands if the remux is skipped or fails.
+  const finalSize = (await remuxToProgressive(clip.path)) ?? size;
   const posterName = posterPathFor(clip.path).split("/").pop() ?? "";
   const { data: posters } = await supabaseAdmin.storage.from(BUCKET).list(userId, { search: posterName, limit: 5 });
   const posterPath = (posters ?? []).some((f) => f.name === posterName) ? posterPathFor(clip.path) : null;
-  const { error } = await supabaseAdmin.from(TABLE).update({ status: "ready", size_bytes: size, poster_path: posterPath }).eq("id", id).eq("user_id", userId);
+  const { error } = await supabaseAdmin.from(TABLE).update({ status: "ready", size_bytes: finalSize, poster_path: posterPath }).eq("id", id).eq("user_id", userId);
   if (error) {
     console.error(`${TABLE} confirm failed`, error.message);
     return null;
   }
   for (const old of clips.filter((c) => c.challenge === clip.challenge && c.id !== id)) await removeClip(userId, old);
-  return { ...clip, status: "ready", sizeBytes: size, posterPath };
+  return { ...clip, status: "ready", sizeBytes: finalSize, posterPath };
 }
 
 async function removeClip(userId: string, clip: ChallengeClip) {

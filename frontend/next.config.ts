@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     "/academy/api/coach": ["./src/content/academy/**/*.md"],
     "/academy/api/mission-answer": ["./src/content/academy/**/*.md"],
     "/academy/api/siem": ["./src/content/scenarios/**/*"],
+    // The ffmpeg binary is referenced only as a runtime path string, so the
+    // tracer does not see it; include it so the clip remux works on Vercel.
+    "/academy/api/proof/clip": ["./node_modules/ffmpeg-static/ffmpeg"],
   },
   // Optimize compilation performance
   experimental: {
