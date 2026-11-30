@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash, randomBytes } from "crypto";
 import { sanitizeActivityPlace, type ActivityPlace, type StudentActivity } from "@/lib/academy-activity";
 import type { ShiftRun } from "@/lib/academy-shift";
 import { sanitizeProfile, type RoleBrief, type RoleId, type StudentProfile } from "@/lib/academy-certs";
@@ -15,7 +14,6 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 const memoryProgress = new Map<string, Results>();
 const memoryUsage = new Map<string, { day: string; count: number }>();
 const memoryLabCoach = new Map<string, { day: string; count: number }>();
-const memoryKeys = new Map<string, { userId: string; createdAt: string; lastUsedAt: string | null }>();
 const memoryDaily = new Map<string, string>();
 const memoryDrills = new Map<string, DrillEntry[]>();
 const memoryLab = new Map<string, { snapshot: LabSnapshot; uploadedAt: string }>();
@@ -499,102 +497,6 @@ export async function touchLabLive(userId: string, minutes: number) {
   await saveLabLive(userId, { liveUntil: new Date(until).toISOString() });
 }
 
-// MCP connection keys. Only the SHA-256 of a key is stored; the key itself
-// is shown to the student once, when it is created.
-const KEY_PREFIX = "pvx_";
-
-function hashKey(key: string) {
-  return createHash("sha256").update(key).digest("hex");
-}
-
-export type McpKeyInfo = { createdAt: string; lastUsedAt: string | null } | null;
-
-export async function getMcpKeyInfo(userId: string): Promise<McpKeyInfo> {
-  if (supabaseAdmin) {
-    const { data } = await supabaseAdmin
-      .from("academy_mcp_keys")
-      .select("created_at, last_used_at")
-      .eq("user_id", userId)
-      .maybeSingle();
-    return data ? { createdAt: data.created_at, lastUsedAt: data.last_used_at } : null;
-  }
-  for (const row of memoryKeys.values()) {
-    if (row.userId === userId) return { createdAt: row.createdAt, lastUsedAt: row.lastUsedAt };
-  }
-  return null;
-}
-
-export async function revokeMcpKey(userId: string) {
-  for (const [hash, row] of memoryKeys) if (row.userId === userId) memoryKeys.delete(hash);
-  if (supabaseAdmin) {
-    const { error } = await supabaseAdmin.from("academy_mcp_keys").delete().eq("user_id", userId);
-    if (error) throw new Error(error.message);
-  }
-}
-
-// One key per student: creating a new key replaces the old one.
-export async function createMcpKey(userId: string): Promise<string> {
-  await revokeMcpKey(userId);
-  const key = KEY_PREFIX + randomBytes(32).toString("base64url");
-  const createdAt = new Date().toISOString();
-  if (supabaseAdmin) {
-    const { error } = await supabaseAdmin
-      .from("academy_mcp_keys")
-      .insert({ user_id: userId, key_hash: hashKey(key), created_at: createdAt });
-    if (error) throw new Error(error.message);
-  } else {
-    memoryKeys.set(hashKey(key), { userId, createdAt, lastUsedAt: null });
-  }
-  return key;
-}
-
-export async function resolveMcpKey(key: string): Promise<string | null> {
-  if (!key.startsWith(KEY_PREFIX)) return null;
-  const hash = hashKey(key);
-  const now = new Date().toISOString();
-  if (supabaseAdmin) {
-    const { data } = await supabaseAdmin.from("academy_mcp_keys").select("user_id").eq("key_hash", hash).maybeSingle();
-    if (!data) return null;
-    await supabaseAdmin.from("academy_mcp_keys").update({ last_used_at: now }).eq("key_hash", hash);
-    return data.user_id as string;
-  }
-  const row = memoryKeys.get(hash);
-  if (!row) return null;
-  row.lastUsedAt = now;
-  return row.userId;
-}
-
-// Hosted-lab keys. Separate from the MCP key so a hosted lab never revokes the
-// student's Claude connection. A lab key can only upload lab snapshots.
-const LAB_KEY_PREFIX = "pvl_";
-const memoryLabKeys = new Map<string, string>();
-
-export async function createLabKey(userId: string): Promise<string> {
-  const key = LAB_KEY_PREFIX + randomBytes(32).toString("base64url");
-  for (const [hash, id] of memoryLabKeys) if (id === userId) memoryLabKeys.delete(hash);
-  memoryLabKeys.set(hashKey(key), userId);
-  if (supabaseAdmin) {
-    const { error } = await supabaseAdmin
-      .from("academy_lab_keys")
-      .upsert({ user_id: userId, key_hash: hashKey(key), created_at: new Date().toISOString(), last_used_at: null });
-    if (error) throw new Error(error.message);
-  }
-  return key;
-}
-
-/** The student a lab-sync key belongs to: a hosted-lab key, or the MCP key a self-hosted lab uses. */
-export async function resolveLabKey(key: string): Promise<string | null> {
-  if (!key.startsWith(LAB_KEY_PREFIX)) return resolveMcpKey(key);
-  const hash = hashKey(key);
-  if (supabaseAdmin) {
-    const { data } = await supabaseAdmin.from("academy_lab_keys").select("user_id").eq("key_hash", hash).maybeSingle();
-    if (data) {
-      await supabaseAdmin.from("academy_lab_keys").update({ last_used_at: new Date().toISOString() }).eq("key_hash", hash);
-      return data.user_id as string;
-    }
-  }
-  return memoryLabKeys.get(hash) ?? null;
-}
 
 // Each student's hosted lab pod: the domain controller, the Ubuntu server beside
 // it, their encrypted sign-in passwords, the pod slot that decides which

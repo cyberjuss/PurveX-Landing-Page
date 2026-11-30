@@ -1,7 +1,8 @@
 import { after, NextResponse } from "next/server";
 import { stopIdleHostedLab } from "@/lib/academy-hosted";
 import { compareToBaseline, sanitizeLabSnapshot } from "@/lib/academy-lab";
-import { loadLabLive, loadLabState, resolveLabKey, saveLabLive, saveLabState } from "@/lib/academy-store";
+import { loadLabLive, loadLabState, saveLabLive, saveLabState } from "@/lib/academy-store";
+import { resolveLabKey } from "@/lib/academy-keys";
 import { isVerified } from "@/lib/academy-verify";
 
 export const runtime = "nodejs";

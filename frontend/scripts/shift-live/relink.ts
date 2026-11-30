@@ -14,7 +14,8 @@
  */
 import { SSMClient, SendCommandCommand, GetCommandInvocationCommand } from "@aws-sdk/client-ssm";
 import { createHash } from "node:crypto";
-import { createLabKey, loadHostedLab } from "@/lib/academy-store";
+import { loadHostedLab } from "@/lib/academy-store";
+import { createLabKey } from "@/lib/academy-keys";
 
 const userId = process.argv[2];
 if (!userId) { console.error("usage: relink.ts <userId>"); process.exit(1); }

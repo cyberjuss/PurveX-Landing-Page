@@ -19,7 +19,6 @@ import {
   LabUsageUnreadableError,
   claimLabSessionEnd,
   claimPodSlot,
-  createLabKey,
   deleteHostedLab,
   hostedLabsDueToStop,
   hostedLabsIdleSince,
@@ -34,6 +33,7 @@ import {
   type HostedLabResetState,
   type HostedLabRow,
 } from "@/lib/academy-store";
+import { createLabKey } from "@/lib/academy-keys";
 import { isRangePro } from "@/lib/range-plan";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { throttle } from "@/lib/auth-guard";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
-import { createMcpKey, getMcpKeyInfo, revokeMcpKey } from "@/lib/academy-store";
+import { createMcpKey, getMcpKeyInfo, revokeMcpKey } from "@/lib/academy-keys";
 import { getAcademyStudent } from "@/lib/academy-student";
 
 export const runtime = "nodejs";

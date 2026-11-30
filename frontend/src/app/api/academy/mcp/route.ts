@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { COACH_TOOL_TITLES, COACH_TOOLS, MCP_INSTRUCTIONS, runCoachToolResult } from "@/lib/academy-coach";
 import { getMcpPrompt, MCP_PROMPTS } from "@/lib/academy-mcp-prompts";
-import { loadLabState, loadProgress, resolveMcpKey } from "@/lib/academy-store";
+import { loadLabState, loadProgress } from "@/lib/academy-store";
+import { resolveMcpKey } from "@/lib/academy-keys";
 
 export const runtime = "nodejs";
 
