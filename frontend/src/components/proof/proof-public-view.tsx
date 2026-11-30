@@ -95,6 +95,13 @@ export function ProofPublicView({
   const primary = data.roleName ?? roles[0] ?? null;
   const others = roles.filter((r) => r !== primary);
   const roleLine = primary ? `${primary}${others.length ? ` · also open to ${list(others)}` : ""}` : "";
+  // A one-line summary under the role: the areas the hands-on work actually
+  // proves, strongest first, so a recruiter reads capability before scrolling.
+  const topAreas = [...(data.skills ?? [])]
+    .sort((a, b) => b.items.length - a.items.length)
+    .slice(0, 3)
+    .map((s) => s.group.replace(/\s*\(.*?\)/g, "").trim());
+  const summary = topAreas.length ? `Proven hands-on experience in ${list(topAreas)}.` : "";
   // Where, when and eligibility as small tags, and a cert or two beside them rather than a whole section.
   const tags = [settings.location, settings.availability, settings.workAuth, settings.clearance].filter((t): t is string => Boolean(t));
   const certsInHead = certs.length > 0 && certs.length <= 2;
@@ -150,6 +157,7 @@ export function ProofPublicView({
                 </p>
               )}
               {roleLine && <p className="pp-role">{roleLine}</p>}
+              {summary && <p className="pp-open">{summary}</p>}
               {(tags.length > 0 || certsInHead) && (
                 <ul className="pp-tags">
                   {tags.map((t) => (
