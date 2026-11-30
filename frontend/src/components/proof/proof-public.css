@@ -174,8 +174,22 @@
 .pp-clip__stamp span { font-size: var(--ty-note); color: var(--pp-ink-3); }
 .pp-clip__stamp code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--pp-ink-2); }
 /* The skill the recorded ticket proves, as a small tag under its title. */
-.pp-clip__skill { align-self: flex-start; margin: 3px 0 1px; padding: 1px 8px; border: 1px solid rgba(85, 70, 224, 0.3); border-radius: 2px; font-size: 11.5px; font-weight: 600; color: var(--pp-accent-2); background: var(--pp-bg-2); cursor: help; }
-.pp-clip__skill:hover { border-color: var(--pp-accent); }
+.pp-clip__skill { position: relative; align-self: flex-start; margin: 3px 0 1px; padding: 1px 8px; border: 1px solid rgba(85, 70, 224, 0.3); border-radius: 2px; font-size: 11.5px; font-weight: 600; color: var(--pp-accent-2); background: var(--pp-bg-2); cursor: help; }
+.pp-clip__skill[data-task]:hover, .pp-clip__skill[data-task]:focus-visible { border-color: var(--pp-accent); outline: none; }
+/* Custom tooltip: the task the clip proves, shown instantly above the tag so
+   the card's overflow does not clip it. */
+.pp-clip__skill[data-task]:hover::after, .pp-clip__skill[data-task]:focus-visible::after {
+  content: attr(data-task);
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5;
+  width: max-content; max-width: 240px; padding: 8px 10px; border-radius: 4px;
+  background: var(--pp-ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.45;
+  white-space: normal; text-align: left; box-shadow: 0 8px 22px -8px rgba(17, 24, 39, 0.5); pointer-events: none;
+}
+.pp-clip__skill[data-task]:hover::before, .pp-clip__skill[data-task]:focus-visible::before {
+  content: ""; position: absolute; left: 14px; bottom: calc(100% + 3px); z-index: 5;
+  border: 5px solid transparent; border-top-color: var(--pp-ink); pointer-events: none;
+}
+@media print { .pp-clip__skill[data-task]:hover::after, .pp-clip__skill[data-task]:hover::before { display: none; } }
 .pp-clip__len { position: absolute; top: 10px; right: 10px; padding: 2px 7px; border-radius: 2px; background: rgba(11, 16, 32, 0.85); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; pointer-events: none; }
 @media print {
   .pp-clips { display: block; }

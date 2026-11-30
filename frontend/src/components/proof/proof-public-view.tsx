@@ -284,7 +284,12 @@ export function ProofPublicView({
                     <div className="pp-clip__stamp">
                       <b>{c.title}</b>
                       {c.skill && (
-                        <span className="pp-clip__skill" title={c.task ?? undefined}>
+                        <span
+                          className="pp-clip__skill"
+                          data-task={c.task ?? undefined}
+                          tabIndex={c.task ? 0 : undefined}
+                          aria-label={c.task ? `${c.skill}. Task: ${c.task}` : undefined}
+                        >
                           {c.skill}
                         </span>
                       )}
