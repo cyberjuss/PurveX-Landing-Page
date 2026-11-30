@@ -75,6 +75,6 @@ Then hand up:
 - Taylor's name and host
 - The file name and when he opened it
 - The outbound destination Defender flagged
-- The fact that the host is already isolated
+- The host is already isolated
 
 With all of that, the next analyst has everything they need to pick up the investigation without asking Taylor what happened all over again.

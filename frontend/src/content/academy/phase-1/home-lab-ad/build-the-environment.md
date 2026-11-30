@@ -27,7 +27,7 @@ What the sync never sends is passwords or raw log entries. The drills and the we
 
 [Download Build-Environment.ps1](/lab-scripts/Build-Environment.ps1)
 
-You can also copy the script from here instead. Keep in mind that a pasted copy isn't linked to your Range account, so Coach and your drills won't be able to see your lab. Use the download whenever you want that link.
+You can also copy the script from here instead. A pasted copy isn't linked to your Range account, so Coach and your drills won't be able to see your lab. Use the download whenever you want that link.
 
 <details class="ad-code">
 <summary>Show Build-Environment.ps1 (copy/paste)</summary>
