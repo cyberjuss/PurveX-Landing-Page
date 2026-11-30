@@ -6,18 +6,15 @@ import { COACH_SHOT_ASK, sanitizeCoachImages } from "@/lib/academy-coach-media";
 import { sanitizeProfile } from "@/lib/academy-certs";
 import { ensureRoleBrief } from "@/lib/academy-role-research";
 import { sanitizeResults, type Results } from "@/lib/academy-score";
+import { loadDrills, loadLabState, loadProfile, loadProgress } from "@/lib/academy-store";
 import {
   claimCoachQuestion,
   claimLabCoachQuestion,
-  loadDrills,
-  loadLabState,
-  loadProfile,
-  loadProgress,
   readUsage,
   releaseCoachQuestion,
   releaseLabCoachQuestion,
   resetUsage,
-} from "@/lib/academy-store";
+} from "@/lib/academy-usage";
 import { LAB_COACH_PER_LAB, LAB_PAUSE_REPLY, runLabCoachTurn } from "@/lib/academy-lab-coach";
 import { isRangePro, proRequired } from "@/lib/range-plan";
 import { getAcademyStudent } from "@/lib/academy-student";

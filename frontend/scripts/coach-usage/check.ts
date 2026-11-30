@@ -15,7 +15,7 @@
  * claim, does the next reader see it. Uses a day far in the future so no real
  * allowance is touched, and deletes the row afterwards.
  */
-import { claimCoachQuestion, readUsage, releaseCoachQuestion } from "@/lib/academy-store";
+import { claimCoachQuestion, readUsage, releaseCoachQuestion } from "@/lib/academy-usage";
 
 const DAY = "2099-02-02";
 const CAP = 5;
