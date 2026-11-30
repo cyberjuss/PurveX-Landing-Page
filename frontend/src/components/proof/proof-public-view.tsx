@@ -283,6 +283,7 @@ export function ProofPublicView({
                     </div>
                     <div className="pp-clip__stamp">
                       <b>{c.title}</b>
+                      {c.skill && <span className="pp-clip__skill">{c.skill}</span>}
                       <span>
                         {c.solvedAt ? `Solved ${shortDay(c.solvedAt)}` : "Solved"}
                         {settings.credentialId && (

@@ -45,7 +45,7 @@ type Data = {
   saved: boolean;
   shots: Shot[];
   /** Verified challenge clips already on the profile. */
-  clips?: { id: string; title: string; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean }[];
+  clips?: { id: string; title: string; skill: string | null; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean }[];
   /** The core job skills, rated on the server from the same task status. */
   competencies?: CompetencyBadge[];
   rank?: { id: string; title: string } | null;

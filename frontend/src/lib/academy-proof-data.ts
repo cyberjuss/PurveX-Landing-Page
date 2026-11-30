@@ -5,7 +5,7 @@ import { listClips } from "@/lib/academy-clips";
 import { competencyBadges, type CompetencyBadge } from "@/lib/academy-competencies";
 import { jobProgress } from "@/lib/academy-drills";
 import { currentRank } from "@/lib/academy-badges";
-import { summarize, type Results } from "@/lib/academy-score";
+import { summarize, SKILLS, type Results } from "@/lib/academy-score";
 import { CHALLENGE_LABELS, MISSION_CATALOG } from "@/lib/academy-missions";
 import { listShots, loadProofSettings, type ProofSettings, type ProofShot } from "@/lib/academy-proof-store";
 import { loadDrills, loadLabState, loadProfile, loadProgress } from "@/lib/academy-store";
@@ -33,24 +33,25 @@ export type ProofData = {
   ready: boolean;
 };
 
-export type ProofClip = { id: string; title: string; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean };
+export type ProofClip = { id: string; title: string; skill: string | null; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean };
 
 // A clip is titled by the exact ticket it recorded, not the broad challenge.
 // The clip's solve time is one of the student's own solves, so it maps back to
 // the mission that earned it; the challenge label is the fallback.
-function clipTitle(results: Results, challenge: string, solvedAt: string | null): string {
-  // solved_at is a timestamptz and comes back in a different string shape than
-  // the ISO 'at' stored in results, so match on the instant, not the text.
+// A clip carries the exact ticket it recorded and the skill that ticket proves.
+// solved_at is a timestamptz and comes back in a different string shape than the
+// ISO 'at' stored in results, so match on the instant, not the text.
+function clipMeta(results: Results, challenge: string, solvedAt: string | null): { title: string; skill: string | null } {
   const target = solvedAt ? Date.parse(solvedAt) : NaN;
   if (!Number.isNaN(target)) {
     const id = Object.keys(results).find((k) => {
       const r = results[k];
       return MISSION_CATALOG[k]?.challenge === challenge && r?.solved && r?.at && Date.parse(r.at) === target;
     });
-    const title = id ? MISSION_CATALOG[id]?.title : null;
-    if (title) return title;
+    const m = id ? MISSION_CATALOG[id] : null;
+    if (m?.title) return { title: m.title, skill: SKILLS[m.skill]?.label ?? null };
   }
-  return CHALLENGE_LABELS[challenge as keyof typeof CHALLENGE_LABELS];
+  return { title: CHALLENGE_LABELS[challenge as keyof typeof CHALLENGE_LABELS], skill: null };
 }
 
 /** Everything the profile shows, read fresh from the student's own records. */
@@ -84,7 +85,10 @@ export async function loadProofData(userId: string): Promise<ProofData> {
     competencies,
     rank: rankShown(results),
     ready: summarize(results).level === "ready",
-    clips: clips.map((c) => ({ id: c.id, title: clipTitle(results, c.challenge, c.solvedAt), durationSec: c.durationSec, solvedAt: c.solvedAt, recordedAt: c.recordedAt, hasPoster: Boolean(c.posterPath) })),
+    clips: clips.map((c) => {
+      const meta = clipMeta(results, c.challenge, c.solvedAt);
+      return { id: c.id, title: meta.title, skill: meta.skill, durationSec: c.durationSec, solvedAt: c.solvedAt, recordedAt: c.recordedAt, hasPoster: Boolean(c.posterPath) };
+    }),
   };
 }
 
