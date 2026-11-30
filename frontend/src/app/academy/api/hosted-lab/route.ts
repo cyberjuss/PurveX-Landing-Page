@@ -128,7 +128,7 @@ export async function GET(request: Request) {
   try {
     return NextResponse.json(await statusPayload(student.id));
   } catch {
-    return NextResponse.json({ available: true, state: "none", error: "Could not reach AWS · Try again in a minute" });
+    return NextResponse.json({ available: true, state: "none", error: "Could not reach your lab · Try again in a minute" });
   }
 }
 
@@ -201,6 +201,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: err.message }, { status: 503 });
     }
     console.error("hosted lab action failed", action, err instanceof Error ? err.message : err);
-    return NextResponse.json({ error: "AWS did not accept that · Try again in a minute" }, { status: 502 });
+    return NextResponse.json({ error: "Your lab didn't accept that · Try again in a minute" }, { status: 502 });
   }
 }

@@ -19,6 +19,6 @@ export async function GET(request: Request) {
     const network = await hostedLabNetwork(student.id);
     return NextResponse.json(network ?? { nodes: [], dns: [], firewall: [] });
   } catch {
-    return NextResponse.json({ error: "Could not reach AWS · Try again in a minute" }, { status: 503 });
+    return NextResponse.json({ error: "Could not reach your lab · Try again in a minute" }, { status: 503 });
   }
 }

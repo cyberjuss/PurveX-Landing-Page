@@ -50,7 +50,11 @@ export async function POST(request: Request) {
   if (name.length < 2) return NextResponse.json({ error: "Give the class a name" }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter the instructor's email" }, { status: 400 });
   const cls = await createClass(name, email);
-  if (!cls) return NextResponse.json({ error: "Could not create the class · Check that academy.sql has run" }, { status: 500 });
+  if (!cls) {
+    // Usually means academy.sql has not been run against the database yet.
+    console.error("createClass returned null (has academy.sql run?)");
+    return NextResponse.json({ error: "Could not create the class · Try again or email support@purvex.io" }, { status: 500 });
+  }
   const setup = instructorSetupEmail(cls, new URL(request.url).origin);
   const emailed = await sendEmail(cls.instructorEmail, setup.subject, setup.html).catch(() => false);
   return NextResponse.json({ class: cls, emailed });
