@@ -62,7 +62,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const a = await auth(request, true);
   if (a.error) return a.error;
-  let body: { challenge?: unknown; sizeBytes?: unknown; durationSec?: unknown; recordedAt?: unknown; clientNow?: unknown };
+  let body: { challenge?: unknown; sizeBytes?: unknown; durationSec?: unknown; recordedAt?: unknown; clientNow?: unknown; contentType?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -92,7 +92,8 @@ export async function POST(request: Request) {
       { status: 409 }
     );
   }
-  const started = await startClip(a.student.id, body.challenge, size, seconds, recordedAt, solvedAt);
+  const contentType = typeof body.contentType === "string" ? body.contentType.slice(0, 80) : undefined;
+  const started = await startClip(a.student.id, body.challenge, size, seconds, recordedAt, solvedAt, contentType);
   if (!started) return NextResponse.json({ error: "Couldn't start the upload · Try again in a minute" }, { status: 500 });
   return NextResponse.json(started);
 }

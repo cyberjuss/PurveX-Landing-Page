@@ -14,7 +14,17 @@ function slugify(label: string) {
 }
 
 function pickMimeType() {
-  const candidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  // MP4/H.264 first: Safari and iPhone play it, so an employer opening the
+  // portfolio on any device sees the clip. webm is the fallback for browsers
+  // that cannot record MP4 (older Chrome/Edge), and plays on those same browsers.
+  const candidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+  ];
   return candidates.find((t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t)) ?? "";
 }
 
@@ -82,7 +92,7 @@ export function ChallengeRecorder({ label, challenge = null }: { label: string; 
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `purvex-${slugify(label)}-${new Date().toISOString().slice(0, 10)}.webm`;
+    a.download = `purvex-${slugify(label)}-${new Date().toISOString().slice(0, 10)}.${/mp4/i.test(blob.type) ? "mp4" : "webm"}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -168,13 +178,15 @@ export function ChallengeRecorder({ label, challenge = null }: { label: string; 
       const res = await academyFetch("/academy/api/proof/clip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ challenge, sizeBytes: take.blob.size, durationSec: take.seconds, recordedAt: take.recordedAt, clientNow: new Date().toISOString() }),
+        body: JSON.stringify({ challenge, sizeBytes: take.blob.size, durationSec: take.seconds, recordedAt: take.recordedAt, clientNow: new Date().toISOString(), contentType: take.blob.type }),
       });
       const body = (await res.json().catch(() => ({}))) as { id?: string; uploadUrl?: string; posterUploadUrl?: string | null; error?: string; upgrade?: string };
       if (!res.ok || !body.id || !body.uploadUrl) return fail(body.error ?? "Could not add the clip · Try again", res.status === 403);
       const put = await fetch(body.uploadUrl, {
         method: "PUT",
-        headers: { "Content-Type": "video/webm", "x-upsert": "false" },
+        // The stored content type is what the download URL serves, so send the
+        // real one or the <video> gets the wrong type and will not play.
+        headers: { "Content-Type": take.blob.type || "video/webm", "x-upsert": "false" },
         body: take.blob,
       });
       if (!put.ok) {

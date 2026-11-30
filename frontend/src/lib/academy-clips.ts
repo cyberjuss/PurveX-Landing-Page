@@ -97,7 +97,9 @@ function fromRow(r: Record<string, unknown>): ChallengeClip {
   };
 }
 
-const posterPathFor = (videoPath: string) => videoPath.replace(/\.webm$/, ".jpg");
+const posterPathFor = (videoPath: string) => videoPath.replace(/\.(webm|mp4)$/, ".jpg");
+/** mp4 plays everywhere including Safari and iPhone; webm is the fallback. */
+const extFor = (contentType: string | undefined) => (contentType && /mp4/i.test(contentType) ? "mp4" : "webm");
 
 export const clipsAvailable = () => Boolean(supabaseAdmin);
 
@@ -121,11 +123,12 @@ export async function startClip(
   sizeBytes: number,
   durationSec: number,
   recordedAt: string | null,
-  solvedAt: string
+  solvedAt: string,
+  contentType?: string
 ): Promise<{ id: string; uploadUrl: string; posterUploadUrl: string | null } | null> {
   if (!supabaseAdmin) return null;
   const id = randomUUID();
-  const path = `${userId}/${challenge}-${id}.webm`;
+  const path = `${userId}/${challenge}-${id}.${extFor(contentType)}`;
   const { error } = await supabaseAdmin.from(TABLE).insert({
     id,
     user_id: userId,
