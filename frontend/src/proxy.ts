@@ -54,7 +54,10 @@ export default function proxy(request: NextRequest) {
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' http: https:",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:",
+        "img-src 'self' data: blob: https://*.supabase.co",
+        // Proof-clip videos and their poster frames stream from the private
+        // Supabase bucket (the clip URL redirects there), so media must allow it.
+        "media-src 'self' blob: https://*.supabase.co",
         "font-src 'self' data:",
         "connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*",
         "worker-src 'self'",
@@ -75,7 +78,10 @@ export default function proxy(request: NextRequest) {
         `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https: http:`,
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:",
+        "img-src 'self' data: blob: https://*.supabase.co",
+        // Proof-clip videos and their poster frames stream from the private
+        // Supabase bucket (the clip URL redirects there), so media must allow it.
+        "media-src 'self' blob: https://*.supabase.co",
         "font-src 'self' data:",
         "connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*",
         "worker-src 'self'",
