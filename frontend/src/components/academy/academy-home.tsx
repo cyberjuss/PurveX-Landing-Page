@@ -8,6 +8,8 @@ import { entriesOf } from "@/lib/academy-entries";
 import { READINESS_PATH, useResults } from "@/lib/academy-client";
 import { LEVELS, summarize } from "@/lib/academy-score";
 import { DrillCard } from "./drill-card";
+import { MilestoneSeal } from "./milestone-seal";
+import { currentRank } from "@/lib/academy-badges";
 import { Today, partOfDay } from "./today";
 import { preferredFirstName, useAcademyAccount, useAcademyGoals } from "./academy-account";
 import { useAcademyProgress } from "./academy-progress";
@@ -95,6 +97,7 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
 
   return (
     <div className="rd ax-home">
+      <MilestoneSeal rank={currentRank(results)} />
       <header className="rd-mast">
         <div className="ax-welcome">
           <div className="ax-titleblock">
@@ -112,11 +115,23 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
         </div>
       </header>
 
-      <div className="ax-rise" style={{ ["--ax-i" as string]: 0 }} data-tour="drills">
+      {pin?.kind === "last" && (
+        <Link href={pin.href} className="ax-continue ax-rise" style={{ ["--ax-i" as string]: 0 }}>
+          <span className="ax-continue__text">
+            <span className="rd-kicker">Pick up where you left off</span>
+            <strong>{pin.title}</strong>
+          </span>
+          <span className="ax-continue__go">
+            Continue <ArrowRight className="h-4 w-4" />
+          </span>
+        </Link>
+      )}
+
+      <div className="ax-rise" style={{ ["--ax-i" as string]: 1 }} data-tour="drills">
         <DrillCard />
       </div>
 
-      <div className="ax-rise" style={{ ["--ax-i" as string]: 1 }}>
+      <div className="ax-rise" style={{ ["--ax-i" as string]: 2 }}>
         <Today />
       </div>
 
