@@ -27,15 +27,16 @@ async function main() {
   const at20 = summarize(await loadProgress(ME)).overall;
   check("a save records the score as the best", (await loadProgress(ME))[READINESS_BEST_ID]?.pts === at20 && at20 > 0, String((await loadProgress(ME))[READINESS_BEST_ID]?.pts));
 
-  console.log("\nThe course changing under a student: the score shows the work, the level holds");
-  // Ten solved missions renamed or split away: the live points drop, as they
-  // do when new challenges ship and the total grows.
+  console.log("\nThe course changing under a student never lowers the score or the level");
+  // Ten solved missions renamed or split away: the live points would drop, as
+  // they do when new challenges ship and the total grows, but the score only
+  // ever gains, so it holds at the best it reached.
   const levelAt20 = summarize(await loadProgress(ME)).level;
   const kept = await loadProgress(ME);
   const fewer = Object.fromEntries(Object.entries(kept).filter(([id]) => !(id in MISSION_SKILLS))) as Results;
   await saveProgress(ME, null, { ...fewer, ...solved(10) });
   const after = await loadProgress(ME);
-  check("the score shown is what the remaining work earns", summarize(after).overall === summarize(solved(10)).overall, `${summarize(after).overall} vs ${summarize(solved(10)).overall}`);
+  check("the score shown never drops below the best", summarize(after).overall === at20, `${summarize(after).overall} vs ${at20}`);
   check("the level does not drop", summarize(after).level === levelAt20, `${summarize(after).level} vs ${levelAt20}`);
   check("the recorded best is not lowered", after[READINESS_BEST_ID]?.pts === at20);
 

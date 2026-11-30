@@ -460,8 +460,12 @@ export function summarize(results: Results): Summary {
   }
   // Readiness counts every mission, so it only reaches 100 when all are done cleanly.
   // Accuracy and skill scores average only what is finished.
-  // What the work earns now. New challenges can lower it; the level and rank are what never drop.
-  const overall = Math.round(sum / total);
+  // The score only ever gains. New challenges shipping grows `total` and would
+  // otherwise drop the live percentage though the student did nothing wrong, so
+  // the score is floored at the best it has ever reached (READINESS_BEST_ID),
+  // the same as the level and the rank. pinReadiness keeps that best as the
+  // running max of the live number, so flooring here can only hold or raise it.
+  const overall = Math.max(Math.round(sum / total), readinessBest(results));
   const accuracy = finished ? Math.round(sum / finished) : null;
   // A skill with nothing open to practice yet is left out, so it can neither
   // block Ready nor be suggested as something to work on.

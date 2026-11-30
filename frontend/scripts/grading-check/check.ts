@@ -229,7 +229,7 @@ console.log("\n--- the floor: the level and rank only ever rise; the score is wh
   const degraded: Results = { ...peak };
   ids.slice(0, Math.ceil(ids.length / 2)).forEach((id) => delete degraded[id]);
   const after = summarize(degraded);
-  eq("the overall score is what the remaining work earns", after.overall, Math.round((100 * (ids.length - Math.ceil(ids.length / 2))) / ids.length));
+  eq("the overall score never drops below the pinned best", after.overall, 100);
   eq("the level does not drop below the pinned best", after.level, "ready");
 }
 {
@@ -240,8 +240,8 @@ console.log("\n--- the floor: the level and rank only ever rise; the score is wh
   const cleared: Results = { [READINESS_BEST_ID]: peak[READINESS_BEST_ID], [LEVEL_BEST_ID]: peak[LEVEL_BEST_ID] };
   const after = summarize(cleared);
   eq("an otherwise-empty transcript still reads at the pinned level", after.level, "almost");
-  eq("while the score is what is earned", after.overall, 0);
-  t("and the best score stays on record", readinessBest(peak) > 0, String(readinessBest(peak)));
+  eq("and the score holds at the best on record", after.overall, readinessBest(peak));
+  t("so the best score is never lost", readinessBest(peak) > 0, String(readinessBest(peak)));
 }
 {
   // pinReadiness itself must not lower a marker it is handed alongside a
