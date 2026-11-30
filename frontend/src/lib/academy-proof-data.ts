@@ -33,7 +33,7 @@ export type ProofData = {
   ready: boolean;
 };
 
-export type ProofClip = { id: string; title: string; skill: string | null; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean };
+export type ProofClip = { id: string; title: string; skill: string | null; task: string | null; durationSec: number; solvedAt: string | null; recordedAt: string | null; hasPoster: boolean };
 
 // A clip is titled by the exact ticket it recorded, not the broad challenge.
 // The clip's solve time is one of the student's own solves, so it maps back to
@@ -41,7 +41,7 @@ export type ProofClip = { id: string; title: string; skill: string | null; durat
 // A clip carries the exact ticket it recorded and the skill that ticket proves.
 // solved_at is a timestamptz and comes back in a different string shape than the
 // ISO 'at' stored in results, so match on the instant, not the text.
-function clipMeta(results: Results, challenge: string, solvedAt: string | null): { title: string; skill: string | null } {
+function clipMeta(results: Results, challenge: string, solvedAt: string | null): { title: string; skill: string | null; task: string | null } {
   const target = solvedAt ? Date.parse(solvedAt) : NaN;
   if (!Number.isNaN(target)) {
     const id = Object.keys(results).find((k) => {
@@ -49,9 +49,9 @@ function clipMeta(results: Results, challenge: string, solvedAt: string | null):
       return MISSION_CATALOG[k]?.challenge === challenge && r?.solved && r?.at && Date.parse(r.at) === target;
     });
     const m = id ? MISSION_CATALOG[id] : null;
-    if (m?.title) return { title: m.title, skill: SKILLS[m.skill]?.label ?? null };
+    if (m?.title) return { title: m.title, skill: SKILLS[m.skill]?.label ?? null, task: m.prompt ?? null };
   }
-  return { title: CHALLENGE_LABELS[challenge as keyof typeof CHALLENGE_LABELS], skill: null };
+  return { title: CHALLENGE_LABELS[challenge as keyof typeof CHALLENGE_LABELS], skill: null, task: null };
 }
 
 /** Everything the profile shows, read fresh from the student's own records. */
@@ -87,7 +87,7 @@ export async function loadProofData(userId: string): Promise<ProofData> {
     ready: summarize(results).level === "ready",
     clips: clips.map((c) => {
       const meta = clipMeta(results, c.challenge, c.solvedAt);
-      return { id: c.id, title: meta.title, skill: meta.skill, durationSec: c.durationSec, solvedAt: c.solvedAt, recordedAt: c.recordedAt, hasPoster: Boolean(c.posterPath) };
+      return { id: c.id, title: meta.title, skill: meta.skill, task: meta.task, durationSec: c.durationSec, solvedAt: c.solvedAt, recordedAt: c.recordedAt, hasPoster: Boolean(c.posterPath) };
     }),
   };
 }

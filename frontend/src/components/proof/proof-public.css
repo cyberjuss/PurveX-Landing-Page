@@ -174,7 +174,8 @@
 .pp-clip__stamp span { font-size: var(--ty-note); color: var(--pp-ink-3); }
 .pp-clip__stamp code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--pp-ink-2); }
 /* The skill the recorded ticket proves, as a small tag under its title. */
-.pp-clip__skill { align-self: flex-start; margin: 3px 0 1px; padding: 1px 8px; border: 1px solid rgba(85, 70, 224, 0.3); border-radius: 2px; font-size: 11.5px; font-weight: 600; color: var(--pp-accent-2); background: var(--pp-bg-2); }
+.pp-clip__skill { align-self: flex-start; margin: 3px 0 1px; padding: 1px 8px; border: 1px solid rgba(85, 70, 224, 0.3); border-radius: 2px; font-size: 11.5px; font-weight: 600; color: var(--pp-accent-2); background: var(--pp-bg-2); cursor: help; }
+.pp-clip__skill:hover { border-color: var(--pp-accent); }
 .pp-clip__len { position: absolute; top: 10px; right: 10px; padding: 2px 7px; border-radius: 2px; background: rgba(11, 16, 32, 0.85); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; pointer-events: none; }
 @media print {
   .pp-clips { display: block; }
