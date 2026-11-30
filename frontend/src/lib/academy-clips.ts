@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "crypto";
 import { execFile } from "child_process";
-import { readFile, unlink, writeFile } from "fs/promises";
+import { chmod, copyFile, readFile, unlink, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
 import { promisify } from "util";
@@ -172,16 +172,40 @@ export async function startClip(
  * is kept, so a clip is never lost to this step. Returns the new byte size, or
  * null when the remux was skipped or failed and the original stands.
  */
+// The ffmpeg binary Vercel traces into the function can arrive without its
+// execute bit, and the function root is read-only, so we run it from a copy in
+// the writable tmp dir with the bit set. Prepared once per cold start.
+let preparedFfmpeg: string | null | undefined;
+async function ffmpegBin(): Promise<string | null> {
+  if (preparedFfmpeg !== undefined) return preparedFfmpeg;
+  if (!ffmpegPath) return (preparedFfmpeg = null);
+  const dest = join(tmpdir(), "pvx-ffmpeg");
+  try {
+    await copyFile(ffmpegPath, dest);
+    await chmod(dest, 0o755);
+    return (preparedFfmpeg = dest);
+  } catch (err) {
+    console.error("proof clip ffmpeg prepare failed, using traced path", err instanceof Error ? err.message : err);
+    try {
+      await chmod(ffmpegPath, 0o755);
+    } catch {}
+    return (preparedFfmpeg = ffmpegPath);
+  }
+}
+
 async function remuxToProgressive(path: string): Promise<number | null> {
-  if (!supabaseAdmin || !ffmpegPath || !/\.mp4$/i.test(path)) return null;
+  if (!supabaseAdmin || !/\.mp4$/i.test(path)) return null;
+  const bin = await ffmpegBin();
+  if (!bin) return null;
   const { data, error } = await supabaseAdmin.storage.from(BUCKET).download(path);
   if (error || !data) return null;
   const tag = randomUUID();
   const inPath = join(tmpdir(), `clip-${tag}-in.mp4`);
   const outPath = join(tmpdir(), `clip-${tag}-out.mp4`);
   try {
-    await writeFile(inPath, Buffer.from(await data.arrayBuffer()));
-    await run(ffmpegPath, ["-y", "-i", inPath, "-c", "copy", "-movflags", "+faststart", outPath], { timeout: 110_000, maxBuffer: 1 << 20 });
+    const input = Buffer.from(await data.arrayBuffer());
+    await writeFile(inPath, input);
+    await run(bin, ["-y", "-i", inPath, "-c", "copy", "-movflags", "+faststart", outPath], { timeout: 110_000, maxBuffer: 1 << 20 });
     const out = await readFile(outPath);
     if (out.length <= 0 || out.length > CLIP_MAX_BYTES) return null;
     const up = await supabaseAdmin.storage.from(BUCKET).upload(path, out, { contentType: "video/mp4", upsert: true });
@@ -189,6 +213,7 @@ async function remuxToProgressive(path: string): Promise<number | null> {
       console.error("proof clip remux upload failed", up.error.message);
       return null;
     }
+    console.log("proof clip remuxed", path, input.length, "->", out.length);
     return out.length;
   } catch (err) {
     console.error("proof clip remux failed", err instanceof Error ? err.message : err);
