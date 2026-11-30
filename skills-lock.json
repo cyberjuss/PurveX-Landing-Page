@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "skills": {
+    "agent-doc-discipline": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/agent-doc-discipline/SKILL.md",
+      "computedHash": "ccab51b7ea918c2df0d4b23a259a386ae9836a46feda11c279731f7c446f3724"
+    },
+    "ai-slop-cleaner": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/ai-slop-cleaner/SKILL.md",
+      "computedHash": "d9efd747599d082b368acb863c900b4e247d06114b4e80b82eac3952459ae49c"
+    },
+    "architecture-survey": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/architecture-survey/SKILL.md",
+      "computedHash": "25a24d4bb96871d59ebe1d256e4e2f5751c790e6dcaf889dc86af2c48ef9941c"
+    },
+    "ask": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/ask/SKILL.md",
+      "computedHash": "df4832433bd80e2fe4765f7f3563a54fb7d32b1f3f212c3e77ef084d0c5ae170"
+    },
+    "ask-navigator": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/ask-navigator/SKILL.md",
+      "computedHash": "d1680f09baa610e3a8f534b84dbc5bfdbca218dfb334445db71abcd2fb95d551"
+    },
+    "autopilot": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/autopilot/SKILL.md",
+      "computedHash": "0c73d375df5d8940d4b5622ec5f1e79187adc7bc519770be5b8fae62f085ad25"
+    },
+    "autoresearch": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/autoresearch/SKILL.md",
+      "computedHash": "ee864fc9acb04c3a7c2629aa2a5af298e18649ee33c3d44402b42c94531bdb21"
+    },
+    "cancel": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/cancel/SKILL.md",
+      "computedHash": "ef8716f270853bd8c4512b66c5aa8ba7e3904812ca8087ddf1abe63132ce3322"
+    },
+    "configure-notifications": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/configure-notifications/SKILL.md",
+      "computedHash": "3868a06bdc382d6f6e474ce8eb44c57f70eb324dff506eedf283b856404c66d1"
+    },
+    "debug": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/debug/SKILL.md",
+      "computedHash": "f8e1275356a5fb93366aa8da01defcb6b2b5391679ea568b15814c4295cbc6d2"
+    },
+    "deep-interview": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/deep-interview/SKILL.md",
+      "computedHash": "408738b88220e72a7c1ed1fd29b255d177392b1bbf133373d0696dbffdef75ca"
+    },
+    "deepinit": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/deepinit/SKILL.md",
+      "computedHash": "c70cd5440dc6878ecd45daea0cabaa4eac251cb664a68d6b895b1f8fec790860"
+    },
+    "diagram": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/diagram/SKILL.md",
+      "computedHash": "2d3ba3dfbddbbb16ff48b43737d2d23ec4e56e7db2ba6432a184e936186217e5"
+    },
+    "drydock": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/drydock/SKILL.md",
+      "computedHash": "bd1561b34c283f00fcd72aa7e5c04cdaf02b803633905fb1af4af1da2cef7d5c"
+    },
+    "execute": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/execute/SKILL.md",
+      "computedHash": "0954c126fce1f2517bc8adb82fd3f2beef64bca56ba105c534d1dedd045e00b6"
+    },
+    "external-context": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/external-context/SKILL.md",
+      "computedHash": "4addb3e31cbb6531e54473f72e448ca305bd54f0a417ddcc36a7db81d83691a5"
+    },
+    "graph": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/graph/SKILL.md",
+      "computedHash": "bb6b6c2d74a705923e0f39c07e6024ab914a7eb9cc8ebf3bda2ff4339a902ba5"
+    },
+    "harbor": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/harbor/SKILL.md",
+      "computedHash": "2ed04e14964f8f4e07cbc7ada654fb564dcbfa53dfc9e0b59eab5ec5d7a7a0e0"
+    },
+    "hud": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/hud/SKILL.md",
+      "computedHash": "2398d4cf810cbc2d64642b50ab2b7ab97334eddf42969816436b60e80ea70c44"
+    },
+    "intent": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/intent/SKILL.md",
+      "computedHash": "1fc627b41d7bde0ce46403adf4d1c42e842f0a5480e085039fc8cd91c4132375"
+    },
+    "launch": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/launch/SKILL.md",
+      "computedHash": "d208e1ef2f811f93632cfe007fc8e7dd8719371a03ba8469ef5ad16e866b8012"
+    },
+    "loft": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/loft/SKILL.md",
+      "computedHash": "6a4f0bbf25a449e34be70f50ca84f7b9318a501219890fd249480540b05dc1d9"
+    },
+    "map": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/map/SKILL.md",
+      "computedHash": "a4f7557927c50eff9c2c0abe43605fe3d86d80701047de3827e69a23c8a26b71"
+    },
+    "minimal-code-discipline": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/minimal-code-discipline/SKILL.md",
+      "computedHash": "c3e8be29754fd1ece15a658a177a9b92d849684a1aecd467a8d014dcbff552b8"
+    },
+    "minimal-prose-discipline": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/minimal-prose-discipline/SKILL.md",
+      "computedHash": "f0b5c6dd57ed102b50d6e01f8459361eb9a7a14cc82d0ef5c1331f24704dc730"
+    },
+    "omc-doctor": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/omc-doctor/SKILL.md",
+      "computedHash": "393504ac5f97b6e0723f6b86e973b0426ee9064d50217453361ae3764d265b2d"
+    },
+    "omc-plan": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/plan/SKILL.md",
+      "computedHash": "ff7d96baa2d02d8a05dd4b26f9979860c916d104ff2b42e8ccad1aab45058aec"
+    },
+    "omc-review": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/review/SKILL.md",
+      "computedHash": "353dc3fdbc46fde111a2492650e971625aa9421fe20ab91004e990731d5ae209"
+    },
+    "omc-setup": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/omc-setup/SKILL.md",
+      "computedHash": "64a049a5195d9c1f004657d52e9203180648cd23c63986ce364487e5354f7d36"
+    },
+    "pr": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/pr/SKILL.md",
+      "computedHash": "c3ff8ab9f3f75109037f1b41d05c6f05a23e518305184b808d320630979fdc07"
+    },
+    "project-session-manager": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/project-session-manager/SKILL.md",
+      "computedHash": "8739c691fc3bdadcf449cff027d6b77da9975a307fbb90496099850f363a71ee"
+    },
+    "ralph": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/ralph/SKILL.md",
+      "computedHash": "2a6ee5f454afe04a5c7baa1a992aa7b7b258f86f0e5a7a6d776ed4f3709ce95d"
+    },
+    "ralplan": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/ralplan/SKILL.md",
+      "computedHash": "79299f7d697d78f3439ac2e94419f007eb7af895f07cd6cb9c795bcdda04e18f"
+    },
+    "refit": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/refit/SKILL.md",
+      "computedHash": "c36fdb59039441529104d9484ab7401908147314421d627b279b953c296acd47"
+    },
+    "release": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/release/SKILL.md",
+      "computedHash": "fa92076a94a818a6f66d92305152269cabf3f3aca53b6a1f6be8b8ef7442b13a"
+    },
+    "remember": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/remember/SKILL.md",
+      "computedHash": "5c297ab8ffaf5be38c48c9e874ec3fb0dcce8f7c4aa4d68de21794865b9163e1"
+    },
+    "research": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/research/SKILL.md",
+      "computedHash": "0d504f44bdecb2ded84c292c5cf4209bcff3a4018eeb664f07aa31b92419685c"
+    },
+    "self-improve": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/self-improve/SKILL.md",
+      "computedHash": "74d181450b1b5b551996046c385803a86c3cff5c6075322aa12f1be0dd6fae5a"
+    },
+    "session-flow": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/session-flow/SKILL.md",
+      "computedHash": "ec5c6c39fdfafa09662be51ca9455f0f7191007b1931da12f02ece24d02a04fb"
+    },
+    "skill": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/skill/SKILL.md",
+      "computedHash": "867622ee504a2a348cbed90ee31072fe524ccb3c32d6c7d52a63798ecd094396"
+    },
+    "skillify": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/skillify/SKILL.md",
+      "computedHash": "4f4bab8926d7cf362aa0fd3e9404c331f68d862dfd3b2f74d03ce9c245f067b6"
+    },
+    "tdd": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/tdd/SKILL.md",
+      "computedHash": "b20135d81e72601cbe43834e51905ef2c7a459ecece9d9a85f164c2e28bb8ad2"
+    },
+    "team": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/team/SKILL.md",
+      "computedHash": "3cc774c7842d3955f09087866ebcf6797798ccee2a00dcf96b114197f0d42676"
+    },
+    "trace": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/trace/SKILL.md",
+      "computedHash": "98d37c6bae1fb761dfbe860348acc3d5515f6957a458f7448ce61444791cdc8a"
+    },
+    "ultragoal": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/ultragoal/SKILL.md",
+      "computedHash": "7ae64b852d22d9c093bd49d75da85be9f24821688e7616eeca50c4ca25788954"
+    },
+    "verify": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/verify/SKILL.md",
+      "computedHash": "329c036f5dae1c62ebba0bcf5fd45225faacc441351bda18da4c46f9b4c8cd08"
+    },
+    "visual-verdict": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/visual-verdict/SKILL.md",
+      "computedHash": "6f55cd821f60c7f09c43de30dd43966b7d41d58d33548d5260179d5ca4c10bb9"
+    },
+    "wiki": {
+      "source": "yeachan-heo/oh-my-claudecode",
+      "sourceType": "github",
+      "skillPath": "skills/wiki/SKILL.md",
+      "computedHash": "a63094474c40b0ccb6defc6c50789af1f6877ac8996a747f1065655f45bea657"
+    }
+  }
+}

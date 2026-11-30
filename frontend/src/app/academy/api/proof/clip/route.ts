@@ -17,9 +17,6 @@ import { isRangePro, proRequired } from "@/lib/range-plan";
 import { getAcademyStudent } from "@/lib/academy-student";
 
 export const runtime = "nodejs";
-// Confirming a clip downloads it, remuxes the MediaRecorder MP4 to a progressive
-// one with ffmpeg, and re-uploads it, so the step needs more than the default.
-export const maxDuration = 120;
 
 // Verified challenge clips for the Proof Profile. Listing and watching your
 // own is open to every student. Adding one needs Pro, like every other write
