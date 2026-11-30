@@ -804,7 +804,7 @@ export const JOBS: JobDef[] = [
   { id: "gpo-scope", label: "Fix a misapplied Group Policy", skill: "directory", lab: true },
   { id: "quarantine-file", label: "Quarantine a disguised file", skill: "security", lab: true },
   { id: "contain-wire-credential", label: "Catch a credential sent in the clear", skill: "security", lab: true },
-  { id: "verify-build-integrity", label: "Verify a build against its checksum", skill: "security", lab: true },
+  { id: "verify-build-integrity", label: "Quarantine a build that failed its checksum", skill: "security", lab: true },
   { id: "role-based-access", label: "Build role-based access with groups", skill: "accounts", lab: false },
   { id: "contain-account", label: "Contain a compromised account, keep the evidence", skill: "security", lab: false },
   { id: "admin-password-policy", label: "Give admins a stricter password policy", skill: "security", lab: true, security: true },
