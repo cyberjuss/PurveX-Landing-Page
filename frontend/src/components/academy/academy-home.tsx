@@ -53,6 +53,20 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
   useEffect(() => setDayPart(partOfDay()), []);
   const greeting = returning ? (dayPart ? `Good ${dayPart}` : "Welcome back") : "Welcome";
 
+  // How far Readiness climbed since this browser last saw it. The score only
+  // ever gains, so a positive number is real progress -- the momentum cue that
+  // makes a return visit feel like it moved, not like starting over.
+  const [gain, setGain] = useState(0);
+  useEffect(() => {
+    if (readiness.finished === 0) return;
+    try {
+      const prev = Number(localStorage.getItem("pvx-readiness-seen"));
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (Number.isFinite(prev) && readiness.overall > prev) setGain(readiness.overall - prev);
+      localStorage.setItem("pvx-readiness-seen", String(readiness.overall));
+    } catch {}
+  }, [readiness.overall, readiness.finished]);
+
   let firstOpen: { href: string; title: string; phaseSlug: string; entrySlug: string } | null = null;
   for (const copy of PHASE_COPY) {
     const phase = phases.find((p) => p.slug === copy.slug);
@@ -109,6 +123,7 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
             <strong>
               {readiness.finished === 0 ? "––" : readiness.overall}
               <small>/100</small>
+              {gain > 0 && <span className="ax-status__gain" title="Since your last visit">↑{gain}</span>}
             </strong>
             <em>{LEVELS[readiness.level].label}</em>
           </Link>

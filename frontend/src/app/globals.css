@@ -4822,6 +4822,8 @@ html:active-view-transition .ax-page { animation: none }
 .ax-status__score { display: flex; align-items: baseline; gap: 12px; }
 .ax-status__score strong { font-family: var(--font-display); font-size: var(--ty-stat); font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--rd-accent); }
 .ax-status__score em { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-style: normal; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-ink-3); }
+/* How far Readiness climbed since last visit: a small gain beside the score. */
+.ax-status__gain { align-self: center; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-weight: 700; letter-spacing: 0.02em; color: var(--rd-good); }
 
 .ax-path, .ax-curriculum { list-style: none; margin: 8px 0 0; padding: 0; border: none; }
 .ax-path__row, .ax-curriculum__row {
