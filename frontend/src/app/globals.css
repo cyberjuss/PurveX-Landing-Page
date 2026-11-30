@@ -6668,6 +6668,26 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   .dk-clockin__go, .dk-go:not(.dk-go--quiet), .dk-queue li.dk-row { transition: none; }
 }
 
+/* The same premium language on the worked case: the scenario is the lit panel,
+   the task list shares the top sheen, and the primary action sits raised. */
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-story,
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-task {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 140px);
+}
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-task { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-story {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 50px -34px color-mix(in srgb, var(--rd-accent) 70%, transparent);
+}
+.dr--ws .dr-actions > .rd-cta {
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 16%, var(--rd-accent)), var(--rd-accent));
+  box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--rd-accent) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: filter var(--ax-dur-fast, 0.15s), box-shadow var(--ax-dur-fast, 0.15s);
+}
+.dr--ws .dr-actions > .rd-cta:hover:not(:disabled) {
+  box-shadow: 0 16px 38px -12px color-mix(in srgb, var(--rd-accent) 95%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+@media (prefers-reduced-motion: reduce) { .dr--ws .dr-actions > .rd-cta { transition: none; } }
+
 /* Requested by: the lead, with their role under it. */
 .dk-who > span { display: grid; gap: 1px; }
 .dk-who > span { color: var(--rd-ink); font-weight: 600; }

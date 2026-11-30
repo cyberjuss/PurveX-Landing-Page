@@ -194,6 +194,32 @@
 .pp-skill.is-verified h3 em { color: var(--pp-good); }
 @media print { .pp-skill { break-inside: avoid; } }
 
+/* Premium refinement: the resume stays light and corporate, but the cards lift
+   on a soft shadow and the seals catch a little light, like fine stationery.
+   No glow, no dark surfaces: an employer must still read it as a clean CV. */
+.pp-clip, .pp-skill {
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 28px -22px rgba(17, 24, 39, 0.5);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.pp-clip:hover, .pp-skill:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 2px 4px rgba(17, 24, 39, 0.05), 0 18px 40px -24px rgba(17, 24, 39, 0.55);
+}
+.pp-skill__seal {
+  background-image: linear-gradient(158deg, color-mix(in srgb, #fff 20%, var(--pp-accent)), var(--pp-accent) 62%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 16px -8px color-mix(in srgb, var(--pp-accent) 70%, transparent);
+}
+.pp-skill.is-verified .pp-skill__seal {
+  background-image: linear-gradient(158deg, color-mix(in srgb, #fff 20%, var(--pp-good)), var(--pp-good) 62%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 16px -8px color-mix(in srgb, var(--pp-good) 70%, transparent);
+}
+.pp .pp-btn--primary {
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06), 0 10px 24px -14px color-mix(in srgb, var(--pp-accent) 80%, transparent);
+}
+.pp-avatar { box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05), 0 10px 26px -16px rgba(17, 24, 39, 0.4); }
+@media (prefers-reduced-motion: reduce) { .pp-clip, .pp-skill { transition: none; } }
+@media print { .pp-clip, .pp-skill, .pp-skill__seal, .pp .pp-btn--primary, .pp-avatar { box-shadow: none; } }
+
 /* The rank badge under the name. */
 .pp-rank { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
 .pp-rank span { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--pp-ink); }
