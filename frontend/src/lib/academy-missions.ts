@@ -739,6 +739,27 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     prompt: "Name the encrypted protocol that should have carried the bind instead of plain LDAP.",
     skill: "security",
   },
+  "w3-06": {
+    id: "w3-06",
+    challenge: "network-change",
+    title: "Spot the Beacon",
+    prompt: "Watch web01's traffic in Wireshark and name the protocol of the repeating connection it makes to the domain controller.",
+    skill: "troubleshooting",
+  },
+  "w3-07": {
+    id: "w3-07",
+    challenge: "network-change",
+    title: "Follow the Whole Conversation",
+    prompt: "Follow the TCP stream of the LDAP bind in Wireshark and read the account it signs in as.",
+    skill: "security",
+  },
+  "w3-08": {
+    id: "w3-08",
+    challenge: "network-change",
+    title: "Cut the Beacon Off at the Network",
+    prompt: "Block web01 from reaching the domain controller on plain LDAP and confirm in Wireshark the bind no longer crosses the wire.",
+    skill: "security",
+  },
   "w4-06": {
     id: "w4-06",
     challenge: "access-review",

@@ -13,11 +13,52 @@
 
 <div class="ad-progress">
 <div class="ad-progress__track"><div id="ad-progress-bar" class="ad-progress__bar"></div></div>
-<span id="ad-progress-label" class="ad-progress__label">0 / 5 solved</span>
+<span id="ad-progress-label" class="ad-progress__label">0 / 8 solved</span>
+</div>
+
+<div class="ad-mission" data-id="w3-06" data-attempts="0">
+<span class="ad-mission__num">Ticket 01 · Warm-up · Reading a Capture · High · Wireshark · INC-1057</span>
+<h4>Spot the Beacon</h4>
+<p><strong>Priya Shah · Operations · 7:40 AM</strong><br>Before you go digging on the box, show me the traffic itself.<br>Something on web01 reaches the domain controller on a regular beat all night.<br>Watch it on the wire first and tell me what it is.</p>
+<p><strong>Task:</strong> Open Wireshark on web01 and capture on <code>ens5</code><br>Filter the view to just the domain controller and wait for the next beat<br>Report what Wireshark names the protocol of the repeating connection</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for the protocol of the repeating connection" placeholder="a protocol name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{ldap}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>A beacon is a connection that repeats on a schedule. You do not have to wait up to three minutes for the next one: sudoers already lets you fire the job on demand so you can watch one go by.</p>
+<ul>
+<li>Open Wireshark on the web01 desktop and double-click <code>ens5</code>, web01's network card, to start capturing.</li>
+<li>Find the domain controller's address so you can filter on it: <code>getent hosts dc01</code> or <code>ping -c 1 dc01</code>.</li>
+<li>In the display filter bar type <code>ip.addr == &lt;dc01 IP&gt;</code> and press Enter.</li>
+<li>Trigger one beat now: <code>sudo /usr/local/bin/settlement-push.sh</code>.</li>
+<li>Read the <strong>Protocol</strong> column on the first packets of the burst. The lookup it does before anything else is the answer.</li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="smb|smb2">That is the file copy it does straight after. Name the directory lookup it opens each beat with first.</div>
+<div class="ad-miss" data-guess="tcp">That is the transport underneath it. Wireshark names the application protocol on top of it in the Protocol column.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{LDAP}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A connection that repeats on an exact schedule is the first thing worth noticing in a capture, because almost nothing a person does by hand is that regular. You have not touched the box yet and you already know it is an LDAP conversation with the domain controller, running on its own all night.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Now that the wire has told you what it is, go onto web01 and find the thing that keeps starting it.</p>
+</div>
+</div>
+</div>
 </div>
 
 <div class="ad-mission" data-id="w3-01" data-attempts="0">
-<span class="ad-mission__num">Ticket 01 · Warm-up · Tools · High · Cron · INC-1057</span>
+<span class="ad-mission__num">Ticket 02 · Apply it · Scheduled Jobs · High · Cron · INC-1057</span>
 <h4>What's Calling Out Every Three Minutes</h4>
 <p><strong>Priya Shah · Operations · 7:40 AM</strong><br>Our monitoring flagged web01 making a short connection to the domain controller every few minutes all night.<br>Nobody on the team remembers setting that up.<br>Before I escalate this as an incident, find out what it actually is.</p>
 <p><strong>Task:</strong> Open a terminal on web01 and confirm it can still reach the domain controller<br>Find the scheduled job behind the recurring connection<br>Report the name of the script it runs</p>
@@ -57,7 +98,7 @@
 </div>
 
 <div class="ad-mission" data-id="w3-02" data-attempts="0">
-<span class="ad-mission__num">Ticket 02 · Apply it · Common Ports · High · Nmap · INC-1057</span>
+<span class="ad-mission__num">Ticket 03 · Apply it · Common Ports · High · Nmap · INC-1057</span>
 <h4>Scan the Door It Knocks On</h4>
 <p><strong>Alex Rivera · IT · 8:15 AM</strong><br>Good, so it's a cron job talking to the directory.<br>Before we look at what it sends, I want to know whether it even has a safe way to send it.<br>Scan the domain controller from web01 and check.</p>
 <p><strong>Task:</strong> From web01 scan dc01 with Nmap for the two directory ports: plain LDAP and encrypted LDAPS<br>Report the one that is open</p>
@@ -96,7 +137,7 @@
 </div>
 
 <div class="ad-mission" data-id="w3-03" data-attempts="0">
-<span class="ad-mission__num">Ticket 03 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
+<span class="ad-mission__num">Ticket 04 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
 <h4>Capture the Bind</h4>
 <p><strong>Alex Rivera · IT · 8:50 AM</strong><br>Port 389 confirmed.<br>Now capture the job itself, because I want to know exactly what it hands the directory.</p>
 <p><strong>Task:</strong> Capture web01's traffic in Wireshark while the job runs<br>Find the LDAP simple bind and read the password it signs in with</p>
@@ -135,8 +176,86 @@
 </div>
 </div>
 
+<div class="ad-mission" data-id="w3-07" data-attempts="0">
+<span class="ad-mission__num">Ticket 05 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
+<h4>Follow the Whole Conversation</h4>
+<p><strong>Alex Rivera · IT · 9:05 AM</strong><br>You read the password out of one field.<br>Now show me the rest of what crosses in that bind, in order, the way the two machines actually exchanged it.<br>Pull the whole stream and tell me the account it signs in as.</p>
+<p><strong>Task:</strong> In the capture from the last ticket right-click the bindRequest packet and choose Follow then TCP Stream<br>Read the account name the bind signs in with</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for the account the bind signs in as" placeholder="an account name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{svc-settlements}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Follow TCP Stream rebuilds both sides of the connection into one readable window, so you see the request and the directory's reply together instead of one packet at a time.</p>
+<ul>
+<li>Right-click the packet whose Info column reads <strong>bindRequest</strong> and choose <strong>Follow → TCP Stream</strong>.</li>
+<li>The account appears as a full directory name, like <code>svc-settlements@purvexfinancial.local</code>.</li>
+<li>Report just the account's short name, the part before the <code>@</code>.</li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="autumn2026">That is the password, from the last ticket. This one wants the account name the bind signs in as.</div>
+<div class="ad-miss" data-guess="administrator">That is not the account here. Read the name out of the bindRequest in your own capture.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{svc-settlements}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Following the stream shows the whole exchange at once: the account name, the password and the directory's answer, all in the clear in one window. A simple bind hides none of it, so anyone on the path reads the account and its password together, not one lucky field at a time.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>You now have the exact account to take out of service. First cut the traffic off at the network so it stops crossing while you arrange that.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w3-08" data-attempts="0">
+<span class="ad-mission__num">Ticket 06 · Contain it · Firewall · Critical · iptables · INC-1057</span>
+<h4>Cut the Beacon Off at the Network</h4>
+<p><strong>Priya Shah · Operations · 9:20 AM</strong><br>Disabling the account needs a change window, and I don't want that password crossing the wire one more time while we wait.<br>Stop web01 from reaching the directory on the plain port now, and prove it actually stopped.</p>
+<p><strong>Task:</strong> On web01 add a firewall rule that blocks it from reaching dc01 on the plain LDAP port<br>Trigger the job once more and watch the capture<br>Report how many LDAP bindRequest packets reach dc01 now</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for how many bindRequests reach the domain controller after the block" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{0}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Blocking the port at web01 is egress filtering: the packet is refused before it ever leaves the machine, so it never reaches the wire the capture is watching.</p>
+<ul>
+<li>Add the rule: <code>sudo iptables -A OUTPUT -p tcp -d dc01 --dport 389 -j REJECT</code>.</li>
+<li>Start a fresh capture in Wireshark on <code>ens5</code> with the display filter <code>ldap</code>.</li>
+<li>Trigger the job again: <code>sudo /usr/local/bin/settlement-push.sh</code>.</li>
+<li>Count the <strong>bindRequest</strong> packets this time. The connection is rejected locally, so none should appear.</li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="1|2|3">A bindRequest still reached dc01, so the rule did not catch it. Check that it targets dc01 on port 389 and that you triggered the job after adding the rule.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{0}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>This is containment. The account is still live, but the plaintext bind can no longer leave web01, so the exposure stops the moment the rule is in. Blocking the egress port is a network control you can prove worked by looking at the same capture that showed you the problem, rather than hoping it did.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Containment buys time, not a fix. With the traffic stopped, take the account itself out of service and remove the job that kept starting it.</p>
+</div>
+</div>
+</div>
+</div>
+
 <div class="ad-mission" data-id="w3-04" data-attempts="0">
-<span class="ad-mission__num">Ticket 04 · Apply it · Protocols · Critical · Active Directory · INC-1057</span>
+<span class="ad-mission__num">Ticket 07 · Eradicate · Protocols · Critical · Active Directory · INC-1057</span>
 <h4>Take the Account Out of Service</h4>
 <p><strong>Priya Shah · Operations · 9:30 AM</strong><br>If that password has been crossing the network in the clear this whole time, I don't want it trusted again.<br>Disable the account and find out what else that job has been sending.</p>
 <p><strong>Task:</strong> Disable <code>svc-settlements</code> in Active Directory<br>On web01 remove the cron job and the sudo access that let it run unprompted<br>Report the file the job pulled off the share unencrypted in the same run</p>
@@ -176,7 +295,7 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="w3-05" data-attempts="0">
-<span class="ad-mission__num">Ticket 05 · Stretch · TLS · Critical · Hardening · INC-1057</span>
+<span class="ad-mission__num">Ticket 08 · Stretch · TLS · Critical · Hardening · INC-1057</span>
 <h4>Name the Fix</h4>
 <p><strong>Jordan Ellis · Finance · 10:30 AM</strong><br>Operations still wants this report running, but not like that.<br>Before they rebuild it, tell them which protocol closes this by name.<br>That way it does not come back as a new job with the same problem.</p>
 <p><strong>Task:</strong> Name the encrypted replacement for the plain LDAP simple bind the job used</p>
