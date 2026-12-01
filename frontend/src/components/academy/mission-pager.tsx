@@ -48,6 +48,9 @@ export function MissionPager({
   // student into the lab's files or tools. A mission opts out with
   // data-hands-on="false"; anything else in a hands-on challenge defaults in.
   const [handsOn, setHandsOn] = useState<boolean[]>([]);
+  // Whether each ticket has anything saved (an answer, a wrong guess, a flag),
+  // so "Reset this ticket" only shows where there is something to reset.
+  const [touched, setTouched] = useState<boolean[]>([]);
   const [strip, setStrip] = useState<HTMLElement | null>(null);
   const [started, setStarted] = useState(false);
   // A hosted lab starts from the brief, so it boots while the student reads question 1.
@@ -73,6 +76,8 @@ export function MissionPager({
     setSolved((prev) => (prev.length === marks.length && prev.every((v, i) => v === marks[i]) ? prev : marks));
     setFlagged((prev) => (prev.length === flags.length && prev.every((v, i) => v === flags[i]) ? prev : flags));
     setHandsOn((prev) => (prev.length === hands.length && prev.every((v, i) => v === hands[i]) ? prev : hands));
+    const marked = list.map((m) => Boolean(stored[m.getAttribute("data-id") || ""]) || m.classList.contains("ad-mission--solved"));
+    setTouched((prev) => (prev.length === marked.length && prev.every((v, i) => v === marked[i]) ? prev : marked));
     const any = list.some((m) => Boolean(stored[m.getAttribute("data-id") || ""]));
     setStarted((prev) => (prev === any ? prev : any));
     const b = Boolean(brief());
@@ -196,12 +201,10 @@ export function MissionPager({
     if (total >= 2) strip?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [at, total, onBrief, brief, missions, strip]);
 
-  const resetChallenge = useCallback(() => {
-    const ids = missions()
-      .map((m) => m.getAttribute("data-id"))
-      .filter((id): id is string => Boolean(id));
+  // Clears the saved results for the given tickets, then reloads. With
+  // reopen set, the reload lands back on that ticket instead of the brief.
+  const resetTickets = useCallback((ids: string[], reopen?: string) => {
     if (!ids.length) return;
-    if (!window.confirm("Reset this challenge? Every ticket in it starts over · Your lab is not changed")) return;
     const all = loadResults();
     ids.forEach((id) => {
       delete all[id];
@@ -214,8 +217,31 @@ export function MissionPager({
       body: JSON.stringify({ results: all, reset: ids }),
     })
       .catch(() => {})
-      .finally(() => window.location.reload());
-  }, [missions]);
+      .finally(() => {
+        if (reopen) window.history.replaceState(null, "", `#${reopen}`);
+        window.location.reload();
+      });
+  }, []);
+
+  const resetChallenge = useCallback(() => {
+    const ids = missions()
+      .map((m) => m.getAttribute("data-id"))
+      .filter((id): id is string => Boolean(id));
+    if (!ids.length) return;
+    if (!window.confirm("Reset this challenge? Every ticket in it starts over · Your lab is not changed")) return;
+    resetTickets(ids);
+  }, [missions, resetTickets]);
+
+  // Only the ticket on screen starts over. The others keep their results, so
+  // a student can redo one ticket for a recording without resubmitting the rest.
+  const resetTicket = useCallback(() => {
+    const id = missions()[at]?.getAttribute("data-id");
+    if (!id) return;
+    if (!window.confirm(`Reset ticket ${at + 1}? Only this ticket starts over · Your other tickets and your lab are not changed`)) return;
+    resetTickets([id], id);
+  }, [at, missions, resetTickets]);
+
+  const showTicketReset = paging ? Boolean(touched[at]) : started;
 
   const nav =
     paging && !onBrief ? (
@@ -302,9 +328,16 @@ export function MissionPager({
       {/* Reset and Record share one row under the question, never on the
           brief itself. Recording can only start once the student has left
           the brief, so there is no in-progress recording this could cut off. */}
-      {!onBrief && (started || showRecord) ? (
+      {!onBrief && (showTicketReset || showRecord || (paging && !hasBrief && started)) ? (
         <div className="ad-challenge-actions">
-          {started ? (
+          {showTicketReset ? (
+            <button type="button" className="ad-challenge-reset" onClick={paging ? resetTicket : resetChallenge}>
+              {paging ? "Reset this ticket" : "Reset challenge"}
+            </button>
+          ) : null}
+          {/* The whole-challenge reset lives on the brief. A challenge with no
+              brief keeps it here so it is never out of reach. */}
+          {paging && !hasBrief && started ? (
             <button type="button" className="ad-challenge-reset" onClick={resetChallenge}>
               Reset challenge
             </button>
