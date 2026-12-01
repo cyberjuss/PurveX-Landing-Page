@@ -1114,10 +1114,19 @@ export async function extendHostedLab(userId: string): Promise<string | null> {
  * clearing it the DNS record, the firewall rule, the Group Policy link and
  * the file on the share would all stay as the student left them.
  */
-function inPlaceResetCommand(url: string): string {
+function inPlaceResetCommand(url: string, adminPassword: string): string {
   const dir = "C:/ProgramData/PurveX";
+  // A reset is also how an existing pod picks up the Administrator fix without a
+  // full rebuild: set the account back to the password this pod hands the student
+  // and stop it ever expiring. Best-effort -- a failure here must not abort the
+  // lab rebuild below. Empty password (shouldn't happen) skips it rather than
+  // blanking the account.
+  const fixAdmin = adminPassword
+    ? [`try { Set-ADAccountPassword -Identity Administrator -Reset -NewPassword (ConvertTo-SecureString ${ps(adminPassword)} -AsPlainText -Force); Set-ADUser -Identity Administrator -PasswordNeverExpires $true } catch {}`]
+    : [];
   return [
     "$ErrorActionPreference='Stop'",
+    ...fixAdmin,
     `$s='${dir}/Build-Environment.ps1'`,
     "if (-not (Test-Path $s)) { throw 'no lab script on this pod' }",
     // Fresh from the site, linked with this pod's own key, so a reset also
@@ -1274,7 +1283,7 @@ export async function advanceReset(userId: string): Promise<{ resetting: boolean
             DocumentName: "AWS-RunPowerShellScript",
             Comment: "Range lab reset",
             TimeoutSeconds: 600,
-            Parameters: { commands: [inPlaceResetCommand(cfg().syncUrl)] },
+            Parameters: { commands: [inPlaceResetCommand(cfg().syncUrl, row.passwordEnc ? openPassword(row.passwordEnc) : "")] },
           })
         );
         const commandId = sent.Command?.CommandId;
