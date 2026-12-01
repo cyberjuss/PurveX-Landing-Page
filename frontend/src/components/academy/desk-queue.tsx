@@ -53,7 +53,10 @@ function LiveFeed({ rows, ago, on }: { rows: FeedRow[]; ago: string | null; on: 
           <i aria-hidden /> {on ? "Live" : "Lab offline"}
         </span>
         <span className="dk-feed__title">Your Security log</span>
-        <span className="dk-feed__ago">{ago ? `Updated ${ago}` : ""}</span>
+        {/* A stale stamp beside "Start your lab" reads as a contradiction, so
+            when the lab is off with nothing to show, the offline pill says it
+            all; the stamp returns the moment there are real events or it is live. */}
+        <span className="dk-feed__ago">{ago && (on || rows.length > 0) ? `Updated ${ago}` : ""}</span>
       </div>
       {rows.length === 0 ? (
         <p className="dk-feed__empty">
