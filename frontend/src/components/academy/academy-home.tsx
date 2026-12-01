@@ -179,7 +179,10 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
                     <em className="ax-tag ax-tag--here">Here</em>
                   ) : null}
                 </span>
-                <span className="ax-path__body">{here && pin ? pin.title : copy.body}</span>
+                {/* The Continue card above already names the exact stop, so the
+                    "Here" row shows the phase's own description instead of
+                    repeating it; it still names the stop when there is no card. */}
+                <span className="ax-path__body">{here && pin && pin.kind !== "last" ? pin.title : copy.body}</span>
                 {!soon && phase && (
                   <span className="ax-segs" aria-label={`${done} of ${live.length} lessons complete`}>
                     {live.map((e) => (
