@@ -5,6 +5,7 @@
 <p>A lesson names five services but the machine is the only source you can trust</p>
 <ul>
 <li>The real list of listening ports straight off the machine</li>
+<li>Proof a port is not just listening but actually answering</li>
 </ul>
 <p>A map you checked yourself<br>You'll need your hosted lab running with the domain controller reachable</p>
 </div>
@@ -23,6 +24,8 @@ Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object Local
 ```
 
 A lesson can tell you what a domain controller is for, but only the machine can tell you what it's running right now on your own pod. Notice that PowerShell isn't asking you to remember anything. It's reading the machine's own state back to you.
+
+The classic tool does the same job on any Windows or Linux box, so learn it too: `netstat -ano` lists every listening socket with the process ID behind it. `Get-NetTCPConnection` is the PowerShell way to ask the same question; `netstat` is the one you'll find already installed on a machine you've never seen before.
 
 Start by finding the five ports you just learned: 53, 88, 389, 445 and 3389. Each one should be in the list.
 
@@ -57,32 +60,34 @@ A real domain controller listens on more than five ports, though. Scroll through
 </div>
 </div>
 
-### Name a Port You Depend On
+### Knock on a Port You Depend On
+
+Listening is the machine's word for it. A networking tool lets you knock on the port from a client's side and see whether anything actually answers. `Test-NetConnection` resolves the name over DNS, opens a TCP connection to the port and reports whether the handshake completed, which is the difference between a port being open and a service being reachable.
 
 <div class="ad-mission" data-id="nm-03" data-attempts="0">
-<span class="ad-mission__num">Ticket 02 · INC-1148 · Low</span>
-<p><strong>Self-Check · Baseline Review · 11:00 AM</strong><br>One extra port you probably saw in your output is 9389. Think about every <code>Get-ADUser</code>, <code>Get-ADGroupMember</code> and other AD PowerShell command you have run in this course. Each of them had to reach the directory somehow.</p>
-<p><strong>Task:</strong> What service listens on 9389, and why does it matter to you specifically? Enter its letter.<br><strong>A</strong> Active Directory Web Services, which the PowerShell AD module communicates with behind every one of those commands.<br><strong>B</strong> A second, backup DNS resolver.<br><strong>C</strong> A game server bundled with Windows Server by default.</p>
+<span class="ad-mission__num">Ticket 02 · INC-1148 · Hands-on · Low</span>
+<p><strong>Self-Check · Baseline Review · 11:00 AM</strong><br>One extra port you probably saw in your output is 9389. Think about every <code>Get-ADUser</code>, <code>Get-ADGroupMember</code> and other AD PowerShell command you have run in this course. Each of them had to reach the directory over the network, and 9389 is how.</p>
+<p><strong>Task:</strong> From PowerShell on the domain controller, knock on the port: <code>Test-NetConnection dc01 -Port 9389</code>. What does the <code>TcpTestSucceeded</code> line report?</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for what service listens on 9389" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for whether the TCP test to port 9389 succeeded" placeholder="True or False" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{true}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Every AD PowerShell cmdlet you've run since Week 1 reached the directory through some service, and this port belongs to that service.</p>
+<p>The command prints several lines. The last one, <code>TcpTestSucceeded</code>, is a plain True or False that says whether the connection to the port completed.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="b">DNS runs on port 53, which you confirmed earlier in this lab, so 9389 must be something else.</div>
-<div class="ad-miss" data-guess="c">A domain controller doesn't ship with anything like a game server. Every port in this list is a real Windows service with a real job.</div>
+<div class="ad-miss" data-guess="false">A False here would mean nothing answered on 9389, yet every AD cmdlet you have run depended on it. Run the command on the domain controller itself and check the port number is 9389.</div>
+<div class="ad-miss" data-guess="9389|88|389">That is a port number. This task wants what the <code>TcpTestSucceeded</code> line reports, which is True or False.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>A. Active Directory Web Services</code></p>
+<p class="ad-flag__code"><code>True</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>Every AD cmdlet you have run since Week 1 depended on this port being open, whether or not you noticed. A lesson only has room for the ports that explain the big picture, while the real list shows you the ones you have been relying on all along.</p>
+<p>Port 9389 is Active Directory Web Services, the service the PowerShell AD module has quietly reached through behind every <code>Get-ADUser</code> and <code>Get-ADGroupMember</code> you have run. <code>Get-NetTCPConnection</code> showed it was listening; <code>Test-NetConnection</code> proved a client can actually reach it. A port can be listening and still be unreachable because a firewall drops the request on the way, so a map built from the listening side alone is only half the check.</p>
 </div>
 </div>
 </div>
