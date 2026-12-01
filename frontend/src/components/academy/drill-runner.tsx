@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, RefreshCw, Timer, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Loader2, RefreshCw, Timer, X } from "lucide-react";
 import { useCoach } from "@/components/academy/coach-context";
 import { useHostedLab } from "@/components/academy/hosted-lab-button";
 import { academyFetch, localDay, READINESS_PATH, useResults } from "@/lib/academy-client";
@@ -908,7 +908,15 @@ export function DrillRunner() {
           error: errorMode === "daily" ? error : null,
           action: s.today ? null : (
             <button type="button" className="dk-go" disabled={busy} onClick={() => void start("daily", undefined, wantJob)}>
-              {starting === "daily" ? "Writing…" : "Pick up"} <ArrowRight className="h-4 w-4" />
+              {starting === "daily" ? (
+                <>
+                  Writing… <Loader2 className="h-4 w-4 animate-spin" />
+                </>
+              ) : (
+                <>
+                  Pick up <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           ),
         }
@@ -946,7 +954,15 @@ export function DrillRunner() {
         error: errorMode === "ctf" ? error : null,
         action: ctfEntry ? null : status.lab.events ? (
           <button type="button" className="dk-go" disabled={busy} onClick={() => void start("ctf")}>
-            {starting === "ctf" ? "Writing…" : "Investigate"} <ArrowRight className="h-4 w-4" />
+            {starting === "ctf" ? (
+              <>
+                Writing… <Loader2 className="h-4 w-4 animate-spin" />
+              </>
+            ) : (
+              <>
+                Investigate <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </button>
         ) : ctfQuietLog ? (
           <Link className="dk-go dk-go--quiet" href="/range/phase-1/home-lab-challenges#challenge-ticket-queue">
