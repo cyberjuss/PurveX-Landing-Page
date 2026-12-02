@@ -41,6 +41,15 @@ export const SKILLS: Record<Skill, { label: string; advice: string }> = {
 // mission id -> skill. d1 = Operation Day One, tq = Ticket Queue.
 export const MISSION_SKILLS: Record<string, Skill> = {
   // Weeks 1 to 4: one challenge each, set in the student's own PurveX lab.
+  "w3-11": "troubleshooting",
+  "w3-12": "troubleshooting",
+  "w3-13": "troubleshooting",
+  "w3-14": "troubleshooting",
+  "w3-15": "troubleshooting",
+  "w3-16": "troubleshooting",
+  "w3-17": "troubleshooting",
+  "w3-18": "security",
+  "w3-19": "troubleshooting",
   "w3-01": "troubleshooting",
   "w3-02": "security",
   "w3-03": "security",

@@ -99,6 +99,7 @@ const phase1Weeks: WeekDef[] = [
     summary: "Read a network capture and decide if the traffic is normal",
     objectives: [
       "Read an IP address and its subnet",
+      "Use ipconfig, ping, tracert, nslookup and netstat to find a fault",
       "Scan a server for open ports",
       "Read a password off the wire",
       "Know what TLS hides and what it shows",
@@ -112,6 +113,7 @@ const phase1Weeks: WeekDef[] = [
       { label: "Protocols", file: "phase-1/week-3/lesson-protocols.md" },
       { label: "SSL/TLS", file: "phase-1/week-3/lesson-tls.md" },
       { label: "Tools You Will Use", file: "phase-1/week-3/lesson-tools.md" },
+      { label: "Challenge: Map the Network", file: "phase-1/week-3/challenge-map-the-network.md" },
       { label: "Challenge: The Three-Minute Job", file: "phase-1/week-3/challenge-network-change.md" },
       { label: "Resources", file: "phase-1/week-3/resources.md" },
     ],

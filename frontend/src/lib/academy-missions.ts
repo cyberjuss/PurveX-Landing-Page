@@ -25,6 +25,7 @@ export type MissionCatalogEntry = {
     | "new-hire-week"
     | "weekend-incident-report"
     | "tuesday-after-breach"
+    | "map-the-network"
     | "network-change"
     | "access-review";
   title: string;
@@ -704,6 +705,69 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     prompt: "Choose the real fix for a password stored in a script.",
     skill: "security",
   },
+  "w3-11": {
+    id: "w3-11",
+    challenge: "map-the-network",
+    title: "You Are Here",
+    prompt: "Find web01's address with ip addr and report its prefix length.",
+    skill: "troubleshooting",
+  },
+  "w3-12": {
+    id: "w3-12",
+    challenge: "map-the-network",
+    title: "The Door Out",
+    prompt: "Find web01's default gateway with ip route.",
+    skill: "troubleshooting",
+  },
+  "w3-13": {
+    id: "w3-13",
+    challenge: "map-the-network",
+    title: "Who Does dc01 Ask?",
+    prompt: "Read dc01's DNS server from ipconfig /all.",
+    skill: "troubleshooting",
+  },
+  "w3-14": {
+    id: "w3-14",
+    challenge: "map-the-network",
+    title: "How Close Is web01?",
+    prompt: "Ping and trace from dc01 to web01 and count the hops between them.",
+    skill: "troubleshooting",
+  },
+  "w3-15": {
+    id: "w3-15",
+    challenge: "map-the-network",
+    title: "Where Is the Directory?",
+    prompt: "Look up the domain's LDAP service record with nslookup and report its port.",
+    skill: "troubleshooting",
+  },
+  "w3-16": {
+    id: "w3-16",
+    challenge: "map-the-network",
+    title: "Who's Listening?",
+    prompt: "Find the program listening on port 389 on dc01 with netstat and tasklist.",
+    skill: "troubleshooting",
+  },
+  "w3-17": {
+    id: "w3-17",
+    challenge: "map-the-network",
+    title: "Jordan Can't Reach the Intranet",
+    prompt: "Find why ping and nslookup disagree about the intranet and remove the stale hosts-file line.",
+    skill: "troubleshooting",
+  },
+  "w3-18": {
+    id: "w3-18",
+    challenge: "map-the-network",
+    title: "Riley Can't Open the Report Site",
+    prompt: "Find and disable the outbound firewall rule blocking dc01 from web01's web server.",
+    skill: "security",
+  },
+  "w3-19": {
+    id: "w3-19",
+    challenge: "map-the-network",
+    title: "\"The Internet Is Down\"",
+    prompt: "Show that ping failing to the internet is not an outage, because the web still works.",
+    skill: "troubleshooting",
+  },
   "w3-01": {
     id: "w3-01",
     challenge: "network-change",
@@ -808,6 +872,7 @@ export const CHALLENGE_PATHS: Record<
   "new-hire-week": { href: "/range/phase-1/home-lab-desk", tab: "a-new-hire-s-first-week" },
   "weekend-incident-report": { href: "/range/phase-1/week-1", tab: "the-weekend-incident-report" },
   "tuesday-after-breach": { href: "/range/phase-1/week-2", tab: "tuesday-after-the-breach" },
+  "map-the-network": { href: "/range/phase-1/week-3", tab: "map-the-network" },
   "network-change": { href: "/range/phase-1/week-3", tab: "the-three-minute-job" },
   "access-review": { href: "/range/phase-1/week-4", tab: "the-quarterly-access-review" },
 };
@@ -837,6 +902,7 @@ export const HANDS_ON_CHALLENGES: ReadonlySet<MissionCatalogEntry["challenge"]> 
   "new-hire-week",
   "weekend-incident-report",
   "tuesday-after-breach",
+  "map-the-network",
   "network-change",
   "access-review",
 ]);
@@ -906,6 +972,7 @@ export const CHALLENGE_LABELS: Record<MissionCatalogEntry["challenge"], string> 
   "new-hire-week": "A New Hire's First Week",
   "weekend-incident-report": "The Weekend Incident Report",
   "tuesday-after-breach": "Tuesday After the Breach",
+  "map-the-network": "Map the Network",
   "network-change": "The Three-Minute Job",
   "access-review": "The Quarterly Access Review",
 };
@@ -949,7 +1016,7 @@ export const LAB_GATED_MISSIONS = [
   "dk-02", "dk-04", "dk-05", "dk-06", "dk-07", "dk-10",
   "w1-01", "w1-02", "w1-03",
   "w2-02", "w2-04",
-  "w3-04",
+  "w3-04", "w3-18",
   "w4-01", "w4-03", "w4-04",
 ];
 

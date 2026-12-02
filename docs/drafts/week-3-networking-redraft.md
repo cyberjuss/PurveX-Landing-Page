@@ -1,6 +1,6 @@
 # Week 3 networking challenge: redraft for review
 
-Status: draft for review. Nothing in the portal has changed yet.
+Status: Challenge A is built on this branch and waits on signing the lab script. Challenge B is still a draft.
 
 Every command, file name and answer below was checked against how the lab is built:
 `frontend/src/lib/academy-hosted.ts` (web01 setup), `lab-environment/purvex-financial-ad/Build-Environment.ps1` (INC-1057, the share, the staff list) and `lab-environment/hosted/image/build-image.ps1` (the domain controller is Windows Server 2022).

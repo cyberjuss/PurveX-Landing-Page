@@ -235,6 +235,11 @@ const MISSION_LAB = {
     { c: { t: "file", path: "Shares\\Finance\\Wire_Approvals_Nov.sha256", want: true }, label: "The weekend's incidents are in this lab" },
     { c: { t: "fwRuleOff", name: "PurveX Maint - Block File Sharing" }, label: "The maintenance block rule is disabled or removed" },
   ], { tickets: ["INC-1090"] }),
+  // Week 3: Map the Network. The build plants an outbound block on dc01 for
+  // every hosted pod (INC-1152). Disabling or removing it is the lab-verified
+  // change. INC-1151, the hosts-file line, is answer-only: the snapshot does
+  // not read the hosts file.
+  "w3-18": G([{ c: { t: "fwRuleOff", name: "PurveX Maint - Block Web Out" }, label: "The maintenance block rule is disabled or removed" }], { tickets: ["INC-1152"] }),
   // Week 3: The Three-Minute Job. The build plants svc-settlements and its
   // nightly cron job on web01 for every hosted pod (INC-1057). Disabling the
   // account is the one real, lab-verified change; everything else the
@@ -299,7 +304,8 @@ export function hasMissionObjects(id: string, s: LabSnapshot) {
  * Every ticket the build script marks as planted in C:\PurveX\tickets.txt.
  * A hosted lab missing any of them was built before that ticket shipped, and
  * gets a repair. check:range:challenges fails if this list and
- * Build-Environment.ps1 disagree. INC-1057 is planted on hosted labs only.
+ * Build-Environment.ps1 disagree. INC-1057, INC-1151 and INC-1152 are planted
+ * on hosted labs only.
  */
 export const PLANTED_TICKETS = [
   "DATA-SAMPLE",
@@ -329,6 +335,8 @@ export const PLANTED_TICKETS = [
   "INC-1092",
   "INC-1093",
   "INC-1094",
+  "INC-1151",
+  "INC-1152",
 ] as const;
 
 /** Which of these tickets the lab has not planted yet. */
