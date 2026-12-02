@@ -326,8 +326,8 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
 
       <section className="pg-section" id="course">
         <div className="pg-head">
-          <h2>Start with the basics every job expects</h2>
-          <p>Phase 1 is open now · every phase pairs short lessons with real lab work</p>
+          <h2>Start on the foundation, grow into SOC work</h2>
+          <p>Phase 1 is open now: the directory, networking and log-reading every security analyst is built on · later phases add detection and incident response · each pairs short lessons with real lab work</p>
         </div>
         <Course outline={outline} />
       </section>
