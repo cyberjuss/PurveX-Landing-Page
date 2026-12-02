@@ -211,11 +211,12 @@ export function SectionTabs({
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [phaseSlug, entrySlug, current.kind, current.label]);
-  // The strip's own buttons: every numbered section and troubleshooting item
-  // keeps its own tab. Challenges have no tab of their own here -- reached
-  // from the sidebar's own Challenges list instead -- so a hash link to one
-  // still opens it (indexForHash still matches challenge items), it is just
-  // not a button in this strip.
+  // The strip's own buttons: every section, the quiz, the challenge and any
+  // troubleshooting item gets a tab, so the material a student is reading
+  // points straight to its challenge (a Flag tab at the end) rather than
+  // hiding it in the sidebar -- and the challenge, with the lesson's own tabs
+  // still on the strip beside it, points back the same way. The sidebar's
+  // Challenges list still links here too; both reach the same tab.
   const visibleTabs: {
     key: string;
     label: string;
@@ -226,7 +227,6 @@ export function SectionTabs({
     numberIndex?: number;
   }[] = [];
   items.forEach((item, i) => {
-    if (item.kind === "challenge") return;
     visibleTabs.push({
       key: item.label,
       label: item.label,
@@ -252,8 +252,8 @@ export function SectionTabs({
     if (!nav || !bar) return;
     const place = () => {
       const tab = nav.querySelectorAll<HTMLElement>('[role="tab"]')[visibleActiveIndex];
-      // The challenge has no tab of its own, so while it is open no tab is
-      // active and the line hides rather than staying under the last one.
+      // A guard for any moment no visible tab is active: hide the line rather
+      // than leave it stranded under the last one.
       bar.style.visibility = tab ? "" : "hidden";
       if (!tab) return;
       // Measured from the boxes rather than offsetLeft/offsetWidth, which round
