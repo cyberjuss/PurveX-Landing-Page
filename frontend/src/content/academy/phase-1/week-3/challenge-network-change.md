@@ -20,7 +20,7 @@
 <span class="ad-mission__num">Ticket 01 · Warm-up · Reading a Capture · High · Wireshark · INC-1057</span>
 <h4>Spot the Beacon</h4>
 <p><strong>Priya Shah · Operations · 7:40 AM</strong><br>Before you go digging on the box, show me the traffic itself.<br>Something on web01 reaches the domain controller on a regular beat all night.<br>Watch it on the wire first and tell me what it is.</p>
-<p><strong>Task:</strong> Open Wireshark on web01 and capture on <code>ens5</code><br>Filter the view to just the domain controller and wait for the next beat<br>Report what Wireshark names the protocol of the repeating connection</p>
+<p><strong>Task:</strong> Open Wireshark on web01 and capture on <code>ens5</code>.<br>Filter the view to just the domain controller and wait for the next beat.<br>Report what Wireshark names the protocol of the repeating connection.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the protocol of the repeating connection" placeholder="a protocol name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{ldap}">Submit</button>
@@ -180,7 +180,7 @@
 <span class="ad-mission__num">Ticket 05 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
 <h4>Follow the Whole Conversation</h4>
 <p><strong>Alex Rivera · IT · 9:05 AM</strong><br>You read the password out of one field.<br>Now show me the rest of what crosses in that bind, in order, the way the two machines actually exchanged it.<br>Pull the whole stream and tell me the account it signs in as.</p>
-<p><strong>Task:</strong> In the capture from the last ticket right-click the bindRequest packet and choose Follow then TCP Stream<br>Read the account name the bind signs in with</p>
+<p><strong>Task:</strong> In the capture from the last ticket, right-click the bindRequest packet and choose Follow then TCP Stream.<br>Read the account name the bind signs in with.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the account the bind signs in as" placeholder="an account name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{svc-settlements}">Submit</button>
@@ -219,7 +219,7 @@
 <span class="ad-mission__num">Ticket 06 · Contain it · Firewall · Critical · iptables · INC-1057</span>
 <h4>Cut the Beacon Off at the Network</h4>
 <p><strong>Priya Shah · Operations · 9:20 AM</strong><br>Disabling the account needs a change window, and I don't want that password crossing the wire one more time while we wait.<br>Stop web01 from reaching the directory on the plain port now, and prove it actually stopped.</p>
-<p><strong>Task:</strong> On web01 add a firewall rule that blocks it from reaching dc01 on the plain LDAP port<br>Trigger the job once more and watch the capture<br>Report how many LDAP bindRequest packets reach dc01 now</p>
+<p><strong>Task:</strong> On web01, add a firewall rule that blocks it from reaching dc01 on the plain LDAP port.<br>Trigger the job once more and watch the capture.<br>Report how many LDAP bindRequest packets reach dc01 now.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for how many bindRequests reach the domain controller after the block" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{0}">Submit</button>
