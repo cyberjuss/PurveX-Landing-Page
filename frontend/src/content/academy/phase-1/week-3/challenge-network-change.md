@@ -27,13 +27,13 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>A beacon is a connection that repeats on a schedule. You do not have to wait up to three minutes for the next one: sudoers already lets you fire the job on demand so you can watch one go by.</p>
+<p>A beacon is a connection that repeats on a schedule, so you spot it by leaving the capture running until the next one lands on its own.</p>
 <ul>
 <li>Open Wireshark on the web01 desktop and double-click <code>ens5</code>, web01's network card, to start capturing.</li>
 <li>Find the domain controller's address so you can filter on it: <code>getent hosts dc01</code> or <code>ping -c 1 dc01</code>.</li>
 <li>In the display filter bar type <code>ip.addr == &lt;dc01 IP&gt;</code> and press Enter.</li>
-<li>Trigger one beat now: <code>sudo /usr/local/bin/settlement-push.sh</code>.</li>
-<li>Read the <strong>Protocol</strong> column on the first packets of the burst. The lookup it does before anything else is the answer.</li>
+<li>Leave it running. The connection repeats every few minutes, so the next beat arrives within about three, as a short burst of packets to the domain controller.</li>
+<li>Read the <strong>Protocol</strong> column on the first packets of that burst. The lookup it opens with, before anything else, is the answer.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -190,7 +190,7 @@
 <p>Follow TCP Stream rebuilds both sides of the connection into one readable window, so you see the request and the directory's reply together instead of one packet at a time.</p>
 <ul>
 <li>Right-click the packet whose Info column reads <strong>bindRequest</strong> and choose <strong>Follow → TCP Stream</strong>.</li>
-<li>The account appears as a full directory name, like <code>svc-settlements@purvexfinancial.local</code>.</li>
+<li>The account appears as a full directory name in the form <code>name@purvexfinancial.local</code>.</li>
 <li>Report just the account's short name, the part before the <code>@</code>.</li>
 </ul>
 </div>
