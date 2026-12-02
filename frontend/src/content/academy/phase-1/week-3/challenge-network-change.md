@@ -2,13 +2,13 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Three-Minute Job</h3>
 <p class="ad-brief__ask">Can you find out what keeps calling the domain controller and shut it down the right way?</p>
-<p>Something on web01 calls the domain controller every three minutes and nobody remembers setting it up</p>
+<p>Something on web01 calls the domain controller every three minutes, and nobody remembers setting it up.</p>
 <ul>
 <li>The scheduled job behind the connection</li>
 <li>What it sends and whether it sends it safely</li>
 <li>The password and file it hands over</li>
 </ul>
-<p>The job and its account shut down and the safe replacement named<br>You'll need your hosted lab running with both machines reachable</p>
+<p>The job and its account shut down, and the safe replacement named.<br>You'll need your hosted lab running, with both machines reachable.</p>
 </div>
 
 <div class="ad-progress">
@@ -20,7 +20,7 @@
 <span class="ad-mission__num">Ticket 01 · Warm-up · Tools · High · Cron · INC-1057</span>
 <h4>What's Calling Out Every Three Minutes</h4>
 <p><strong>Priya Shah · Operations · 7:40 AM</strong><br>Our monitoring flagged web01 making a short connection to the domain controller every few minutes all night.<br>Nobody on the team remembers setting that up.<br>Before I escalate this as an incident, find out what it actually is.</p>
-<p><strong>Task:</strong> Open a terminal on web01 and confirm it can still reach the domain controller<br>Find the scheduled job behind the recurring connection<br>Report the name of the script it runs</p>
+<p><strong>Task:</strong> Open a terminal on web01 and confirm it can still reach the domain controller.<br>Find the scheduled job behind the recurring connection.<br>Report the name of the script it runs.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for What's Calling Out Every Three Minutes" placeholder="a script file name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{settlement-push.sh}">Submit</button>
@@ -60,7 +60,7 @@
 <span class="ad-mission__num">Ticket 02 · Apply it · Common Ports · High · Nmap · INC-1057</span>
 <h4>Scan the Door It Knocks On</h4>
 <p><strong>Alex Rivera · IT · 8:15 AM</strong><br>Good, so it's a cron job talking to the directory.<br>Before we look at what it sends, I want to know whether it even has a safe way to send it.<br>Scan the domain controller from web01 and check.</p>
-<p><strong>Task:</strong> From web01 scan dc01 with Nmap for the two directory ports: plain LDAP and encrypted LDAPS<br>Report the one that is open</p>
+<p><strong>Task:</strong> From web01, scan dc01 with Nmap for the two directory ports: plain LDAP and encrypted LDAPS.<br>Report the one that is open.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Scan the Door It Knocks On" placeholder="a port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{389}">Submit</button>
@@ -99,7 +99,7 @@
 <span class="ad-mission__num">Ticket 03 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
 <h4>Capture the Bind</h4>
 <p><strong>Alex Rivera · IT · 8:50 AM</strong><br>Port 389 confirmed.<br>Now capture the job itself, because I want to know exactly what it hands the directory.</p>
-<p><strong>Task:</strong> Capture web01's traffic in Wireshark while the job runs<br>Find the LDAP simple bind and read the password it signs in with</p>
+<p><strong>Task:</strong> Capture web01's traffic in Wireshark while the job runs.<br>Find the LDAP simple bind and read the password it signs in with.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Capture the Bind" placeholder="the password" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{Autumn2026}">Submit</button>
@@ -139,7 +139,7 @@
 <span class="ad-mission__num">Ticket 04 · Apply it · Protocols · Critical · Active Directory · INC-1057</span>
 <h4>Take the Account Out of Service</h4>
 <p><strong>Priya Shah · Operations · 9:30 AM</strong><br>If that password has been crossing the network in the clear this whole time, I don't want it trusted again.<br>Disable the account and find out what else that job has been sending.</p>
-<p><strong>Task:</strong> Disable <code>svc-settlements</code> in Active Directory<br>On web01 remove the cron job and the sudo access that let it run unprompted<br>Report the file the job pulled off the share unencrypted in the same run</p>
+<p><strong>Task:</strong> Disable <code>svc-settlements</code> in Active Directory.<br>On web01, remove the cron job and the sudo access that let it run unprompted.<br>Report the file the job pulled off the share unencrypted in the same run.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Take the Account Out of Service" placeholder="a file name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{settlement-batch-0930.csv}">Submit</button>
@@ -179,7 +179,7 @@
 <span class="ad-mission__num">Ticket 05 · Stretch · TLS · Critical · Hardening · INC-1057</span>
 <h4>Name the Fix</h4>
 <p><strong>Jordan Ellis · Finance · 10:30 AM</strong><br>Operations still wants this report running, but not like that.<br>Before they rebuild it, tell them which protocol closes this by name.<br>That way it does not come back as a new job with the same problem.</p>
-<p><strong>Task:</strong> Name the encrypted replacement for the plain LDAP simple bind the job used</p>
+<p><strong>Task:</strong> Name the encrypted replacement for the plain LDAP simple bind the job used.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Fix" placeholder="a protocol name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{ldaps}">Submit</button>

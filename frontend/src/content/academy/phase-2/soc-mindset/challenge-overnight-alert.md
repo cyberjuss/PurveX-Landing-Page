@@ -2,12 +2,12 @@
 <p class="rd-kicker">Briefing</p>
 <h3>Approved Overnight, or Not?</h3>
 <p class="ad-brief__ask">Can you tell a real attack from an alert that only looks like one?</p>
-<p>An overnight alert landed and it might have been approved</p>
+<p>An overnight alert landed, and it might have been approved.</p>
 <ul>
 <li>What the record actually says in every field</li>
 <li>Whether it was approved or an attack</li>
 </ul>
-<p>The alert classified before anything is escalated<br>Both steps check your Phase 1 lab so keep it running</p>
+<p>The alert classified before anything is escalated.<br>Both steps check your Phase 1 lab, so keep it running.</p>
 </div>
 
 <div class="ad-progress">

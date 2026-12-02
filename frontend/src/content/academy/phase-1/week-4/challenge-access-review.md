@@ -2,13 +2,13 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Quarterly Access Review</h3>
 <p class="ad-brief__ask">Can you find who has more access than their job needs and fix it before the auditors arrive?</p>
-<p>Compliance sent IT this quarter's findings and each one is a real account or setting in your lab</p>
+<p>Compliance sent IT this quarter's findings, and each one is a real account or setting in your lab.</p>
 <ul>
 <li>Staff accounts with admin rights they should not keep</li>
 <li>Access that outlived the reason it was given</li>
 <li>Shared logins and guessed passwords in the Security log</li>
 </ul>
-<p>Every finding fixed with evidence an auditor can check</p>
+<p>Every finding fixed, with evidence an auditor can check.</p>
 </div>
 
 <div class="ad-progress">
@@ -20,7 +20,7 @@
 <span class="ad-mission__num">Finding 01 · Warm-up · Authentication · Executive Request · INC-1093</span>
 <h4>The MFA Exemption Request</h4>
 <p><strong>CFO · 8:45 AM</strong><br>The MFA prompts slow me down when I'm approving payments between meetings<br>Can IT turn MFA off for the executive team? We're careful with our passwords<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish<br><strong>C</strong> Turn MFA off but make executives change their password every month instead</p>
-<p><strong>Task:</strong> Select how IT should answer and enter its letter</p>
+<p><strong>Task:</strong> Select how IT should answer and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The MFA Exemption Request" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -50,7 +50,7 @@
 <span class="ad-mission__num">Finding 02 · Warm-up · Authorization · Critical · INC-1093</span>
 <h4>The Temporary Domain Admin</h4>
 <p><strong>Alex Rivera · IT · 9:00 AM</strong><br>During the server migration someone added a member of staff to Domain Admins "just for the weekend"<br>The migration finished weeks ago and nobody removed the access<br>The auditors want to know who it is and that it's fixed</p>
-<p><strong>Task:</strong> Find the staff account in Domain Admins that shouldn't be there and remove it<br>Report its username</p>
+<p><strong>Task:</strong> Find the staff account in Domain Admins that shouldn't be there and remove it.<br>Report its username.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Temporary Domain Admin" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{priya.nair}">Submit</button>
@@ -93,7 +93,7 @@
 <span class="ad-mission__num">Finding 03 · Apply it · Authorization · High · INC-1071 · INC-1093</span>
 <h4>Access That Outlived the Audit</h4>
 <p><strong>Devon Brooks · Compliance · 9:30 AM</strong><br>Noor Ahmadi on the help desk can still open our case files<br>Noor got access in March to export data for one audit and nobody took it away<br>Please remove it today</p>
-<p><strong>Task:</strong> Open <code>noor.ahmadi</code> and find the group that gives Compliance access<br>Remove Noor from it and report the group's name</p>
+<p><strong>Task:</strong> Open <code>noor.ahmadi</code> and find the group that gives Compliance access.<br>Remove Noor from it and report the group's name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Access That Outlived the Audit" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{Compliance Users}">Submit</button>
@@ -135,7 +135,7 @@
 <span class="ad-mission__num">Finding 04 · Apply it · Authentication · Evidence · Event Viewer · INC-1093</span>
 <h4>Has Someone Been Guessing?</h4>
 <p><strong>Devon Brooks · Compliance · 10:00 AM</strong><br>Before we shut the shared reception login down the auditors want to know one thing<br>Has anyone been trying to guess its password? The Security log on the domain controller will say</p>
-<p><strong>Task:</strong> Find the failed sign-ins for <code>frontdesk.shared</code> in the Security log and report how many there are</p>
+<p><strong>Task:</strong> Find the failed sign-ins for <code>frontdesk.shared</code> in the Security log and report how many there are.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Has Someone Been Guessing?" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{5}">Submit</button>
@@ -178,7 +178,7 @@
 <span class="ad-mission__num">Finding 05 · Apply it · Authentication · High · INC-1093</span>
 <h4>Retire the Shared Login</h4>
 <p><strong>Devon Brooks · Compliance · 10:30 AM</strong><br>The auditors found a reception login that three people use and the password is on a sticky note on the monitor<br>When something goes wrong at the front desk we can't say which of them did it<br>Find the account and shut it down</p>
-<p><strong>Task:</strong> Find the account in the Operations users folder that more than one person signs in with and disable it<br>Report its username</p>
+<p><strong>Task:</strong> Find the account in the Operations users folder that more than one person signs in with and disable it.<br>Report its username.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Retire the Shared Login" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{frontdesk.shared}">Submit</button>
@@ -221,7 +221,7 @@
 <span class="ad-mission__num">Finding 06 · Stretch · Broken Access Control · Client Portal · INC-1093</span>
 <h4>Change One Number in the URL</h4>
 <p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and viewed their statement at <code>/statements?client=1042</code><br>Out of curiosity they changed it to <code>1043</code> and saw another client's statement<br>What failed and what is the fix?<br><strong>A</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>B</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS</p>
-<p><strong>Task:</strong> Select the failure and the fix and enter its letter</p>
+<p><strong>Task:</strong> Select the failure and the fix and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Change One Number in the URL" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
