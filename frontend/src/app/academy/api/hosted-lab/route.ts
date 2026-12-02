@@ -4,6 +4,7 @@ import {
   advanceReset,
   beginReset,
   canUseHostedLab,
+  ensureLabAdmin,
   extendHostedLab,
   hostedLabLink,
   hostedLabsConfigured,
@@ -14,6 +15,7 @@ import {
   labHours,
   linuxCredentials,
   LabHoursSpentError,
+  LabUnreachableError,
   PodSlotsFullError,
   startHostedLab,
   stopDueHostedLabs,
@@ -127,8 +129,12 @@ export async function GET(request: Request) {
   sweep();
   try {
     return NextResponse.json(await statusPayload(student.id));
-  } catch {
-    return NextResponse.json({ available: true, state: "none", error: "Could not reach your lab · Try again in a minute" });
+  } catch (err) {
+    // unreachable tells the panel this read says nothing about the lab, so it
+    // keeps showing what it last knew instead of flipping a running lab to
+    // Offline, and asks again shortly.
+    if (!(err instanceof LabUnreachableError)) console.error("hosted lab status failed", err instanceof Error ? err.message : err);
+    return NextResponse.json({ available: true, unreachable: true, state: "none", error: "Could not check your lab right now · Trying again" });
   }
 }
 
@@ -167,6 +173,11 @@ export async function POST(request: Request) {
     else if (action === "extend") await extendHostedLab(student.id);
     else if (action === "reset") await beginReset(student.id);
     else if (action === "open") {
+      // Repairs an Administrator account that has aged out before the link
+      // hands it to the remote desktop. Usually already done by the status
+      // read, and throttled, so this is normally instant. Bounded so a slow
+      // SSM agent can never hold the Open button hostage.
+      await Promise.race([ensureLabAdmin(student.id).catch(() => false), new Promise((r) => setTimeout(r, 10_000))]);
       const url = await hostedLabLink(student.id);
       if (!url) return NextResponse.json({ error: "The lab is not running yet · Start it first" }, { status: 409 });
       return NextResponse.json({ url });
