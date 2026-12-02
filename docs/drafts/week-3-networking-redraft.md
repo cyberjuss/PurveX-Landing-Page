@@ -32,7 +32,256 @@ Every command, file name and answer below was checked against how the lab is bui
 
 ---
 
-## Part 2: The redraft
+## Part 2: Challenge A · Map the Network (fundamentals)
+
+Week 3 becomes two challenges. Challenge A teaches how a network works, on the student's own lab. Challenge B, further down, is the capture incident.
+
+### The story
+
+It's your first week on the PurveX Financial IT team. Before Alex Rivera lets you near an incident, he wants you to map the network you'll be working on: what web01 is, where it sits, how it finds things, and what it can reach. Halfway through, Priya Nair on the help desk gets a call that "the internet is down" on web01. Your map is how you tell her it isn't.
+
+| Person | Lab title | Role in the story |
+|---|---|---|
+| Alex Rivera | IT Systems Administrator | Your lead, wants the network map |
+| Priya Nair | Help Desk Technician | Brings you the "internet is down" call |
+
+### Lab facts this challenge relies on
+
+These come from the lab build, so each answer below is grounded in it:
+- **Subnet:** web01 and dc01 both launch into the same subnet, `10.60.1.0/24` (`lab-environment/hosted/terraform/main.tf`).
+- **Gateway:** AWS always puts the subnet's router at the first usable address, so web01's default gateway is `10.60.1.1`.
+- **Outbound traffic:** web01 can reach the internet only on TCP 80 and 443. Ping (ICMP) out to the internet is blocked by the pod's firewall rules.
+- **The name dc01:** this is not the domain controller's real name. The server was never renamed, so its own name is an automatic Amazon one. web01 reaches it as `dc01` only because the lab writes that name into web01's `/etc/hosts` file.
+- **Web server:** web01 runs nginx on port 80. It is Ubuntu 24.04.
+- **dc01's IP address:** this differs for every student. The portal can already check an answer against each student's own dc01 address (the `dcip` lab answer).
+
+### Briefing
+
+> **Map the Network**
+>
+> Can you explain how web01 talks to the rest of the network, before anyone asks you to fix it?
+>
+> Alex wants a one-page map of the network you'll be supporting. Every answer comes from the machine itself, not from a diagram someone drew years ago.
+>
+> - Where web01 sits, and how it gets out
+> - How it turns a name into an address
+> - What it serves, and how a connection really starts
+>
+> Done when you can answer the help desk's "internet is down" call from evidence.
+> You'll need your hosted lab running, with both machines reachable.
+
+---
+
+### A1 · Who Am I on This Network?
+
+> **Alex Rivera · IT · 8:30 AM**
+> Start with the machine you're on.
+> Every map starts with "you are here".
+
+**Task:** On web01, find its IP address and the size of its network. Report the prefix length, the number after the slash.
+
+**Answer:** `24` (also accept `/24` and `255.255.255.0`)
+
+**Hints**
+1. Open a terminal on web01 and run `ip addr`.
+2. Find the network card `ens5`. Its address is on the line that starts with `inet`.
+3. The address ends in a slash and a number. That number is the prefix length.
+
+**Wrong answers to catch**
+- `127.0.0.1/8` or `8`: "That's `lo`, the loopback address every machine has to talk to itself. Look at `ens5`."
+- An address that starts `10.60.1.`: "That's the address itself. Report the number after the slash."
+
+**Why it matters:** `/24` means the first three numbers are the network and the last one is the machine. Every machine whose address starts `10.60.1.` is on the same local network as web01, and can be reached without a router.
+
+---
+
+### A2 · Private or Public?
+
+> **Alex Rivera · IT · 8:45 AM**
+> Now ask the internet who it thinks you are.
+> It won't say the same thing.
+
+**Task:** Compare web01's own address with the address the internet sees. Report which private address range web01's own address belongs to.
+
+**Answer:** `10.0.0.0/8` (also accept `10/8` and `10.0.0.0`)
+
+**Hints**
+1. You already have web01's own address from the last ticket.
+2. Run `curl https://ifconfig.me`. That's the address the internet sees. It's a different number.
+3. There are three private ranges: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. Which one does web01's own address start with?
+
+**Wrong answers to catch**
+- `192.168.0.0/16`: "That's the range most home routers use. Check what web01's address actually starts with."
+- The ifconfig.me address: "That's the public address the internet sees. The question is about web01's own address."
+
+**Why it matters:** A private address only means something inside the network. On the way out, it's swapped for a public one. That swap is called NAT, and it's why two networks can both use `10.60.1.5` without clashing.
+
+---
+
+### A3 · Where's the Door Out?
+
+> **Alex Rivera · IT · 9:00 AM**
+> Anything that isn't local goes through one address.
+> Put it on the map.
+
+**Task:** Find the router web01 sends everything to when the destination isn't on its own network. Report its address.
+
+**Answer:** `10.60.1.1`
+
+**Hints**
+1. Run `ip route`.
+2. Find the line that starts with `default`. That's the route for "everywhere else".
+3. The address after `via` is the default gateway.
+
+**Wrong answers to catch**
+- `10.60.1.0/24`: "That's the local network itself. Look at the `default` line."
+
+**Why it matters:** When a user "can reach the printer but not the internet", the gateway is the first thing to check. Local traffic doesn't need it. Everything else does.
+
+---
+
+### A4 · Find the Domain Controller
+
+> **Alex Rivera · IT · 9:15 AM**
+> Everything at this firm leans on dc01.
+> Find its address, and tell me whether web01 can reach it directly.
+
+**Task:** From web01, find dc01's IP address and report it.
+
+**Answer:** dc01's own address, checked against each student's lab (`dcip`)
+
+**Hints**
+1. Run `ping -c 3 dc01`. The address appears in brackets on the first line.
+2. Compare it with web01's address. Both start `10.60.1.`, so they're on the same `/24`, and web01 reaches dc01 directly without the gateway.
+
+**Wrong answers to catch**
+- `10.60.1.1`: "That's the gateway. Ping dc01 and read its address."
+- web01's own address: "That's web01. You want dc01's address."
+
+**Why it matters:** "Can these two machines talk directly?" comes down to whether their addresses share a network. Here they do, so if they couldn't talk, the router wouldn't be the problem.
+
+*Confirm on a live lab: ping to dc01 relies on the domain controller's default firewall rule allowing ping. If it doesn't, the hint switches to `getent hosts dc01`.*
+
+---
+
+### A5 · How Does It Know That Name?
+
+> **Alex Rivera · IT · 9:30 AM**
+> Here's something most people never check.
+> The server isn't actually called dc01. So how does web01 know where dc01 is?
+
+**Task:** Find the file on web01 that turns the name `dc01` into an address. Report its full path.
+
+**Answer:** `/etc/hosts`
+
+**Hints**
+1. Run `getent hosts dc01`. It looks a name up the same way programs on web01 do.
+2. Before asking a DNS server, Linux checks a local file of names and addresses.
+3. Run `cat /etc/hosts`. The dc01 line is there.
+
+**Wrong answers to catch**
+- `/etc/resolv.conf`: "That file says which DNS server to ask. The dc01 entry is in the file Linux checks before DNS."
+
+**Why it matters:** A machine checks its own hosts file before DNS. A stale line in that file can send one machine to the wrong place while every other machine works, which makes it a classic "only my PC" ticket.
+
+---
+
+### A6 · Ask the Directory's DNS
+
+> **Alex Rivera · IT · 9:45 AM**
+> dc01 is also the firm's DNS server.
+> Ask it where the directory service lives. Machines find it the same way.
+
+**Task:** Ask dc01's DNS server for the LDAP service record of `purvexfinancial.local`. Report the port it points to.
+
+**Answer:** `389`
+
+**Hints**
+1. Run `dig @dc01 _ldap._tcp.purvexfinancial.local SRV`. The `@dc01` asks dc01 directly instead of web01's usual DNS server.
+2. In the ANSWER SECTION, an SRV record lists four things: priority, weight, port, and the server's name.
+3. Report the port.
+
+**Wrong answers to catch**
+- `53`: "53 is the DNS port you just asked on. Report the port the record points to."
+- `100` or `0`: "That's the weight or the priority. The port is the third number."
+
+**Why it matters:** This is how a Windows machine finds a domain controller: it asks DNS where the LDAP service is. When joining a PC to the domain fails, DNS is the first suspect.
+
+*Extra lesson in the hint text: run the same query with Wireshark capturing and filter `dns`. The query goes over UDP, not TCP.*
+
+---
+
+### A7 · Who's Listening Here?
+
+> **Alex Rivera · IT · 10:00 AM**
+> Last piece of the map: what web01 itself serves.
+> Something is answering on port 80.
+
+**Task:** List the ports web01 is listening on, and report the program behind port 80.
+
+**Answer:** `nginx`
+
+**Hints**
+1. Run `sudo ss -tlnp`. It lists TCP ports in the listening state, with the program behind each one.
+2. Find the line for `:80`.
+3. The program's name is in the last column, inside `users:(("...`.
+
+**Wrong answers to catch**
+- `sshd`: "That's port 22, for remote shells. Find port 80."
+- `xrdp`: "That's 3389, the remote desktop you're using right now. Find port 80."
+
+**Why it matters:** Every open port is a service someone has to look after. A help desk needs to know what's on 80 before they can say why "the internal site is down".
+
+---
+
+### A8 · How a Connection Starts
+
+> **Alex Rivera · IT · 10:15 AM**
+> Before any data moves, the two machines shake hands.
+> Catch one and tell me what dc01 says back first.
+
+**Task:** Capture on web01 while it connects to dc01 on port 389. Report the two TCP flags in dc01's first reply.
+
+**Answer:** `SYN, ACK` (also accept `SYN-ACK` and `SYNACK`)
+
+**Hints**
+1. Start Wireshark on `ens5` with the display filter `tcp.port == 389`.
+2. In a terminal, run `nmap -sT -p 389 dc01`. It opens one full connection.
+3. You'll see three packets: web01's SYN, dc01's reply, then web01's ACK. Click dc01's reply and read the flags in the Info column.
+
+**Wrong answers to catch**
+- `SYN`: "That's web01's opening packet. Report dc01's reply."
+- `RST`: "That's how nmap closes the connection afterwards. Report the reply in the middle of the handshake."
+
+**Why it matters:** SYN, SYN-ACK, ACK is the start of every TCP connection. A SYN that never gets a reply means something in between is dropping traffic. That one fact settles a lot of "is it the network or the app?" arguments.
+
+---
+
+### A9 · "The Internet Is Down"
+
+> **Priya Nair · Help Desk · 10:30 AM**
+> Someone on Operations says the internet is down on web01. They tried to ping Google and got nothing back.
+> Can you check before I escalate it?
+
+**Task:** From web01, ping `8.8.8.8`, then load `https://www.google.com` with curl. Report the packet loss the ping shows, as a percentage.
+
+**Answer:** `100` (also accept `100%`)
+
+**Hints**
+1. Run `ping -c 4 8.8.8.8` and read the summary line at the end.
+2. Now run `curl -I https://www.google.com`. A line starting `HTTP/` means the web works.
+3. So ping fails and the web works. Report the ping's packet loss.
+
+**Wrong answers to catch**
+- `0`: "Check the summary line at the end of the ping. Did any replies come back?"
+
+**Why it matters:** The firewall rules only let web01 out on the web ports, 80 and 443. Ping uses ICMP, which isn't allowed out, so it fails while browsing works. "Ping fails" doesn't mean "the internet is down". Tell Priya the internet is up, and close the ticket.
+
+**Closing note:** The map is done: your address and network, the gateway, dc01, how names resolve, what web01 serves, and how a connection starts. Next, Challenge B uses this map in a real incident.
+
+---
+
+## Part 3: Challenge B · The Auditor's Question (the capture incident)
 
 ### The story in one paragraph
 
@@ -208,10 +457,13 @@ Everyone in the story exists in the lab. Each person only asks for things their 
 
 ---
 
-## Part 3: What changes in code when this is approved
+## Part 4: What changes in code when this is approved
 
 | File | Change |
 |---|---|
+| `frontend/src/content/academy/phase-1/week-3/challenge-map-the-network.md` | New file: Challenge A, nine tickets |
+| `frontend/src/lib/academy-content.ts` | Add "Challenge: Map the Network" to Week 3, ahead of the incident |
+| `frontend/src/lib/academy-missions.ts`, `academy-certs.ts`, `academy-proof.ts` | New ticket IDs for A1–A9, with skills and proof labels |
 | `frontend/src/content/academy/phase-1/week-3/challenge-network-change.md` | Replace with the tickets above |
 | `frontend/src/lib/academy-missions.ts` | New titles and prompts for w3-01 to w3-05 |
 | `frontend/src/lib/academy-mission-lab.ts` | Move the "svc-settlements is disabled" check from w3-04 to w3-05 |
@@ -229,4 +481,4 @@ Anyone who finished the current ticket 4 has `svc-settlements` disabled and may 
 
 - **Shorter lessons.** Turn the seven Week 3 readings into short notes in front of the ticket that uses them. Keep the full lessons as optional reading.
 - **Role split.** Help desk students get "can't reach it" troubleshooting: DNS, IP settings, ping. SOC students get this capture challenge. The ticket queue already has DNS tickets that could seed the help desk version.
-- **Subnets and the handshake.** Either add a ticket that uses them, or move them out of Week 3.
+- **Check on one live lab before release.** Four things rest on default behaviour rather than the build files: ping to dc01 (A4), `curl https://ifconfig.me` getting through (A2), what openssl prints on port 636 (Ticket 4), and the `invalidCredentials` reply (Ticket 5).
