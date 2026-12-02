@@ -20,7 +20,7 @@
 <span class="ad-mission__num">Call 01 · Warm-up · Find an Account · Monday · INC-1094</span>
 <h4>Find the Caller</h4>
 <p><strong>Front Desk · Monday · 8:40 AM</strong><br>Warm up on a quick one before Maya's calls start<br>A caller says "This is Jordan from Finance" and asks what title the directory shows for them<br>A new expense system reads it from there</p>
-<p><strong>Task:</strong> Use Find to open <code>jordan.ellis</code> without browsing the folders and report the title on the account</p>
+<p><strong>Task:</strong> Use Find to open <code>jordan.ellis</code> without browsing the folders, and report the title on the account.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Find the Caller" placeholder="a job title" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{staff-accountant}">Submit</button>
@@ -62,7 +62,7 @@
 <span class="ad-mission__num">Call 02 · Warm-up · Unlock or Reset · Monday · INC-1094</span>
 <h4>Reset and Force a Change</h4>
 <p><strong>Maya Okafor · Wealth Management · Monday · 9:05 AM</strong><br>Hi it's my first day<br>HR read me a temporary password over the phone but I wrote it down wrong and I don't know what it is</p>
-<p><strong>Task:</strong> Give Maya a new temporary password and make sure it has to be changed at the next sign-in<br>Then type <code>unlock</code> or <code>reset</code> for the fix this call needed</p>
+<p><strong>Task:</strong> Give Maya a new temporary password and make sure it has to be changed at the next sign-in.<br>Then type <code>unlock</code> or <code>reset</code> for the fix this call needed.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Reset and Force a Change" placeholder="unlock or reset" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{reset}" data-accept="reset-password|password-reset">Submit</button>
@@ -106,7 +106,7 @@
 <span class="ad-mission__num">Call 03 · Warm-up · Unlock or Reset · Tuesday · INC-1094</span>
 <h4>Locked, Not Forgotten</h4>
 <p><strong>Maya Okafor · Wealth Management · Tuesday · 8:52 AM</strong><br>I know my new password<br>Caps Lock was on and I mistyped it a few times<br>Now it says my account is locked<br><strong>A</strong> Reset the password and force another change<br><strong>B</strong> Unlock the account and leave the password alone<br><strong>C</strong> Enable the account</p>
-<p><strong>Task:</strong> Select the fix that matches this call and enter its letter</p>
+<p><strong>Task:</strong> Select the fix that matches this call and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Locked, Not Forgotten" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -136,7 +136,7 @@
 <span class="ad-mission__num">Call 04 · Apply it · Move an Account · Wednesday · INC-1094</span>
 <h4>Put Maya in the Right Folder</h4>
 <p><strong>Sam Whitfield · Wealth Management · Wednesday · 10:15 AM</strong><br>Maya can't see any of our team's settings and the screen lock is behaving like it does for Operations<br>HR says Maya was hired into Wealth Management so can you check where the account lives?</p>
-<p><strong>Task:</strong> Move <code>maya.okafor</code> into Departments › WealthManagement › Users<br>Report the department OU the account was in before you moved it</p>
+<p><strong>Task:</strong> Move <code>maya.okafor</code> into Departments › WealthManagement › Users.<br>Report the department OU the account was in before you moved it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Put Maya in the Right Folder" placeholder="a department OU" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{operations}" data-accept="ou=operations|operations-users">Submit</button>
@@ -179,7 +179,7 @@
 <span class="ad-mission__num">Call 05 · Apply it · Move an Account · Wednesday · INC-1094</span>
 <h4>Finish the Access Half</h4>
 <p><strong>Sam Whitfield · Wealth Management · Wednesday · 10:40 AM</strong><br>Thanks for moving Maya<br>The screen lock is correct now but Maya still can't open our team's shared files and can still open Operations' files</p>
-<p><strong>Task:</strong> Add maya.okafor to the Wealth Management department group and take Maya out of the Operations one<br>Report the group you added</p>
+<p><strong>Task:</strong> Add maya.okafor to the Wealth Management department group and take Maya out of the Operations one.<br>Report the group you added.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Finish the Access Half" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{wealth-management-users}">Submit</button>
@@ -224,7 +224,7 @@
 <span class="ad-mission__num">Call 06 · Apply it · Move an Account · Wednesday · INC-1094</span>
 <h4>Record the Ticket</h4>
 <p><strong>Alex Rivera · IT · Wednesday · 11:00 AM</strong><br>Please note on Maya's account what was fixed and under which ticket (DESK-2001) so nobody has to rediscover it later<br>While you're there confirm the title is correct</p>
-<p><strong>Task:</strong> Write a Description on maya.okafor that includes <code>DESK-2001</code><br>Report the name of the Properties tab that holds the Title field</p>
+<p><strong>Task:</strong> Write a Description on maya.okafor that includes <code>DESK-2001</code>.<br>Report the name of the Properties tab that holds the Title field.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Record the Ticket" placeholder="a tab name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{organization}" data-accept="organisation|organization-tab">Submit</button>
@@ -267,7 +267,7 @@
 <span class="ad-mission__num">Call 07 · Apply it · Read the Account · Thursday · INC-1094</span>
 <h4>Read the Raw Attribute</h4>
 <p><strong>Alex Rivera · IT · Thursday · 9:30 AM</strong><br>I'd like proof that Monday's forced password change is still waiting and not just a memory of ticking the box<br>The friendly tabs won't show it but the raw attribute will</p>
-<p><strong>Task:</strong> Turn on Advanced Features and open maya.okafor from the tree<br>Report what the Attribute Editor shows for <code>pwdLastSet</code></p>
+<p><strong>Task:</strong> Turn on Advanced Features and open maya.okafor from the tree.<br>Report what the Attribute Editor shows for <code>pwdLastSet</code>.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Read the Raw Attribute" placeholder="a value" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{never}" data-accept="0|(never)|zero">Submit</button>
@@ -309,7 +309,7 @@
 <span class="ad-mission__num">Call 08 · Apply it · Read the Account · Thursday · INC-1094</span>
 <h4>The Missing Tab</h4>
 <p><strong>Quinn Harper · IT · Thursday · 10:10 AM</strong><br>I'm trying to read IT-WKS01's last logon<br>I found it with Find and opened it but the tab everyone keeps mentioning isn't there</p>
-<p><strong>Task:</strong> Open IT-WKS01 once from Find and once from the tree<br>Report the name of the tab that only appears when you open it from the tree</p>
+<p><strong>Task:</strong> Open IT-WKS01 once from Find and once from the tree.<br>Report the name of the tab that only appears when you open it from the tree.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Missing Tab" placeholder="a tab name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{attribute-editor}">Submit</button>
@@ -347,7 +347,7 @@
 <span class="ad-mission__num">Call 09 · Stretch · Read the Account · Friday · INC-1094</span>
 <h4>Which Last Logon to Trust</h4>
 <p><strong>Alex Rivera · IT · Friday · 9:00 AM</strong><br>Next year we're adding a second domain controller<br>After that which attribute should Quinn read to see when an account last signed in anywhere in the domain? A short lag is fine<br><strong>A</strong> <code>lastLogon</code><br><strong>B</strong> <code>lastLogonTimestamp</code><br><strong>C</strong> <code>whenCreated</code></p>
-<p><strong>Task:</strong> Select the attribute shared between domain controllers and enter its letter</p>
+<p><strong>Task:</strong> Select the attribute shared between domain controllers and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Which Last Logon to Trust" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}" data-accept="lastlogontimestamp">Submit</button>
@@ -377,7 +377,7 @@
 <span class="ad-mission__num">Call 10 · Stretch · Close the Week · Friday · INC-1094</span>
 <h4>Close the Transfer</h4>
 <p><strong>Sam Whitfield · Wealth Management · Friday · 4:30 PM</strong><br>Maya says everything works now<br>Before you close the ticket can you say what had to be true for the account to count as fixed?<br><strong>A</strong> The Title and the Description match the new role<br><strong>B</strong> The folder above the account and its Member Of both match the new department<br><strong>C</strong> The password was reset and the account is unlocked</p>
-<p><strong>Task:</strong> Confirm Maya's account sits in Wealth Management's Users folder and group and is out of Operations Users and is enabled<br>Then select what a finished transfer needs and enter its letter</p>
+<p><strong>Task:</strong> Confirm Maya's account sits in Wealth Management's Users folder and group, is out of Operations Users, and is enabled.<br>Then select what a finished transfer needs and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close the Transfer" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
