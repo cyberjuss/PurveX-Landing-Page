@@ -147,7 +147,7 @@ const OFFERS = [
   {
     label: "Training",
     title: "Training that builds real skill",
-    body: "Learners practice in their own lab with an AI coach and finish with proof employers can check",
+    body: "Learners practice in their own lab with an AI coach and finish with proof employers can check.",
     who: "For students, schools, and employers",
     href: "/cybersecurity-training",
     Icon: IconGraduate,
