@@ -20,7 +20,7 @@ type State = "none" | "starting" | "ready" | "stopping" | "stopped";
 // stays "running" throughout (see advanceReset in academy-hosted.ts), so
 // this is the only signal that one is underway -- state alone would say
 // nothing changed. Persisted server-side, so it is accurate on every poll.
-type Status = { available: boolean; locked?: boolean; notEnabled?: boolean; state?: State; stopAt?: string | null; startedAt?: string | null; firstBoot?: boolean; instanceType?: string; linux?: boolean; error?: string; resetting?: boolean; hoursUsed?: number; minutesUsed?: number; hoursLimit?: number | null; hoursLeft?: number | null; sessionHours?: number; idleStopMinutes?: number; idleReadyMinutes?: number };
+type Status = { available: boolean; unreachable?: boolean; locked?: boolean; notEnabled?: boolean; state?: State; stopAt?: string | null; startedAt?: string | null; firstBoot?: boolean; instanceType?: string; linux?: boolean; error?: string; resetting?: boolean; hoursUsed?: number; minutesUsed?: number; hoursLimit?: number | null; hoursLeft?: number | null; sessionHours?: number; idleStopMinutes?: number; idleReadyMinutes?: number };
 type Snapshot = { status: Status | null; busy: boolean; error: string | null };
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -91,7 +91,18 @@ function load(): Promise<void> {
       // A status read carries its own failure when AWS cannot be reached. That
       // landed in status.error, which nothing rendered, so a lab that could not
       // be reached was indistinguishable from one that was simply off.
-      if (data) set({ status: data, error: data.error ?? null });
+      if (!data) return;
+      // A read that could not reach AWS says nothing about the lab. Keep what we
+      // last knew, say so, and ask again soon: replacing it flipped a running
+      // lab to Offline and stopped the polling that would have corrected it.
+      if (data.unreachable) {
+        window.setTimeout(() => void load(), 10_000);
+        if (snap.status?.available) {
+          set({ error: data.error ?? null });
+          return;
+        }
+      }
+      set({ status: data, error: data.error ?? null });
     })
     .catch(() => {})
     .finally(() => {
