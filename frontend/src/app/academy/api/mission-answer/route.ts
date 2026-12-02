@@ -13,9 +13,9 @@ export const runtime = "nodejs";
 // Challenge answers are checked and recorded here, never in the browser.
 // The Answer/Problem/Solution box is sent only once it is earned.
 
-// The answer box is sent as soon as a student has submitted once -- solved, or
-// a single real attempt -- so the reveal shows on any submit, right or wrong.
-const earned = (r: MissionResult | undefined) => Boolean(r && (r.solved || r.wrong >= 1));
+// The answer box is withheld until it is earned: a solve, or three misses on
+// the same ticket. A single wrong guess never gives the answer away.
+const earned = (r: MissionResult | undefined) => Boolean(r && (r.solved || r.wrong >= 3));
 
 async function auth(request: Request) {
   if (!(await isAcademyUnlocked())) return null;
