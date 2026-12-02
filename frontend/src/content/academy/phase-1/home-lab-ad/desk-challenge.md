@@ -2,13 +2,13 @@
 <p class="rd-kicker">Briefing</p>
 <h3>A New Hire's First Week</h3>
 <p class="ad-brief__ask">Can you fix Maya Okafor's account one call at a time until it is the way it should have started?</p>
-<p>Maya joined Wealth Management on Monday and HR's import put the account in the wrong department</p>
+<p>Maya joined Wealth Management on Monday, and HR's import put the account in the wrong department.</p>
 <ul>
 <li>Why Maya cannot sign in and what each call actually needs</li>
 <li>Where the account sits and which groups it belongs to</li>
 <li>What the raw attributes say about it</li>
 </ul>
-<p>Maya's account sits in Wealth Management with the right access</p>
+<p>Maya's account sits in Wealth Management with the right access.</p>
 </div>
 
 <div class="ad-progress">

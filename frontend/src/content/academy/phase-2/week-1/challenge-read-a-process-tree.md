@@ -2,12 +2,12 @@
 <p class="rd-kicker">Briefing</p>
 <h3>Follow the Process Tree to What Keeps It Alive</h3>
 <p class="ad-brief__ask">Can you follow a process back to whatever keeps it alive?</p>
-<p>An alert says a process ran on the domain controller</p>
+<p>An alert says a process ran on the domain controller.</p>
 <ul>
 <li>The parent that launched it</li>
 <li>What brings it back after a restart</li>
 </ul>
-<p>The persistence shut down with the evidence kept<br>You'll need your hosted lab running and Sysmon is already installed</p>
+<p>The persistence shut down, with the evidence kept.<br>You'll need your hosted lab running. Sysmon is already installed.</p>
 </div>
 
 <div class="ad-progress">

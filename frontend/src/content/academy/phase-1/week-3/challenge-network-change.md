@@ -2,13 +2,13 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Three-Minute Job</h3>
 <p class="ad-brief__ask">Can you find out what keeps calling the domain controller and shut it down the right way?</p>
-<p>Something on web01 calls the domain controller every three minutes and nobody remembers setting it up</p>
+<p>Something on web01 calls the domain controller every three minutes, and nobody remembers setting it up.</p>
 <ul>
 <li>The scheduled job behind the connection</li>
 <li>What it sends and whether it sends it safely</li>
 <li>The password and file it hands over</li>
 </ul>
-<p>The job and its account shut down and the safe replacement named<br>You'll need your hosted lab running with both machines reachable</p>
+<p>The job and its account shut down, and the safe replacement named.<br>You'll need your hosted lab running, with both machines reachable.</p>
 </div>
 
 <div class="ad-progress">

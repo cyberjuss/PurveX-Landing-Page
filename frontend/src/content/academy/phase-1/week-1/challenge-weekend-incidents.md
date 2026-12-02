@@ -2,13 +2,13 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Weekend Incident Report</h3>
 <p class="ad-brief__ask">Can you find the three things that went wrong at PurveX Financial over the weekend and name the part of the CIA triad each one broke?</p>
-<p>It's 8:15 AM on Monday and three tickets are already waiting</p>
+<p>It's 8:15 AM on Monday, and three tickets are already waiting.</p>
 <ul>
 <li>Wealth Management client data turned up where it should not be</li>
 <li>Finance thinks a file of wire approvals was changed</li>
 <li>Nobody in the firm can open a file share</li>
 </ul>
-<p>Work all three on your domain controller</p>
+<p>Work all three on your domain controller.</p>
 </div>
 
 <div class="ad-progress">

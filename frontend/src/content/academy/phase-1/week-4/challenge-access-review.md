@@ -2,13 +2,13 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Quarterly Access Review</h3>
 <p class="ad-brief__ask">Can you find who has more access than their job needs and fix it before the auditors arrive?</p>
-<p>Compliance sent IT this quarter's findings and each one is a real account or setting in your lab</p>
+<p>Compliance sent IT this quarter's findings, and each one is a real account or setting in your lab.</p>
 <ul>
 <li>Staff accounts with admin rights they should not keep</li>
 <li>Access that outlived the reason it was given</li>
 <li>Shared logins and guessed passwords in the Security log</li>
 </ul>
-<p>Every finding fixed with evidence an auditor can check</p>
+<p>Every finding fixed, with evidence an auditor can check.</p>
 </div>
 
 <div class="ad-progress">
