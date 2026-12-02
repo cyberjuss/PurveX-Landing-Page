@@ -17,6 +17,11 @@ export function labFeed(e: LabEvents, limit = 12): FeedRow[] {
     ...e.accountChanges.map((c) => ({ at: c.at, id: 4738, what: "Account changed", who: by(c.account, c.by), tone: "info" as const })),
     ...e.policyChanges.map((c) => ({ at: c.at, id: 4739, what: "Domain policy changed", who: c.by, tone: "warn" as const })),
     ...(e.auditChanges ?? []).map((c) => ({ at: c.at, id: 4719, what: "Audit policy changed", who: c.by, tone: "bad" as const })),
+    ...(e.tasksCreated ?? []).map((c) => ({ at: c.at, id: 4698, what: "Scheduled task created", who: by(c.task, c.by), tone: "warn" as const })),
+    // A service-style account signing in is worth a look, which is why the digest keeps only those.
+    ...(e.successes ?? []).map((c) => ({ at: c.at, id: 4624, what: "Service account signed in", who: c.account, tone: "warn" as const })),
+    ...(e.unlocked ?? []).map((c) => ({ at: c.at, id: 4767, what: "Account unlocked", who: by(c.account, c.by), tone: "info" as const })),
+    ...(e.enabled ?? []).map((c) => ({ at: c.at, id: 4722, what: "Account enabled", who: by(c.account, c.by), tone: "info" as const })),
   ];
   return rows
     .filter((r) => !Number.isNaN(Date.parse(r.at)))

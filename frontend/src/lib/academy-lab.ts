@@ -64,6 +64,14 @@ export type LabEvents = {
   policyChanges: { at: string; by: string }[];
   /** 4719: a system audit policy was changed (v3+). */
   auditChanges: { at: string; by: string }[];
+  /** 4624: a successful sign-in, kept only for service-style accounts so routine logons do not flood the feed (v4+). */
+  successes?: { account: string; at: string }[];
+  /** 4722: a disabled account was re-enabled (v4+). */
+  enabled?: { account: string; at: string; by: string }[];
+  /** 4767: a locked account was unlocked (v4+). */
+  unlocked?: { account: string; at: string; by: string }[];
+  /** 4698: a scheduled task was created (v4+). */
+  tasksCreated?: { task: string; at: string; by: string }[];
 };
 
 /** What lives outside Active Directory: DNS, the firewall, Group Policy links and the lab shares. */
@@ -211,6 +219,14 @@ function sanitizeEvents(raw: unknown): LabEvents | undefined {
     auditChanges: rows(r.auditChanges)
       .map((x) => ({ at: date(x.at) ?? "", by: str(x.by, 80) }))
       .filter((x) => x.at),
+    successes: rows(r.successes)
+      .map((x) => ({ account: str(x.account, 80), at: date(x.at) ?? "" }))
+      .filter((x) => x.account && x.at),
+    enabled: acted(r.enabled),
+    unlocked: acted(r.unlocked),
+    tasksCreated: rows(r.tasksCreated)
+      .map((x) => ({ task: str(x.task, 100), at: date(x.at) ?? "", by: str(x.by, 80) }))
+      .filter((x) => x.task && x.at),
   };
   const any =
     out.failures.length +
@@ -220,7 +236,11 @@ function sanitizeEvents(raw: unknown): LabEvents | undefined {
     out.groupAdds.length +
     out.accountChanges.length +
     out.policyChanges.length +
-    out.auditChanges.length;
+    out.auditChanges.length +
+    (out.successes?.length ?? 0) +
+    (out.enabled?.length ?? 0) +
+    (out.unlocked?.length ?? 0) +
+    (out.tasksCreated?.length ?? 0);
   return any ? out : undefined;
 }
 
