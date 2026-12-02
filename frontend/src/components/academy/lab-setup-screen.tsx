@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Check, Database, Lightbulb, Monitor, Network, Server, ShieldCheck, Workflow, X, type LucideIcon } from "lucide-react";
+import { Database, Lightbulb, Network, Server, ShieldCheck, Workflow, X, type LucideIcon } from "lucide-react";
 import { useHostedLab } from "./hosted-lab-button";
 import "./lab-setup-screen.css";
 
@@ -101,16 +101,8 @@ export function LabSetupScreen() {
   // of it.
   if (typeof document === "undefined") return null;
 
-  // The machines are never shown Online here: this screen closes the moment
-  // the lab is ready, so the last step is Connecting, not done.
-  const machineState = current === 0 ? "Starting" : current < steps.length - 1 ? "Booting" : "Connecting";
-  const machineTone = current === 0 ? "start" : current < steps.length - 1 ? "boot" : "link";
   const tip = TIPS[Math.floor(elapsed / TIP_SECONDS) % TIPS.length];
-  // Each step's segment fills on its own, so the bar shows where in the boot it is.
-  const segFill = (i: number) => {
-    const start = i ? steps[i - 1].until : 0;
-    return Math.max(0, Math.min(1, (elapsed - start) / (steps[i].until - start)));
-  };
+  const step = steps[current].label;
 
   return createPortal(
     <div className="ls lsx" data-academy-theme={theme} role="status" aria-live="polite">
@@ -121,52 +113,27 @@ export function LabSetupScreen() {
           <b>Range</b>
         </p>
 
-        <h1 className="lsx__title">{firstBoot ? "Building your lab" : "Starting your lab"}</h1>
-        <p className="lsx__sub">PurveX Financial · purvexfinancial.local</p>
-
-        <div className="lsx__progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Setup progress">
-          <div className="lsx__segs" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
-            {steps.map((st, i) => (
-              <span key={st.label} className={`lsx__seg${i < current ? " is-done" : i === current ? " is-now" : ""}`}>
-                <i style={{ transform: `scaleX(${i < current ? 1 : i === current ? Math.min(0.96, segFill(i)) : 0})` }} />
-              </span>
-            ))}
-          </div>
-          <ol className="lsx__steps" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
-            {steps.map((st, i) => {
-              const state = i < current ? "done" : i === current ? "now" : "next";
-              const took = Math.round(st.until - (i ? steps[i - 1].until : 0));
-              return (
-                <li key={st.label} className={`is-${state}`}>
-                  {state === "done" ? <Check aria-hidden="true" /> : <i aria-hidden="true" />}
-                  <span>{st.label}</span>
-                  {state === "done" && <small>{took}s</small>}
-                </li>
-              );
-            })}
-          </ol>
+        <div className="lsx__head">
+          <h1 className="lsx__title">{firstBoot ? "Building your lab" : "Starting your lab"}</h1>
+          <p className="lsx__sub">PurveX Financial · purvexfinancial.local</p>
         </div>
 
-        <div className="lsx__machines">
-          {[
-            { name: "dc01", os: "Windows Server 2022", icon: Server },
-            { name: "web01", os: "Ubuntu 24.04", icon: Monitor },
-          ].map((m) => {
-            const Icon = m.icon;
-            return (
-              <div key={m.name} className={`lsx__machine is-${machineTone}`}>
-                <Icon aria-hidden="true" />
-                <span className="lsx__machine-id">
-                  <b>{m.name}</b>
-                  <small>{m.os}</small>
-                </span>
-                <span className="lsx__machine-state">
-                  <i aria-hidden="true" />
-                  {machineState}
-                </span>
-              </div>
-            );
-          })}
+        <div className="lsx__progress">
+          <div
+            className="lsx__bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            aria-label="Setup progress"
+          >
+            <i style={{ width: `${pct}%` }} />
+          </div>
+          <p className="lsx__now">
+            <i aria-hidden="true" />
+            <span>{step}</span>
+            <em>{Math.round(pct)}%</em>
+          </p>
         </div>
 
         <p className="lsx__tip" key={tip}>
@@ -178,7 +145,6 @@ export function LabSetupScreen() {
           <span className="lsx__eta">
             {/* A first build is usually about five minutes but can run to twenty. */}
             {elapsed <= total ? `About ${left} min left` : firstBoot ? "Taking longer than usual · The first time can take 20 minutes" : "Almost there · Running the last checks"}
-            <em>{Math.round(pct)}%</em>
           </span>
           <button type="button" className="lsx__hide" onClick={() => setHidden(true)}>
             <X aria-hidden="true" /> Keep reading while it builds
