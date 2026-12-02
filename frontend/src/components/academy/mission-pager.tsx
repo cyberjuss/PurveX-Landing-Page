@@ -318,7 +318,7 @@ export function MissionPager({
             )}
             {started ? (
               <button type="button" className="ad-challenge-reset" onClick={resetChallenge}>
-                Reset challenge
+                Reset all tickets
               </button>
             ) : null}
           </div>
@@ -339,7 +339,7 @@ export function MissionPager({
               brief keeps it here so it is never out of reach. */}
           {paging && !hasBrief && started ? (
             <button type="button" className="ad-challenge-reset" onClick={resetChallenge}>
-              Reset challenge
+              Reset all tickets
             </button>
           ) : null}
           {showRecord ? <ChallengeRecorder label={recordLabel as string} challenge={recordChallenge ?? null} /> : null}
