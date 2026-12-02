@@ -659,3 +659,88 @@ create table if not exists public.error_log (
 create index if not exists error_log_at on public.error_log (at desc);
 create index if not exists error_log_source_at on public.error_log (source, at desc);
 alter table public.error_log enable row level security;
+
+-- Failed sign-in attempts, keyed by the email typed rather than a user id --
+-- a wrong password never resolves to one, and a spray against addresses that
+-- do not exist should not get an easier ride than one against real accounts.
+-- Server-only (/api/login); RLS is on with no policy so even the anon key
+-- cannot read or write it, only the service role used there.
+create table if not exists public.academy_login_attempts (
+  email text primary key,
+  fail_count integer not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.academy_login_attempts enable row level security;
+
+-- Current lock, or null. A plain read: nothing here needs a row lock.
+create or replace function public.academy_login_locked(p_email text)
+returns timestamptz
+language sql
+stable
+as $func$
+  select locked_until
+  from public.academy_login_attempts
+  where email = p_email and locked_until > now();
+$func$;
+
+-- Records one failed attempt and locks the address once p_max is reached.
+-- Returns the new locked_until (or null if still under the cap). The upsert's
+-- conflict target takes a row lock, so attempts arriving together queue
+-- behind each other instead of racing the count.
+--
+-- A lock that has already run out starts the count over at this attempt,
+-- rather than counting it against whatever was left over from before --
+-- otherwise someone who served their fifteen minutes gets relocked on their
+-- very next try, by a count that was never reset.
+create or replace function public.academy_login_fail(p_email text, p_max integer, p_lock_minutes integer)
+returns timestamptz
+language plpgsql
+as $func$
+declare
+  v_count integer;
+  v_locked_until timestamptz;
+begin
+  insert into public.academy_login_attempts (email, fail_count, updated_at)
+  values (p_email, 1, now())
+  on conflict (email) do update
+    set fail_count = case
+          when academy_login_attempts.locked_until is not null and academy_login_attempts.locked_until <= now()
+            then 1
+          else academy_login_attempts.fail_count + 1
+        end,
+        locked_until = case
+          when academy_login_attempts.locked_until is not null and academy_login_attempts.locked_until <= now()
+            then null
+          else academy_login_attempts.locked_until
+        end,
+        updated_at = now()
+  returning fail_count into v_count;
+
+  if v_count >= p_max then
+    v_locked_until := now() + make_interval(mins => p_lock_minutes);
+    update public.academy_login_attempts
+      set locked_until = v_locked_until
+      where email = p_email;
+    return v_locked_until;
+  end if;
+  return null;
+end;
+$func$;
+
+-- A correct password clears the slate, locked out or not.
+create or replace function public.academy_login_success(p_email text)
+returns void
+language sql
+as $func$
+  delete from public.academy_login_attempts where email = p_email;
+$func$;
+
+-- Service role only: a student who could call these directly could clear or
+-- forge their own lock state.
+revoke all on function public.academy_login_locked(text) from public, anon, authenticated;
+revoke all on function public.academy_login_fail(text, integer, integer) from public, anon, authenticated;
+revoke all on function public.academy_login_success(text) from public, anon, authenticated;
+grant execute on function public.academy_login_locked(text) to service_role;
+grant execute on function public.academy_login_fail(text, integer, integer) to service_role;
+grant execute on function public.academy_login_success(text) to service_role;

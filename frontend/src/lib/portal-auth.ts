@@ -51,9 +51,26 @@ export async function signUpWithPassword(email: string, password: string, emailR
   return { user: null, session: null, emailed: data.emailed !== false };
 }
 
+// Goes through /api/login rather than calling Supabase straight from the
+// browser, so repeated failures against one address get locked out there --
+// Supabase's own rate limits are per IP, not per account, so a patient or
+// distributed spray never tripped anything. On success the session Supabase
+// issued is handed to this browser's client with setSession, which is what
+// signInWithPassword would have done directly; onAuthStateChange fires the
+// same either way, so nothing downstream needs to know the difference.
 export async function signInWithPassword(email: string, password: string): Promise<{ user: User | null; session: Session | null }> {
   const client = requireSupabase();
-  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  const res = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const body = (await res.json().catch(() => ({}))) as { error?: string; session?: Session };
+  if (!res.ok || !body.session) throw new Error(body.error || "Unable to sign in. Check your email and password.");
+  const { data, error } = await client.auth.setSession({
+    access_token: body.session.access_token,
+    refresh_token: body.session.refresh_token,
+  });
   if (error) throw new Error(error.message);
   return data;
 }
