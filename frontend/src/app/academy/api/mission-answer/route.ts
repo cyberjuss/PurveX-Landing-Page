@@ -13,9 +13,9 @@ export const runtime = "nodejs";
 // Challenge answers are checked and recorded here, never in the browser.
 // The Answer/Problem/Solution box is sent only once it is earned.
 
-// The answer box is withheld until it is earned: a solve, or three misses on
-// the same ticket. A single wrong guess never gives the answer away.
-const earned = (r: MissionResult | undefined) => Boolean(r && (r.solved || r.wrong >= 3));
+// The answer box is withheld until the ticket is solved. A wrong guess never
+// gives the answer away, however many times it is tried -- only a solve does.
+const earned = (r: MissionResult | undefined) => Boolean(r && r.solved);
 
 async function auth(request: Request) {
   if (!(await isAcademyUnlocked())) return null;
