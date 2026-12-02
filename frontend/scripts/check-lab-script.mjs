@@ -196,4 +196,29 @@ if (hashes === null) {
   } else pass(`All ${listed.length} script hashes match, at version ${version[1]}.`);
 }
 
+// --- 6: the cd-06 register hash still matches the data the lab plants --------
+// The Client Data Review's "Fingerprint the Register" step (cd-06) answers with
+// a fixed SHA-256 of client-register-SAMPLE.csv. The lab writes that file from
+// the array in this script with `Set-Content -Encoding ASCII`, which is CRLF
+// between lines plus a trailing CRLF. If the planted rows or the committed hash
+// drift apart, a student's own Get-FileHash can never match the answer and the
+// step becomes unsolvable, silently. This recomputes the hash the same way the
+// pod does and checks it against the challenge.
+const CD_CHALLENGE = join(here, "..", "src", "content", "academy", "phase-1", "home-lab-ad", "client-data-challenge.md");
+const cd = read(CD_CHALLENGE);
+const bannerM = script.match(/\$banner\s*=\s*"([^"]*)"/);
+const setM = script.match(/"Clients\\client-register-SAMPLE\.csv"\s*=\s*@\(([\s\S]*?)\)/);
+if (cd === null) fail("Could not read the Client Data Review challenge for the cd-06 hash check.");
+else if (!bannerM || !setM) fail("Could not find the register banner or rows in Build-Environment.ps1 for the cd-06 hash check.");
+else {
+  const rows = [...setM[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]);
+  // Set-Content ASCII, CRLF between lines and one trailing CRLF: the exact bytes Get-FileHash reads on the pod.
+  const fileText = [bannerM[1], ...rows].join("\r\n") + "\r\n";
+  const want = createHash("sha256").update(Buffer.from(fileText, "ascii")).digest("hex");
+  const ansM = cd.match(/data-id="cd-06"[\s\S]*?data-answer="gtf\{([0-9a-f]{64})\}"/);
+  if (!ansM) fail("Could not find cd-06's SHA-256 answer in the Client Data Review challenge.");
+  else if (ansM[1] === want) pass(`cd-06 register hash matches the planted data (${fileText.length} bytes, ${rows.length} rows).`);
+  else fail("cd-06's answer no longer matches the register the lab plants.", `challenge: ${ansM[1]}\n     planted:   ${want}`);
+}
+
 if (process.exitCode) console.error("\nThe lab script is not ready to ship.");
