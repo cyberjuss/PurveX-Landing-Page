@@ -677,6 +677,77 @@ async function describe(instanceId: string) {
 }
 
 /**
+ * Is the lab built, and is it ready to open?
+ *
+ * Two questions, which used to be one. Built: has the lab ever reported since
+ * it was created (decides first boot vs resume). Linked: has it reported since
+ * this boot (decides Ready). Asking only the first meant a restarted lab read
+ * Ready the moment AWS said "running", on the strength of a snapshot from
+ * before it was stopped, while Windows was still booting: the student pressed
+ * Open and the remote desktop failed to connect.
+ *
+ * The Ubuntu server joins the Open link only once it is running, so a link made
+ * while it was still booting left web01 out of Guacamole and the student had to
+ * come back for another. Ready waits for it too, briefly.
+ *
+ * A lab whose sync never comes back must not hold the student on Starting
+ * forever, so a built lab up past the fallback is Ready regardless.
+ *
+ * Pure, so check:lab-verify can put the awkward cases through it without AWS.
+ * linuxState null with hasLinux means the Ubuntu server could not be read,
+ * which is not a reason to hold the student back.
+ */
+export function labReadiness(a: {
+  uploadedAt: number;
+  createdAt: number;
+  dcState: string;
+  dcStartedAt: number | null;
+  hasLinux: boolean;
+  linuxState: string | null;
+  linuxStartedAt: number | null;
+  now: number;
+}): { built: boolean; linked: boolean } {
+  const built = Number.isFinite(a.uploadedAt) && a.uploadedAt >= a.createdAt;
+  if (!built || a.dcState !== "running") return { built, linked: false };
+  const bootedAt = a.dcStartedAt ?? 0;
+  const upLongEnough = bootedAt > 0 && a.now - bootedAt > RESTART_READY_FALLBACK_MS;
+  if (upLongEnough) return { built, linked: true };
+  if (a.uploadedAt < bootedAt) return { built, linked: false };
+  if (a.hasLinux && a.linuxState !== null) {
+    const warm = !a.linuxStartedAt || a.now - a.linuxStartedAt > LINUX_DESKTOP_WARMUP_MS;
+    if (a.linuxState !== "running" || !warm) return { built, linked: false };
+  }
+  return { built, linked: true };
+}
+
+/** Thrown when AWS could not be asked about a lab, as opposed to the lab being gone. */
+export class LabUnreachableError extends Error {
+  constructor(cause: unknown) {
+    super("Could not check your lab right now · Trying again");
+    this.name = "LabUnreachableError";
+    this.cause = cause;
+  }
+}
+
+/**
+ * describe() for the status read, which has to tell two things apart that a
+ * plain catch-to-null blurs: a machine AWS says does not exist (gone, so the
+ * lab really is "none") and a call that failed (throttled, a network blip),
+ * which says nothing about the lab at all. Answering "none" to the second one
+ * showed a running lab as Offline with a Start button and stopped the panel
+ * polling, which students read as their lab shutting itself off.
+ */
+async function describeForStatus(instanceId: string) {
+  try {
+    return await describe(instanceId);
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    if (name.startsWith("InvalidInstanceID")) return null;
+    throw new LabUnreachableError(err);
+  }
+}
+
+/**
  * Builds a student's pod: their domain controller, then the Ubuntu server beside
  * it in the same security group.
  *
@@ -809,6 +880,14 @@ function podInstanceIds(row: HostedLabRow): string[] {
 // catching it, the same gap RESET_MAX_MS already closed for a stuck reset.
 const STOP_MAX_MS = 12 * 60_000;
 
+// How long a restarted lab may go without reporting before it is shown Ready
+// anyway. A resume reports in about half a minute and a cold boot in about
+// five, so this only ever catches a lab whose sync has broken.
+const RESTART_READY_FALLBACK_MS = 8 * 60_000;
+
+// xrdp answers a little after the Ubuntu server reads "running" in EC2.
+const LINUX_DESKTOP_WARMUP_MS = 45_000;
+
 export async function hostedLabStatus(userId: string): Promise<HostedLabStatus> {
   const c = cfg();
   const none: HostedLabStatus = { state: "none", stopAt: null, startedAt: null, firstBoot: false, instanceType: c.instanceType, linux: false };
@@ -816,7 +895,7 @@ export async function hostedLabStatus(userId: string): Promise<HostedLabStatus> 
   if (!row || row.instanceId === POD_RESERVED) return none;
   // Each start sets the stop time a session ahead, so the start time is one session before it.
   const startedAt = row.stopAt ? new Date(Date.parse(row.stopAt) - c.sessionHours * 3600_000).toISOString() : null;
-  const inst = await describe(row.instanceId).catch(() => null);
+  const inst = await describeForStatus(row.instanceId);
   if (!inst || inst.state === "terminated" || inst.state === "shutting-down") {
     // DescribeInstances lags RunInstances by a few seconds, so the read right
     // after a launch can find no machine at all. Answering "none" there told a
@@ -827,14 +906,34 @@ export async function hostedLabStatus(userId: string): Promise<HostedLabStatus> 
     if (!launching) return none;
     return { state: "starting", stopAt: row.stopAt, startedAt, firstBoot: true, instanceType: c.instanceType, linux: Boolean(row.linuxInstanceId) };
   }
-  // Ready once the lab has sent a snapshot since it was created: first boot has finished linking it.
+  // Two questions, which used to be one. Has this lab ever finished building
+  // (a snapshot since it was created)? That decides first boot vs resume. And
+  // has it reported since this boot? That decides Ready. Asking only the first
+  // meant a restarted lab read Ready the moment AWS said "running", on the
+  // strength of a snapshot from before it was stopped, while Windows was still
+  // booting: the student pressed Open and the remote desktop failed to connect.
   const lab = await loadLabState(userId).catch(() => null);
-  const linked = Boolean(lab && Date.parse(lab.uploadedAt) >= Date.parse(row.createdAt));
+  // The Ubuntu server is only asked about when its answer could change the result.
+  const needLinux = Boolean(row.linuxInstanceId) && inst.state === "running";
+  const linux = needLinux && row.linuxInstanceId ? await describe(row.linuxInstanceId).catch(() => null) : null;
+  const { built, linked } = labReadiness({
+    uploadedAt: lab ? Date.parse(lab.uploadedAt) : NaN,
+    createdAt: Date.parse(row.createdAt),
+    dcState: inst.state,
+    dcStartedAt: inst.startedAt,
+    hasLinux: Boolean(row.linuxInstanceId),
+    linuxState: linux?.state ?? null,
+    linuxStartedAt: linux?.startedAt ?? null,
+    now: Date.now(),
+  });
   // Once a pod is reachable and linked, every status poll is a chance to make
   // sure it is not sitting on a script from weeks ago (see "lab script
   // freshness" below). after() so this never slows the status read down.
   // The frontend polls this constantly. The push is throttled anyway.
-  if (linked && inst.state === "running") after(() => pushLabScriptUpdate(userId).then(() => undefined).catch(() => undefined));
+  if (linked && inst.state === "running") {
+    after(() => pushLabScriptUpdate(userId).then(() => undefined).catch(() => undefined));
+    after(() => ensureLabAdmin(userId).then(() => undefined).catch(() => undefined));
+  }
   if (inst.state === "stopping" && inst.stateSince && Date.now() - inst.stateSince > STOP_MAX_MS) {
     // Throttled per instance so a student leaving the panel open polling
     // every few seconds doesn't resend this on every single read.
@@ -848,7 +947,7 @@ export async function hostedLabStatus(userId: string): Promise<HostedLabStatus> 
     }
   }
   const map: Record<string, HostedLabState> = { pending: "starting", running: linked ? "ready" : "starting", stopping: "stopping", stopped: "stopped" };
-  return { state: map[inst.state] ?? "starting", stopAt: row.stopAt, startedAt, firstBoot: !linked, instanceType: c.instanceType, linux: Boolean(row.linuxInstanceId) };
+  return { state: map[inst.state] ?? "starting", stopAt: row.stopAt, startedAt, firstBoot: !built, instanceType: c.instanceType, linux: Boolean(row.linuxInstanceId) };
 }
 
 export type HostedLabNode = { role: "dc" | "desktop"; label: string; os: string; ip: string | null };
@@ -1827,6 +1926,40 @@ export function applyScriptUpdateCommand(url: string): string {
     "}",
     "}",
   ].join("; ");
+}
+
+const lastAdminCheckAt = new Map<string, number>();
+const ADMIN_CHECK_THROTTLE_MS = 6 * 3600_000;
+
+/**
+ * Makes sure the Administrator account the Open link signs in with can sign in.
+ *
+ * Pods built before first boot set it to never expire hit the domain's 42-day
+ * password age, and from then on the remote desktop refused the sign-in: the
+ * account demanded a new password the student was never given. Reset lab
+ * repairs it, but wipes the lab to do so, and nothing told a student that was
+ * the fix. This repairs it in place, over SSM, without touching anything else,
+ * and only when the account actually needs it. Throttled, idempotent, best effort.
+ */
+export async function ensureLabAdmin(userId: string): Promise<boolean> {
+  const last = lastAdminCheckAt.get(userId) ?? 0;
+  if (Date.now() - last < ADMIN_CHECK_THROTTLE_MS) return false;
+  const row = await loadHostedLab(userId);
+  if (!row?.passwordEnc || row.passwordEnc === POD_RESERVED) return false;
+  const password = openPassword(row.passwordEnc);
+  if (!password) return false;
+  const out = await runOnLab(userId, [
+    [
+      "$ErrorActionPreference='Stop'",
+      "Import-Module ActiveDirectory",
+      "$u=Get-ADUser -Identity Administrator -Properties PasswordNeverExpires,PasswordExpired,LockedOut",
+      `if(-not $u.PasswordNeverExpires -or $u.PasswordExpired -or $u.LockedOut){ Set-ADAccountPassword -Identity Administrator -Reset -NewPassword (ConvertTo-SecureString ${ps(password)} -AsPlainText -Force); Set-ADUser -Identity Administrator -PasswordNeverExpires $true -ChangePasswordAtLogon $false; Unlock-ADAccount -Identity Administrator; 'ADMIN-REPAIRED' } else { 'ADMIN-OK' }`,
+    ].join("; "),
+  ]);
+  if (out === null) return false;
+  lastAdminCheckAt.set(userId, Date.now());
+  if (out.includes("ADMIN-REPAIRED")) console.log("hosted lab Administrator repaired", userId);
+  return true;
 }
 
 const lastScriptPushAt = new Map<string, number>();
