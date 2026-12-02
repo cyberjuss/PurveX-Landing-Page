@@ -355,7 +355,7 @@ Everyone in the story exists in the lab. Each person only asks for things their 
 1. Open Wireshark on the web01 desktop and double-click `ens5`, web01's network card, to start capturing.
 2. Leave it running. Something on this machine signs in to the directory every few minutes, so give it up to three minutes.
 3. Type `ldap` in the display filter bar and press Enter. Click the packet whose Info column reads `bindRequest`.
-4. In the middle pane, expand Lightweight Directory Access Protocol → bindRequest → authentication. The `simple` field is the password.
+4. In the middle pane, expand Lightweight Directory Access Protocol → LDAPMessage → protocolOp → bindRequest → authentication. The `simple` field is the password.
 
 **Wrong answers to catch**
 - `svc-settlements@purvexfinancial.local` or `svc-settlements`: "That's the account name. The password is in the same packet, a few lines down."
@@ -462,7 +462,7 @@ Everyone in the story exists in the lab. Each person only asks for things their 
 **Hints**
 1. Disable the account: in Active Directory Users and Computers, open the Service Accounts folder, right-click Service Settlements and disable it. Or run `Disable-ADAccount svc-settlements` on dc01.
 2. Start a capture on `ens5`, then run the job by hand in a terminal on web01. Do this before step 4: once the sudo rule is gone, you can't run it any more.
-3. Click the `bindResponse` packet. Its result is in the Info column and under Lightweight Directory Access Protocol → bindResponse → resultCode.
+3. Click the `bindResponse` packet. Its result is in the Info column, and under Lightweight Directory Access Protocol → LDAPMessage → protocolOp → bindResponse → resultCode.
 4. Remove the schedule with `sudo rm /etc/cron.d/purvex-settlement`, then the sudo rule with `sudo rm /etc/sudoers.d/purvex-settlement`.
 
 **Wrong answers to catch**
@@ -485,6 +485,20 @@ Everyone in the story exists in the lab. Each person only asks for things their 
 - *The job's sudo rule runs as root, so step 2 works even though the script only root can read.*
 
 ---
+
+## Challenge B test results (December 2, 2026)
+
+Tested by rebuilding web01's side locally: Ubuntu 24.04 (the same as web01), the exact `settlement-push.sh` the lab writes, a stand-in directory server (OpenLDAP) and a stand-in `Shares` file share (Samba) holding the planted `settlement-batch-0930.csv`, captured with tshark (Wireshark's command-line version).
+
+| Ticket | Result | What was confirmed |
+|---|---|---|
+| 1 · Listen to the Wire | **Passed** | Filter `ldap` shows `bindRequest(1) "svc-settlements@purvexfinancial.local" simple`. The `simple` field reads `Autumn2026`. The hint's click path was fixed to match Wireshark's real tree. |
+| 2 · What Else Went With It | **Passed** | Filter `smb2` shows `Create Request File: Finance\settlement-batch-0930.csv`. Export Objects → SMB recovers the file, and its largest row is `SB-0930-4417` at 184,500.00. |
+| 3 · Find the Sender | **Passed (from the lab code)** | The cron line is written by the lab as `*/3 * * * * root /usr/local/bin/settlement-push.sh`, in `/etc/cron.d/purvex-settlement`. |
+| 4 · Is There a Safe Way Today? | **Passed for the openssl output** | Whether a server resets or closes the connection at the TLS handshake, `openssl s_client` prints `no peer certificate available`. Still needs a live lab: that dc01 accepts TCP on 636 and drops the handshake, which is standard for a domain controller without a certificate. |
+| 5 · Shut It Off and Prove It | **Passed for the Wireshark display** | A refused bind shows `bindResponse(1) invalidCredentials` in the Info column and `resultCode: invalidCredentials (49)` in the detail. Still needs a live lab: that Active Directory answers a disabled account with 49. This is documented AD behaviour (sub-code 533). |
+
+**Not testable here:** anything Windows itself decides. The stand-in directory rejected the `name@domain` sign-in format that Active Directory accepts, but the password still crossed the network in the clear, which is all ticket 1 needs.
 
 ## Part 4: What changes in code when this is approved
 
