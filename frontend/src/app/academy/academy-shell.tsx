@@ -554,7 +554,9 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       const submit = wrap.querySelector<HTMLButtonElement>(".ad-guess__submit");
       const reveal = wrap.querySelector<HTMLElement>(".ad-flag");
       labelHintButton(wrap, false);
-      if (id && (r.solved || r.wrong >= 3)) showReveal(wrap, id);
+      // The answer box shows as soon as a student has submitted once, right or
+      // wrong -- so a reload keeps it visible after a single attempt.
+      if (id && (r.solved || r.wrong >= 1)) showReveal(wrap, id);
       if (r.solved) {
         if (input) input.disabled = true;
         if (submit) submit.disabled = true;
@@ -562,7 +564,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
         const feedback = wrap.querySelector<HTMLElement>(".ad-guess__feedback");
         if (feedback) markClosed(wrap, feedback);
         else wrap.classList.add("ad-mission--solved");
-      } else if (r.wrong >= 3) {
+      } else if (r.wrong >= 1) {
         reveal?.classList.add("ad-flag--shown");
       }
     };
@@ -773,9 +775,10 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       const row = wrap.querySelector<HTMLElement>(".ad-guess");
       if (row) flashMiss(row, input, feedback);
       else hideLine(feedback);
-      if (attempts >= 3) reveal.classList.add("ad-flag--shown");
-      // A known mistake gets a pointer to where the right answer is found.
-      else if (reply.feedback) showTip(wrap, feedback, reply.feedback);
+      // The answer shows as soon as a student submits, right or wrong. The
+      // miss note still sits beside it, saying why this particular guess missed.
+      reveal.classList.add("ad-flag--shown");
+      if (reply.feedback) showTip(wrap, feedback, reply.feedback);
       wrap.setAttribute("data-last-guess", input.value.trim().slice(0, 120));
     };
 
