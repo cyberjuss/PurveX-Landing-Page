@@ -25,7 +25,7 @@ export type Rank = {
 };
 
 const HELP_DESK: ChallengeKey[] = ["day-one", "ticket-queue", "new-hire-week"];
-const PHASE_ONE: ChallengeKey[] = [...HELP_DESK, "client-data", "weekend-incident-report", "tuesday-after-breach", "network-change", "access-review"];
+const PHASE_ONE: ChallengeKey[] = [...HELP_DESK, "client-data", "weekend-incident-report", "tuesday-after-breach", "map-the-network", "network-change", "access-review"];
 
 export const RANKS: Rank[] = [
   { id: "trainee", title: "Trainee", earn: "Solve your first challenge question" },

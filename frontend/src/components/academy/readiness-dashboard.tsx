@@ -32,6 +32,7 @@ import {
 const CHALLENGES: { key: MissionCatalogEntry["challenge"]; label: string; blurb: string }[] = [
   { key: "weekend-incident-report", label: "The Weekend Incident Report", blurb: "Find and fix a CIA failure" },
   { key: "tuesday-after-breach", label: "Tuesday After the Breach", blurb: "Decode and crack and contain on an IT desk morning" },
+  { key: "map-the-network", label: "Map the Network", blurb: "Map the network with real tools, then find two faults" },
   { key: "network-change", label: "The Three-Minute Job", blurb: "Trace a cron job leaking a password and shut it down" },
   { key: "access-review", label: "The Quarterly Access Review", blurb: "Find and remove access that should not exist" },
   { key: "day-one", label: "Operation Day One", blurb: "Find the facts in the directory" },

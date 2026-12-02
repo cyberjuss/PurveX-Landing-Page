@@ -104,7 +104,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 28
+$PurvexScriptVersion = 29
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -812,6 +812,56 @@ function Ensure-PodTickets {
             Write-Host "  Planted INC-1057: svc-settlements and the settlement batch" -ForegroundColor Green
         }
         catch { Write-Host "  Could not plant INC-1057: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+}
+
+# INC-1151 and INC-1152: the two faults in Week 3's Map the Network challenge.
+# Hosted pods only, because the student finds both by testing against web01,
+# and only a pod has a web01.
+function Ensure-NetworkMapTickets {
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    param()
+
+    if (-not (Test-PurvexHostedPod)) { return }
+    Write-Host "`n== Network map tickets ==" -ForegroundColor Cyan
+
+    # INC-1151: a hosts-file line left over from before the intranet moved.
+    # ping and browsers read the hosts file before DNS and nslookup does not,
+    # so the two disagree, which is the lesson. 192.0.2.25 is a
+    # documentation-only address nothing answers, and there is deliberately no
+    # intranet record in DNS. The line carries no ticket marker: finding it is
+    # the point, and the ticket mark records that it was planted.
+    if (-not (Test-PurvexTicketMark "INC-1151") -and $PSCmdlet.ShouldProcess("hosts file", "Plant stale intranet entry")) {
+        try {
+            $hosts = Join-Path $env:SystemRoot "System32\drivers\etc\hosts"
+            $current = if (Test-Path -LiteralPath $hosts) { Get-Content -LiteralPath $hosts -Raw } else { "" }
+            if ($current -notmatch '(?m)^\s*\S+\s+intranet(\s|$)') {
+                $lead = if ($current -and -not $current.EndsWith("`n")) { "`r`n" } else { "" }
+                Add-Content -LiteralPath $hosts -Encoding ASCII -Value ($lead + "192.0.2.25`tintranet`tintranet.purvexfinancial.local") -ErrorAction Stop
+            }
+            Clear-DnsClientCache -ErrorAction SilentlyContinue
+            Add-PurvexTicketMark "INC-1151"
+            Write-Host "  Planted INC-1151: stale intranet line in the hosts file" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1151: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1152: an outbound block left from a maintenance window. It stops this
+    # machine opening port 80 on anything in its own subnet, which in a pod
+    # means web01's web server. Ping is untouched, so web01 looks up until the
+    # student tests the port itself. Nothing else in the lab talks to port 80
+    # on the local subnet: the sync and SSM leave on 443 to the internet.
+    if (-not (Test-PurvexTicketMark "INC-1152") -and $PSCmdlet.ShouldProcess("PurveX Maint - Block Web Out", "Plant outbound block ticket")) {
+        try {
+            if (-not (Get-NetFirewallRule -DisplayName "PurveX Maint - Block Web Out" -ErrorAction SilentlyContinue)) {
+                New-NetFirewallRule -DisplayName "PurveX Maint - Block Web Out" -Group "PurveX Lab" -Direction Outbound -Action Block `
+                    -Protocol TCP -RemotePort 80 -RemoteAddress LocalSubnet -Profile Any `
+                    -Description "Maintenance window 2026-10-03: stop this server pulling from local web hosts during the patch run. Remove after the window." -ErrorAction Stop | Out-Null
+            }
+            Add-PurvexTicketMark "INC-1152"
+            Write-Host "  Planted INC-1152: firewall rule PurveX Maint - Block Web Out" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1152: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 }
 
@@ -1577,6 +1627,7 @@ function Ensure-PurvexTicketObjects {
     Ensure-InfraTickets -DeptOUPaths $DeptOUPaths
     Ensure-SigninLogTickets -DeptOUPaths $DeptOUPaths -AccessLevelsOU $AccessLevelsOU -ServiceAccountsOU $ServiceAccountsOU
     Ensure-PodTickets -DeptOUPaths $DeptOUPaths -ServiceAccountsOU $ServiceAccountsOU
+    Ensure-NetworkMapTickets
     Ensure-IntegrityTickets
     # Runs after Ensure-IntegrityTickets: INC-1076 needs the WealthManagement
     # sample file DATA-SAMPLE plants, and both need to land in the same build
