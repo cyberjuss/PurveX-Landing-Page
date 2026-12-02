@@ -66,7 +66,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 29
+$PurvexScriptVersion = 30
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -1576,21 +1576,32 @@ function Ensure-CTFChallengeData {
 function Get-PurvexEventDigest {
     $days = 30
     # v2 adds 4738 (account changed) and 4739 (policy changed); v3 adds 4719 (audit
-    # policy changed). Range only enforces each as evidence when it sees a high
-    # enough v, so older labs keep working unchanged.
-    $digest = [ordered]@{ windowDays = $days; v = 3 }
+    # policy changed); v4 adds 4722 (account enabled), 4767 (account unlocked), 4698
+    # (scheduled task created), and 4624 for service accounts only -- every
+    # interactive sign-in is a 4624, so it gets its own narrower query below rather
+    # than crowding the other, rarer ids out of this one's event cap. Range only
+    # enforces each as evidence when it sees a high enough v, so older labs keep
+    # working unchanged.
+    $digest = [ordered]@{ windowDays = $days; v = 4 }
     $iso = { param($d) ([datetime]$d).ToUniversalTime().ToString("o") }
     $skip = { param($n) (-not $n) -or ($n -eq "-") -or ($n.EndsWith('$')) -or ($n -match '^(ANONYMOUS LOGON|SYSTEM|LOCAL SERVICE|NETWORK SERVICE)$') }
     $short = { param($dn) (($dn -split '(?<!\\),', 2)[0] -replace '^(CN|OU)=', '') }
     try {
-        $events = @(Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4625, 4771, 4740, 4720, 4725, 4728, 4732, 4756, 4738, 4739, 4719; StartTime = (Get-Date).AddDays(-$days) } -MaxEvents 4000 -ErrorAction Stop)
+        $events = @(Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4625, 4771, 4740, 4720, 4725, 4728, 4732, 4756, 4738, 4739, 4719, 4722, 4767, 4698; StartTime = (Get-Date).AddDays(-$days) } -MaxEvents 4000 -ErrorAction Stop)
     }
-    catch { return $digest }
+    catch {
+        # Get-WinEvent throws when nothing matches at all, which a quiet lab with
+        # nothing logged yet does every time. That is an empty digest, not a
+        # failed one -- returning here instead left the feed with nothing to show
+        # for a lab that simply hadn't done anything yet, same as a real failure.
+        if ($_.Exception.Message -notmatch 'No events were found') { return $digest }
+        $events = @()
+    }
 
     $rows = foreach ($e in $events) {
         $data = @{}
         foreach ($d in ([xml]$e.ToXml()).Event.EventData.Data) { $data[$d.Name] = $d.'#text' }
-        [pscustomobject]@{ Id = $e.Id; Time = $e.TimeCreated; Target = $data["TargetUserName"]; Subject = $data["SubjectUserName"]; Member = $data["MemberName"] }
+        [pscustomobject]@{ Id = $e.Id; Time = $e.TimeCreated; Target = $data["TargetUserName"]; Subject = $data["SubjectUserName"]; Member = $data["MemberName"]; Task = $data["TaskName"] }
     }
     $count = {
         param($ids)
@@ -1621,6 +1632,34 @@ function Get-PurvexEventDigest {
     $digest.auditChanges = @($rows | Where-Object { $_.Id -eq 4719 } | Sort-Object Time -Descending | Select-Object -First 20 | ForEach-Object {
         [ordered]@{ at = (& $iso $_.Time); by = $_.Subject }
     })
+    # 4722: a disabled account was re-enabled.
+    $digest.enabled = @($rows | Where-Object { $_.Id -eq 4722 } | Sort-Object Time -Descending | Select-Object -First 20 | ForEach-Object {
+        [ordered]@{ account = $_.Target; at = (& $iso $_.Time); by = $_.Subject }
+    })
+    # 4767: a locked-out account was unlocked.
+    $digest.unlocked = @($rows | Where-Object { $_.Id -eq 4767 } | Sort-Object Time -Descending | Select-Object -First 20 | ForEach-Object {
+        [ordered]@{ account = $_.Target; at = (& $iso $_.Time); by = $_.Subject }
+    })
+    # 4698: a scheduled task was created. TaskName arrives as a path
+    # (\Microsoft\Windows\...\Name or just \Name); the feed only wants the name.
+    $digest.tasksCreated = @($rows | Where-Object { $_.Id -eq 4698 -and $_.Task } | Sort-Object Time -Descending | Select-Object -First 20 | ForEach-Object {
+        [ordered]@{ task = ($_.Task -split '\\' | Select-Object -Last 1); at = (& $iso $_.Time); by = $_.Subject }
+    })
+    # 4624: a successful sign-in, kept only for this lab's service accounts
+    # (every svc-* account planted by Ensure-PurvexTicketObjects) so ordinary
+    # interactive logons do not flood the feed. Its own query and its own cap,
+    # not folded into the shared one above, for the same reason.
+    try {
+        $digest.successes = @(Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4624; StartTime = (Get-Date).AddDays(-$days) } -MaxEvents 2000 -ErrorAction Stop |
+            ForEach-Object {
+                $d = @{}
+                foreach ($x in ([xml]$_.ToXml()).Event.EventData.Data) { $d[$x.Name] = $x.'#text' }
+                if ($d["TargetUserName"] -match '^svc-') { [pscustomobject]@{ Account = $d["TargetUserName"]; Time = $_.TimeCreated } }
+            } | Sort-Object Time -Descending | Select-Object -First 20 | ForEach-Object {
+                [ordered]@{ account = $_.Account; at = (& $iso $_.Time) }
+            })
+    }
+    catch { $digest.successes = @() }
     return $digest
 }
 
