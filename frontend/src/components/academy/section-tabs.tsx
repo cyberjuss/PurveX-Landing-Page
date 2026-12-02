@@ -345,12 +345,19 @@ export function SectionTabs({
       if (window.location.pathname === here) setActive(indexForHash(window.location.hash, items));
     };
     apply();
+    // A cross-page link to a challenge (the sidebar's Challenges list) lands on
+    // this page with the hash sometimes set a frame after the tabs mount, so
+    // the first read above saw an empty hash and fell back to the Overview tab.
+    // Re-reading on the next frame catches the hash once the router has set it,
+    // which is why clicking a challenge used to open the week's first tab.
+    const raf = requestAnimationFrame(apply);
     window.addEventListener("hashchange", apply);
     // Covers the same-page tab links that only ever change the hash through
     // Next's router, which history.pushState never announces with a real
     // hashchange event on its own. See the module-level patch above.
     window.addEventListener("purvex:locationchange", apply);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("hashchange", apply);
       window.removeEventListener("purvex:locationchange", apply);
     };
