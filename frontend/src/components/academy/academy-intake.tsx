@@ -74,20 +74,11 @@ import "./academy-intake.css";
 
 type QuickStep = `q-${string}`;
 type Step = CertId | "roles" | "timeline" | "hours" | "done" | QuickStep | "machine" | "help" | "start";
-// Goal first, then time, then what they can already do, then a four-ticket
-// quick check, then their setup and how they like help. Coach reads all of it.
-const STEPS: Step[] = [
-  "roles",
-  "timeline",
-  "hours",
-  "done",
-  ...QUICK_CHECK.map((q) => `q-${q.id}` as QuickStep),
-  "machine",
-  "help",
-  "secplus",
-  "cysa",
-  "start",
-];
+// Three questions only: the role they want (their path), the computer they'll
+// use (home vs cloud lab), and where they're starting from (lesson level).
+// Coach reads all three. Kept short on purpose so a new student reaches the lab
+// fast, with no quiz to be put on the spot by.
+const STEPS: Step[] = ["roles", "machine", "start"];
 const NONE_DONE = "none";
 // Long enough to see the choice land before the next question slides in.
 const ADVANCE_MS = 260;
@@ -356,7 +347,8 @@ export function AcademyIntake({
       );
   } else {
     section = "About you";
-    title = "Tell us about yourself";
+    title = "Where are you starting from?";
+    hint = "So Coach pitches lessons at the right level";
     choices = START_LEVELS.map((st) => ({ label: st.label, on: start === st.id, pick: () => setStart(st.id), icon: START_ICONS[st.id], desc: st.blurb }));
     extra = (
       <div className="axq-fields">
