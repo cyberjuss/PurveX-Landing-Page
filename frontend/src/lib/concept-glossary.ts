@@ -70,7 +70,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     gist: "Someone or something that could use a weak spot · an attacker or malware or even a power cut",
     means: "Anyone or anything that could exploit a vulnerability and cause harm: a criminal group, malware, a careless or angry insider, even a flood or a power cut.",
     example: "A ransomware crew scanning the internet for exposed Remote Desktop servers.",
-    notTo: "A vulnerability. A threat with no weakness to use has nothing to work with, and a weakness with no threat is not yet being used.",
+    notTo: "A vulnerability. The threat is who or what could attack; the vulnerability is the weak spot they would use to do it.",
   },
   {
     term: "Risk",
