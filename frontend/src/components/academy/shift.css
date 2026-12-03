@@ -343,7 +343,7 @@
 .sh-report__habit { margin: 0; padding: 15px 17px; border-radius: var(--r2); border-left: 3px solid color-mix(in srgb, var(--rd-accent) 60%, transparent); background: var(--panel-2); font-size: var(--ty-lead); line-height: 1.6; color: var(--rd-ink-2); }
 .sh-report__habit strong { color: var(--rd-ink); }
 .sh-report__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-.sh-report__leave { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-3); text-decoration: none; transition: color var(--ax-dur-fast); }
+.sh-report__leave { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-3); text-decoration: none; transition: color var(--ax-dur-fast); }
 .sh-report__leave:hover { color: var(--rd-ink); }
 
 /* ---- responsive --------------------------------------------------------- */
@@ -1083,7 +1083,7 @@
 .dk--report .dk-queue { border: 0; }
 .dk--report .dk-queue__bar { padding: 0 0 10px; }
 .dk--report .dk-queue li.dk-row { padding: 14px 0 14px 16px; }
-.dk--report .dk-queue li.dk-row:hover { background: none; }
+.dk--report .dk-queue li.dk-row:hover { background: none; box-shadow: none; transform: none; }
 .dk--report .dk-queue li.dk-row::before { inset: 14px auto 14px 0; width: 2px; }
 .dk--report .dk-pri b { width: auto; height: auto; padding: 0; background: none; font-size: 0.8125rem; }
 

@@ -1222,7 +1222,7 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
         <p className="sh-report__habit"><strong>One habit to work on</strong> {report.habit}</p>
         <div className="sh-report__actions">
           {weekDone ? (
-            <p className="sh-report__next">One shift a week · Your next shift opens Monday</p>
+            <p className="sh-report__next">Your next shift opens Monday</p>
           ) : (
             <button type="button" className="sh-go" disabled={busy} onClick={onAgain}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Start another shift <ArrowRight className="h-4 w-4" />
