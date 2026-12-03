@@ -29,7 +29,7 @@ export type CourseOutline = {
   entries: { title: string; summary: string; live: boolean; lessons: string[] }[];
 }[];
 
-type Item = { title: string; body: string; Icon: BrandIcon; pro?: boolean };
+type Item = { title: string; body: string; Icon: BrandIcon; pro?: boolean; free?: boolean };
 
 // The Range's Discord. The invite is inlined at build time. Until it is set,
 // the button sends people to sign up instead, which is where the portal's own
@@ -59,14 +59,14 @@ const DISCORD_PREVIEW: { category: string; locked?: boolean; channels: { name: s
 
 
 const FEATURES: Item[] = [
-  { Icon: IconBook, title: "Guided course", body: "Short weekly lessons on the basics every job expects · new phases keep coming" },
-  { Icon: IconShield, title: "Personal lab", body: "A company network of their own · free on their PC · in the cloud with Pro" },
-  { Icon: IconTicket, title: "Real tickets", body: "Help desk work that only passes when the lab shows the fix" },
-  { Icon: IconSchedule, title: "The Desk", body: "A fresh case from their own lab every day · speed comes from reps" },
-  { Icon: IconChecks, title: "Weekly investigation", body: "One hard alert pulled from their own Security log" },
+  { Icon: IconBook, title: "Guided course", body: "Short weekly lessons on the basics every job expects · new phases keep coming", free: true },
+  { Icon: IconShield, title: "Personal lab", body: "A company network of their own · free on their PC · in the cloud with Pro", free: true },
+  { Icon: IconTicket, title: "Real tickets", body: "Help desk work that only passes when the lab shows the fix", free: true },
+  { Icon: IconSchedule, title: "The Desk", body: "A fresh case from their own lab every day · speed comes from reps", free: true },
+  { Icon: IconChecks, title: "Weekly investigation", body: "One hard alert pulled from their own Security log", free: true },
   { Icon: IconAlert, title: "Live shift", body: "Thirty minutes on call while incidents hit their lab · pressure before the real thing", pro: true },
   { Icon: IconMic, title: "Interview and resume prep", body: "Scored mock interviews · resume lines built from work they proved", pro: true },
-  { Icon: IconEvidence, title: "Rank and readiness", body: "Six job skills tracked · a rank that only goes up" },
+  { Icon: IconEvidence, title: "Rank and readiness", body: "Six job skills tracked · a rank that only goes up", free: true },
 ];
 
 
@@ -213,7 +213,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section" id="benefits">
         <div className="pg-head">
           <h2>What students can do on day one of the job</h2>
-          <p>Not what they watched · what they did · and what their lab confirmed</p>
+          <p>Not what they watched, but what they did and what their lab confirmed.</p>
         </div>
         <TrainingBenefits />
       </section>
@@ -221,7 +221,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section tp-proof" id="proof">
         <div className="pg-head">
           <h2>A resume claims skills · this proves them</h2>
-          <p>Pro and class students get a portfolio their own lab confirmed · every item has a credential ID an employer can look up</p>
+          <p>Pro and class students get a portfolio their own lab confirmed, with a credential ID an employer can look up on every item.</p>
         </div>
         <div className="tp-proof__grid" data-r>
           <Link
@@ -248,17 +248,17 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section tp-features" id="features">
         <div className="tp-features__head">
           <h2>Everything inside Range</h2>
-          <p>One sign-in · the whole course · nothing to piece together</p>
+          <p>One sign-in opens the whole course, with nothing to piece together yourself.</p>
           <Link href="/range" className="tp-link">
             Open the portal <ArrowRight size={14} />
           </Link>
         </div>
         <ul className="tp-feature-list" data-r>
-          {FEATURES.map(({ Icon, title, body, pro }) => (
+          {FEATURES.map(({ Icon, title, body, pro, free }) => (
             <li key={title}>
               <i><Icon size={20} /></i>
               <div>
-                <strong>{title}{pro && <em className="tp-pro">Pro</em>}</strong>
+                <strong>{title}{free && <em className="tp-free">Free</em>}{pro && <em className="tp-pro">Pro</em>}</strong>
                 <p>{body}</p>
               </div>
             </li>
@@ -272,7 +272,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
             <DiscordLogo size={26} />
           </span>
           <h2>Nobody gets stuck alone</h2>
-          <p>Other students are working the same tickets right now · ask for a hint · fix your lab · share the win</p>
+          <p>Other students are working the same tickets right now, ready to help you find a hint, fix your lab or share the win.</p>
           <ul className="tp-dc__points">
             {COMMUNITY_POINTS.map((point) => (
               <li key={point}>
@@ -340,7 +340,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section" id="course">
         <div className="pg-head">
           <h2>Start on the foundation, grow into SOC work</h2>
-          <p>Phase 1 is open now: the directory, networking and log-reading every security analyst is built on · later phases add detection and incident response · each pairs short lessons with real lab work</p>
+          <p>Phase 1 is open now with the directory, networking and log-reading every analyst is built on, and later phases add detection and incident response, each pairing short lessons with real lab work.</p>
         </div>
         <Course outline={outline} />
       </section>
@@ -352,7 +352,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section tp-pricing" id="pricing">
         <div className="pg-head">
           <h2>Start free · go Pro when you want the job</h2>
-          <p>Every lesson is free · Pro adds the cloud lab · the AI coach · the live shift · and proof an employer can check</p>
+          <p>Every lesson is free, and Pro adds the cloud lab, the AI coach, the live shift and proof an employer can check.</p>
         </div>
         <ul className="tp-tiers" data-r>
           {TIERS.map((t) => (
@@ -399,7 +399,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-close" data-r>
         <div className="pg-close__copy">
           <h2>Send graduates out ready to work</h2>
-          <p className="pg-close__sub">One short call to plan your cohort · already enrolled? Sign in to the portal</p>
+          <p className="pg-close__sub">Book one short call to plan your cohort, or sign in to the portal if you&rsquo;re already enrolled.</p>
           <div className="pg-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="pg-close__book">
               Book a cohort <ArrowRight size={16} />
@@ -491,6 +491,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         }
         .tp-feature-list strong { display: block; font-size: 1.05rem; font-weight: 650; letter-spacing: -.014em; color: var(--ink) }
         .tp-pro { display: inline-block; margin-left: 8px; padding: 1px 6px; vertical-align: 2px; background: var(--accent-soft); color: var(--accent-deep); font-style: normal; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase }
+        .tp-free { display: inline-block; margin-left: 8px; padding: 1px 6px; vertical-align: 2px; background: rgba(10,125,85,.1); color: #0a7d55; font-style: normal; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase }
         .tp-feature-list p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5 }
 
         .tp-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch }
