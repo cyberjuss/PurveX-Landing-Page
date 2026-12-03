@@ -234,8 +234,7 @@ export function TrainingHero() {
           <span>Do the work</span> before you get the job
         </h1>
         <p className="th-sub">
-          The hands-on experience every security job asks for · built on the foundation every analyst needs · real
-          tickets on their own company network · proof any employer can check
+          Real security tickets on a company network of their own, built on the foundation every analyst needs, with proof any employer can check.
         </p>
         <div className="th-actions">
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">

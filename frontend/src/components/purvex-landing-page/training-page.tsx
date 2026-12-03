@@ -36,6 +36,10 @@ type Item = { title: string; body: string; Icon: BrandIcon; pro?: boolean };
 // Discord link lives.
 const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
 
+// A real, published student portfolio, so the proof section links to the live
+// page an employer sees rather than only showing a screenshot of it.
+const PORTFOLIO_EXAMPLE = "/p/justin";
+
 // What the Discord is for, in four lines.
 const COMMUNITY_POINTS = [
   "Hints when you're stuck, never answers",
@@ -220,15 +224,24 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           <p>Pro and class students get a portfolio their own lab confirmed · every item has a credential ID an employer can look up</p>
         </div>
         <div className="tp-proof__grid" data-r>
-          <figure className="tp-proof__shot">
-            <Image
-              src="/marketing/portfolio-example.png"
-              alt="Example PurveX portfolio: a SOC Analyst candidate, Security+ exam booked, and hands-on work verified in their lab"
-              width={1912}
-              height={1412}
-              sizes="(max-width: 860px) 100vw, 820px"
-            />
-          </figure>
+          <Link
+            href={PORTFOLIO_EXAMPLE}
+            target="_blank"
+            rel="noreferrer"
+            className="tp-proof__link"
+            aria-label="Open a real, published PurveX portfolio in a new tab"
+          >
+            <figure className="tp-proof__shot">
+              <Image
+                src="/marketing/portfolio-example.png"
+                alt="Example PurveX portfolio: a SOC Analyst candidate, Security+ exam booked, and hands-on work verified in their lab"
+                width={1912}
+                height={1412}
+                sizes="(max-width: 860px) 100vw, 820px"
+              />
+            </figure>
+            <span className="tp-proof__view">See the full example <ArrowRight size={14} /></span>
+          </Link>
         </div>
       </section>
 
@@ -568,8 +581,18 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-proof__shot img {
           display: block; width: 100%; height: auto; background: #fff;
           border: 1px solid var(--border-strong); box-shadow: 0 22px 44px -32px rgba(42,34,128,.35);
+          transition: box-shadow .25s var(--ease), transform .25s var(--ease);
         }
+        .tp-proof__link { display: grid; justify-items: center; text-decoration: none; }
+        .tp-proof__link .tp-proof__shot { width: 100% }
+        .tp-proof__link:hover .tp-proof__shot img { box-shadow: 0 30px 60px -28px rgba(42,34,128,.5); transform: translateY(-2px) }
+        .tp-proof__view {
+          display: inline-flex; align-items: center; gap: 7px; margin-top: 16px;
+          font-size: .92rem; font-weight: 650; color: var(--accent-deep); transition: gap .25s var(--ease);
+        }
+        .tp-proof__link:hover .tp-proof__view { gap: 11px }
         @media (prefers-reduced-motion: reduce) {
+          .tp-proof__link:hover .tp-proof__shot img { transform: none }
         }
 
         @media (max-width: 860px) {
