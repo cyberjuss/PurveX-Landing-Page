@@ -1,36 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Crosshair, Eye, Linkedin, Terminal, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, Crosshair, Eye, Linkedin, Terminal, type LucideIcon } from "lucide-react";
 import { IconGraduate, IconTune, IconValidate, type BrandIcon } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
 import { PG_CSS } from "./page-skin";
 
-/* About. Why PurveX exists, told in five beats: the manifesto, what changes
-   with PurveX (a Without / With switch), how the three offers fit together
+/* About. Why PurveX exists: the manifesto, how the three offers fit together
    as one loop, what we believe, and who is behind it. Founder facts match
    the founder page. */
-
-const CHANGES: { area: string; without: string; with: string }[] = [
-  {
-    area: "Your alerts",
-    without: "Assumed to work. You find out one is broken during a real attack.",
-    with: "Tested against real attack behavior. Misses are found and fixed first.",
-  },
-  {
-    area: "Your team",
-    without: "Stretched thin, writing and tuning every rule by hand.",
-    with: "Detections written, tuned, and proven with expert help.",
-  },
-  {
-    area: "Your analysts",
-    without: "Learned by watching, then freeze on their first real ticket.",
-    with: "Practiced real tickets in their own lab before day one.",
-  },
-];
 
 const LOOP: { verb: string; name: string; body: string; href: string; Icon: BrandIcon }[] = [
   { verb: "Prove", name: "Platform", body: "Run real attack tests and see which alerts fired and which missed.", href: "/platform", Icon: IconValidate },
@@ -52,34 +32,6 @@ const FACTS: { tag: string; tool: string; before: string; after: string }[] = [
   { tag: "Certified", before: "Certified in ", tool: "CySA+ and Security+", after: "." },
 ];
 
-// Background coverage grid: f = covered, m = gap. Fills in as the page loads.
-const GRID = "ffmffffmfffffmffmfffffffmfffffffmffffmfffffffffmfffffmffffffmffffffmffff".split("");
-const FIRED = GRID.filter((c) => c === "f").length;
-
-function Changes() {
-  const [on, setOn] = useState(false);
-  return (
-    <div className="ab-change" data-on={on ? "1" : "0"}>
-      <div className="ab-change__switch" role="group" aria-label="Compare">
-        <button type="button" aria-pressed={!on} onClick={() => setOn(false)}>Without PurveX</button>
-        <button type="button" aria-pressed={on} onClick={() => setOn(true)}>With PurveX</button>
-        <i aria-hidden="true" />
-      </div>
-      <ul aria-live="polite">
-        {CHANGES.map((c) => (
-          <li key={c.area}>
-            <span className="ab-change__area">{c.area}</span>
-            <p key={on ? "w" : "o"}>
-              <b>{on ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} />}</b>
-              {on ? c.with : c.without}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export default function AboutPage() {
   return (
     <SiteChrome active="about">
@@ -98,30 +50,6 @@ export default function AboutPage() {
               Meet the founder
             </Link>
           </div>
-        </div>
-        <figure className="ab-cov" aria-label={`Coverage test: ${FIRED} of ${GRID.length} alerts fired`}>
-          <header>
-            <span><i className="pg-live" /> Coverage test</span>
-            <strong>{FIRED}/{GRID.length} fired</strong>
-          </header>
-          <div className="ab-cov__grid" aria-hidden="true">
-            {GRID.map((c, n) => <i key={n} data-c={c} style={{ ["--n" as string]: n }} />)}
-          </div>
-          <figcaption>
-            <span data-c="f">Fired</span>
-            <span data-c="m">Missed</span>
-            <em>{GRID.length - FIRED} gaps to fix</em>
-          </figcaption>
-        </figure>
-      </section>
-
-      <section className="pg-section" id="change">
-        <div className="ab-change__wrap">
-          <div className="ab-change__head">
-            <h2>What changes with PurveX</h2>
-            <p>Three problems we kept seeing on real security teams. Flip the switch to see the difference.</p>
-          </div>
-          <Changes />
         </div>
       </section>
 
@@ -230,26 +158,11 @@ export default function AboutPage() {
 }
 
 const AB_CSS = `
-/* hero: manifesto beside a coverage test */
+/* hero: the manifesto */
 .ab-hero {
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 40px 72px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
   padding: clamp(56px, 8vw, 112px) 0 clamp(24px, 3vw, 40px);
 }
-.ab-cov { margin: 0; padding: 20px; background: #fff; border: 1px solid var(--border-strong); box-shadow: 0 40px 80px -56px rgba(42,34,128,.5) }
-.ab-cov header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; font-family: var(--font-mono); font-size: .74rem }
-.ab-cov header span { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
-.ab-cov header strong { color: var(--ink) }
-.ab-cov__grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px }
-.ab-cov__grid i { aspect-ratio: 1; background: #f3f3f9 }
-.ab-cov__grid i[data-c="f"] { animation: ab-fill .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--n) * 22ms + .5s) }
-.ab-cov__grid i[data-c="m"] { animation: ab-gap .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--n) * 22ms + .5s) }
-@keyframes ab-fill { from { background: #f3f3f9 } to { background: rgba(106,92,255,.6) } }
-@keyframes ab-gap { from { background: #f3f3f9 } to { background: #f87171 } }
-.ab-cov figcaption { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .8rem; font-weight: 600; color: var(--muted) }
-.ab-cov figcaption span { display: inline-flex; align-items: center; gap: 6px }
-.ab-cov figcaption span::before { content: ""; width: 10px; height: 10px; background: rgba(106,92,255,.6) }
-.ab-cov figcaption span[data-c="m"]::before { background: #f87171 }
-.ab-cov figcaption em { margin-left: auto; font-style: normal; font-weight: 700; color: #b42318 }
 .ab-hero__copy { max-width: 680px }
 .ab-hero h1 {
   margin: 20px 0 0; font-family: var(--font-display); font-weight: 500;
@@ -263,32 +176,6 @@ const AB_CSS = `
 @keyframes ab-strike { to { transform: scaleX(1) } }
 .ab-hero__copy > p { margin: 26px 0 0; max-width: 46ch; font-size: 1.15rem; line-height: 1.6; color: var(--ink-soft) }
 .ab-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px }
-
-/* what changes */
-.ab-change__wrap { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px 64px; align-items: start }
-.ab-change__head { position: sticky; top: 104px }
-.ab-change__head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.022em; line-height: 1.15; font-size: clamp(1.6rem, 2.6vw, 2.1rem); color: var(--ink) }
-.ab-change__head p { margin: 12px 0 0; font-size: 1rem; line-height: 1.6; color: var(--muted) }
-.ab-change { background: #fff; border: 1px solid var(--border-strong); box-shadow: 0 40px 80px -56px rgba(42,34,128,.45) }
-.ab-change__switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 16px; padding: 4px; background: #f3f3f9; border: 1px solid var(--border) }
-.ab-change__switch button { position: relative; z-index: 1; min-height: 42px; border: 0; background: none; cursor: pointer; font-size: .92rem; font-weight: 650; color: var(--muted); transition: color .3s }
-.ab-change__switch button[aria-pressed="true"] { color: #fff }
-.ab-change__switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.ab-change__switch i {
-  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: #b42318;
-  transition: transform .45s cubic-bezier(.16,1,.3,1), background .45s;
-}
-.ab-change[data-on="1"] .ab-change__switch i { transform: translateX(100%); background: var(--accent-deep) }
-.ab-change ul { list-style: none; margin: 0; padding: 0 }
-.ab-change li { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 24px; border-top: 1px solid var(--border) }
-.ab-change__area { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink) }
-.ab-change li p { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 1.02rem; line-height: 1.5; color: var(--ink); animation: ab-flip .4s cubic-bezier(.16,1,.3,1) both }
-.ab-change li p b { display: grid; place-items: center; width: 24px; height: 24px; flex: none; margin-top: 1px; color: #fff; background: #dc2626 }
-.ab-change[data-on="1"] li p b { background: #16a34a }
-.ab-change li p b svg { position: static }
-.ab-change li:nth-child(2) p { animation-delay: .06s }
-.ab-change li:nth-child(3) p { animation-delay: .12s }
-@keyframes ab-flip { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 
 /* loop */
 .ab-loop[data-r] { opacity: 1; transform: none; filter: none }
@@ -379,20 +266,11 @@ const AB_CSS = `
 .ab-link svg { position: static }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab-cov__grid i { animation: none !important }
-  .ab-cov__grid i[data-c="f"] { background: rgba(106,92,255,.6) }
-  .ab-cov__grid i[data-c="m"] { background: #f87171 }
   .ab-hero s::after { animation: none; transform: scaleX(1) }
-  .ab-change li p { animation: none }
-  .ab-change__switch i { transition: none }
   .ab-loop li, .ab-beliefs li { opacity: 1; transform: none; transition: none }
   .ab-beliefs li::before { transition: none }
 }
 @media (max-width: 980px) {
-  .ab-hero { grid-template-columns: minmax(0, 1fr) }
-  .ab-cov { max-width: 460px }
-  .ab-change__wrap { grid-template-columns: minmax(0, 1fr) }
-  .ab-change__head { position: static }
   .ab-loop ol { grid-template-columns: minmax(0, 1fr); gap: 32px }
   .ab-loop li + li::before { left: 40px; top: -24px; width: 2px; height: 16px }
   .ab-loop li + li::after { left: 36px; top: -10px; border: 5px solid transparent; border-top-color: var(--accent); border-bottom: 0 }
@@ -405,6 +283,5 @@ const AB_CSS = `
 }
 @media (max-width: 640px) {
   .ab-creds li { grid-template-columns: minmax(0, 1fr); gap: 4px }
-  .ab-change li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 16px }
 }
 `;
