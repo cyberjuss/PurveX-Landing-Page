@@ -327,7 +327,7 @@ async function narrateShift(run: ShiftRun, roles: import("@/lib/academy-certs").
 }
 
 /** Said when this week's shift has been worked. */
-export const SHIFT_TAKEN = "One shift a week · Your next shift opens Monday";
+export const SHIFT_TAKEN = "Your next shift opens Monday";
 
 /** True when a shift started in the current week (Monday to Sunday, UTC). */
 export function sameShiftWeek(startedAt: string, now = Date.now()): boolean {
