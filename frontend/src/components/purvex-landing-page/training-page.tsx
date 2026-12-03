@@ -11,7 +11,6 @@ import { DiscordLogo } from "./discord-logo";
 import { HoldCard } from "./hold-card";
 import { PG_CSS } from "./page-skin";
 import { TrainingHero } from "./training-hero";
-import { TrainingAudiences } from "./training-audiences";
 import { TrainingBenefits } from "./training-benefits";
 import {
   IconAlert, IconBook, IconChecks, IconEvidence, IconMic, IconSchedule, IconShield, IconTicket,
@@ -73,20 +72,20 @@ const FEATURES: Item[] = [
 // hiring answer is deliberately honest: proof and practice, not a guarantee.
 const FAQS: { q: string; a: string }[] = [
   {
-    q: "Do I need a powerful PC?",
-    a: "No. The free lab runs on any Windows PC with 16 GB of RAM. On a Mac, a Chromebook or an older machine, Range Pro gives you a cloud lab that opens in a browser tab, with nothing to install.",
+    q: "Can I run the labs on a basic laptop?",
+    a: "Yes. The free lab runs on any Windows PC with 16 GB of RAM. On a Mac, a Chromebook or an older machine, Range Pro gives you a cloud lab in a browser tab, with nothing to install.",
   },
   {
-    q: "Is this for total beginners?",
-    a: "Yes. Phase 1 starts from the basics (accounts, networking and reading logs) and assumes no security experience. You learn by working real tickets, not by memorizing slides.",
+    q: "Is this too advanced if I'm starting from zero?",
+    a: "No. Phase 1 starts from the beginning (accounts, networking and reading logs) and assumes no experience. You learn by working real tickets, not by memorizing slides.",
   },
   {
-    q: "Will this actually get me hired?",
-    a: "Range builds the hands-on foundation every security job is built on and gives you a portfolio of verified work an employer can check. It is not a job guarantee, and no honest course is one. What it gives you is the practice and the proof that get you past the “no experience” wall.",
+    q: "Can this get me hired with no experience?",
+    a: "It gives you the hands-on foundation every security job is built on and a portfolio of verified work an employer can check. It is not a job guarantee, and no honest course is one, but it is the practice and the proof that get you past the “no experience” wall.",
   },
   {
-    q: "What is Phase 1, and what comes later?",
-    a: "Phase 1 is open now: the Active Directory, networking and log-reading foundation behind help-desk and SOC work. Later phases add detection and incident response. Each pairs short lessons with real lab work, and new phases are included free as they ship.",
+    q: "What do I actually learn, and in what order?",
+    a: "Phase 1, open now: the Active Directory, networking and log-reading foundation behind help-desk and SOC work. Later phases add detection and incident response, and new phases are included free as they ship.",
   },
 ];
 
@@ -231,45 +230,6 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
     <SiteChrome active="training">
       <TrainingHero />
 
-      <section className="pg-section tp-deskwrap" id="desk">
-        <div className="pg-head">
-          <h2>This is the work, from day one</h2>
-          <p>A fresh ticket lands on your Desk, and it only closes when your lab shows the fix.</p>
-        </div>
-        <div className="tp-desk" data-r role="img" aria-label="The Desk: a ticket queue and a live Security log feed from the student's own lab">
-          <div className="tp-desk__bar">
-            <span className="tp-desk__mark">The Desk</span>
-            <span className="tp-desk__org">PurveX Financial · Service Desk</span>
-            <span className="tp-desk__live"><i aria-hidden="true" /> On shift</span>
-          </div>
-          <div className="tp-desk__body">
-            <div className="tp-desk__queue">
-              <div className="tp-desk__qhead">My queue · 2 open</div>
-              <div className="tp-desk__row tp-desk__row--p1">
-                <span className="tp-desk__pri">Critical</span>
-                <span className="tp-desk__tt"><strong>Service account lockout storm</strong><span>INC-2041 · Authentication</span></span>
-                <span className="tp-desk__state">In progress</span>
-              </div>
-              <div className="tp-desk__row tp-desk__row--p3">
-                <span className="tp-desk__pri tp-desk__pri--r">Routine</span>
-                <span className="tp-desk__tt"><strong>New hire needs mailbox access</strong><span>REQ-5582 · Access</span></span>
-                <span className="tp-desk__state">New</span>
-              </div>
-            </div>
-            <div className="tp-desk__feed">
-              <div className="tp-desk__fhead"><span className="tp-desk__dot" aria-hidden="true" /> Your Security log</div>
-              <ul className="tp-desk__flist">
-                <li className="is-warn"><time>09:14</time><code>4625</code><span>Failed sign-in · svc-settlements</span></li>
-                <li className="is-bad"><time>09:14</time><code>4740</code><span>Account locked out · svc-settlements</span></li>
-                <li className="is-warn"><time>09:12</time><code>4624</code><span>Service account signed in · svc-backup</span></li>
-                <li className="is-info"><time>09:11</time><code>4698</code><span>Scheduled task created · svc-backup</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <p className="tp-desk__cap">Real Windows events from your own lab, the same ones a working analyst reads. <a href="/range">Start free</a></p>
-      </section>
-
       <section className="pg-section" id="benefits">
         <div className="pg-head">
           <h2>What students can do on day one of the job</h2>
@@ -400,13 +360,9 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section" id="course">
         <div className="pg-head">
           <h2>Start on the foundation, grow into SOC work</h2>
-          <p>Phase 1 is open now with the directory, networking and log-reading every analyst is built on, and later phases add detection and incident response, each pairing short lessons with real lab work.</p>
+          <p>Phase 1 covers the directory, networking and log-reading every analyst needs, and later phases add detection and incident response.</p>
         </div>
         <Course outline={outline} />
-      </section>
-
-      <section className="pg-section" id="who">
-        <TrainingAudiences />
       </section>
 
       <section className="pg-section tp-pricing" id="pricing">
@@ -683,42 +639,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-faq__a { margin: 0; padding: 0 0 22px; color: var(--muted); font-size: .98rem; line-height: 1.6; max-width: 68ch }
         @media (prefers-reduced-motion: reduce) { .tp-faq summary::after { transition: none } }
 
-        .tp-desk { max-width: 900px; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #0a0a12; color: #f2f2f6; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 44px 90px -42px rgba(20,16,60,.55), 0 0 0 1px rgba(154,140,255,.08) }
-        .tp-desk__bar { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #0c0c16; border-bottom: 1px solid rgba(255,255,255,.08) }
-        .tp-desk__mark { font-weight: 700; letter-spacing: -.01em }
-        .tp-desk__org { font-family: ui-monospace, monospace; font-size: .72rem; color: #8a8a96 }
-        .tp-desk__live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #34d399 }
-        .tp-desk__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor }
-        .tp-desk__body { display: grid; grid-template-columns: 1.1fr 1fr }
-        .tp-desk__queue { padding: 10px 0; border-right: 1px solid rgba(255,255,255,.07) }
-        .tp-desk__qhead, .tp-desk__fhead { padding: 6px 16px 10px; font-family: ui-monospace, monospace; font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #74747e }
-        .tp-desk__fhead { display: flex; align-items: center; gap: 8px }
-        .tp-desk__dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 7px #34d399 }
-        .tp-desk__row { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 16px 12px 18px; border-top: 1px solid rgba(255,255,255,.05) }
-        .tp-desk__row::before { content: ""; position: absolute; inset: 10px auto 10px 0; width: 3px }
-        .tp-desk__row--p1::before { background: #f87171 }
-        .tp-desk__row--p3::before { background: #9a8cff }
-        .tp-desk__pri { font-family: ui-monospace, monospace; font-size: .58rem; font-weight: 800; letter-spacing: .04em; padding: 2px 7px; border: 1px solid #f87171; color: #f87171 }
-        .tp-desk__pri--r { border-color: #9a8cff; color: #cfc8ff }
-        .tp-desk__tt { min-width: 0 }
-        .tp-desk__tt strong { display: block; font-size: .86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-        .tp-desk__tt span { font-family: ui-monospace, monospace; font-size: .62rem; color: #74747e }
-        .tp-desk__state { font-family: ui-monospace, monospace; font-size: .56rem; letter-spacing: .06em; text-transform: uppercase; color: #a5a5ae; white-space: nowrap }
-        .tp-desk__feed { padding: 10px 0 }
-        .tp-desk__flist { list-style: none; margin: 0; padding: 0; font-family: ui-monospace, monospace; font-size: .72rem }
-        .tp-desk__flist li { display: grid; grid-template-columns: 46px 40px 1fr; gap: 8px; align-items: baseline; padding: 7px 16px; border-top: 1px solid rgba(255,255,255,.05); border-left: 2px solid transparent; color: #a5a5ae }
-        .tp-desk__flist time { color: #74747e }
-        .tp-desk__flist code { font-weight: 800; color: #74747e; background: none }
-        .tp-desk__flist li.is-warn { border-left-color: #fbbf24 } .tp-desk__flist li.is-warn code { color: #fbbf24 }
-        .tp-desk__flist li.is-bad { border-left-color: #f87171; color: #f2f2f6 } .tp-desk__flist li.is-bad code { color: #f87171 }
-        .tp-desk__flist li.is-info { border-left-color: #9a8cff } .tp-desk__flist li.is-info code { color: #9a8cff }
-        .tp-desk__cap { max-width: 900px; margin: 16px auto 0; text-align: center; color: var(--muted); font-size: .92rem }
-        .tp-desk__cap a { color: var(--accent-deep); font-weight: 650; text-decoration: none }
-        .tp-desk__cap a:hover { text-decoration: underline }
-
         @media (max-width: 860px) {
-          .tp-desk__body { grid-template-columns: 1fr }
-          .tp-desk__queue { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.07) }
           .tp-features { grid-template-columns: minmax(0, 1fr) }
           .tp-features__head { position: static }
           .tp-course { grid-template-columns: 1fr; gap: 32px }
