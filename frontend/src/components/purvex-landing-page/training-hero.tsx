@@ -237,11 +237,11 @@ export function TrainingHero() {
           Real security tickets on a company network of their own, built on the foundation every analyst needs, with proof any employer can check.
         </p>
         <div className="th-actions">
-          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">
-            Book a cohort <ArrowRight size={16} />
+          <a href="/range" className="sp-btn sp-btn--prim sp-btn--lg">
+            Start free <ArrowRight size={16} />
           </a>
-          <a href="#pricing" className="sp-btn sp-btn--ghost sp-btn--lg">
-            Get started
+          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">
+            Book a cohort
           </a>
         </div>
       </div>
