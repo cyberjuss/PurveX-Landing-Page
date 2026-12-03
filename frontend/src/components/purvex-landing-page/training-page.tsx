@@ -68,27 +68,6 @@ const FEATURES: Item[] = [
   { Icon: IconEvidence, title: "Rank and readiness", body: "Six job skills tracked · a rank that only goes up", free: true },
 ];
 
-// The questions people actually ask before starting, answered straight. The
-// hiring answer is deliberately honest: proof and practice, not a guarantee.
-const FAQS: { q: string; a: string }[] = [
-  {
-    q: "Can I run the labs on a basic laptop?",
-    a: "Yes. The free lab runs on any Windows PC with 16 GB of RAM. On a Mac, a Chromebook or an older machine, Range Pro gives you a cloud lab in a browser tab, with nothing to install.",
-  },
-  {
-    q: "Is this too advanced if I'm starting from zero?",
-    a: "No. Phase 1 starts from the beginning (accounts, networking and reading logs) and assumes no experience. You learn by working real tickets, not by memorizing slides.",
-  },
-  {
-    q: "Can this get me hired with no experience?",
-    a: "It gives you the hands-on foundation every security job is built on and a portfolio of verified work an employer can check. It is not a job guarantee, and no honest course is one, but it is the practice and the proof that get you past the “no experience” wall.",
-  },
-  {
-    q: "What do I actually learn, and in what order?",
-    a: "Phase 1, open now: the Active Directory, networking and log-reading foundation behind help-desk and SOC work. Later phases add detection and incident response, and new phases are included free as they ship.",
-  },
-];
-
 
 
 function plainWeek(title: string) {
@@ -368,7 +347,6 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       <section className="pg-section tp-pricing" id="pricing">
         <div className="pg-head">
           <h2>Start free · go Pro when you want the job</h2>
-          <p>Every lesson is free, and Pro adds the cloud lab, the AI coach, the live shift and proof an employer can check.</p>
         </div>
         <ul className="tp-tiers" data-r>
           {TIERS.map((t) => (
@@ -410,24 +388,6 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         </ul>
         <p className="tp-pricing__note">No contracts · no setup fees · Pro cancels in one click</p>
       </section>
-
-      <section className="pg-section tp-faq" id="faq">
-        <div className="pg-head">
-          <h2>Questions, answered straight</h2>
-          <p>The things people ask before they start.</p>
-        </div>
-        <ul className="tp-faq__list" data-r>
-          {FAQS.map(({ q, a }) => (
-            <li key={q}>
-              <details>
-                <summary>{q}</summary>
-                <p className="tp-faq__a">{a}</p>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
-
 
       <section className="pg-close" data-r>
         <div className="pg-close__copy">
@@ -628,16 +588,6 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         @media (prefers-reduced-motion: reduce) {
           .tp-proof__link:hover .tp-proof__shot img { transform: none }
         }
-
-        .tp-faq__list { list-style: none; margin: 0; padding: 0; max-width: 760px }
-        .tp-faq__list li { border-top: 1px solid var(--border) }
-        .tp-faq__list li:last-child { border-bottom: 1px solid var(--border) }
-        .tp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; cursor: pointer; padding: 20px 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -.012em; color: var(--ink); list-style: none }
-        .tp-faq summary::-webkit-details-marker { display: none }
-        .tp-faq summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid var(--accent-deep); border-bottom: 2px solid var(--accent-deep); transform: rotate(45deg); transition: transform .25s var(--ease) }
-        .tp-faq details[open] summary::after { transform: rotate(225deg) }
-        .tp-faq__a { margin: 0; padding: 0 0 22px; color: var(--muted); font-size: .98rem; line-height: 1.6; max-width: 68ch }
-        @media (prefers-reduced-motion: reduce) { .tp-faq summary::after { transition: none } }
 
         @media (max-width: 860px) {
           .tp-features { grid-template-columns: minmax(0, 1fr) }
