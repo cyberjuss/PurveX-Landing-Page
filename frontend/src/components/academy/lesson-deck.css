@@ -45,9 +45,16 @@
   padding: clamp(20px, 3vw, 34px) clamp(20px, 4vw, 48px);
   overflow: hidden;
   border: 1px solid var(--rd-line);
+  /* No-image banner: a textured, dual-lit dark wash so every page that has no
+     hero photo still reads as a designed header, not a flat fill. A faint dot
+     grid sits over two corner glows. The image variant hides all of this
+     behind its photo and dark overlay. */
   background:
+    radial-gradient(circle, color-mix(in srgb, var(--rd-accent) 13%, transparent) 1px, transparent 1.6px) 0 -1px / 22px 22px,
     radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--rd-accent) 24%, transparent), transparent 55%),
+    radial-gradient(90% 130% at 100% 100%, color-mix(in srgb, var(--rd-accent) 15%, transparent), transparent 60%),
     linear-gradient(145deg, color-mix(in srgb, var(--rd-accent) 16%, var(--rd-surface)), var(--rd-surface));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rd-accent) 18%, transparent);
   scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px);
 }
 .lk-banner__bg {
@@ -69,6 +76,9 @@
 }
 .lk-banner__inner { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; }
 .lk-banner__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: var(--ty-micro, 11px);
   font-weight: 700;
@@ -76,6 +86,9 @@
   text-transform: uppercase;
   color: var(--rd-accent);
 }
+/* A short accent rule before the wordmark, so the kicker reads as a designed
+   mark rather than stray text. Uses currentColor to match on image banners. */
+.lk-banner__kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; }
 .lk-banner--img .lk-banner__kicker { color: #c7bcff; }
 .lk-banner__title {
   margin: 0;

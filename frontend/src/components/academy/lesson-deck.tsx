@@ -11,6 +11,7 @@ import { SlideArt, pickScenes, type Scene } from "./slide-art";
 import { DragActivity } from "./drag-activity";
 import { ConceptTriad } from "./concept-triad";
 import { RiskMatrix } from "./risk-matrix";
+import { LessonBanner } from "./lesson-banner";
 import "./lesson-deck.css";
 
 /** Fired as the reader moves through a deck: { label, index, total }. */
@@ -308,16 +309,7 @@ export function LessonDeck({
     const widgetAt = interactive && interactive.length > 0 ? Math.max(0, teachAt) : -1;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
-        <header className={`lk-banner${bannerImage ? " lk-banner--img" : ""}`}>
-          {bannerImage && (
-            <img className="lk-banner__bg" src={bannerImage} alt="" loading="lazy" referrerPolicy="no-referrer" aria-hidden />
-          )}
-          <div className="lk-banner__inner">
-            <span className="lk-banner__kicker">PurveX Range</span>
-            <h1 className="lk-banner__title">{curlyQuotes(label)}</h1>
-          </div>
-          {bannerCredit && <span className="lk-banner__credit">{bannerCredit}</span>}
-        </header>
+        <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} />
         {objectives && objectives.length > 0 && (
           <div className="lk-goals2">
             <p className="lk-goals2__lead">You will be able to</p>

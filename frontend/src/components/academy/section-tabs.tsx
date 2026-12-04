@@ -10,6 +10,7 @@ import { MissionPager } from "./mission-pager";
 import { ResourcesView } from "./resources-view";
 import { DECK_PROGRESS_EVENT, LessonDeck } from "./lesson-deck";
 import { isDeckable } from "@/lib/lesson-deck";
+import { LessonBanner } from "./lesson-banner";
 import { weekScenes } from "./slide-art";
 import { TrailDock, type TrailLink } from "./trail-dock";
 import { useCoach } from "./coach-context";
@@ -435,6 +436,13 @@ export function SectionTabs({
           />
         ) : (
         <>
+        {/* Non-deck pages (challenges, resources, mission briefs) carry the
+            same titled banner as the lessons, so every page wears one header. */}
+        <LessonBanner
+          label={current.label}
+          bannerImage={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerImage}
+          bannerCredit={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerCredit}
+        />
         <MissionPager
           key={current.label}
           prevSection={prevTrail}

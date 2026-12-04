@@ -1,0 +1,30 @@
+import { curlyQuotes } from "@/lib/typography";
+
+// The titled banner at the top of a lesson page. Shared so every page wears
+// the same header: deckable lessons render it from inside the scroll view, and
+// challenges, resources and mission pages render it above their own content.
+// With an image it carries that image under a dark wash (the hero sections);
+// without one it falls back to the branded, textured gradient. The styles live
+// in lesson-deck.css alongside the rest of the banner rules.
+export function LessonBanner({
+  label,
+  bannerImage,
+  bannerCredit,
+}: {
+  label: string;
+  bannerImage?: string;
+  bannerCredit?: string;
+}) {
+  return (
+    <header className={`lk-banner${bannerImage ? " lk-banner--img" : ""}`}>
+      {bannerImage && (
+        <img className="lk-banner__bg" src={bannerImage} alt="" loading="lazy" referrerPolicy="no-referrer" aria-hidden />
+      )}
+      <div className="lk-banner__inner">
+        <span className="lk-banner__kicker">PurveX Range</span>
+        <h1 className="lk-banner__title">{curlyQuotes(label)}</h1>
+      </div>
+      {bannerCredit && <span className="lk-banner__credit">{bannerCredit}</span>}
+    </header>
+  );
+}
