@@ -1005,16 +1005,20 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
 
     // Screenshots open full size in a modal dialog. The dialog handles
     // Escape and focus on its own; any click inside it closes it.
-    const ZOOM_IMG = ".academy-prose .ad-shot img, .academy-prose .ad-trouble__img";
+    const ZOOM_IMG =
+      ".academy-prose .ad-shot img, .academy-prose .ad-trouble__img, .academy-prose .ax-figure img, .academy-prose .ax-gallery img";
 
     const wireZoom = (root: Element) => {
-      root.querySelectorAll<HTMLImageElement>(".ad-shot img, .ad-trouble__img").forEach((img) => {
-        if (img.dataset.zoom) return;
-        img.dataset.zoom = "1";
-        img.tabIndex = 0;
-        img.setAttribute("role", "button");
-        img.setAttribute("aria-label", `Expand screenshot: ${img.alt}`);
-      });
+      root
+        .querySelectorAll<HTMLImageElement>(".ad-shot img, .ad-trouble__img, .ax-figure img, .ax-gallery img")
+        .forEach((img) => {
+          if (img.dataset.zoom) return;
+          img.dataset.zoom = "1";
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          const kind = img.closest(".ax-figure, .ax-gallery") ? "image" : "screenshot";
+          img.setAttribute("aria-label", `Expand ${kind}: ${img.alt}`);
+        });
     };
 
     const makeButton = (className: string, label: string, text: string) => {
@@ -1061,8 +1065,13 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
     // Opens the clicked screenshot. Inside a gallery row, arrows, the
     // arrow keys, and a swipe move through the rest of that step.
     const openZoom = (img: HTMLImageElement) => {
-      const row = img.closest(".ad-shots");
-      const set = row ? [...row.querySelectorAll<HTMLImageElement>(".ad-shot img")] : [img];
+      // A screenshot step (.ad-shots) and an exhibit gallery (.ax-gallery) are
+      // both sets you can arrow through; a lone .ax-figure opens on its own.
+      const row = img.closest(".ad-shots, .ax-gallery");
+      const inGallery = row?.classList.contains("ax-gallery");
+      const set = row
+        ? [...row.querySelectorAll<HTMLImageElement>(inGallery ? "figure img" : ".ad-shot img")]
+        : [img];
       let index = Math.max(0, set.indexOf(img));
 
       const dialog = document.createElement("dialog");
@@ -1073,13 +1082,32 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       cap.className = "ad-zoom__cap";
       dialog.append(close, big, cap);
 
+      // An exhibit caption carries its credit in a .cred chip. Keep the
+      // sentence and the credit apart rather than letting textContent run
+      // them together; a plain screenshot caption has neither and falls back
+      // to its text.
+      const captionFor = (shot: HTMLImageElement) => {
+        const fig = shot.closest("figure")?.querySelector("figcaption");
+        if (!fig) return "";
+        const cred = fig.querySelector(".cred")?.textContent?.trim();
+        if (cred) {
+          const main = [...fig.childNodes]
+            .filter((n) => !(n instanceof HTMLElement && n.classList.contains("cred")))
+            .map((n) => n.textContent ?? "")
+            .join("")
+            .trim();
+          return main ? `${main}  ·  ${cred}` : cred;
+        }
+        return fig.textContent?.trim() ?? "";
+      };
+
       const show = (i: number) => {
         index = (i + set.length) % set.length;
         const shot = set[index];
         big.src = shot.currentSrc || shot.src;
         big.alt = shot.alt;
-        dialog.setAttribute("aria-label", shot.alt || "Screenshot");
-        const caption = shot.closest("figure")?.querySelector("figcaption")?.textContent ?? "";
+        dialog.setAttribute("aria-label", shot.alt || "Image");
+        const caption = captionFor(shot);
         cap.textContent = set.length > 1 ? `${index + 1} / ${set.length}  ·  ${caption}` : caption;
         cap.hidden = !cap.textContent;
       };
