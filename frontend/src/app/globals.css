@@ -3478,7 +3478,7 @@ body:has(.lp) {
 .academy-prose .ax-figure img:focus-visible, .academy-prose .ax-gallery img:focus-visible { outline: 2px solid var(--rd-accent, #5546e0); outline-offset: 2px; }
 .academy-prose .ax-figure figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 11px 14px; border-top: 1px solid var(--rd-line, rgba(16,25,46,0.1)); font-size: var(--ty-small); color: var(--rd-ink-2, #475569); }
 .academy-prose .ax-figure figcaption .cred { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); color: var(--rd-ink-3, #8a94a8); border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); padding: 2px 8px; white-space: nowrap; }
-.academy-prose .ax-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 1.7rem 0; }
+.academy-prose .ax-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 1.7rem 0; }
 .academy-prose .ax-gallery figure { margin: 0; border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); background: color-mix(in srgb, var(--rd-accent, #5546e0) 2.5%, transparent); overflow: hidden; transition: border-color var(--ax-dur-fast, 160ms) ease, box-shadow var(--ax-dur-fast, 160ms) ease, transform var(--ax-dur-fast, 160ms) ease; }
 .academy-prose .ax-gallery figure:hover { border-color: color-mix(in srgb, var(--rd-accent, #5546e0) 45%, var(--rd-line, rgba(16,25,46,0.1))); box-shadow: 0 18px 40px -28px rgba(85,70,224,0.5); transform: translateY(-2px); }
 .academy-prose .ax-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #fff; cursor: zoom-in; transition: transform 0.35s ease; }

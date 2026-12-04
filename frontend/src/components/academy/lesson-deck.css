@@ -15,6 +15,12 @@
   overflow: hidden;
 }
 .lk--scroll .lk__slide { flex: initial; min-height: 0; }
+/* Activities and recaps are the interactive checkpoints that punctuate the
+   reading. A top accent rule marks them, so a reader scanning the long scroll
+   can see at a glance where the "do something" moments are and the sequence of
+   read-then-try reads clearly down the page. */
+.lk--scroll .lk__slide--activity,
+.lk--scroll .lk__slide--recap { border-top: 2px solid color-mix(in srgb, var(--rd-accent) 55%, var(--rd-line)); }
 
 /* Section banner: the title over a dark gradient, a hero image behind it
    where the section has one, otherwise a branded violet wash. */
@@ -80,11 +86,16 @@
 }
 
 /* "You will be able to" objectives box under the banner. */
+/* The objectives box shares the framed, corner-lit surface of the banner and
+   every page below it, so the top of a lesson reads as one system rather than
+   three separate passes. Its own identity comes from the mono lead and the
+   diamond bullets, not from a stray accent strip. */
 .lk-goals2 {
   padding: clamp(16px, 2.5vw, 24px) clamp(18px, 3.5vw, 32px);
   border: 1px solid var(--rd-line);
-  border-left: 3px solid var(--rd-accent);
-  background: color-mix(in srgb, var(--rd-accent) 4%, transparent);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent), transparent 60%),
+    var(--rd-surface);
 }
 .lk-goals2__lead {
   margin: 0 0 12px;

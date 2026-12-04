@@ -43,7 +43,6 @@ Each of these covers a gap the other two leave open, which is why you use all th
 <div class="ax-gallery">
 <figure><img src="/academy-img/padlock-circuit.png" alt="A padlock over a circuit board" loading="lazy" referrerpolicy="no-referrer"><figcaption>Encryption keeps data unreadable to anyone who gets hold of it another way.</figcaption></figure>
 <figure><img src="/academy-img/https-padlock.jpg" alt="A browser address bar showing HTTPS and a padlock" loading="lazy" referrerpolicy="no-referrer"><figcaption>The browser padlock marks a connection that is encrypted in transit.</figcaption></figure>
-<figure><img src="/academy-img/cia-triangle.png" alt="The three security properties shown as a balanced triangle" loading="lazy" referrerpolicy="no-referrer"><figcaption>Confidentiality is balanced against integrity and availability.</figcaption></figure>
 </div>
 
 ```check
