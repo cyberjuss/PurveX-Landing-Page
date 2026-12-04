@@ -5,6 +5,8 @@
 // Only sections listed here get a banner image and an objectives box; the
 // rest fall back to the branded gradient banner with no objectives.
 
+export type LessonWidget = "triad";
+
 export interface LessonMeta {
   /** A background image for the section banner, served from /public. */
   bannerImage?: string;
@@ -12,6 +14,8 @@ export interface LessonMeta {
   bannerCredit?: string;
   /** "You will be able to..." items, verb first, no level tags. */
   objectives?: string[];
+  /** Interactive widgets shown under the objectives box, in order. */
+  interactive?: LessonWidget[];
 }
 
 const META: Record<string, Record<string, LessonMeta>> = {
@@ -21,6 +25,7 @@ const META: Record<string, Record<string, LessonMeta>> = {
         "See how confidentiality, integrity and availability frame every security problem",
         "Know what the rest of this week builds toward",
       ],
+      interactive: ["triad"],
     },
     Confidentiality: {
       bannerImage: "/academy-img/cia-triad.png",
@@ -30,6 +35,7 @@ const META: Record<string, Record<string, LessonMeta>> = {
         "Name the three controls that keep information confidential",
         "Spot when data is exposed while it travels across a network",
       ],
+      interactive: ["triad"],
     },
     Integrity: {
       objectives: [

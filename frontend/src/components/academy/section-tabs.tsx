@@ -415,6 +415,7 @@ export function SectionTabs({
             bannerImage={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerImage}
             bannerCredit={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerCredit}
             objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
+            interactive={lessonMeta(phaseSlug, entrySlug, current.label)?.interactive}
             video={current.kind === "section" && current.label === "Overview" ? <TopicVideo /> : undefined}
             weekScenes={tabScenes}
             question={active === 0 ? essentialQuestion ?? undefined : undefined}

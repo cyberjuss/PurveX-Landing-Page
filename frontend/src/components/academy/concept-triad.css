@@ -1,0 +1,98 @@
+/* Clickable CIA-triad widget (concept-triad.tsx). On-brand: square corners,
+   violet accent, the one motion scale, readable in light and dark. */
+.ct {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 36px);
+  align-items: center;
+  margin: 4px 0;
+  padding: clamp(18px, 2.5vw, 28px);
+  border: 1px solid var(--rd-line);
+  border-left: 3px solid var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 4%, transparent);
+}
+
+.ct__stage { position: relative; width: 100%; aspect-ratio: 300 / 264; }
+.ct__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ct__tri {
+  fill: color-mix(in srgb, var(--rd-accent) 7%, transparent);
+  stroke: color-mix(in srgb, var(--rd-accent) 35%, transparent);
+  stroke-width: 2;
+}
+.ct__spoke { stroke: color-mix(in srgb, var(--rd-accent) 55%, transparent); stroke-width: 2; stroke-dasharray: 4 6; }
+
+.ct__nodes { position: absolute; inset: 0; }
+.ct__node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--rd-ink-2);
+}
+.ct__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--rd-accent);
+  border: 2px solid color-mix(in srgb, var(--rd-accent) 45%, transparent);
+  background: var(--rd-surface);
+  transition: transform var(--ax-dur-fast, 160ms) var(--ax-ease, ease), border-color var(--ax-dur-fast, 160ms) ease,
+    background var(--ax-dur-fast, 160ms) ease, color var(--ax-dur-fast, 160ms) ease, box-shadow var(--ax-dur-fast, 160ms) ease;
+}
+.ct__nodename { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; transition: color var(--ax-dur-fast, 160ms) ease; }
+.ct__node:hover .ct__mark { border-color: var(--rd-accent); transform: translateY(-1px); }
+.ct__node.is-on .ct__mark {
+  color: var(--rd-surface);
+  background: var(--rd-accent);
+  border-color: var(--rd-accent);
+  box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--rd-accent) 80%, transparent);
+}
+.ct__node.is-on .ct__nodename { color: var(--rd-ink); }
+.ct__node:focus-visible { outline: none; }
+.ct__node:focus-visible .ct__mark { outline: 2px solid var(--rd-accent); outline-offset: 3px; }
+
+.ct__panel { min-width: 0; }
+.ct__kicker {
+  display: inline-block;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-micro, 11px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
+.ct__protects { margin: 8px 0 14px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: var(--rd-ink); }
+.ct__protects strong { font-weight: 650; }
+.ct__rows { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.ct__row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.ct__row dt {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rd-ink-3);
+  padding-top: 2px;
+}
+.ct__row dd { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--rd-ink-2); }
+.ct__hint { margin: 16px 0 0; font-size: var(--ty-note, 13px); color: var(--rd-ink-3); }
+
+@media (max-width: 640px) {
+  .ct { grid-template-columns: minmax(0, 1fr); }
+  .ct__stage { max-width: 280px; margin: 0 auto; }
+  .ct__row { grid-template-columns: 96px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct__mark { transition: none; }
+  .ct__node:hover .ct__mark { transform: none; }
+}

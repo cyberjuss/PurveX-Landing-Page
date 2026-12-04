@@ -9,6 +9,7 @@ import { curlyQuotes } from "@/lib/typography";
 import type { TrailLink } from "./trail-dock";
 import { SlideArt, pickScenes, type Scene } from "./slide-art";
 import { DragActivity } from "./drag-activity";
+import { ConceptTriad } from "./concept-triad";
 import "./lesson-deck.css";
 
 /** Fired as the reader moves through a deck: { label, index, total }. */
@@ -34,6 +35,7 @@ export function LessonDeck({
   bannerImage,
   bannerCredit,
   objectives,
+  interactive,
 }: {
   label: string;
   markdown: string;
@@ -58,6 +60,8 @@ export function LessonDeck({
   bannerCredit?: string;
   /** "You will be able to..." items shown under the scroll-mode banner. */
   objectives?: string[];
+  /** Interactive widgets shown under the objectives, in order. */
+  interactive?: string[];
 }) {
   const lesson = useMemo(() => splitLessonIntoDeck(markdown, label), [markdown, label]);
   // The week opens on its essential question, as a slide of its own before
@@ -287,6 +291,7 @@ export function LessonDeck({
             </ul>
           </div>
         )}
+        {interactive?.includes("triad") && <ConceptTriad />}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
           const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
