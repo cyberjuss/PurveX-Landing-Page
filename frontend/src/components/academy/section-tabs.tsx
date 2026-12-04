@@ -15,6 +15,7 @@ import { TrailDock, type TrailLink } from "./trail-dock";
 import { useCoach } from "./coach-context";
 import { HostedLabSetupNote } from "./hosted-lab-button";
 import { TopicVideo } from "./topic-video";
+import { lessonMeta } from "@/lib/academy-lesson-meta";
 
 // Clicking a sidebar link to a different tab on this same page (the
 // Challenges rail, "Continue" on the readiness page) only ever changes the
@@ -411,6 +412,9 @@ export function SectionTabs({
         {asDeck ? (
           <LessonDeck
             scroll={phaseSlug === "phase-1" && entrySlug === "week-1"}
+            bannerImage={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerImage}
+            bannerCredit={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerCredit}
+            objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
             video={current.kind === "section" && current.label === "Overview" ? <TopicVideo /> : undefined}
             weekScenes={tabScenes}
             question={active === 0 ? essentialQuestion ?? undefined : undefined}

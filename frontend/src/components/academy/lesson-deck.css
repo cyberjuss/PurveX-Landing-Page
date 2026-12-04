@@ -15,6 +15,104 @@
   overflow: hidden;
 }
 .lk--scroll .lk__slide { flex: initial; min-height: 0; }
+
+/* Section banner: the title over a dark gradient, a hero image behind it
+   where the section has one, otherwise a branded violet wash. */
+.lk-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(140px, 22vh, 220px);
+  padding: clamp(20px, 3vw, 34px) clamp(20px, 4vw, 48px);
+  overflow: hidden;
+  border: 1px solid var(--rd-line);
+  background:
+    radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--rd-accent) 24%, transparent), transparent 55%),
+    linear-gradient(145deg, color-mix(in srgb, var(--rd-accent) 16%, var(--rd-surface)), var(--rd-surface));
+  scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px);
+}
+.lk-banner__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+/* A dark wash so the title always reads, whatever the image behind it. */
+.lk-banner--img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 6, 11, 0.25) 0%, rgba(6, 6, 11, 0.5) 55%, rgba(6, 6, 11, 0.82) 100%);
+}
+.lk-banner__inner { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; }
+.lk-banner__kicker {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-micro, 11px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
+.lk-banner--img .lk-banner__kicker { color: #c7bcff; }
+.lk-banner__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.4vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: var(--rd-ink);
+}
+.lk-banner--img .lk-banner__title { color: #fff; }
+.lk-banner__credit {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  z-index: 2;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* "You will be able to" objectives box under the banner. */
+.lk-goals2 {
+  padding: clamp(16px, 2.5vw, 24px) clamp(18px, 3.5vw, 32px);
+  border: 1px solid var(--rd-line);
+  border-left: 3px solid var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 4%, transparent);
+}
+.lk-goals2__lead {
+  margin: 0 0 12px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-micro, 11px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
+.lk-goals2__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.lk-goals2__list li {
+  position: relative;
+  padding-left: 26px;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.5;
+  color: var(--rd-ink);
+}
+.lk-goals2__list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--rd-accent);
+  transform: rotate(45deg);
+}
 .lk__scrollfoot { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
 .lk__scrollnav {
   display: inline-flex;

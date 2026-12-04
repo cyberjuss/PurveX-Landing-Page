@@ -8,12 +8,6 @@ Confidentiality means that only the people who are allowed to see a piece of inf
 <li>Nothing is missing, so every system keeps reporting that it's healthy, and a leak can run for a long time before anyone notices</li>
 </ul>
 
-<figure class="ax-figure">
-<div class="ax-figure__hd"><span>Exhibit &middot; The CIA triad</span><span>Fig. 01</span></div>
-<img src="/academy-img/cia-triad.png" alt="The CIA triad: confidentiality, integrity and availability shown as a triangle" loading="lazy" referrerpolicy="no-referrer">
-<figcaption><span>Confidentiality is one of the three jobs that together make information secure.</span><span class="cred">John Manuel (JMK), CC BY 3.0</span></figcaption>
-</figure>
-
 Confidentiality matters most for information where simply seeing it does the damage, such as:
 
 - passwords

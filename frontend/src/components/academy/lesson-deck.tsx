@@ -31,6 +31,9 @@ export function LessonDeck({
   weekPath,
   video,
   scroll,
+  bannerImage,
+  bannerCredit,
+  objectives,
 }: {
   label: string;
   markdown: string;
@@ -49,6 +52,12 @@ export function LessonDeck({
   video?: ReactNode;
   /** Render every slide stacked as one scrolling page instead of a paged carousel. */
   scroll?: boolean;
+  /** A background image for the scroll-mode banner behind the section title. */
+  bannerImage?: string;
+  /** Attribution shown small on the banner image. */
+  bannerCredit?: string;
+  /** "You will be able to..." items shown under the scroll-mode banner. */
+  objectives?: string[];
 }) {
   const lesson = useMemo(() => splitLessonIntoDeck(markdown, label), [markdown, label]);
   // The week opens on its essential question, as a slide of its own before
@@ -258,8 +267,29 @@ export function LessonDeck({
     const firstReal = question ? 1 : 0;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
+        <header className={`lk-banner${bannerImage ? " lk-banner--img" : ""}`}>
+          {bannerImage && (
+            <img className="lk-banner__bg" src={bannerImage} alt="" loading="lazy" referrerPolicy="no-referrer" aria-hidden />
+          )}
+          <div className="lk-banner__inner">
+            <span className="lk-banner__kicker">PurveX Range</span>
+            <h1 className="lk-banner__title">{curlyQuotes(label)}</h1>
+          </div>
+          {bannerCredit && <span className="lk-banner__credit">{bannerCredit}</span>}
+        </header>
+        {objectives && objectives.length > 0 && (
+          <div className="lk-goals2">
+            <p className="lk-goals2__lead">You will be able to</p>
+            <ul className="lk-goals2__list">
+              {objectives.map((o) => (
+                <li key={o}>{curlyQuotes(o)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
+          const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
           return (
             <section
               key={i}
@@ -294,26 +324,28 @@ export function LessonDeck({
                     </div>
                   </div>
                 )}
-                <header className="lk__head">
-                  {s.recap ? (
-                    <span className="rd-kicker">In 30 seconds</span>
-                  ) : s.activity ? (
-                    <span className="rd-kicker">
-                      {s.activity.kind !== "choice" ? "Try it" : s.activity.mode === "predict" ? "Predict first" : "Check yourself"}
-                      {s.activity.level ? (
-                        <span className={`lk__level lk__level--${s.activity.level}`}>
-                          {s.activity.level === 1 ? "Warm-up" : s.activity.level === 2 ? "Apply it" : "On the job"}
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : (
-                    s.title !== label && <span className="rd-kicker">{label}</span>
-                  )}
-                  <h2 className="lk__title">
-                    {curlyQuotes(s.recap ? `What ${label} taught you` : s.activity ? label : s.title)}
-                    {s.cont ? <span className="lk__cont"> (cont.)</span> : null}
-                  </h2>
-                </header>
+                {showHead && (
+                  <header className="lk__head">
+                    {s.recap ? (
+                      <span className="rd-kicker">In 30 seconds</span>
+                    ) : s.activity ? (
+                      <span className="rd-kicker">
+                        {s.activity.kind !== "choice" ? "Try it" : s.activity.mode === "predict" ? "Predict first" : "Check yourself"}
+                        {s.activity.level ? (
+                          <span className={`lk__level lk__level--${s.activity.level}`}>
+                            {s.activity.level === 1 ? "Warm-up" : s.activity.level === 2 ? "Apply it" : "On the job"}
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : (
+                      s.title !== label && <span className="rd-kicker">{label}</span>
+                    )}
+                    <h2 className="lk__title">
+                      {curlyQuotes(s.recap ? `What ${label} taught you` : s.activity ? label : s.title)}
+                      {s.cont ? <span className="lk__cont"> (cont.)</span> : null}
+                    </h2>
+                  </header>
+                )}
                 {video && i === firstReal && <div className="lk__video">{video}</div>}
                 <div className="lk__body">
                   {s.recap ? (
