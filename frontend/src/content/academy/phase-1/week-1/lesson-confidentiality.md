@@ -8,6 +8,12 @@ Confidentiality means that only the people who are allowed to see a piece of inf
 <li>Nothing is missing, so every system keeps reporting that it's healthy, and a leak can run for a long time before anyone notices</li>
 </ul>
 
+<figure class="ax-figure">
+<div class="ax-figure__hd"><span>Exhibit &middot; The CIA triad</span><span>Fig. 01</span></div>
+<img src="/academy-img/cia-triad.png" alt="The CIA triad: confidentiality, integrity and availability shown as a triangle" loading="lazy" referrerpolicy="no-referrer">
+<figcaption><span>Confidentiality is one of the three jobs that together make information secure.</span><span class="cred">John Manuel (JMK), CC BY 3.0</span></figcaption>
+</figure>
+
 Confidentiality matters most for information where simply seeing it does the damage, such as:
 
 - passwords
@@ -31,6 +37,12 @@ Each of these covers a gap the other two leave open, which is why you use all th
 <li>Unencrypted traffic can be read by anyone on the network path between the two ends</li>
 <li>So when a colleague asks whether it's safe to send something through a system, the real question is whether that traffic is encrypted while it travels</li>
 </ul>
+
+<div class="ax-gallery">
+<figure><img src="/academy-img/padlock-circuit.png" alt="A padlock over a circuit board" loading="lazy" referrerpolicy="no-referrer"><figcaption>Encryption keeps data unreadable to anyone who gets hold of it another way.</figcaption></figure>
+<figure><img src="/academy-img/https-padlock.jpg" alt="A browser address bar showing HTTPS and a padlock" loading="lazy" referrerpolicy="no-referrer"><figcaption>The browser padlock marks a connection that is encrypted in transit.</figcaption></figure>
+<figure><img src="/academy-img/cia-triangle.png" alt="The three security properties shown as a balanced triangle" loading="lazy" referrerpolicy="no-referrer"><figcaption>Confidentiality is balanced against integrity and availability.</figcaption></figure>
+</div>
 
 ```check
 prompt: A laptop is stolen from a car. Its drive isn't encrypted, and nothing on the network changed. What failed, and which control would have helped?

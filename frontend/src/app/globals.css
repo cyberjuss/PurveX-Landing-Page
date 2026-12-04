@@ -3466,6 +3466,19 @@ body:has(.lp) {
 .academy-prose .ad-check__note { margin: 0.75rem 0 0; font-size: var(--ty-small); color: var(--rd-ink-2, #475569); display: none; }
 .academy-prose .ad-check__note.is-shown { display: block; }
 
+/* Real lesson images, framed as case-file exhibits so they read as PurveX, not
+   a stock gallery: a violet header strip, square corners, a mono credit line. */
+.academy-prose .ax-figure { margin: 1.5rem 0; border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); background: color-mix(in srgb, var(--rd-accent, #5546e0) 2%, transparent); }
+.academy-prose .ax-figure__hd { display: flex; justify-content: space-between; gap: 10px; padding: 7px 13px; border-bottom: 1px solid var(--rd-line, rgba(16,25,46,0.1)); background: color-mix(in srgb, var(--rd-accent, #5546e0) 7%, transparent); font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rd-accent, #5546e0); }
+.academy-prose .ax-figure img { display: block; width: 100%; height: auto; background: #fff; }
+.academy-prose .ax-figure figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 13px; border-top: 1px solid var(--rd-line, rgba(16,25,46,0.1)); font-size: var(--ty-small); color: var(--rd-ink-2, #475569); }
+.academy-prose .ax-figure figcaption .cred { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); color: var(--rd-ink-3, #8a94a8); }
+.academy-prose .ax-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 1.5rem 0; }
+.academy-prose .ax-gallery figure { margin: 0; border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); background: color-mix(in srgb, var(--rd-accent, #5546e0) 2%, transparent); overflow: hidden; }
+.academy-prose .ax-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #fff; }
+.academy-prose .ax-gallery figcaption { padding: 8px 11px; border-top: 1px solid var(--rd-line, rgba(16,25,46,0.1)); font-size: var(--ty-small); color: var(--rd-ink-2, #475569); line-height: 1.4; }
+@media (max-width: 640px) { .academy-prose .ax-gallery { grid-template-columns: minmax(0, 1fr); } }
+
 .academy-prose .ad-mission {
   position: relative; margin: 0 0 1.1rem; padding: 1.2rem 1.35rem 1.5rem 2.85rem;
   border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); border-radius: 0;
