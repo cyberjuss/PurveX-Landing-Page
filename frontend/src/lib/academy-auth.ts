@@ -36,6 +36,11 @@ function expectedToken(): string {
 }
 
 export async function isAcademyUnlocked(): Promise<boolean> {
+  // Local dev convenience: skip the class passcode gate under `next dev`. A built
+  // deployment always runs with NODE_ENV=production (Vercel preview and prod
+  // included), so the passcode gate stays fully enforced everywhere but a
+  // developer's own machine.
+  if (process.env.NODE_ENV === "development") return true;
   const store = await cookies();
   return store.get(ACADEMY_COOKIE)?.value === expectedToken();
 }
