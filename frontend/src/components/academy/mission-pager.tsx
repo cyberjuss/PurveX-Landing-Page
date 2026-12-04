@@ -84,10 +84,45 @@ export function MissionPager({
     setHasBrief((prev) => (prev === b ? prev : b));
   }, [missions, brief]);
 
+  // Give each ticket its SOC-ticket shape, once: split the meta line into tag
+  // pills, mark the scenario message and the task line, so the CSS can lay them
+  // out as a header strip, a message panel and a task callout. Content-agnostic,
+  // so it works across every challenge without touching the authored markdown.
+  const decorate = useCallback(() => {
+    missions().forEach((m) => {
+      if (m.dataset.decorated) return;
+      m.dataset.decorated = "1";
+      const num = m.querySelector<HTMLElement>(".ad-mission__num");
+      if (num && !num.querySelector(".ad-tag")) {
+        const parts = (num.textContent || "").split("·").map((s) => s.trim()).filter(Boolean);
+        if (parts.length) {
+          num.textContent = "";
+          parts.forEach((p, i) => {
+            const span = document.createElement("span");
+            span.className = "ad-tag" + (i === 0 ? " ad-tag--n" : /^(INC|TICKET|CASE)[-\s]/i.test(p) ? " ad-tag--id" : "");
+            span.textContent = p;
+            num.appendChild(span);
+          });
+        }
+      }
+      const ps = Array.from(m.querySelectorAll<HTMLElement>(":scope > p"));
+      let scened = false;
+      for (const p of ps) {
+        const t = (p.textContent || "").trim();
+        if (/^task\b/i.test(t)) p.classList.add("ad-mission__task");
+        else if (!scened && !p.classList.contains("ad-guess__feedback")) {
+          p.classList.add("ad-mission__scene");
+          scened = true;
+        }
+      }
+    });
+  }, [missions]);
+
   // Follow mission blocks as they render, restore, or become solved.
   // Layout effect so a section jump (new key) sees the tickets on the
   // same paint, not after a frame that can miss the first measure.
   useLayoutEffect(() => {
+    decorate();
     root.current?.querySelectorAll(".ad-guess__feedback, .ad-win__copy").forEach((el) => {
       if (/ticket is closed|Nice work/i.test(el.textContent || "")) el.remove();
     });
@@ -102,7 +137,7 @@ export function MissionPager({
     const obs = new MutationObserver(measure);
     if (el) obs.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     return () => obs.disconnect();
-  }, [measure, brief, missions]);
+  }, [measure, brief, missions, decorate]);
 
   // The question strip sits directly above the first mission.
   const total = solved.length;
