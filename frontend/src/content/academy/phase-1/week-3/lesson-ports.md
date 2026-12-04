@@ -1,3 +1,10 @@
+```predict
+prompt: You see traffic on port 443 to an address nobody recognises. Does the port number tell you this is ordinary web browsing?
+* No, anyone can run any service on any port :: 443 is where HTTPS usually lives, but a port only shows which door was used, not that the conversation was legitimate.
+Yes, 443 is HTTPS, so it is web traffic :: Attackers run their own traffic over 443 precisely because people assume exactly that.
+why: A port shows the door, not the conversation. Check the host, the direction and whether that service has any reason to be there.
+```
+
 ### Common Ports
 
 Once the handshake has connected two machines, the port decides which service on the far machine you are talking to. If the IP address gets you to the building, the port gets you to the right door inside it. Every service listens on its own port, which is what lets one machine run a web server, a mail server and a remote login service all at once.

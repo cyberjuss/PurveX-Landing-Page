@@ -1,3 +1,10 @@
+```predict
+prompt: A capture shows data that reached a host, but the host never confirmed it received anything. Is that an addressing problem or a delivery problem?
+* A delivery problem, which is TCP's job :: The data found the host, so addressing worked. The conversation broke down after that, which is where TCP lives.
+An addressing problem, which is IP's job :: The data clearly reached the host, so IP did its part. Addressing was not the failure.
+why: IP gets data to an address; TCP makes sure it arrives complete and confirmed. Which one failed tells you where to look.
+```
+
 ### TCP/IP: The Foundation
 
 Before two devices on a network can exchange anything, they have two separate problems to solve:

@@ -1,3 +1,10 @@
+```predict
+prompt: A service account, svc-backup-job, needs to read the backup folders every night. What access should it hold?
+* Only the backup folders, and nothing else :: Least privilege gives an account exactly what its job needs. A backup job has no reason to reach anything beyond the backups.
+Admin rights, so it never hits a permission error :: Broad access on a service account is exactly what an attacker inherits the moment they take it over.
+why: Whoever grants access decides the damage in advance. Least privilege keeps a stolen or misused account from reaching past its one job.
+```
+
 ### Authorization
 
 Once authentication settles who you are, authorization decides what you may reach. It applies equally to a real employee and to an attacker signed in as one, so whoever grants access is deciding the damage in advance. When it fails:

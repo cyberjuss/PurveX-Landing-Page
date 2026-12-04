@@ -1,3 +1,10 @@
+```predict
+prompt: In a capture you see a long run of SYN packets to many different ports, with almost no replies. What does that pattern suggest?
+* Something is scanning :: Unanswered SYNs spread across many ports or addresses is the shape of a scan looking for what will answer.
+A single healthy connection opening :: One connection is a single SYN to one port, answered by a SYN-ACK. This is many, mostly unanswered.
+why: A completed handshake is SYN, SYN-ACK, ACK. Many SYNs with no replies, across ports, is someone probing what is open.
+```
+
 ### The Three-Way Handshake
 
 You have just seen that TCP keeps checking the other side heard it. That checking starts before any data moves, with a short exchange of three messages that confirms both sides are present and ready. It is called the three-way handshake, and it happens at the start of every TCP connection.

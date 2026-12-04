@@ -3,6 +3,13 @@
 <p>Who are you, what are you allowed to do, and who checks every time?</p>
 </div>
 
+```predict
+prompt: First American Financial exposed about 885 million documents when a visitor could change one number in a web address and see someone else's file. Which step failed: proving who the visitor was, or checking what they were allowed to see?
+* What they were allowed to see :: The site never checked whether the visitor was entitled to that document. Identity was not the problem; the permission check was missing.
+Proving who the visitor was :: Anyone could reach the documents without pretending to be someone else, so authentication was not what broke.
+why: Authentication asks who you are; authorization asks what you may reach. They fail separately, and this one failed on authorization.
+```
+
 ### Overview
 
 Every sign-in, and every click that follows it, answers two separate questions:

@@ -1,3 +1,10 @@
+```predict
+prompt: A Finance workstation, which is not a mail server, is sending SMTP (outbound mail) straight to the internet. Worth a second look?
+* Yes, that host has no reason to send mail directly :: Only mail servers and mail clients should speak SMTP. A workstation sending mail straight out is a common sign of a compromised machine.
+No, email is normal office traffic :: Reading mail is normal; a workstation acting as a mail sender to the internet is not.
+why: The useful question for a protocol is which machines should speak it at all. SMTP from a host with no mail role is worth following up.
+```
+
 ### Protocols
 
 If a port is the door the traffic went through, a protocol is the set of rules for the conversation that happens once it is inside. Convention ties the two so closely that you can usually guess one from the other, but they are still separate things, and attackers use that gap to hide. A common trick is running their own traffic over port 443 so it passes for ordinary web browsing.

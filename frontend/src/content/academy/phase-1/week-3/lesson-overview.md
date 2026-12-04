@@ -3,6 +3,13 @@
 <p>How do analysts tell ordinary network traffic from something worth a second look?</p>
 </div>
 
+```predict
+prompt: You open a network capture and thousands of rows scroll past. A healthy network produces just as many rows as a compromised one. So what makes a capture readable?
+* Knowing the few pieces every conversation is built from :: Address, connection, port and protocol repeat in every conversation. Once you know them, you look for what does not fit.
+The suspicious packets are coloured or flagged for you :: Nothing in a packet announces itself as malicious. The tool will not mark it.
+why: Every conversation is built from the same small set of pieces in the same order. Reading them is what lets you spot the one that does not belong.
+```
+
 ### Overview
 
 The first time you open a network capture, it can feel disorienting. Thousands of rows scroll past, every one full of numbers, and nothing in a packet announces itself as suspicious. A network that is working perfectly produces just as many rows as one that has been compromised.

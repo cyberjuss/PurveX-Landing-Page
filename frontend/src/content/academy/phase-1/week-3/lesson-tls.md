@@ -1,3 +1,10 @@
+```predict
+prompt: A workstation makes an HTTPS connection to an unknown address every five minutes, day and night. You cannot read the encrypted payload. Do you have anything to go on?
+* Plenty, because encryption hides the payload, not the pattern :: You still see the destination, the timing, how much data moved and usually the site name. A fixed interval around the clock is software calling home.
+No, without the payload there is nothing to investigate :: Analysts work from the outside information far more often than from payloads.
+why: TLS hides the content, not who talked, when, how much, or usually the site name. That is often enough to decide a conversation does not belong.
+```
+
 ### SSL/TLS: What "Encrypted" Means
 
 SSL is the older term and **TLS** is the modern standard that replaced it, but the old name stuck, so you will hear people say SSL when they mean TLS for the rest of your career.

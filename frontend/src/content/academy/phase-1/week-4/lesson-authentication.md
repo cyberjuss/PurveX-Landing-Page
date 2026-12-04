@@ -1,3 +1,10 @@
+```predict
+prompt: A login is protected by a password plus a security question. Is that multi-factor authentication?
+* No, both are things you know :: MFA needs proof from two different kinds: something you know, have or are. A password and a security question are both the first kind.
+Yes, that is two factors :: Two secrets of the same kind is not two factors. A leaked password and a guessable question fall together.
+why: MFA means two different categories of proof. Two things you know is still one factor, which is how Colonial Pipeline was breached through a password alone.
+```
+
 ### Authentication
 
 Authentication proves who you are, and says nothing about what you may do. It matters because every permission granted afterwards assumes this first step was right. When it fails:

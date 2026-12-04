@@ -1,3 +1,10 @@
+```predict
+prompt: A workstation at 192.168.1.25/24 can reach the printer beside it but nothing on the internet. Where do you look first?
+* The default gateway :: Same-subnet devices are reachable, so the local network is fine. Reaching nothing beyond it points at a missing or wrong gateway.
+The workstation's own IP address :: It can reach its neighbour, so its address and mask are working. The break is at the exit, not the host.
+why: "Some things work and some don't" is the signature of a gateway problem: local traffic succeeds, anything off-subnet fails.
+```
+
 ### IP Addresses and Subnets
 
 An IP address tells you more than where a device lives. Read it right and it tells you:

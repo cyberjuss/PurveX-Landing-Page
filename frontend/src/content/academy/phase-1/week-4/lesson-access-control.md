@@ -1,3 +1,10 @@
+```predict
+prompt: A developer says the admin page is safe because its link only shows in the menu for admins. A regular user types the admin address directly. On a site doing access control right, what happens?
+* The server refuses it, because it checks the role on every request :: Hiding a link changes what a user is invited to do, not what the server does when someone types the address.
+The page loads, since only admins can see the link :: If typing the address loads the page, hiding the link was the only thing protecting it, which is no protection at all.
+why: Never trust the client. Access control is the server confirming, on every request, that this identity may do this to this item.
+```
+
 ### Broken Access Control
 
 If authorization is the decision, access control is the enforcement: something has to apply that decision on every request before any data goes back. **Broken access control** is when the server skips that check. When it fails:
