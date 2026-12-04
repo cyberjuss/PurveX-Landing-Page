@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { HelpCircle, Keyboard, Maximize2, Minimize2 } from "lucide-react";
 import { slugify } from "./academy-progress";
 import { Recap, SlideBody } from "./slide-body";
@@ -269,6 +269,12 @@ export function LessonDeck({
 
   if (scroll) {
     const firstReal = question ? 1 : 0;
+    // Orientation widgets (the triad) belong at the start of the teaching, not
+    // before the opening predict: showing all three legs first would give the
+    // predict away. Drop it in just before the first plain teaching slide,
+    // after any question/predict opener. With no such slide, it leads.
+    const teachAt = slides.findIndex((s) => !s.question && !s.activity && !s.recap);
+    const triadAt = interactive?.includes("triad") ? Math.max(0, teachAt) : -1;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
         <header className={`lk-banner${bannerImage ? " lk-banner--img" : ""}`}>
@@ -291,13 +297,13 @@ export function LessonDeck({
             </ul>
           </div>
         )}
-        {interactive?.includes("triad") && <ConceptTriad />}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
           const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
           return (
+            <Fragment key={i}>
+            {i === triadAt && <ConceptTriad />}
             <section
-              key={i}
               data-slide={i}
               className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${
                 s.recap ? " lk__slide--recap" : ""
@@ -378,6 +384,7 @@ export function LessonDeck({
                 </div>
               </div>
             </section>
+            </Fragment>
           );
         })}
         {(prevBeyond || nextBeyond) && (
