@@ -45,6 +45,8 @@ const META: Record<string, Record<string, LessonMeta>> = {
       ],
     },
     Availability: {
+      bannerImage: "/academy-img/server-racks.jpg",
+      bannerCredit: "NOIRLab/NSF/AURA/T. Slovinsky, CC BY 4.0",
       objectives: [
         "Explain what availability means for a system people depend on",
         "Name the things that take a service offline",
