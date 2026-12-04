@@ -28,8 +28,8 @@ const META: Record<string, Record<string, LessonMeta>> = {
       interactive: ["triad"],
     },
     Confidentiality: {
-      bannerImage: "/academy-img/cia-triad.png",
-      bannerCredit: "John Manuel (JMK), CC BY 3.0",
+      bannerImage: "/academy-img/fiber-optic.jpg",
+      bannerCredit: "INESC TEC, CC BY 3.0",
       objectives: [
         "Say what confidentiality protects, and why a leak is not the same as a loss",
         "Name the three controls that keep information confidential",
