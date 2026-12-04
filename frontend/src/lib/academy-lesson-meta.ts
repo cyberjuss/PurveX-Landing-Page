@@ -87,6 +87,141 @@ const META: Record<string, Record<string, LessonMeta>> = {
       ],
     },
   },
+
+  "phase-1/week-2": {
+    Overview: {
+      objectives: [
+        "Tell encoding, encryption and hashing apart by who can reverse each one",
+        "Ask what someone could do with a value, not what it looks like",
+      ],
+    },
+    "Encoding vs Encryption vs Hashing": {
+      objectives: [
+        "Recognise Base64, encryption and a hash on sight",
+        "Decode a Base64 value, including a PowerShell -enc command",
+        "Treat an encoded secret as exposed, not protected",
+      ],
+    },
+    "Hashing and Integrity": {
+      objectives: [
+        "Use a SHA-256 hash to prove a file arrived intact",
+        "Verify a hash against the vendor's own source, through a separate channel",
+        "Say what a matching hash still cannot prove about a file",
+      ],
+    },
+    "Encryption and Keys": {
+      objectives: [
+        "Tell symmetric from asymmetric encryption, and where each is used",
+        "Walk a BitLocker recovery call through verify, match and document",
+        "Spot the setup mistakes that leak encrypted data",
+      ],
+    },
+    "Storing Passwords": {
+      objectives: [
+        "Explain why a salted, slow hash is the standard for stored passwords",
+        "Judge how exposed a breach leaves you from how the passwords were stored",
+        "Read failed sign-ins to tell brute force from password spraying",
+      ],
+    },
+    "Tools You'll Use": {
+      objectives: [
+        "Decode and hash a value in CyberChef",
+        "Hash a file and force a password reset from PowerShell",
+      ],
+    },
+  },
+
+  "phase-1/week-3": {
+    Overview: {
+      objectives: [
+        "Break any network conversation into address, connection, port and protocol",
+        "Ask the four questions that tell ordinary traffic from traffic worth a look",
+      ],
+    },
+    "TCP/IP": {
+      objectives: [
+        "Split the job of IP, which addresses, from TCP, which delivers reliably",
+        "Decide whether a broken capture is a routing problem or a connection one",
+      ],
+    },
+    "IP Addresses and Subnets": {
+      objectives: [
+        "Read an IPv4 address and mask into its network and host parts",
+        "Tell whether two addresses share a subnet or go through the gateway",
+        "Spot a 169.254 or wrong-gateway address behind a 'network is down' ticket",
+      ],
+    },
+    "Three-Way Handshake": {
+      objectives: [
+        "Put SYN, SYN-ACK and ACK in order and say what each confirms",
+        "Read an unanswered SYN as a down host, a firewall or a scan",
+      ],
+    },
+    "Common Ports": {
+      objectives: [
+        "Name the service behind the ports you will meet most often",
+        "Watch for remote-control ports between machines with no reason to talk",
+        "Resist reading more into a port number than it can prove",
+      ],
+    },
+    Protocols: {
+      objectives: [
+        "Say what HTTP and HTTPS, DNS, DHCP and the mail protocols each do",
+        "Use DNS logs as an early record of what a machine tried to reach",
+        "Flag a protocol coming from a host that has no business speaking it",
+      ],
+    },
+    "SSL/TLS": {
+      objectives: [
+        "Explain the two jobs TLS does for a connection",
+        "Order the TCP handshake, the TLS handshake and the data that follows",
+        "List what you can still see in an encrypted session, and what you cannot",
+      ],
+    },
+    "Tools You Will Use": {
+      objectives: [
+        "Read open, closed and filtered from an Nmap scan",
+        "Narrow a Wireshark capture with a display filter, loopback included",
+        "Resolve a name to its address from PowerShell",
+      ],
+    },
+  },
+
+  "phase-1/week-4": {
+    Overview: {
+      objectives: [
+        "Keep authentication, authorization and access control as separate steps",
+        "Point to the step that failed in a real access-driven breach",
+      ],
+    },
+    Authentication: {
+      objectives: [
+        "Sort a credential into something you know, have or are",
+        "Rank MFA methods from phishable codes to phishing-resistant keys",
+        "Run a reset or MFA-change call through verify, don't skip, and document",
+      ],
+    },
+    Authorization: {
+      objectives: [
+        "Apply least privilege, need to know and separation of duties",
+        "Read an account's reach from its group memberships",
+        "Name the authorization failures an access review turns up",
+      ],
+    },
+    "Broken Access Control": {
+      objectives: [
+        "Explain why the server must check every request and never trust the client",
+        "Tell IDOR, forced browsing and parameter tampering apart",
+        "Handle a user's report without reproducing it on the live system",
+      ],
+    },
+    "Tools You'll Use": {
+      objectives: [
+        "Pull sign-in evidence from the Security log with Event Viewer",
+        "Read and fix group membership in Active Directory from PowerShell",
+      ],
+    },
+  },
 };
 
 export function lessonMeta(phaseSlug: string, entrySlug: string, label: string): LessonMeta | undefined {
