@@ -1,3 +1,11 @@
+```predict
+prompt: A breached vendor's password table is online. Two of your staff show the exact same value in the password column. What does that tell you?
+* They share a password and it was stored without a salt :: A salt makes identical passwords store as different values. Without one, cracking that value breaks both accounts.
+Nothing, the values are encrypted :: Matching values point to a fast, unsalted hash, the weakest storage, not encryption.
+That the two accounts belong to one person :: Two people with the same password produce the same unsalted hash. It says nothing about who owns them.
+why: How a breached company stored passwords matters more than the breach's size. Identical stored values reveal reuse and weak storage at once.
+```
+
 ### Storing Passwords
 
 **The ticket:** a vendor several PurveX staff used was breached, and its user table is online. Alex Rivera asks: "How bad is this for us, and what do we do first?"

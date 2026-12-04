@@ -3,6 +3,13 @@
 <p>How do you trust a file or a password when you cannot see inside it?</p>
 </div>
 
+```predict
+prompt: You find `password: SGFyYm9yMjAyNg==` in a vendor script. A colleague says "it's scrambled, so it's safe." Are they right?
+* No, scrambled does not mean protected :: How exposed it is depends on whether it was encoded, encrypted or hashed, and this one anybody can undo in a single step.
+Yes, nobody can read that :: Some scrambling, like this Base64, needs no key at all to reverse.
+why: This week is about telling the three apart. The question is never what a value looks like, it is what someone could do with a copy of it.
+```
+
 ### Overview
 
 A lot of the data you'll handle on the desk arrives looking unreadable:

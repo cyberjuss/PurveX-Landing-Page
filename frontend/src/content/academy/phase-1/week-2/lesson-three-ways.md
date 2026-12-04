@@ -1,3 +1,10 @@
+```predict
+prompt: A value in a file looks like unreadable gibberish. Does that alone tell you it is encrypted?
+* No, unreadable says nothing about which method made it :: Encoding, encryption and hashing all produce unreadable output. What differs is who can reverse it.
+Yes, gibberish means encryption :: Base64 and a hash look just as unreadable, and neither one is encryption.
+why: All three scramble data. The only question that separates them is who can turn it back: anyone, only a key holder, or nobody at all.
+```
+
 ### Encoding vs Encryption vs Hashing
 
 **The ticket:** Jordan Ellis finds this in a vendor script: `password: SGFyYm9yMjAyNg==`. "It's scrambled, so it's encrypted, right?"

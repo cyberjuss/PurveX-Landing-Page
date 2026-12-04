@@ -1,3 +1,10 @@
+```predict
+prompt: Sam's laptop reboots after an overnight update and asks for a 48-digit BitLocker recovery key. Is the laptop broken?
+* No, encryption is doing its job :: The key lives in the TPM, which held it back when the update changed how the machine starts. The data is all still there.
+Yes, the drive is corrupted :: Nothing is damaged. The files are intact, just locked until the right key is entered.
+why: Encryption turns data unreadable without the key. A recovery prompt is the system protecting the drive, not failing.
+```
+
 ### Encryption and Keys
 
 **The ticket:** Sam Whitfield's laptop restarted for an update overnight. Now a blue screen says **BitLocker recovery** and asks for a 48-digit key. "Is my laptop broken?"

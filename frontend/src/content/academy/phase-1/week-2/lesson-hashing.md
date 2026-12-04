@@ -1,3 +1,11 @@
+```predict
+prompt: Riley has two copies of an installer and the vendor lists a SHA-256. One copy's hash matches it exactly. Is that copy safe to run?
+* It is the exact file the vendor published, which is not the same as safe :: A match proves the bytes arrived intact, not that the vendor's file was clean to begin with.
+Yes, a matching hash means it is clean :: A correct hash only proves integrity. CCleaner, SolarWinds and 3CX all shipped malware with a valid hash.
+No, a hash proves nothing here :: A match does prove the file was not altered on the way to you, which is worth a lot.
+why: A hash proves a file reached you unchanged. Whether the original was trustworthy is a separate question.
+```
+
 ### Hashing and Integrity
 
 **The ticket:** Riley Kwan has two copies of a vendor installer, one from email and one from a download mirror. The vendor's site lists a SHA-256. "Which one is safe to run?"
