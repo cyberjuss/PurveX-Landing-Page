@@ -47,7 +47,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A connection that repeats on an exact schedule is the first thing worth noticing in a capture, because almost nothing a person does by hand is that regular. You have not touched the box yet and you already know it is an LDAP conversation with the domain controller, running on its own all night.</p>
+<p>LDAP is the protocol a computer uses to query and sign in to Active Directory, so what you are watching is web01 signing in to the domain controller over and over, on a fixed schedule, all night. A connection that regular is never a person at a keyboard, which is why it is the first thing worth noticing in a capture. Reading one column told you what the traffic is and where it goes before you touched the box. Notice too that it rides the plain LDAP port, not the encrypted one, because that detail is what makes the next two tickets matter.</p>
 </div>
 <div>
 <span>What to do</span>
