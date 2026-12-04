@@ -411,7 +411,12 @@ export function SectionTabs({
         {!asDeck && current.kind === "section" && current.label === "Overview" && <TopicVideo />}
         {asDeck ? (
           <LessonDeck
-            scroll={phaseSlug === "phase-1" && entrySlug === "week-1"}
+            // Scroll mode is the reading experience for every lesson now, not
+            // just Week 1. Sections without lesson meta get the scroll layout
+            // and progressive reveal with a gradient banner and no objectives
+            // or widgets; the ones that have meta keep their banner image,
+            // objectives box and interactive widgets.
+            scroll
             bannerImage={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerImage}
             bannerCredit={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerCredit}
             objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
