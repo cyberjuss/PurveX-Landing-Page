@@ -30,6 +30,7 @@ export function LessonDeck({
   question,
   weekPath,
   video,
+  scroll,
 }: {
   label: string;
   markdown: string;
@@ -46,6 +47,8 @@ export function LessonDeck({
   weekPath?: string[];
   /** Shown once, at the top of the deck's first real slide. */
   video?: ReactNode;
+  /** Render every slide stacked as one scrolling page instead of a paged carousel. */
+  scroll?: boolean;
 }) {
   const lesson = useMemo(() => splitLessonIntoDeck(markdown, label), [markdown, label]);
   // The week opens on its essential question, as a slide of its own before
@@ -65,6 +68,8 @@ export function LessonDeck({
   const [index, setIndex] = useState(() => (startAtEnd ? Math.max(0, total - 1) : 0));
   const [dir, setDir] = useState<1 | -1>(1);
   const [replay, setReplay] = useState(0);
+  // Scroll mode shows every slide at once, so a replayed drawing is tracked per slide.
+  const [replays, setReplays] = useState<Record<number, number>>({});
   const moved = useRef(false);
   const deckRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
@@ -137,6 +142,29 @@ export function LessonDeck({
     return () => io.disconnect();
   }, []);
 
+  // Scroll mode reports the furthest slide scrolled into view, so the tab
+  // underline fills and ticks off exactly as it does for the paged deck.
+  useEffect(() => {
+    if (!scroll) return;
+    const root = deckRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") {
+      window.dispatchEvent(new CustomEvent(DECK_PROGRESS_EVENT, { detail: { label, index: total - 1, total } }));
+      return;
+    }
+    let max = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) max = Math.max(max, Number((e.target as HTMLElement).dataset.slide));
+        }
+        window.dispatchEvent(new CustomEvent(DECK_PROGRESS_EVENT, { detail: { label, index: max, total } }));
+      },
+      { rootMargin: "0px 0px -45% 0px" }
+    );
+    root.querySelectorAll<HTMLElement>(".lk__page").forEach((p) => io.observe(p));
+    return () => io.disconnect();
+  }, [scroll, label, total, slides]);
+
   const [help, setHelp] = useState(false);
 
   // Full screen: the browser's own where it is allowed, otherwise the deck
@@ -185,6 +213,8 @@ export function LessonDeck({
   const keys = useRef({ back, forward, toggleHelp: () => setHelp((h) => !h), closeHelp: () => setHelp(false), toggleFull, leaveWindow: () => fillWindow(false) });
   keys.current = { back, forward, toggleHelp: () => setHelp((h) => !h), closeHelp: () => setHelp(false), toggleFull, leaveWindow: () => fillWindow(false) };
   useEffect(() => {
+    // Scroll mode has no slide to turn; the page scrolls as a page.
+    if (scroll) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
@@ -223,6 +253,114 @@ export function LessonDeck({
   }, []);
 
   if (total === 0) return null;
+
+  if (scroll) {
+    const firstReal = question ? 1 : 0;
+    return (
+      <div className="lk lk--scroll" ref={deckRef}>
+        {slides.map((s, i) => {
+          const sc = scenes[Math.min(i, scenes.length - 1)];
+          return (
+            <section
+              key={i}
+              data-slide={i}
+              className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${
+                s.recap ? " lk__slide--recap" : ""
+              }${s.question ? " lk__slide--question" : ""}`}
+            >
+              <div className="lk__slide">
+                {s.question && (
+                  <div className="lk-question">
+                    <div className="lk-question__main">
+                      <span className="rd-kicker">
+                        <HelpCircle aria-hidden /> The week&apos;s question
+                      </span>
+                      <p className={`lk-question__text${s.question.length > 60 ? " is-long" : ""}`}>{curlyQuotes(s.question)}</p>
+                      {path.length > 0 && (
+                        <ol className="lk-question__path" aria-label="This week walks through">
+                          {path.map((t, j) => (
+                            <li key={t} style={{ ["--i" as string]: j }}>
+                              <span>{String(j + 1).padStart(2, "0")}</span>
+                              {curlyQuotes(t)}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </div>
+                    <div className="lk-question__art" aria-hidden>
+                      <i className="lk-question__ring" />
+                      <i className="lk-question__ring lk-question__ring--2" />
+                      <span className="lk-question__mark">?</span>
+                    </div>
+                  </div>
+                )}
+                <header className="lk__head">
+                  {s.recap ? (
+                    <span className="rd-kicker">In 30 seconds</span>
+                  ) : s.activity ? (
+                    <span className="rd-kicker">
+                      {s.activity.kind !== "choice" ? "Try it" : s.activity.mode === "predict" ? "Predict first" : "Check yourself"}
+                      {s.activity.level ? (
+                        <span className={`lk__level lk__level--${s.activity.level}`}>
+                          {s.activity.level === 1 ? "Warm-up" : s.activity.level === 2 ? "Apply it" : "On the job"}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : (
+                    s.title !== label && <span className="rd-kicker">{label}</span>
+                  )}
+                  <h2 className="lk__title">
+                    {curlyQuotes(s.recap ? `What ${label} taught you` : s.activity ? label : s.title)}
+                    {s.cont ? <span className="lk__cont"> (cont.)</span> : null}
+                  </h2>
+                </header>
+                {video && i === firstReal && <div className="lk__video">{video}</div>}
+                <div className="lk__body">
+                  {s.recap ? (
+                    <Recap items={s.recap} slides={total - 1} activities={slides.filter((x) => x.activity).length} where={label} />
+                  ) : s.activity ? (
+                    <DragActivity activity={s.activity} />
+                  ) : (
+                    <>
+                      {!s.visual && (
+                        <button
+                          type="button"
+                          className="lk__art"
+                          aria-label="Replay the animation"
+                          onClick={() => setReplays((r) => ({ ...r, [i]: (r[i] ?? 0) + 1 }))}
+                        >
+                          <SlideArt key={replays[i] ?? 0} scene={sc} />
+                          <span className="lk__replay" aria-hidden>
+                            Replay
+                          </span>
+                        </button>
+                      )}
+                      <SlideBody markdown={s.markdown} />
+                    </>
+                  )}
+                </div>
+              </div>
+            </section>
+          );
+        })}
+        {(prevBeyond || nextBeyond) && (
+          <div className="lk__scrollfoot">
+            {prevBeyond && (
+              <button type="button" className="lk__scrollnav" onClick={() => prevBeyond.go()}>
+                &larr; {prevBeyond.label}
+              </button>
+            )}
+            {nextBeyond && (
+              <button type="button" className="lk__scrollnav lk__scrollnav--next" onClick={() => nextBeyond.go()}>
+                {nextBeyond.label} &rarr;
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const slide = slides[Math.min(index, total - 1)];
   const scene = scenes[Math.min(index, total - 1)];
 

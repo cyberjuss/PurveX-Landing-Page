@@ -410,6 +410,7 @@ export function SectionTabs({
         {!asDeck && current.kind === "section" && current.label === "Overview" && <TopicVideo />}
         {asDeck ? (
           <LessonDeck
+            scroll={phaseSlug === "phase-1" && entrySlug === "week-1"}
             video={current.kind === "section" && current.label === "Overview" ? <TopicVideo /> : undefined}
             weekScenes={tabScenes}
             question={active === 0 ? essentialQuestion ?? undefined : undefined}

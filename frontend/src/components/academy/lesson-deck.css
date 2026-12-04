@@ -3,6 +3,36 @@
    the top edge that both show progress and jump to a slide. */
 .lk { scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px); }
 
+/* Scroll mode: every slide stacked as one long interactive page (Week 1). */
+.lk--scroll { display: flex; flex-direction: column; gap: 16px; }
+.lk--scroll .lk__page {
+  position: relative;
+  border: 1px solid var(--rd-line);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent), transparent 60%),
+    var(--rd-surface);
+  scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px);
+  overflow: hidden;
+}
+.lk--scroll .lk__slide { flex: initial; min-height: 0; }
+.lk__scrollfoot { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+.lk__scrollnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 1px solid var(--rd-line);
+  background: var(--rd-surface);
+  color: var(--rd-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color var(--ax-dur-fast, 160ms) ease, color var(--ax-dur-fast, 160ms) ease, background var(--ax-dur-fast, 160ms) ease;
+}
+.lk__scrollnav:hover { border-color: var(--rd-accent); color: var(--rd-accent); }
+.lk__scrollnav--next { margin-left: auto; }
+
 .lk__frame {
   position: relative;
   display: flex;
