@@ -311,19 +311,26 @@ export function LessonDeck({
     // slide, they lead.
     const teachAt = slides.findIndex((s) => !s.question && !s.activity && !s.recap);
     const widgetAt = interactive && interactive.length > 0 ? Math.max(0, teachAt) : -1;
+    // When the week opens on its essential question and has a hero photo, the
+    // question slide becomes the full-bleed cinematic hero and stands in for the
+    // top banner, so the week does not open on two stacked photo blocks. The
+    // objectives then sit just under that hero instead of above it.
+    const heroQuestion = Boolean(question) && Boolean(bannerImage);
+    const goals =
+      objectives && objectives.length > 0 ? (
+        <div className="lk-goals2" key="goals">
+          <p className="lk-goals2__lead">You will be able to</p>
+          <ul className="lk-goals2__list">
+            {objectives.map((o) => (
+              <li key={o}>{curlyQuotes(o)}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
-        <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} />
-        {objectives && objectives.length > 0 && (
-          <div className="lk-goals2">
-            <p className="lk-goals2__lead">You will be able to</p>
-            <ul className="lk-goals2__list">
-              {objectives.map((o) => (
-                <li key={o}>{curlyQuotes(o)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {!heroQuestion && <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} />}
+        {!heroQuestion && goals}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
           const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
@@ -353,7 +360,8 @@ export function LessonDeck({
               data-slide={i}
               className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${
                 s.recap ? " lk__slide--recap" : ""
-              }${s.question ? " lk__slide--question" : ""}`}
+              }${s.question ? " lk__slide--question" : ""}${s.question && bannerImage ? " lk__page--qhero" : ""}`}
+              style={s.question && bannerImage ? { ["--qhero" as string]: `url("${bannerImage}")` } : undefined}
             >
               <div className="lk__slide">
                 {s.question && (
@@ -429,7 +437,11 @@ export function LessonDeck({
                   )}
                 </div>
               </div>
+              {s.question && bannerImage && bannerCredit && (
+                <span className="lk-banner__credit">{bannerCredit}</span>
+              )}
             </section>
+            {heroQuestion && i === 0 && goals}
             </Fragment>
           );
         })}

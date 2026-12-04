@@ -1609,6 +1609,79 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
   .lk-question__mark, .lk-question .rd-kicker, .lk-question__text, .lk-question__path li, .lk-question__ring { animation: none; }
 }
 
+/* ==== Cinematic depth ====
+   The week should feel like a designed, layered thing rather than a stack of
+   flat panels. The signature move is the essential-question hero: the week's
+   graded photo runs full-bleed behind the question under a dark side-wash, with
+   a slow settle-in zoom. Every page card then floats on a soft shadow, the
+   section banners stand taller, and the predict/choice options lift on hover. */
+
+/* The essential-question hero: photo behind, text over a dark wash. */
+.lk__page--qhero {
+  min-height: clamp(380px, 56vh, 580px);
+  border-top: 1px solid color-mix(in srgb, var(--rd-accent) 28%, var(--rd-line));
+}
+.lk__page--qhero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--qhero);
+  background-size: cover;
+  background-position: center;
+  transform-origin: center;
+  animation: lk-qhero-zoom 16s var(--ax-ease, ease-out) both;
+}
+.lk__page--qhero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(5, 5, 11, 0.94) 0%, rgba(5, 5, 11, 0.76) 44%, rgba(5, 5, 11, 0.42) 100%),
+    linear-gradient(180deg, rgba(5, 5, 11, 0.32), rgba(5, 5, 11, 0.62));
+}
+.lk__page--qhero > .lk__slide { position: relative; z-index: 2; }
+.lk__page--qhero .lk-banner__credit { z-index: 3; }
+.lk__page--qhero .lk-question { grid-template-columns: minmax(0, 1fr); min-height: clamp(340px, 48vh, 520px); }
+.lk__page--qhero .lk-question__art { display: none; }
+.lk__page--qhero .lk-question__text { color: #fff; max-width: 24ch; }
+.lk__page--qhero .lk-question .rd-kicker { color: #c7bcff; }
+.lk__page--qhero .lk-question__path li { color: rgba(255, 255, 255, 0.84); }
+.lk__page--qhero .lk-question__path { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.2); }
+.lk__page--qhero .lk-question__path li span { color: #c7bcff; }
+@keyframes lk-qhero-zoom { from { transform: scale(1.09); } to { transform: scale(1); } }
+
+/* Every scroll-mode card floats on a soft shadow with a hairline top highlight,
+   so the long page reads as layered panels, not a flat list. */
+.lk--scroll .lk__page {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 22px 46px -34px rgba(0, 0, 0, 0.85);
+}
+
+/* Taller, more cinematic section banners wherever a photo is behind them. */
+.lk-banner--img { min-height: clamp(200px, 32vh, 340px); }
+.lk-banner--img::after {
+  background: linear-gradient(180deg, rgba(6, 6, 11, 0.22) 0%, rgba(6, 6, 11, 0.46) 48%, rgba(6, 6, 11, 0.86) 100%);
+}
+
+/* Predict / check options lift off the page on hover, like cards over a glow. */
+.lkc__opt {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rd-ink) 4%, var(--rd-surface)), var(--rd-surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 20px -14px rgba(0, 0, 0, 0.7);
+  transition: border-color 160ms, background 160ms, box-shadow 200ms var(--ax-ease, ease), transform 200ms var(--ax-ease, ease);
+}
+.lkc__opt:hover:not([aria-disabled="true"]) {
+  border-color: var(--rd-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk__page--qhero::before { animation: none; transform: none; }
+  .lkc__opt { transition: border-color 160ms, background 160ms; }
+  .lkc__opt:hover:not([aria-disabled="true"]) { transform: none; }
+}
+
 /* ==== Layout and stage polish (from looking at the real page) ====
    The drawing sat centred against a long text column, so on a full slide it
    dropped to the bottom left and left an empty block under the title. It
