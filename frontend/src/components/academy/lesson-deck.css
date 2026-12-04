@@ -21,6 +21,14 @@
    read-then-try reads clearly down the page. */
 .lk--scroll .lk__slide--activity,
 .lk--scroll .lk__slide--recap { border-top: 2px solid color-mix(in srgb, var(--rd-accent) 55%, var(--rd-line)); }
+/* An interactive widget (the triad, the risk matrix) rides in its own page
+   card so it keeps the column's frame and rhythm, carries the same checkpoint
+   accent as an activity, and reads as a labelled "do something" moment. The
+   widget's own outer frame is dropped inside the card so the two do not
+   double up; the page card and its header carry the framing instead. */
+.lk--scroll .lk__page--interactive { border-top: 2px solid color-mix(in srgb, var(--rd-accent) 55%, var(--rd-line)); }
+.lk__page--interactive .ct,
+.lk__page--interactive .rm { margin: 0; border: 0; padding: 0; background: none; }
 /* Progressive reveal: a page sits lifted and faded until it scrolls into view,
    then settles. The hidden state is added by JS only, so content never hides
    without the observer to bring it back; reduced motion skips the class. */
@@ -1735,6 +1743,8 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 .lk__level--1 { background: color-mix(in srgb, var(--rd-good) 14%, transparent); color: var(--rd-good); }
 .lk__level--2 { background: color-mix(in srgb, var(--rd-warn) 16%, transparent); color: var(--rd-warn); }
 .lk__level--3 { background: color-mix(in srgb, var(--rd-bad) 14%, transparent); color: var(--rd-bad); }
+/* Not a difficulty tag: marks the kind of interaction on an interactive card. */
+.lk__level--do { background: color-mix(in srgb, var(--rd-accent) 16%, transparent); color: var(--rd-accent); }
 
 /* "Compare your answer" and "What you should see": the model answer stays
    folded until the student has thought it through. */

@@ -170,7 +170,11 @@ export function LessonDeck({
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) max = Math.max(max, Number((e.target as HTMLElement).dataset.slide));
+          if (!e.isIntersecting) continue;
+          // Interactive interludes are .lk__page cards too but carry no slide
+          // index; skip them so one NaN cannot poison the furthest-seen count.
+          const n = Number((e.target as HTMLElement).dataset.slide);
+          if (!Number.isNaN(n)) max = Math.max(max, n);
         }
         window.dispatchEvent(new CustomEvent(DECK_PROGRESS_EVENT, { detail: { label, index: max, total } }));
       },
@@ -326,9 +330,25 @@ export function LessonDeck({
           return (
             <Fragment key={i}>
             {i === widgetAt &&
-              interactive?.map((w) =>
-                w === "triad" ? <ConceptTriad key={w} /> : w === "risk-matrix" ? <RiskMatrix key={w} /> : null
-              )}
+              interactive?.map((w) => {
+                const node = w === "triad" ? <ConceptTriad /> : w === "risk-matrix" ? <RiskMatrix /> : null;
+                if (!node) return null;
+                const lead = w === "triad" ? "Explore the model" : "Weigh it up";
+                const title = w === "triad" ? "The triad, hands on" : "Rank it on the matrix";
+                return (
+                  <section key={w} className="lk__page lk__page--interactive">
+                    <div className="lk__slide">
+                      <header className="lk__head">
+                        <span className="rd-kicker">
+                          Interactive<span className="lk__level lk__level--do">{lead}</span>
+                        </span>
+                        <h2 className="lk__title">{title}</h2>
+                      </header>
+                      <div className="lk__body">{node}</div>
+                    </div>
+                  </section>
+                );
+              })}
             <section
               data-slide={i}
               className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${

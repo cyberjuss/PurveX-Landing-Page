@@ -28,7 +28,7 @@ const META: Record<string, Record<string, LessonMeta>> = {
       interactive: ["triad"],
     },
     Confidentiality: {
-      bannerImage: "/academy-img/fiber-optic.jpg",
+      bannerImage: "/academy-img/heroes/optics.jpg",
       bannerCredit: "INESC TEC, CC BY 3.0",
       objectives: [
         "Say what confidentiality protects, and why a leak is not the same as a loss",
@@ -38,6 +38,7 @@ const META: Record<string, Record<string, LessonMeta>> = {
       interactive: ["triad"],
     },
     Integrity: {
+      bannerImage: "/academy-img/heroes/code.jpg",
       objectives: [
         "Explain what integrity guarantees about a piece of data",
         "Recognise the signs that data has been tampered with",
@@ -45,7 +46,7 @@ const META: Record<string, Record<string, LessonMeta>> = {
       ],
     },
     Availability: {
-      bannerImage: "/academy-img/server-racks.jpg",
+      bannerImage: "/academy-img/heroes/racks.jpg",
       bannerCredit: "NOIRLab/NSF/AURA/T. Slovinsky, CC BY 4.0",
       objectives: [
         "Explain what availability means for a system people depend on",
@@ -229,30 +230,40 @@ export function lessonMeta(phaseSlug: string, entrySlug: string, label: string):
   return META[`${phaseSlug}/${entrySlug}`]?.[label];
 }
 
-// Every entry gets a banner image so no page falls back to a bare gradient. A
-// section with its own bannerImage (a licensed hero photo) overrides this; the
-// rest of the entry's sections inherit the entry's bespoke motif artwork, drawn
-// in the house palette (src generator lives with the images). Motifs carry no
-// credit; they are original to the project.
-const ENTRY_BANNER: Record<string, string> = {
-  "phase-1/week-1": "/academy-img/banners/motif-radar.png",
-  "phase-1/week-2": "/academy-img/banners/motif-lock.png",
-  "phase-1/week-3": "/academy-img/banners/motif-network.png",
-  "phase-1/week-4": "/academy-img/banners/motif-hex.png",
-  "phase-1/home-lab-setup": "/academy-img/banners/motif-circuit.png",
-  "phase-1/home-lab-directory": "/academy-img/banners/motif-tree.png",
-  "phase-1/home-lab-desk": "/academy-img/banners/motif-terminal.png",
-  "phase-1/home-lab-challenges": "/academy-img/banners/motif-radar.png",
-  "phase-2/soc-mindset": "/academy-img/banners/motif-radar.png",
-  "phase-2/week-1": "/academy-img/banners/motif-tree.png",
-  "phase-2/week-2": "/academy-img/banners/motif-waveform.png",
-  "phase-2/baselines-thresholds": "/academy-img/banners/motif-bars.png",
-  "phase-2/detection-writing": "/academy-img/banners/motif-terminal.png",
-  "phase-2/kill-chain": "/academy-img/banners/motif-network.png",
+// Every entry gets a licensed hero photo so no page falls back to a bare
+// gradient. All four are graded to one dark-violet house tone by
+// scripts/grade-banner-photos.py so they read as a set; they are themed to the
+// entry (optics for foundations, racks for infrastructure, switches for
+// networking, code for crypto and detection). A section with its own
+// bannerImage overrides its entry's hero. Credits are carried where the licence
+// asks for them (code.jpg is CC0 and needs none).
+type Banner = { image: string; credit?: string };
+const HERO = {
+  optics: { image: "/academy-img/heroes/optics.jpg", credit: "INESC TEC, CC BY 3.0" },
+  racks: { image: "/academy-img/heroes/racks.jpg", credit: "NOIRLab/NSF/AURA/T. Slovinsky, CC BY 4.0" },
+  switches: { image: "/academy-img/heroes/switches.jpg", credit: "Shixart1985, CC BY 2.0" },
+  code: { image: "/academy-img/heroes/code.jpg" },
+} satisfies Record<string, Banner>;
+
+const ENTRY_BANNER: Record<string, Banner> = {
+  "phase-1/week-1": HERO.optics,
+  "phase-1/week-2": HERO.code,
+  "phase-1/week-3": HERO.switches,
+  "phase-1/week-4": HERO.racks,
+  "phase-1/home-lab-setup": HERO.racks,
+  "phase-1/home-lab-directory": HERO.code,
+  "phase-1/home-lab-desk": HERO.code,
+  "phase-1/home-lab-challenges": HERO.switches,
+  "phase-2/soc-mindset": HERO.racks,
+  "phase-2/week-1": HERO.switches,
+  "phase-2/week-2": HERO.code,
+  "phase-2/baselines-thresholds": HERO.code,
+  "phase-2/detection-writing": HERO.code,
+  "phase-2/kill-chain": HERO.switches,
 };
 
 /** The banner image and credit for a section: its own hero photo if it has one,
- *  otherwise its entry's motif artwork (no credit). */
+ *  otherwise its entry's themed hero. */
 export function bannerFor(
   phaseSlug: string,
   entrySlug: string,
@@ -260,6 +271,6 @@ export function bannerFor(
 ): { image?: string; credit?: string } {
   const sm = lessonMeta(phaseSlug, entrySlug, label);
   if (sm?.bannerImage) return { image: sm.bannerImage, credit: sm.bannerCredit };
-  const img = ENTRY_BANNER[`${phaseSlug}/${entrySlug}`];
-  return img ? { image: img } : {};
+  const hero = ENTRY_BANNER[`${phaseSlug}/${entrySlug}`];
+  return hero ? { image: hero.image, credit: hero.credit } : {};
 }
