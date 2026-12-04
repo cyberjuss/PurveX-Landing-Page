@@ -1,0 +1,107 @@
+/* Clickable risk-matrix widget (risk-matrix.tsx). Same family as the CIA-triad
+   widget: square corners, violet accent, one motion scale, readable in light
+   and dark. The grid's heat and the three items match the Risk lesson's own
+   heatmap so the two reinforce each other. */
+.rm {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 36px);
+  align-items: center;
+  margin: 4px 0;
+  padding: clamp(18px, 2.5vw, 28px);
+  border: 1px solid var(--rd-line);
+  border-left: 3px solid var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 4%, transparent);
+}
+
+.rm__stage { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; width: 100%; }
+.rm__axis {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
+.rm__axis--y { writing-mode: vertical-rl; transform: rotate(180deg); place-self: center; }
+.rm__axis--x { grid-column: 2; text-align: center; margin-top: 6px; }
+
+.rm__plot { display: grid; grid-template-columns: 58px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; min-width: 0; }
+.rm__grid {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(56px, 1fr));
+  gap: 4px;
+}
+.rm__cell { position: relative; display: grid; place-items: center; border: 1px solid var(--rd-line); }
+.rm__cell--good { background: color-mix(in srgb, var(--rd-good) 16%, var(--rd-surface)); }
+.rm__cell--warn { background: color-mix(in srgb, #d99a1e 22%, var(--rd-surface)); }
+.rm__cell--bad { background: color-mix(in srgb, var(--rd-bad) 24%, var(--rd-surface)); }
+
+.rm__dot {
+  display: inline-flex;
+  align-items: center;
+  max-width: 94%;
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--rd-ink) 45%, transparent);
+  background: var(--rd-surface);
+  color: var(--rd-ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--ax-dur-fast, 160ms) var(--ax-ease, ease), border-color var(--ax-dur-fast, 160ms) ease,
+    background var(--ax-dur-fast, 160ms) ease, color var(--ax-dur-fast, 160ms) ease, box-shadow var(--ax-dur-fast, 160ms) ease;
+}
+.rm__dot:hover { border-color: var(--rd-accent); transform: translateY(-1px); }
+.rm__dot.is-on {
+  color: var(--rd-surface);
+  background: var(--rd-accent);
+  border-color: var(--rd-accent);
+  box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--rd-accent) 80%, transparent);
+}
+.rm__dot:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 3px; }
+
+.rm__ticks { display: grid; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; color: var(--rd-ink-3); }
+.rm__ticks--y { grid-column: 1; grid-row: 1; grid-template-rows: repeat(3, minmax(56px, 1fr)); text-align: right; padding-right: 8px; }
+.rm__ticks--y span { align-self: center; }
+.rm__ticks--x { grid-column: 2; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; padding-top: 6px; }
+
+.rm__panel { min-width: 0; }
+.rm__kicker {
+  display: inline-block;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-micro, 11px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
+.rm__verdict { margin: 8px 0 14px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.4; font-weight: 650; color: var(--rd-ink); }
+.rm__coords { font-weight: 500; font-size: 0.82em; color: var(--rd-ink-3); }
+.rm__rows { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.rm__row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.rm__row dt {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rd-ink-3);
+  padding-top: 2px;
+}
+.rm__row dd { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--rd-ink-2); }
+.rm__hint { margin: 16px 0 0; font-size: var(--ty-note, 13px); color: var(--rd-ink-3); }
+
+@media (max-width: 640px) {
+  .rm { grid-template-columns: minmax(0, 1fr); }
+  .rm__row { grid-template-columns: 84px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm__dot { transition: none; }
+  .rm__dot:hover { transform: none; }
+}

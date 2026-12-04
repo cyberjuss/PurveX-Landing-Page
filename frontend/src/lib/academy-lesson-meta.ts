@@ -5,7 +5,7 @@
 // Only sections listed here get a banner image and an objectives box; the
 // rest fall back to the branded gradient banner with no objectives.
 
-export type LessonWidget = "triad";
+export type LessonWidget = "triad" | "risk-matrix";
 
 export interface LessonMeta {
   /** A background image for the section banner, served from /public. */
@@ -73,6 +73,7 @@ const META: Record<string, Record<string, LessonMeta>> = {
         "Rank risks so the worst ones get attention first",
         "Say why risk, not fear, drives a security decision",
       ],
+      interactive: ["risk-matrix"],
     },
     "How It All Connects": {
       objectives: [

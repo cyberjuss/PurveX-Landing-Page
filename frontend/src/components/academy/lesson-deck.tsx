@@ -10,6 +10,7 @@ import type { TrailLink } from "./trail-dock";
 import { SlideArt, pickScenes, type Scene } from "./slide-art";
 import { DragActivity } from "./drag-activity";
 import { ConceptTriad } from "./concept-triad";
+import { RiskMatrix } from "./risk-matrix";
 import "./lesson-deck.css";
 
 /** Fired as the reader moves through a deck: { label, index, total }. */
@@ -298,12 +299,13 @@ export function LessonDeck({
 
   if (scroll) {
     const firstReal = question ? 1 : 0;
-    // Orientation widgets (the triad) belong at the start of the teaching, not
-    // before the opening predict: showing all three legs first would give the
-    // predict away. Drop it in just before the first plain teaching slide,
-    // after any question/predict opener. With no such slide, it leads.
+    // Orientation widgets (the triad, the risk matrix) belong at the start of
+    // the teaching, not before the opening predict: revealing their answer
+    // first would give the predict away. Drop them in just before the first
+    // plain teaching slide, after any question/predict opener. With no such
+    // slide, they lead.
     const teachAt = slides.findIndex((s) => !s.question && !s.activity && !s.recap);
-    const triadAt = interactive?.includes("triad") ? Math.max(0, teachAt) : -1;
+    const widgetAt = interactive && interactive.length > 0 ? Math.max(0, teachAt) : -1;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
         <header className={`lk-banner${bannerImage ? " lk-banner--img" : ""}`}>
@@ -331,7 +333,10 @@ export function LessonDeck({
           const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
           return (
             <Fragment key={i}>
-            {i === triadAt && <ConceptTriad />}
+            {i === widgetAt &&
+              interactive?.map((w) =>
+                w === "triad" ? <ConceptTriad key={w} /> : w === "risk-matrix" ? <RiskMatrix key={w} /> : null
+              )}
             <section
               data-slide={i}
               className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${
