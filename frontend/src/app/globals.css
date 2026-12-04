@@ -3467,14 +3467,14 @@ body:has(.lp) {
 .academy-prose .ad-check__note.is-shown { display: block; }
 
 .academy-prose .ad-mission {
-  position: relative; margin: 0; padding: 0.4rem 0 0 2.4rem;
-  border: none; border-radius: 0;
-  background: transparent;
+  position: relative; margin: 0 0 1.1rem; padding: 1.2rem 1.35rem 1.5rem 2.85rem;
+  border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); border-radius: 0;
+  background: color-mix(in srgb, var(--rd-accent, #5546e0) 2.5%, transparent);
   scroll-margin-top: 7.5rem;
 }
 .academy-prose .ad-mission:first-of-type { border-top: none; }
 .academy-prose .ad-mission::before {
-  counter-increment: mission; content: counter(mission, decimal-leading-zero); position: absolute; top: 1.05rem; left: 0;
+  counter-increment: mission; content: counter(mission, decimal-leading-zero); position: absolute; top: 1.35rem; left: 1.2rem;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 700; color: var(--rd-accent, #5546e0);
 }
 .academy-prose .ad-mission--capstone::before { color: var(--rd-bad, #d93a3f); }
@@ -3486,8 +3486,8 @@ body:has(.lp) {
 .academy-prose .ad-mission--solved .ad-mission__num { color: #16a34a; }
 .ad-lab {
   position: absolute;
-  top: 0.2rem;
-  right: 0;
+  top: 0.95rem;
+  right: 0.95rem;
   z-index: 3;
   display: grid;
   place-items: center;
@@ -6624,7 +6624,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .dk-feed__ago { margin-left: auto; font-size: 0.6875rem; color: var(--rd-ink-3); white-space: nowrap; }
 .dk-feed__empty { margin: 0; padding: 18px 14px; font-size: 0.8125rem; color: var(--rd-ink-3); line-height: 1.5; }
 .dk-feed__list { margin: 0; padding: 4px 0; list-style: none; max-height: 420px; overflow-y: auto; font-family: var(--font-mono, ui-monospace, monospace); }
-.dk-feed__list li { display: grid; grid-template-columns: 64px 44px minmax(0, 1fr); grid-template-areas: "time id what" ". . who"; gap: 1px 8px; padding: 8px 14px; border-left: 2px solid transparent; font-size: 0.75rem; animation: dk-in 0.4s ease-out both; }
+.dk-feed__list li { display: grid; grid-template-columns: 64px 44px minmax(0, 1fr); grid-template-areas: "time id what" ". . who"; gap: 1px 8px; padding: 8px 14px; border-left: 2px solid transparent; font-size: 0.75rem; animation: dk-in var(--ax-dur) var(--ax-ease) both; }
 .dk-feed__list li + li { border-top: 1px solid var(--rd-line-2); }
 .dk-feed__list time { grid-area: time; color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
 .dk-feed__list code { grid-area: id; font-weight: 800; color: var(--rd-ink-2); background: none; padding: 0; }
@@ -6636,9 +6636,32 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .dk-feed__list li.is-warn { border-left-color: var(--rd-warn); }
 .dk-feed__list li.is-warn code { color: var(--rd-warn); }
 @keyframes dk-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-@keyframes dk-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes dk-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Subtle polish, all on the --ax motion scale. The feed streams in a row at a
+   time instead of popping as a block; the first handful are staggered and the
+   rest land together so a long log never lags. New rows added on a poll are
+   fresh DOM nodes, so only they replay -- settled rows stay put. */
+.dk-feed__list li:nth-child(1) { animation-delay: 20ms; }
+.dk-feed__list li:nth-child(2) { animation-delay: 50ms; }
+.dk-feed__list li:nth-child(3) { animation-delay: 80ms; }
+.dk-feed__list li:nth-child(4) { animation-delay: 110ms; }
+.dk-feed__list li:nth-child(5) { animation-delay: 140ms; }
+.dk-feed__list li:nth-child(6) { animation-delay: 170ms; }
+.dk-feed__list li:nth-child(n + 7) { animation-delay: 200ms; }
+
+/* The Desk composes on first load: the shift card, the stats and the queue/feed
+   split settle up in sequence under the fixed header. Plays once on mount. */
+.dk > .dk-clockin, .dk > .dk-kpis, .dk > .dk-split { animation: dk-rise var(--ax-dur-slow) var(--ax-ease) both; }
+.dk > .dk-kpis { animation-delay: 70ms; }
+.dk > .dk-split { animation-delay: 140ms; }
+@keyframes dk-rise { from { opacity: 0; transform: translateY(8px); } }
+
 @media (max-width: 1180px) { .dk-split { grid-template-columns: minmax(0, 1fr); } .dk-feed__list { max-height: 300px; } }
-@media (prefers-reduced-motion: reduce) { .dk-feed__live i, .dk-feed__list li { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .dk-feed__live i, .dk-feed__list li,
+  .dk > .dk-clockin, .dk > .dk-kpis, .dk > .dk-split { animation: none; }
+}
 
 /* ── Premium polish ──────────────────────────────────────────────────────
    Depth comes from light, never from grey slabs: panels keep their hairline
@@ -6693,15 +6716,18 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 
 /* Ticket rows: a smoother accent wash, a hairline accent frame, and a
    priority rail that brightens and glows on hover. */
-.dk-queue li.dk-row { transition: background 0.2s ease, box-shadow 0.2s ease; }
+.dk-queue li.dk-row { transition: background var(--ax-dur-fast) var(--ax-ease), box-shadow var(--ax-dur-fast) var(--ax-ease), transform var(--ax-dur-fast) var(--ax-ease); }
 .dk-queue li.dk-row:hover {
   background: color-mix(in srgb, var(--rd-accent) 6%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-accent) 14%, transparent);
+  transform: translateY(-1px);
 }
+.dk-queue li.dk-row:active { transform: translateY(0); }
 .dk-queue li.dk-row:hover::before { filter: brightness(1.3); box-shadow: 0 0 10px -1px var(--dk-pri); }
 
 @media (prefers-reduced-motion: reduce) {
   .dk-clockin__go, .dk-go:not(.dk-go--quiet), .dk-queue li.dk-row { transition: none; }
+  .dk-queue li.dk-row:hover, .dk-queue li.dk-row:active { transform: none; }
 }
 
 /* The same premium language on the worked case: the scenario is the lit panel,
