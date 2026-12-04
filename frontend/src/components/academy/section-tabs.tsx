@@ -16,7 +16,7 @@ import { TrailDock, type TrailLink } from "./trail-dock";
 import { useCoach } from "./coach-context";
 import { HostedLabSetupNote } from "./hosted-lab-button";
 import { TopicVideo } from "./topic-video";
-import { lessonMeta } from "@/lib/academy-lesson-meta";
+import { lessonMeta, bannerFor } from "@/lib/academy-lesson-meta";
 
 // Clicking a sidebar link to a different tab on this same page (the
 // Challenges rail, "Continue" on the readiness page) only ever changes the
@@ -418,8 +418,8 @@ export function SectionTabs({
             // or widgets; the ones that have meta keep their banner image,
             // objectives box and interactive widgets.
             scroll
-            bannerImage={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerImage}
-            bannerCredit={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerCredit}
+            bannerImage={bannerFor(phaseSlug, entrySlug, current.label).image}
+            bannerCredit={bannerFor(phaseSlug, entrySlug, current.label).credit}
             objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
             interactive={lessonMeta(phaseSlug, entrySlug, current.label)?.interactive}
             video={current.kind === "section" && current.label === "Overview" ? <TopicVideo /> : undefined}
@@ -440,8 +440,8 @@ export function SectionTabs({
             same titled banner as the lessons, so every page wears one header. */}
         <LessonBanner
           label={current.label}
-          bannerImage={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerImage}
-          bannerCredit={lessonMeta(phaseSlug, entrySlug, current.label)?.bannerCredit}
+          bannerImage={bannerFor(phaseSlug, entrySlug, current.label).image}
+          bannerCredit={bannerFor(phaseSlug, entrySlug, current.label).credit}
         />
         <MissionPager
           key={current.label}

@@ -228,3 +228,38 @@ const META: Record<string, Record<string, LessonMeta>> = {
 export function lessonMeta(phaseSlug: string, entrySlug: string, label: string): LessonMeta | undefined {
   return META[`${phaseSlug}/${entrySlug}`]?.[label];
 }
+
+// Every entry gets a banner image so no page falls back to a bare gradient. A
+// section with its own bannerImage (a licensed hero photo) overrides this; the
+// rest of the entry's sections inherit the entry's bespoke motif artwork, drawn
+// in the house palette (src generator lives with the images). Motifs carry no
+// credit; they are original to the project.
+const ENTRY_BANNER: Record<string, string> = {
+  "phase-1/week-1": "/academy-img/banners/motif-radar.png",
+  "phase-1/week-2": "/academy-img/banners/motif-lock.png",
+  "phase-1/week-3": "/academy-img/banners/motif-network.png",
+  "phase-1/week-4": "/academy-img/banners/motif-hex.png",
+  "phase-1/home-lab-setup": "/academy-img/banners/motif-circuit.png",
+  "phase-1/home-lab-directory": "/academy-img/banners/motif-tree.png",
+  "phase-1/home-lab-desk": "/academy-img/banners/motif-terminal.png",
+  "phase-1/home-lab-challenges": "/academy-img/banners/motif-radar.png",
+  "phase-2/soc-mindset": "/academy-img/banners/motif-radar.png",
+  "phase-2/week-1": "/academy-img/banners/motif-tree.png",
+  "phase-2/week-2": "/academy-img/banners/motif-waveform.png",
+  "phase-2/baselines-thresholds": "/academy-img/banners/motif-bars.png",
+  "phase-2/detection-writing": "/academy-img/banners/motif-terminal.png",
+  "phase-2/kill-chain": "/academy-img/banners/motif-network.png",
+};
+
+/** The banner image and credit for a section: its own hero photo if it has one,
+ *  otherwise its entry's motif artwork (no credit). */
+export function bannerFor(
+  phaseSlug: string,
+  entrySlug: string,
+  label: string
+): { image?: string; credit?: string } {
+  const sm = lessonMeta(phaseSlug, entrySlug, label);
+  if (sm?.bannerImage) return { image: sm.bannerImage, credit: sm.bannerCredit };
+  const img = ENTRY_BANNER[`${phaseSlug}/${entrySlug}`];
+  return img ? { image: img } : {};
+}
