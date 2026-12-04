@@ -178,6 +178,35 @@ export function LessonDeck({
     return () => io.disconnect();
   }, [scroll, label, total, slides]);
 
+  // Scroll mode reveals each page as it rises into view, so the long lesson
+  // flows in under the reader instead of landing all at once. The hidden state
+  // is applied by JS alone, so without JS every page stays visible, and it is
+  // skipped entirely when the reader prefers reduced motion.
+  useEffect(() => {
+    if (!scroll) return;
+    const root = deckRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const pages = Array.from(root.querySelectorAll<HTMLElement>(".lk__page"));
+    pages.forEach((p) => p.classList.add("lk__page--reveal"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    pages.forEach((p) => io.observe(p));
+    return () => {
+      io.disconnect();
+      pages.forEach((p) => p.classList.remove("lk__page--reveal", "is-in"));
+    };
+  }, [scroll, slides]);
+
   const [help, setHelp] = useState(false);
 
   // Full screen: the browser's own where it is allowed, otherwise the deck

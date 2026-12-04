@@ -21,6 +21,19 @@
    read-then-try reads clearly down the page. */
 .lk--scroll .lk__slide--activity,
 .lk--scroll .lk__slide--recap { border-top: 2px solid color-mix(in srgb, var(--rd-accent) 55%, var(--rd-line)); }
+/* Progressive reveal: a page sits lifted and faded until it scrolls into view,
+   then settles. The hidden state is added by JS only, so content never hides
+   without the observer to bring it back; reduced motion skips the class. */
+.lk--scroll .lk__page--reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s var(--ax-ease, ease), transform 0.55s var(--ax-ease, ease);
+  will-change: opacity, transform;
+}
+.lk--scroll .lk__page--reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lk--scroll .lk__page--reveal { opacity: 1; transform: none; transition: none; }
+}
 
 /* Section banner: the title over a dark gradient, a hero image behind it
    where the section has one, otherwise a branded violet wash. */
