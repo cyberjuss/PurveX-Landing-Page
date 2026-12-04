@@ -12,6 +12,7 @@ import { DragActivity } from "./drag-activity";
 import { ConceptTriad } from "./concept-triad";
 import { RiskMatrix } from "./risk-matrix";
 import { LessonBanner } from "./lesson-banner";
+import { BannerGlyph, type BannerIdentity } from "./banner-glyphs";
 import "./lesson-deck.css";
 
 /** Fired as the reader moves through a deck: { label, index, total }. */
@@ -38,6 +39,7 @@ export function LessonDeck({
   bannerCredit,
   objectives,
   interactive,
+  bannerId,
 }: {
   label: string;
   markdown: string;
@@ -64,6 +66,8 @@ export function LessonDeck({
   objectives?: string[];
   /** Interactive widgets shown under the objectives, in order. */
   interactive?: string[];
+  /** Per-tab banner identity: topic glyph, photo crop and accent. */
+  bannerId?: BannerIdentity;
 }) {
   const lesson = useMemo(() => splitLessonIntoDeck(markdown, label), [markdown, label]);
   // The week opens on its essential question, as a slide of its own before
@@ -329,7 +333,7 @@ export function LessonDeck({
       ) : null;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
-        {!heroQuestion && <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} />}
+        {!heroQuestion && <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} id={bannerId} />}
         {!heroQuestion && goals}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
@@ -361,8 +365,16 @@ export function LessonDeck({
               className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${
                 s.recap ? " lk__slide--recap" : ""
               }${s.question ? " lk__slide--question" : ""}${s.question && bannerImage ? " lk__page--qhero" : ""}`}
-              style={s.question && bannerImage ? { ["--qhero" as string]: `url("${bannerImage}")` } : undefined}
+              style={
+                s.question && bannerImage
+                  ? {
+                      ["--qhero" as string]: `url("${bannerImage}")`,
+                      ...(bannerId ? { ["--qpos" as string]: bannerId.position, ["--tab-accent" as string]: bannerId.accent } : {}),
+                    }
+                  : undefined
+              }
             >
+              {s.question && bannerImage && bannerId && <BannerGlyph id={bannerId.glyph} className="lk-qhero__glyph" />}
               <div className="lk__slide">
                 {s.question && (
                   <div className="lk-question">

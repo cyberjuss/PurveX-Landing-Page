@@ -99,7 +99,22 @@
 /* A short accent rule before the wordmark, so the kicker reads as a designed
    mark rather than stray text. Uses currentColor to match on image banners. */
 .lk-banner__kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; }
-.lk-banner--img .lk-banner__kicker { color: #c7bcff; }
+.lk-banner--img .lk-banner__kicker { color: var(--tab-accent, #c7bcff); }
+/* The tab's topic mark, a faint line watermark on the right of the photo, in
+   the tab's own accent. It gives every tab in a week a distinct banner while
+   the shared photo keeps the week cohesive. */
+.lk-banner__glyph {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: clamp(16px, 4vw, 54px);
+  transform: translateY(-50%);
+  width: clamp(84px, 15vw, 150px);
+  height: clamp(84px, 15vw, 150px);
+  color: var(--tab-accent, #c7bcff);
+  opacity: 0.24;
+  pointer-events: none;
+}
 .lk-banner__title {
   margin: 0;
   font-family: var(--font-display);
@@ -1628,25 +1643,38 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
   z-index: 0;
   background-image: var(--qhero);
   background-size: cover;
-  background-position: center;
+  background-position: var(--qpos, center);
   transform-origin: center;
   animation: lk-qhero-zoom 16s var(--ax-ease, ease-out) both;
+}
+/* The tab's topic mark, embedded in the hero under the wash on the right. */
+.lk-qhero__glyph {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: clamp(20px, 7vw, 110px);
+  transform: translateY(-50%);
+  width: clamp(130px, 24vw, 280px);
+  height: clamp(130px, 24vw, 280px);
+  color: var(--tab-accent, #c7bcff);
+  opacity: 0.5;
+  pointer-events: none;
 }
 .lk__page--qhero::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background:
     linear-gradient(90deg, rgba(5, 5, 11, 0.94) 0%, rgba(5, 5, 11, 0.76) 44%, rgba(5, 5, 11, 0.42) 100%),
     linear-gradient(180deg, rgba(5, 5, 11, 0.32), rgba(5, 5, 11, 0.62));
 }
-.lk__page--qhero > .lk__slide { position: relative; z-index: 2; }
-.lk__page--qhero .lk-banner__credit { z-index: 3; }
+.lk__page--qhero > .lk__slide { position: relative; z-index: 3; }
+.lk__page--qhero .lk-banner__credit { z-index: 4; }
 .lk__page--qhero .lk-question { grid-template-columns: minmax(0, 1fr); min-height: clamp(340px, 48vh, 520px); }
 .lk__page--qhero .lk-question__art { display: none; }
 .lk__page--qhero .lk-question__text { color: #fff; max-width: 24ch; }
-.lk__page--qhero .lk-question .rd-kicker { color: #c7bcff; }
+.lk__page--qhero .lk-question .rd-kicker { color: var(--tab-accent, #c7bcff); }
 .lk__page--qhero .lk-question__path li { color: rgba(255, 255, 255, 0.84); }
 .lk__page--qhero .lk-question__path { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.2); }
 .lk__page--qhero .lk-question__path li span { color: #c7bcff; }

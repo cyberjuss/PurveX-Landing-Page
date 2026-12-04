@@ -17,6 +17,7 @@ import { useCoach } from "./coach-context";
 import { HostedLabSetupNote } from "./hosted-lab-button";
 import { TopicVideo } from "./topic-video";
 import { lessonMeta, bannerFor } from "@/lib/academy-lesson-meta";
+import { bannerIdentity } from "./banner-glyphs";
 
 // Clicking a sidebar link to a different tab on this same page (the
 // Challenges rail, "Continue" on the readiness page) only ever changes the
@@ -403,6 +404,8 @@ export function SectionTabs({
     return () => window.clearTimeout(t);
   }, [active]);
 
+  const banner = bannerFor(phaseSlug, entrySlug, current.label);
+  const bannerId = bannerIdentity(entrySlug, current.label);
   const panel =
     current.kind === "quiz" ? (
       <QuizBlock quiz={quiz!} actionHost={quizFoot} nextBeyond={nextTrail} />
@@ -418,8 +421,9 @@ export function SectionTabs({
             // or widgets; the ones that have meta keep their banner image,
             // objectives box and interactive widgets.
             scroll
-            bannerImage={bannerFor(phaseSlug, entrySlug, current.label).image}
-            bannerCredit={bannerFor(phaseSlug, entrySlug, current.label).credit}
+            bannerImage={banner.image}
+            bannerCredit={banner.credit}
+            bannerId={bannerId}
             objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
             interactive={lessonMeta(phaseSlug, entrySlug, current.label)?.interactive}
             video={current.kind === "section" && current.label === "Overview" ? <TopicVideo /> : undefined}
@@ -440,8 +444,9 @@ export function SectionTabs({
             same titled banner as the lessons, so every page wears one header. */}
         <LessonBanner
           label={current.label}
-          bannerImage={bannerFor(phaseSlug, entrySlug, current.label).image}
-          bannerCredit={bannerFor(phaseSlug, entrySlug, current.label).credit}
+          bannerImage={banner.image}
+          bannerCredit={banner.credit}
+          id={bannerId}
         />
         <MissionPager
           key={current.label}
