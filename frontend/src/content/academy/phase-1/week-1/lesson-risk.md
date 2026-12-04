@@ -1,3 +1,10 @@
+```predict
+prompt: Two servers share the exact same flaw. One holds client data and faces the internet; the other is an unplugged test box with nothing on it. Same flaw, same risk?
+* No :: The flaw is only one part. What can reach it, and what is at stake, change the risk completely.
+Yes, because the flaw is identical :: A matching flaw does not mean matching risk. Likelihood and impact decide that.
+why: Risk is the flaw combined with how likely it is to be used and what it would cost. The same flaw can be urgent on one machine and almost nothing on another.
+```
+
 ### Risk
 
 Once you know the weakness and the threat, risk is the idea that ties them together:

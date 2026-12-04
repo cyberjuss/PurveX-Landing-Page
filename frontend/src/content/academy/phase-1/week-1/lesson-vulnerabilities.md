@@ -1,3 +1,10 @@
+```predict
+prompt: A scanner finds a server missing an important patch. Nothing has attacked it. On its own, is that server a problem right now?
+* Not on its own :: A weakness causes no harm until something that can use it is able to reach it.
+Yes, a missing patch is always an incident :: A flaw is only half of a problem. It needs a threat that can reach it before it matters.
+why: A vulnerability is a weakness, not an attack. On its own it sits there doing nothing until a threat can reach it.
+```
+
 ### Vulnerabilities
 
 A vulnerability is a weakness that someone could take advantage of. It's a flaw in a system or a process, rather than an attack or an attacker, and you'll run into these constantly:

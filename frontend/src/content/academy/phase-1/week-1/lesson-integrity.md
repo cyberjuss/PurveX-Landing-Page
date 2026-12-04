@@ -1,3 +1,11 @@
+```predict
+prompt: One account number in a file of wire approvals is quietly changed overnight. The file still opens and looks completely normal. What failed?
+* Integrity :: The data looks normal, but you can no longer trust that it says what it should.
+Confidentiality :: Nobody new got a copy. The file did not leak.
+Availability :: The file still opens, so nobody is locked out.
+why: Integrity fails as a lie. Nothing is missing and nothing is unavailable, but the data can no longer be trusted.
+```
+
 ### Integrity
 
 Integrity means that information stays accurate, and changes only when someone with permission changes it on purpose. When integrity fails:

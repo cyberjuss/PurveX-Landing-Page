@@ -1,3 +1,11 @@
+```predict
+prompt: A payroll file is emailed to the wrong team by mistake. The original is untouched and still opens for everyone. What failed?
+* Confidentiality :: Someone who should not have a copy now has one, though nothing was lost or changed.
+Integrity :: The file was not changed. It is the same file it always was.
+Availability :: Nobody is locked out. The file still opens for the people who should have it.
+why: Confidentiality fails as a leak. The data is still there, it has just been seen by someone who should not see it.
+```
+
 ### Confidentiality
 
 Confidentiality means that only the people who are allowed to see a piece of information can see it. When confidentiality fails:
