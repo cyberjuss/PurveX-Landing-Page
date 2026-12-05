@@ -6886,3 +6886,63 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   padding: 0.7rem 0.9rem;
   margin: 0 0 0.7rem;
 }
+
+/* ==== Ask-AI chooser ====
+   "Ask AI to explain" opens this instead of firing one fixed prompt: a short
+   list of angles on the ticket plus a box for the student's own question. It
+   reuses the hint-card shell (.ad-hint-card) for the panel, scrim and theming;
+   these rules lay out the options and the ask box inside it. */
+.ad-coach-card__opts {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 20px 4px;
+}
+.ad-coach-card__opt {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  width: 100%; text-align: left;
+  padding: 11px 13px; border-radius: 9px;
+  border: 1px solid var(--pvrx-border-light, #e2e8f0);
+  background: var(--pvrx-surface-alt-light, #f8fafc);
+  font-size: 0.9rem; font-weight: 600;
+  color: var(--pvrx-text-primary-light, #0f172a);
+  transition: border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
+}
+.ad-coach-card__opt:hover {
+  border-color: var(--rd-accent, #6a5cff);
+  background: color-mix(in srgb, var(--rd-accent, #6a5cff) 8%, var(--pvrx-surface-alt-light, #f8fafc));
+}
+.ad-coach-card__opt:active { transform: translateY(1px); }
+.ad-coach-card__ask {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 20px 20px; margin-top: auto;
+  border-top: 1px solid var(--rd-line, #e2e8f0);
+}
+.ad-coach-card__input {
+  width: 100%; resize: vertical; min-height: 44px;
+  padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--pvrx-border-light, #e2e8f0);
+  background: #fff; color: var(--pvrx-text-primary-light, #0f172a);
+  font-family: inherit; font-size: 0.9rem; line-height: 1.45;
+}
+.ad-coach-card__input:focus {
+  outline: none; border-color: var(--rd-accent, #6a5cff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent, #6a5cff) 18%, transparent);
+}
+.ad-coach-card__send {
+  appearance: none; -webkit-appearance: none; cursor: pointer; align-self: flex-end;
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 38px; padding: 0 20px; border-radius: 9px;
+  border: 1px solid transparent; color: #fff; background: var(--rd-accent, #6a5cff);
+  font-size: 0.85rem; font-weight: 650;
+}
+.ad-coach-card__send:hover { opacity: 0.9; }
+/* Dark theme: match the hint-card panel's near-black surface. */
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt {
+  border-color: #223047; background: #0d0b12; color: #e8eef8;
+}
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:hover {
+  border-color: #9a8cff; background: color-mix(in srgb, #9a8cff 14%, #0d0b12);
+}
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__ask { border-top-color: #223047; }
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__input {
+  border-color: #223047; background: #0d0b12; color: #e8eef8;
+}

@@ -847,6 +847,79 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       btn.textContent = !unlocked ? "Hint locked" : open ? "Hide hint" : "Hint";
     };
 
+    // "Ask AI to explain" used to fire one fixed prompt and open the coach.
+    // Instead it opens a small chooser: a few angles on this exact ticket, plus
+    // a box to ask the student's own question. Every choice carries the ticket's
+    // context (title, task, what was revealed) so the coach stays grounded.
+    const COACH_ANGLES: { key: string; label: string; ask: string }[] = [
+      { key: "why", label: "Why is this the answer?", ask: "Explain why this is the answer -- the reasoning, not just the result, with a concrete example if it helps." },
+      { key: "spot", label: "How would I spot it on the job?", ask: "How would I spot this kind of thing on the job -- which logs, tools or signs would give it away?" },
+      { key: "fix", label: "What do I do about it?", ask: "What should I actually do about this, step by step, and why does each step matter?" },
+      { key: "impact", label: "Why does it matter?", ask: "What could an attacker do with this, and why does it matter to the business?" },
+    ];
+    const coachContext = (card: HTMLElement) => {
+      const title = card.dataset.title || "this ticket";
+      const task = card.dataset.task ? ` The task: "${card.dataset.task}".` : "";
+      const reveal = card.dataset.reveal ? ` What was revealed: "${card.dataset.reveal}".` : "";
+      return { title, tail: ` Context -- challenge "${title}".${task}${reveal}` };
+    };
+    const askCoach = (question: string) => {
+      window.dispatchEvent(new CustomEvent("academy:ask-coach", { detail: { question } }));
+    };
+    const ensureCoachCard = () => {
+      let root = document.querySelector<HTMLElement>(".ad-coach-card");
+      if (root) {
+        root.dataset.academyTheme = academyTheme();
+        return root;
+      }
+      root = document.createElement("div");
+      root.className = "ad-hint-card ad-coach-card";
+      root.dataset.open = "false";
+      root.dataset.academyTheme = academyTheme();
+      root.innerHTML =
+        '<button type="button" class="ad-hint-card__scrim ad-coach-card__scrim" aria-label="Close"></button>' +
+        '<aside class="ad-hint-card__panel" role="dialog" aria-label="Ask AI about this ticket">' +
+        '<div class="ad-hint-card__head"><span>Ask AI about this ticket</span><button type="button" class="ad-hint-card__close ad-coach-card__close">Close</button></div>' +
+        '<p class="ad-hint-card__kicker ad-coach-card__title"></p>' +
+        '<div class="ad-coach-card__opts">' +
+        COACH_ANGLES.map((a) => `<button type="button" class="ad-coach-card__opt" data-angle="${a.key}">${a.label}</button>`).join("") +
+        "</div>" +
+        '<div class="ad-coach-card__ask">' +
+        '<textarea class="ad-coach-card__input" rows="2" placeholder="Or ask your own about this incident…"></textarea>' +
+        '<button type="button" class="ad-coach-card__send">Ask</button>' +
+        "</div>" +
+        "</aside>";
+      document.body.appendChild(root);
+      const input = root.querySelector<HTMLTextAreaElement>(".ad-coach-card__input");
+      input?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          root!.querySelector<HTMLButtonElement>(".ad-coach-card__send")?.click();
+        }
+      });
+      return root;
+    };
+    const closeCoachCard = () => {
+      document.querySelector(".ad-coach-card")?.setAttribute("data-open", "false");
+    };
+    const openCoachCard = (wrap: Element) => {
+      const title = wrap.querySelector("h4")?.textContent?.trim() || "this ticket";
+      const task = [...wrap.querySelectorAll(":scope > p")].find((p) => /^Task:/.test(p.textContent?.trim() || ""));
+      const taskText = task?.textContent?.replace(/^Task:\s*/, "").replace(/\s+/g, " ").trim() || "";
+      const reveal = wrap.querySelector<HTMLElement>(".ad-flag")?.textContent?.replace(/\s+/g, " ").trim().slice(0, 600) || "";
+      const root = ensureCoachCard();
+      root.style.setProperty("--ad-hint-top", `${hintTop()}px`);
+      root.dataset.title = title;
+      root.dataset.task = taskText;
+      root.dataset.reveal = reveal;
+      const titleEl = root.querySelector(".ad-coach-card__title");
+      if (titleEl) titleEl.textContent = title;
+      const input = root.querySelector<HTMLTextAreaElement>(".ad-coach-card__input");
+      if (input) input.value = "";
+      root.dataset.open = "true";
+      window.setTimeout(() => input?.focus(), 60);
+    };
+
     const closeHintCard = () => {
       document.querySelector(".ad-hint-card")?.setAttribute("data-open", "false");
       const wrap = missionById(openHintId);
@@ -1315,21 +1388,33 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       const coachBtn = target.closest<HTMLButtonElement>(".ad-flag__coach");
       if (coachBtn) {
         const wrap = coachBtn.closest(".ad-mission");
-        const title = wrap?.querySelector("h4")?.textContent?.trim() || "this ticket";
-        const task = wrap ? [...wrap.querySelectorAll(":scope > p")].find((p) => /^Task:/.test(p.textContent?.trim() || "")) : null;
-        const taskText = task?.textContent?.replace(/^Task:\s*/, "").replace(/\s+/g, " ").trim() || "";
-        const reveal = wrap?.querySelector<HTMLElement>(".ad-flag")?.textContent?.replace(/\s+/g, " ").trim().slice(0, 600) || "";
-        window.dispatchEvent(
-          new CustomEvent("academy:ask-coach", {
-            detail: {
-              question:
-                `Explain "${title}" in more depth, the reasoning, not just the answer.` +
-                (taskText ? ` The task: "${taskText}"` : "") +
-                (reveal ? ` What was revealed: "${reveal}"` : "") +
-                " Walk me through why, with a concrete example if that helps.",
-            },
-          })
-        );
+        if (wrap) openCoachCard(wrap);
+        return;
+      }
+      if (target.closest(".ad-coach-card__close") || target.closest(".ad-coach-card__scrim")) {
+        return closeCoachCard();
+      }
+      const angleBtn = target.closest<HTMLButtonElement>(".ad-coach-card__opt");
+      if (angleBtn) {
+        const card = angleBtn.closest<HTMLElement>(".ad-coach-card");
+        const angle = COACH_ANGLES.find((a) => a.key === angleBtn.dataset.angle);
+        if (card && angle) {
+          askCoach(angle.ask + coachContext(card).tail);
+          closeCoachCard();
+        }
+        return;
+      }
+      const sendBtn = target.closest<HTMLButtonElement>(".ad-coach-card__send");
+      if (sendBtn) {
+        const card = sendBtn.closest<HTMLElement>(".ad-coach-card");
+        const input = card?.querySelector<HTMLTextAreaElement>(".ad-coach-card__input");
+        const own = input?.value.replace(/\s+/g, " ").trim() || "";
+        if (card && own) {
+          askCoach(own + coachContext(card).tail);
+          closeCoachCard();
+        } else {
+          input?.focus();
+        }
         return;
       }
       const hintBtn = target.closest<HTMLButtonElement>(".ad-hint__btn");

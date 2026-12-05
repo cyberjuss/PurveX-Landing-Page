@@ -256,7 +256,7 @@ export function ChallengeRecorder({ label, challenge = null }: { label: string; 
         <div className="ad-record__clip" role="status">
           {clip.kind === "done" ? (
             <span className="ad-record__clip-ok">
-              <BadgeCheck className="h-4 w-4" aria-hidden /> Added to your profile · <Link href="/range/portfolio">View portfolio</Link>
+              <BadgeCheck className="h-4 w-4" aria-hidden /> Added to your profile · <Link href="/range/portfolio?view=employer#recorded-challenges">View portfolio</Link>
             </span>
           ) : tooBig ? (
             <span>Over 15 minutes so it can&apos;t go on your profile · It&apos;s saved in Downloads</span>

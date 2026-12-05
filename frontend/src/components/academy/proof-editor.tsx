@@ -83,7 +83,24 @@ export function ProofEditor() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
-  const [view, setView] = useState<"edit" | "employer">("edit");
+  // A deep link such as /range/portfolio?view=employer#recorded-challenges
+  // (used by "View portfolio" after a recording) opens the employer view and
+  // scrolls to the named section once it has rendered. Read once at mount; the
+  // page shows a loading state until data arrives, so view has no SSR output.
+  const [view, setView] = useState<"edit" | "employer">(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "employer" ? "employer" : "edit"
+  );
+  const [pendingScroll, setPendingScroll] = useState<string | null>(() =>
+    typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") || null : null
+  );
+  useEffect(() => {
+    if (!pendingScroll || view !== "employer" || !data) return;
+    const t = window.setTimeout(() => {
+      document.getElementById(pendingScroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setPendingScroll(null);
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [pendingScroll, view, data]);
   const say = (text: string, bad = false) => setNote({ text, bad });
   useEffect(() => {
     if (!note) return;
@@ -325,6 +342,11 @@ export function ProofEditor() {
   if (data.locked) return <PortfolioLocked items={data.items} />;
 
   const { settings, items } = data;
+  const clips = data.clips ?? [];
+  // The portfolio has something to show employers once there is either a
+  // verified fix or a recorded challenge -- clips alone are enough to open the
+  // employer view, so "View portfolio" after a recording lands somewhere.
+  const showcase = items.length > 0 || clips.length > 0;
   const link = `purvex.io/p/${settings.slug}`;
   const skillsText = data.skills.map((g) => `${g.group}: ${g.items.join(", ")}`).join("\n");
   const todo = openTasks(items.map((i) => i.job));
@@ -376,7 +398,7 @@ export function ProofEditor() {
         <p className="pf-lede">Every item is a fix your lab confirmed · Share the link when you apply</p>
       </header>
 
-      {items.length > 0 && (
+      {showcase && (
         <div className="pf-views" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "edit"} onClick={() => setView("edit")}>
             Portfolio
@@ -387,7 +409,7 @@ export function ProofEditor() {
         </div>
       )}
 
-      {items.length > 0 && view === "employer" ? (
+      {showcase && view === "employer" ? (
         <section className="pf-preview">
           {settings.published && (
             <div className="pf-preview__bar">
@@ -421,7 +443,7 @@ export function ProofEditor() {
             resumeHref={resumeUrl}
           />
         </section>
-      ) : !items.length ? (
+      ) : !showcase ? (
         <>
           <section className="pf-sec">
             <h2>Nothing to show yet</h2>

@@ -261,7 +261,7 @@ export function ProofPublicView({
         </section>
 
         {clips.length > 0 && (
-          <section className="pp-sec">
+          <section className="pp-sec" id="recorded-challenges">
             <h2>Recorded challenges</h2>
             <p className="pp-note">
               Unedited screen recordings of {first} solving real tasks, start to finish. Each is verified and dated.
