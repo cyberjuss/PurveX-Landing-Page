@@ -22,8 +22,9 @@ const META: Record<string, Record<string, LessonMeta>> = {
   "phase-1/week-1": {
     Overview: {
       objectives: [
-        "See how confidentiality, integrity and availability frame every security problem",
-        "Know what the rest of this week builds toward",
+        "Frame any security question as confidentiality, integrity or availability",
+        "Tell a vulnerability, a threat and a risk apart, and see how the three combine",
+        "Rank risks by likelihood and impact so the worst ones get fixed first",
       ],
       interactive: ["triad"],
     },
