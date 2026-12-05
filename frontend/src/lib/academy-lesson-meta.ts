@@ -95,7 +95,8 @@ const META: Record<string, Record<string, LessonMeta>> = {
     Overview: {
       objectives: [
         "Tell encoding, encryption and hashing apart by who can reverse each one",
-        "Ask what someone could do with a value, not what it looks like",
+        "Use a hash to prove a file arrived intact, and symmetric keys from asymmetric",
+        "Judge how exposed a password breach leaves you from how the passwords were stored",
       ],
     },
     "Encoding vs Encryption vs Hashing": {
@@ -138,7 +139,8 @@ const META: Record<string, Record<string, LessonMeta>> = {
     Overview: {
       objectives: [
         "Break any network conversation into address, connection, port and protocol",
-        "Ask the four questions that tell ordinary traffic from traffic worth a look",
+        "Read an IP and mask, the three-way handshake, and the ports behind common services",
+        "Flag traffic worth a look: a remote-control port or a protocol from the wrong host",
       ],
     },
     "TCP/IP": {
@@ -193,8 +195,9 @@ const META: Record<string, Record<string, LessonMeta>> = {
   "phase-1/week-4": {
     Overview: {
       objectives: [
-        "Keep authentication, authorization and access control as separate steps",
-        "Point to the step that failed in a real access-driven breach",
+        "Keep authentication, authorization and access control as three separate steps",
+        "Rank MFA methods, apply least privilege, and read an account's reach from its groups",
+        "Spot the access failures — IDOR, forced browsing — and point to the step that broke",
       ],
     },
     Authentication: {
