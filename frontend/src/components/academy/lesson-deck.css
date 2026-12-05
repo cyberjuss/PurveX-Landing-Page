@@ -4,7 +4,7 @@
 .lk { scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px); }
 
 /* Scroll mode: every slide stacked as one long interactive page (Week 1). */
-.lk--scroll { display: flex; flex-direction: column; gap: 16px; }
+.lk--scroll { display: flex; flex-direction: column; gap: clamp(22px, 3vw, 32px); }
 .lk--scroll .lk__page {
   position: relative;
   border: 1px solid var(--rd-line);

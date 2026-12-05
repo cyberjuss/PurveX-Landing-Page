@@ -182,17 +182,32 @@
 /* ═══ Lab start: one calm, minimal column ═══ */
 .lsx { display: grid; place-items: center; padding: 24px 16px; }
 .lsx__card { position: relative; z-index: 1; width: min(540px, 100%); display: grid; gap: 34px; }
+/* A soft accent wash off the top of the card, the same depth cue the portal's
+   other floating surfaces carry, so the hero reads as lit rather than flat. */
+.lsx__card::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -18%; left: 50%; transform: translateX(-50%); width: 150%; height: 62%;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ls-accent) 16%, transparent), transparent 70%);
+}
 .lsx__brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--ls-ink); }
 .lsx__brand img { border-radius: 4px; }
 .lsx__brand b { padding-left: 8px; border-left: 1px solid var(--ls-line); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ls-ink-3); }
 
 .lsx__head { display: grid; gap: 12px; }
-.lsx__title { margin: 0; font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.7rem); font-weight: 760; letter-spacing: -0.03em; line-height: 1.05; color: var(--ls-ink); }
+.lsx__title { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.7rem); font-weight: 760; letter-spacing: -0.03em; line-height: 1.05; color: var(--ls-ink); }
 .lsx__sub { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; color: var(--ls-ink-3); }
 
 .lsx__progress { display: grid; gap: 14px; }
 .lsx__bar { height: 3px; border-radius: 999px; background: var(--ls-line); overflow: hidden; }
-.lsx__bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ls-accent-2), var(--ls-accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--ls-accent) 50%, transparent); transition: width 0.9s var(--ax-ease, ease); }
+.lsx__bar i { position: relative; display: block; height: 100%; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, var(--ls-accent-2), var(--ls-accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--ls-accent) 50%, transparent); transition: width 0.9s var(--ax-ease, ease); }
+/* A light sweep travels the filled portion so the bar reads as live work in
+   progress, not a frozen fraction -- the one bit of motion that sells it. */
+.lsx__bar i::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-100%); animation: lsx-sheen 1.8s ease-in-out infinite;
+}
+@keyframes lsx-sheen { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
 .lsx__now { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.9rem; color: var(--ls-ink); }
 .lsx__now > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ls-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ls-accent) 20%, transparent); animation: lsx-pulse 1.4s ease-in-out infinite; }
 .lsx__now span { font-weight: 600; }
@@ -203,10 +218,10 @@
 
 .lsx__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--ls-line); }
 .lsx__eta { font-size: 0.8125rem; color: var(--ls-ink-3); }
-.lsx__hide { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--ls-line); border-radius: 8px; background: none; color: var(--ls-ink-2); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
-.lsx__hide:hover { border-color: var(--ls-accent); color: var(--ls-ink); }
+.lsx__hide { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--ls-line); border-radius: 2px; background: none; color: var(--ls-ink-2); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
+.lsx__hide:hover { border-color: var(--ls-accent); color: var(--ls-ink); background: color-mix(in srgb, var(--ls-accent) 10%, transparent); }
 .lsx__hide svg { width: 14px; height: 14px; }
 
 @keyframes lsx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes lsx-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lsx__bar i { transition: none; } .lsx__now > i, .lsx__tip { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lsx__bar i { transition: none; } .lsx__bar i::after, .lsx__now > i, .lsx__tip { animation: none; } .lsx__bar i::after { display: none; } }

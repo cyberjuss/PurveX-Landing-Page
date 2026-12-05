@@ -1429,8 +1429,10 @@ export async function hostedLabLink(userId: string): Promise<string | null> {
               "ignore-cert": "true",
               "resize-method": "display-update",
               "enable-wallpaper": "true",
-              "disable-copy": "true",
-              "disable-paste": "true",
+              // Clipboard shared both ways so a student can paste commands,
+              // config and sudo password in from the host and copy output back.
+              "disable-copy": "false",
+              "disable-paste": "false",
             },
           },
         }
@@ -1456,8 +1458,10 @@ export async function hostedLabLink(userId: string): Promise<string | null> {
           "enable-font-smoothing": "true",
           "disable-audio": "true",
           "enable-drive": "false",
-          "disable-copy": "true",
-          "disable-paste": "true",
+          // Clipboard shared both ways so a student can paste commands, config
+          // and the sudo password in from the host and copy output back.
+          "disable-copy": "false",
+          "disable-paste": "false",
           "server-layout": "en-us-qwerty",
         },
       },
