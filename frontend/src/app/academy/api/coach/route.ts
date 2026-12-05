@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
-import { COACH_DAILY_LIMIT, effectiveCoachBonus, runCoachTurn } from "@/lib/academy-coach";
+import { COACH_DAILY_LIMIT, effectiveCoachBonus, runCoachTurn, splitFollowups } from "@/lib/academy-coach";
 import { modeFromReport, parseCoachMode, parseCoachPlace } from "@/lib/academy-coach-mode";
 import { COACH_SHOT_ASK, sanitizeCoachImages } from "@/lib/academy-coach-media";
 import { sanitizeProfile } from "@/lib/academy-certs";
@@ -162,11 +162,12 @@ export async function POST(request: Request) {
     }
     try {
       const { text, model } = await runLabCoachTurn({ apiKey, lab: place.lab, at: place.at, roles: profile?.roles, history, userMessage: message, images });
+      const { reply, followups } = splitFollowups(text);
       // The receipt is what the student sends back to thumb this reply up or
       // down. It carries the exchange sealed, so the rating lands on what Coach
       // really said rather than whatever the browser claims it said.
-      const receipt = sealReceipt({ userId: student.id, question: message, reply: text, model, mode: "lab", lab: place.lab });
-      return NextResponse.json({ reply: text, remaining: left, limit, model, bonus, receipt });
+      const receipt = sealReceipt({ userId: student.id, question: message, reply, model, mode: "lab", lab: place.lab });
+      return NextResponse.json({ reply, followups, remaining: left, limit, model, bonus, receipt });
     } catch (err) {
       // Our outage, so it costs them nothing. Logged first: this used to be a
       // bare catch, so every failure here -- a bad key, a rate limit, a real
@@ -196,8 +197,9 @@ export async function POST(request: Request) {
       drills,
       tools: { results, userId: student.id, profile, loadLabState: async () => (await loadLabState(student.id))?.snapshot ?? null },
     });
-    const receipt = sealReceipt({ userId: student.id, question: message, reply: text, model, mode: String(body.mode ?? ""), lab: place?.lab ?? null });
-    return NextResponse.json({ reply: text, remaining: left, limit, model, bonus, receipt });
+    const { reply, followups } = splitFollowups(text);
+    const receipt = sealReceipt({ userId: student.id, question: message, reply, model, mode: String(body.mode ?? ""), lab: place?.lab ?? null });
+    return NextResponse.json({ reply, followups, remaining: left, limit, model, bonus, receipt });
   } catch (err) {
     console.error("coach turn failed", err instanceof Error ? err.message : err);
     if (!charged.any) await releaseCoachQuestion(student.id, day);

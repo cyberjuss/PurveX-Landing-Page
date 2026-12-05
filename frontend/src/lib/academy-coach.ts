@@ -142,7 +142,32 @@ Format
 - When there is something to verify, end with a line that starts "Check:" and says what success looks like.
 - If you ask a question, ask one, and make it specific ("What does the Member Of tab show for jordan.ellis?"), never generic ("What do you see?").
 - No headings. Bold sparingly.
-- No hedging when you already know the answer ("might", "could potentially", "it's possible that"). No wrap-up line ("In summary", "Overall", "To summarize") — you only get to say it once.`;
+- No hedging when you already know the answer ("might", "could potentially", "it's possible that"). No wrap-up line ("In summary", "Overall", "To summarize") — you only get to say it once.
+
+Follow-ups
+- End every reply with one final line, after any "Check:" line, in exactly this form: FOLLOWUPS: question one | question two | question three
+- Write two to four short questions the student is most likely to ask next, each specific to what you just said, under about ten words, phrased in the student's own voice ("How do I confirm that in the Security log?"). Never repeat the question they just asked.
+- A follow-up must never name a value an unsolved mission asks for. If no useful follow-up fits, write exactly: FOLLOWUPS: none
+- This FOLLOWUPS line is the only place that word may appear, and nothing comes after it.`;
+
+/**
+ * Pull the trailing "FOLLOWUPS: a | b | c" line (the coach is told to emit it)
+ * off the reply, so the thread shows clean prose while the client gets chips
+ * generated from what the coach just said. No marker, or "none", means no chips.
+ */
+export function splitFollowups(text: string): { reply: string; followups: string[] } {
+  const m = text.match(/(^|\n)[ \t]*FOLLOWUPS:[ \t]*([^\n]*)\s*$/i);
+  if (!m || m.index == null) return { reply: text.trim(), followups: [] };
+  const reply = text.slice(0, m.index).trim();
+  const raw = (m[2] || "").trim();
+  if (!raw || /^none[.!]?$/i.test(raw)) return { reply, followups: [] };
+  const followups = raw
+    .split("|")
+    .map((s) => s.replace(/^[\s\-\d.)\]]+/, "").trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  return { reply, followups };
+}
 
 /**
  * How long ago, to the day.

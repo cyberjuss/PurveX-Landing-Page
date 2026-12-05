@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
-import { Check, Copy, Mic, Paperclip, RotateCcw, ShieldCheck, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { Check, Copy, Mic, Paperclip, RotateCcw, ShieldCheck, Sparkles, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { useCoach, type CoachMessage, type FeedbackTag } from "@/components/academy/coach-context";
 import { COACH_MODE_LABELS, COACH_MODES, coachStarters, interviewStarters } from "@/lib/academy-coach-mode";
 import { useResults } from "@/lib/academy-client";
@@ -458,10 +458,12 @@ export function CoachChat() {
                 <RateReply message={m} onRate={(rating, detail) => rate(i, rating, detail)} />
                 {i === messages.length - 1 && !busy && enabled && remaining !== 0 && (
                   <div className="pc-followups" role="group" aria-label="Suggested follow-ups">
-                    <span className="pc-followups__label">Keep going</span>
-                    {(FOLLOWUPS[mode] ?? FOLLOWUPS.walkthrough).map((q) => (
+                    <span className="pc-followups__label">
+                      <Sparkles className="h-3 w-3" aria-hidden /> Keep going
+                    </span>
+                    {(m.followups?.length ? m.followups : FOLLOWUPS[mode] ?? FOLLOWUPS.walkthrough).map((q) => (
                       <button key={q} type="button" className="pc-followup" disabled={blocked} onClick={() => send(q)}>
-                        {q}
+                        <span>{q}</span>
                       </button>
                     ))}
                   </div>

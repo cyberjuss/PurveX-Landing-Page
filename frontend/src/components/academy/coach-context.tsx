@@ -18,6 +18,8 @@ export type CoachMessage = {
   receipt?: string;
   /** Assistant turns only: how the student rated it, once they have. */
   rated?: TurnRating;
+  /** Assistant turns only: follow-up questions the coach suggested for this reply. */
+  followups?: string[];
 };
 
 type CoachState = {
@@ -205,7 +207,18 @@ export function CoachProvider({ children, profile = null }: { children: React.Re
           setError(typeof data.error === "string" && data.error ? data.error : "PurveX Coach is unavailable right now");
           return;
         }
-        setMessages([...next, { role: "assistant", content: data.reply, receipt: typeof data.receipt === "string" ? data.receipt : undefined }]);
+        const followups = Array.isArray(data.followups)
+          ? data.followups.filter((x: unknown): x is string => typeof x === "string" && x.trim().length > 0).slice(0, 4)
+          : undefined;
+        setMessages([
+          ...next,
+          {
+            role: "assistant",
+            content: data.reply,
+            receipt: typeof data.receipt === "string" ? data.receipt : undefined,
+            followups: followups && followups.length ? followups : undefined,
+          },
+        ]);
       } catch (err) {
         setError(err instanceof DOMException && err.name === "TimeoutError" ? "Coach took too long · Try again" : "Could not reach PurveX Coach");
       } finally {
