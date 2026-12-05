@@ -6334,6 +6334,20 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .dr-actions__side > .dr-exit + .dr-link { margin-top: 6px; }
 .dr-actions__side > .dr-link { font-size: var(--ty-note); }
 .dr-actions > .rd-cta { margin-left: auto; }
+/* The get-unstuck links no longer stack under Exit; they sit on their own quiet
+   helper line below the action row, grouped under one label, clearly secondary
+   to Exit and the primary button rather than loud underlined text. */
+.dr-escape { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 14px; }
+.dr-escape__label { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rd-ink-3); }
+.dr-escape__link {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none;
+  font-size: var(--ty-small); font-weight: 500; color: var(--rd-ink-2); cursor: pointer; text-decoration: none;
+  transition: color var(--ax-dur-fast);
+}
+.dr-escape__link::before { content: "\203a"; color: var(--rd-accent); font-weight: 700; transition: transform var(--ax-dur-fast); }
+.dr-escape__link:hover:not(:disabled) { color: var(--rd-accent); }
+.dr-escape__link:hover:not(:disabled)::before { transform: translateX(2px); }
+.dr-escape__link:disabled { opacity: 0.5; cursor: default; }
 .dr-earned { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker, 10.5px); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rd-good); }
 
 /* Job tasks, setup scripts, and the PowerShell runbook */

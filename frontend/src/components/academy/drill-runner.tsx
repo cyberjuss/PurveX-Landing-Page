@@ -712,18 +712,7 @@ export function DrillRunner() {
               <button type="button" className="dr-link" disabled={busy} onClick={() => void finish(run, answers, true)}>
                 Give up and see the answer
               </button>
-            ) : item.kind === "change" || (item.gated && unlock) ? (
-              <>
-                <button type="button" className="dr-link" disabled={busy} onClick={() => void finish(run, item.gated ? answers : [""], true)}>
-                  Give up and see the steps
-                </button>
-                {run.mode === "daily" && item.kind === "change" && (
-                  <button type="button" className="dr-link" disabled={busy} onClick={() => void start("daily", "respond")}>
-                    Can&apos;t reach your lab? Do a written case instead
-                  </button>
-                )}
-              </>
-            ) : idx > 0 ? (
+            ) : item.kind === "change" || (item.gated && unlock) ? null : idx > 0 ? (
               <button type="button" className="dr-link" onClick={() => { setDir(-1); setIdx(idx - 1); }}>
                 Back
               </button>
@@ -752,6 +741,19 @@ export function DrillRunner() {
             </button>
           )}
         </div>
+        {(item.kind === "change" || (item.gated && unlock)) && (
+          <div className="dr-escape">
+            <span className="dr-escape__label">Stuck?</span>
+            <button type="button" className="dr-escape__link" disabled={busy} onClick={() => void finish(run, item.gated ? answers : [""], true)}>
+              Give up and see the steps
+            </button>
+            {run.mode === "daily" && item.kind === "change" && (
+              <button type="button" className="dr-escape__link" disabled={busy} onClick={() => void start("daily", "respond")}>
+                Can&apos;t reach your lab? Do a written case instead
+              </button>
+            )}
+          </div>
+        )}
         {error && <p className="dr-error">{error}</p>}
       </div>
     );
