@@ -283,6 +283,16 @@ function RateReply({
   );
 }
 
+// Three ways to go deeper after a Coach reply, tuned to the mode. Tapping one
+// sends it like any other message, so the thread keeps flowing without the
+// student having to compose the obvious next question themselves.
+const FOLLOWUPS: Record<string, string[]> = {
+  walkthrough: ["Show me an example", "What should I try next?", "Explain that more simply"],
+  check: ["How would I spot it on the job?", "What do I do about it?", "Why does it matter?"],
+  mentor: ["How does this map to a real job?", "What would a senior do here?", "What should I learn next?"],
+  interview: ["Ask me another question", "How was my answer?", "What makes a stronger answer?"],
+};
+
 export function CoachChat() {
   const { messages, busy, enabled, locked, remaining, error, send, resetToday, mode, setMode, rate } = useCoach();
   const results = useResults();
@@ -446,6 +456,16 @@ export function CoachChat() {
                 <p className="pc-reply__who">Coach</p>
                 <CoachText text={m.content} />
                 <RateReply message={m} onRate={(rating, detail) => rate(i, rating, detail)} />
+                {i === messages.length - 1 && !busy && enabled && remaining !== 0 && (
+                  <div className="pc-followups" role="group" aria-label="Suggested follow-ups">
+                    <span className="pc-followups__label">Keep going</span>
+                    {(FOLLOWUPS[mode] ?? FOLLOWUPS.walkthrough).map((q) => (
+                      <button key={q} type="button" className="pc-followup" disabled={blocked} onClick={() => send(q)}>
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           )}
