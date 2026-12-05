@@ -5612,36 +5612,55 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
    it stood two lines tall beside three one-line tabs and dragged the row out
    of alignment. Each tab takes the width its word needs, and the row spaces
    them instead. */
-.pc-modes { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 10px; }
+/* A real tab strip: one baseline, the active mode carrying an accent underline,
+   rather than four flat words where only colour said which was live. */
+.pc-modes { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--pc-line); }
 .pc-mode {
   flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center;
-  height: 30px; border: 0; background: none; padding: 0 2px; white-space: nowrap;
+  height: 34px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
+  background: none; padding: 0 2px; white-space: nowrap;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--pc-text-3); cursor: pointer;
-  transition: color var(--ax-dur) var(--ax-ease);
+  transition: color var(--ax-dur) var(--ax-ease), border-color var(--ax-dur) var(--ax-ease);
 }
 /* Narrow phones: tighten the tracking before anything is forced to overflow. */
 @media (max-width: 380px) {
   .pc-mode { letter-spacing: 0.02em; }
 }
-.pc-mode--on { color: var(--pc-accent); }
+.pc-mode--on { color: var(--pc-accent); border-bottom-color: var(--pc-accent); }
 .pc-mode:hover { color: var(--pc-text); }
 .pc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; }
-.pc-head__title { margin: 0; font-family: var(--font-display); font-size: var(--ty-h3); font-weight: 600; letter-spacing: -0.03em; color: var(--pc-text); }
+.pc-head__title { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-family: var(--font-display); font-size: var(--ty-h3); font-weight: 600; letter-spacing: -0.03em; color: var(--pc-text); }
+/* A small live dot, so the panel reads as an assistant that is on, not a label. */
+.pc-head__title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pc-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 20%, transparent); }
 .pc-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--pc-text-3); }
 .pc-icon:hover { color: var(--pc-text); }
 .pc-icon:disabled { opacity: 0.4; }
 .pc-scroll { padding: 8px 22px 24px; scrollbar-width: thin; scrollbar-color: var(--pc-line) transparent; }
 .pc-open__lead { margin: 0 0 18px; font-size: var(--ty-body); line-height: 1.5; color: var(--pc-text-2); }
 .pc-tickets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+/* Starter rows read as a command palette: a bordered surface, an accent tick
+   that lights and grows, and a chevron that slides in -- the "run this" cue. */
 .pc-ticket {
+  position: relative;
   display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 12px 14px; border: 0; background: var(--pc-bg-2); text-align: left;
+  padding: 13px 40px 13px 14px; border: 1px solid var(--pc-line); background: var(--pc-bg-2); text-align: left;
   color: var(--pc-text);
+  transition: border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
 }
-.pc-ticket i { display: block; width: 3px; height: 22px; flex-shrink: 0; background: var(--pc-accent); }
+.pc-ticket i { display: block; width: 2px; height: 20px; flex-shrink: 0; background: var(--pc-accent); transition: height var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease); }
 .pc-ticket span { font-family: var(--font-display); font-size: var(--ty-lead); font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; }
-.pc-ticket:hover:not(:disabled) { background: var(--pc-accent-soft); }
+.pc-ticket::after {
+  content: "\2192"; position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.95rem; color: var(--pc-accent);
+  opacity: 0; transition: opacity var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
+}
+.pc-ticket:hover:not(:disabled) { border-color: color-mix(in srgb, var(--pc-accent) 55%, var(--pc-line)); background: var(--pc-accent-soft); }
+.pc-ticket:hover:not(:disabled) i { height: 26px; box-shadow: 0 0 10px color-mix(in srgb, var(--pc-accent) 60%, transparent); }
+.pc-ticket:hover:not(:disabled)::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+.pc-ticket:focus-visible { outline: none; border-color: var(--pc-accent); }
+.pc-ticket:active:not(:disabled) { transform: translateY(1px); }
 .pc-ticket:disabled { opacity: 0.45; }
 .pc-empty { margin: 48px 0 0; font-size: var(--ty-lead); line-height: 1.55; color: var(--pc-text-2); }
 .pc-empty .pc-dock__send { width: auto; margin-top: 16px; padding: 0 16px; }
@@ -5780,8 +5799,9 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-dock__tool {
   flex: 1; height: 36px; border: 1px solid var(--pc-line); background: transparent;
   color: var(--pc-text-2); font-size: var(--ty-note); font-weight: 600;
+  transition: color var(--ax-dur) var(--ax-ease), border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease);
 }
-.pc-dock__tool:hover:not(:disabled) { color: var(--pc-text); border-color: var(--pc-text); }
+.pc-dock__tool:hover:not(:disabled) { color: var(--pc-text); border-color: color-mix(in srgb, var(--pc-accent) 50%, var(--pc-line)); background: var(--pc-accent-soft); }
 .pc-dock__tool:disabled { opacity: 0.35; }
 .pc-dock__err { margin: 8px 0 0; font-size: var(--ty-small); color: var(--pc-bad); }
 .pc-dock__field,
@@ -5793,7 +5813,7 @@ textarea.pc-dock__field {
   font-size: var(--ty-lead); line-height: 1.45; color: var(--pc-text) !important;
   appearance: none !important; -webkit-appearance: none !important;
 }
-.pc-dock__field:focus { border-color: var(--pc-text) !important; box-shadow: none !important; }
+.pc-dock__field:focus { border-color: var(--pc-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 15%, transparent) !important; }
 .pc-dock__field::placeholder { color: var(--pc-text-3) !important; }
 .pc-dock__field::-webkit-scrollbar { display: none; }
 /* Phones: the coach is a full-screen sheet rising from the bottom rather
@@ -5811,11 +5831,19 @@ textarea.pc-dock__field {
 }
 @keyframes pc-rise { from { transform: translateY(100%) } to { transform: none } }
 .pc-dock__send {
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 40px; border: 0; border-radius: 0;
-  background: var(--pc-text); color: var(--pc-bg); font-size: var(--ty-body); font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 42px; border: 1px solid transparent; border-radius: 0;
+  background: var(--pc-accent); color: #fff;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  transition: filter var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
 }
-.pc-dock__send:disabled { opacity: 0.28; }
+/* A return glyph so "Enter sends" reads without a tooltip -- only on the live
+   composer's Send, not the dev reset button that reuses this class. */
+.pc-dock__send[type="submit"]::after { content: "\21B5"; font-size: 0.95rem; opacity: 0.75; }
+.pc-dock__send:hover:not(:disabled) { filter: brightness(1.08); }
+.pc-dock__send:active:not(:disabled) { transform: translateY(1px); }
+.pc-dock__send:disabled { opacity: 0.3; }
 .pc-dock__left { margin: 10px 0 0; font-size: var(--ty-small); color: var(--pc-text-3); }
 
 /* Drills: daily and timed practice on the student's own directory */
