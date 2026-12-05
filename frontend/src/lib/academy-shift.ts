@@ -32,6 +32,15 @@ export const ROSTER: Staff[] = [
   { sam: "taylor.osei", name: "Taylor Osei", dept: "Operations" },
   { sam: "riley.kwan", name: "Riley Kwan", dept: "Operations" },
   { sam: "jordan.ellis", name: "Jordan Ellis", dept: "Finance and Accounting" },
+  // Added to widen victim rotation. Seeded by Build-Environment.ps1; a lab built
+  // before this addition won't have them, and the snapshot-aware guard in
+  // pickShift keeps shifts from binding an incident to anyone the pod lacks.
+  { sam: "noah.pereira", name: "Noah Pereira", dept: "IT" },
+  { sam: "elena.garcia", name: "Elena Garcia", dept: "IT" },
+  { sam: "hana.suzuki", name: "Hana Suzuki", dept: "Compliance" },
+  { sam: "liam.donnelly", name: "Liam Donnelly", dept: "Wealth Management" },
+  { sam: "zoe.martin", name: "Zoe Martin", dept: "Operations" },
+  { sam: "omar.haddad", name: "Omar Haddad", dept: "Finance and Accounting" },
 ];
 /** Accounts that can be a rotating victim. Excludes alex.rivera (the baseline IT
  *  admin other incidents rely on) so a shift never contradicts itself. */
@@ -982,6 +991,42 @@ export const INCIDENTS: IncidentDef[] = [
       };
     },
   },
+  {
+    id: "server-admins",
+    kind: "alert",
+    severity: "P2",
+    minPhase: 1,
+    minLevel: 2,
+    weight: 1.5,
+    roles: ["soc-analyst", "sysadmin", "ir-analyst"],
+    script: "Incident-ServerAdmins.ps1",
+    attack: { id: "T1098", name: "Account Manipulation" },
+    points: 170,
+    from: "SIEM · automated detection",
+    title: "Standard user added to Server Admins",
+    brief: "A regular staff account was added to Server Admins, the group that grants server, application and file-server access, with no change ticket. Contain it without destroying the evidence, and find out how it got there.",
+    resolve: [{ c: { t: "member", sam: "taylor.osei", group: "Server Admins", want: false }, label: "the account is out of Server Admins" }],
+    noHarm: [{ c: { t: "present", sam: "taylor.osei" }, label: "taylor.osei still exists (removed from the group, not deleted)" }],
+    evidence: (e) => evGroupAdd(e, "taylor.osei", "Server Admins"),
+    diagnosis: { prompt: "Which event ID records the group addition?", accept: ["4728", "event 4728", "id 4728"] },
+    rubric: ["Named the account added and when", "Named the event id for the group add", "Removed it without deleting the account (kept evidence)", "Escalated as a possible privilege escalation"],
+    hints: [
+      "In the Security log, look for a member added to a security group.",
+      "Compare who is in Server Admins now against who should be — the group is empty by default, so anyone in it stands out.",
+      "Remove the account from Server Admins, keep the account for evidence, then escalate.",
+    ],
+    bind: (pick) => {
+      const v = pick(VICTIMS.filter((x) => x.sam !== "riley.kwan"));
+      return {
+        args: { Sam: v.sam },
+        resolve: [{ c: { t: "member", sam: v.sam, group: "Server Admins", want: false } as Check, label: `${v.sam} is out of Server Admins` }],
+        noHarm: [{ c: { t: "present", sam: v.sam } as Check, label: `${v.sam} still exists (removed from the group, not deleted)` }],
+        diagnosis: { prompt: "Which event ID records the group addition?", accept: ["4728", "event 4728", "id 4728"] },
+        brief: `${v.name} in ${v.dept} was added to Server Admins, the group that grants server, application and file-server access, with no change ticket. Contain it without destroying the evidence, and find out how it got there.`,
+        evidence: (e) => evGroupAdd(e, v.sam, "Server Admins"),
+      };
+    },
+  },
 ];
 
 // Why each task matters on the job, grounded in real entry-level role duties.
@@ -1013,6 +1058,7 @@ const WHY: Record<string, string> = {
   "admin-pso": "Admin accounts are the top prize, so a weak admin password is the difference between one phished login and a full domain takeover.",
   "dept-transfer": "Access left over from the old role stacks into excess privilege, the accumulated access auditors flag and attackers exploit to reach more than they should.",
   "threat-hunt-spn": "This exposure never trips an alert, so it sits open until someone looks. If an attacker finds it first, they crack the account offline and no one is warned.",
+  "server-admins": "Server access is where the company's applications and files live. A standard account quietly added here can reach systems it was never meant to, which is how a foothold turns into real reach.",
 };
 for (const def of INCIDENTS) def.why = WHY[def.id];
 
@@ -1045,6 +1091,12 @@ const TITLE: Record<string, string> = {
   "taylor.osei": "Operations Analyst",
   "riley.kwan": "Settlements Coordinator",
   "jordan.ellis": "Staff Accountant",
+  "noah.pereira": "Systems Support Technician",
+  "elena.garcia": "Desktop Support Analyst",
+  "hana.suzuki": "Compliance Analyst",
+  "liam.donnelly": "Financial Advisor",
+  "zoe.martin": "Operations Coordinator",
+  "omar.haddad": "Accounts Payable Clerk",
 };
 const titleQ = (v: Staff | null, fallback: string): Question => {
   const p = v ?? ROSTER.find((s) => s.sam === fallback)!;
@@ -1167,6 +1219,11 @@ const ASK: Record<string, (x: AskCtx) => Question[]> = {
     { prompt: "What is the SPN value on the account you found?", accept: ["http/purvex-reports"] },
     { prompt: "Which service class does the SPN use?", accept: ["http"] },
   ],
+  "server-admins": ({ v }) => [
+    { prompt: "Which event ID will record you taking it out of Server Admins?", accept: ["4729"] },
+    { prompt: "What access level does Server Admins grant?", accept: ["server", "servers", "level 2", "application", "file server"] },
+    titleQ(v, "taylor.osei"),
+  ],
 };
 
 /** Every question an incident can ask this shift: its own (unless it can be
@@ -1247,7 +1304,7 @@ export function canAlternate(phase: number, level: number): boolean {
 /** The student's previous shift, so the next one does not repeat it. */
 export type LastShift = { defIds: string[]; prompts: string[] };
 
-export function pickShift(seed: string, phase: number, level: number, roles: RoleId[] = [], mix?: ShiftMix, last?: LastShift): ShiftIncident[] {
+export function pickShift(seed: string, phase: number, level: number, roles: RoleId[] = [], mix?: ShiftMix, last?: LastShift, available?: Set<string>): ShiftIncident[] {
   const r = seeded(seed);
   // Last shift's incidents go to the back of the line: a different incident
   // whenever one is eligible, and only a repeat when the level has too few.
@@ -1341,11 +1398,19 @@ export function pickShift(seed: string, phase: number, level: number, roles: Rol
       : typeof e === "string"
         ? e
         : null;
+  const isStaffKey = (e: unknown): boolean => Boolean(e && typeof e === "object" && "sam" in (e as object));
   const pickOne = <T,>(arr: T[]): T => {
     const shuffled = shuffle(r, arr);
     const free = shuffled.find((e) => {
       const key = targetKey(e);
-      return key === null || !usedTargets.has(key);
+      if (key === null) return true;
+      // A rotated staff victim must actually exist in this pod: a lab built before
+      // a roster addition will not have the new people, and an incident bound to a
+      // missing account would never plant. Non-staff pools (names the script
+      // creates fresh) are never filtered. When no account list is known, keep the
+      // old behaviour and rotate across the whole roster.
+      if (available && isStaffKey(e) && !available.has(key.toLowerCase())) return false;
+      return !usedTargets.has(key);
     });
     const picked = free ?? shuffled[0];
     const key = targetKey(picked);
@@ -1627,8 +1692,8 @@ export type ShiftRun = {
 };
 
 /** Build a fresh shift for this student. The caller persists it and injects the incidents. */
-export function newShiftRun(seed: string, phase: number, level: number, roles: RoleId[] = [], now = Date.now(), mix?: ShiftMix, last?: LastShift): ShiftRun {
-  const picked = pickShift(seed, phase, level, roles, mix, last);
+export function newShiftRun(seed: string, phase: number, level: number, roles: RoleId[] = [], now = Date.now(), mix?: ShiftMix, last?: LastShift, available?: Set<string>): ShiftRun {
+  const picked = pickShift(seed, phase, level, roles, mix, last, available);
   return {
     id: `shift-${now.toString(36)}`,
     startedAt: new Date(now).toISOString(),

@@ -364,7 +364,14 @@ export async function startShift(userId: string): Promise<{ shift?: PublicShift;
   const mix: ShiftMix | undefined = canAlternate(phase, level) ? (existing?.mix === "alerts" ? "tickets" : "alerts") : undefined;
   // Never the same shift twice: last shift's incidents and questions go to the back.
   const last = existing ? { defIds: existing.incidents.map((i) => i.defId), prompts: existing.incidents.map((i) => i.question?.prompt ?? "").filter(Boolean) } : undefined;
-  const run = newShiftRun(`${userId}:${Date.now()}`, phase, level, roles, Date.now(), mix, last);
+  // Which staff accounts this pod actually has, so victim rotation never binds an
+  // incident to someone a lab built before a roster change doesn't contain. When
+  // the snapshot is missing, rotation falls back to the whole roster.
+  const lab = await loadLabState(userId).catch(() => null);
+  const available = lab?.snapshot?.users?.length
+    ? new Set(lab.snapshot.users.map((u) => u.sam.toLowerCase()))
+    : undefined;
+  const run = newShiftRun(`${userId}:${Date.now()}`, phase, level, roles, Date.now(), mix, last, available);
   run.selfTriage = true;
   run.desk = planDesk(run.id, run.level, run.incidents);
   // Composing the shift (Claude's wording) takes a few seconds; don't let that

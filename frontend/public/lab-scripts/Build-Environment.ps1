@@ -2293,7 +2293,13 @@ $users = @(
     @{ First = "Jamie";  Last = "Torres";    Sam = "jamie.torres";  Title = "Client Relationship Manager";    Dept = "Wealth Management";     Extra = @() },
     @{ First = "Taylor"; Last = "Osei";      Sam = "taylor.osei";   Title = "Operations Analyst";             Dept = "Operations";            Extra = @() },
     @{ First = "Riley";  Last = "Kwan";      Sam = "riley.kwan";    Title = "Settlements Coordinator";        Dept = "Operations";            Extra = @() },
-    @{ First = "Jordan"; Last = "Ellis";     Sam = "jordan.ellis";  Title = "Staff Accountant";               Dept = "Finance and Accounting"; Extra = @() }
+    @{ First = "Jordan"; Last = "Ellis";     Sam = "jordan.ellis";  Title = "Staff Accountant";               Dept = "Finance and Accounting"; Extra = @() },
+    @{ First = "Noah";   Last = "Pereira";   Sam = "noah.pereira";  Title = "Systems Support Technician";      Dept = "IT";                    Extra = @() },
+    @{ First = "Elena";  Last = "Garcia";    Sam = "elena.garcia";  Title = "Desktop Support Analyst";         Dept = "IT";                    Extra = @() },
+    @{ First = "Hana";   Last = "Suzuki";    Sam = "hana.suzuki";   Title = "Compliance Analyst";             Dept = "Compliance";            Extra = @() },
+    @{ First = "Liam";   Last = "Donnelly";  Sam = "liam.donnelly"; Title = "Financial Advisor";              Dept = "Wealth Management";     Extra = @() },
+    @{ First = "Zoe";    Last = "Martin";    Sam = "zoe.martin";    Title = "Operations Coordinator";         Dept = "Operations";            Extra = @() },
+    @{ First = "Omar";   Last = "Haddad";    Sam = "omar.haddad";   Title = "Accounts Payable Clerk";         Dept = "Finance and Accounting"; Extra = @() }
 )
 
 $deptGroup = @{
