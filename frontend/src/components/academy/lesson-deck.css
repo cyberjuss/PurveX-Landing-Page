@@ -29,6 +29,10 @@
 .lk--scroll .lk__page--interactive { border-top: 2px solid color-mix(in srgb, var(--rd-accent) 55%, var(--rd-line)); }
 .lk__page--interactive .ct,
 .lk__page--interactive .rm { margin: 0; border: 0; padding: 0; background: none; }
+/* The widget is the whole body, so drop the two-column drawing grid that other
+   slides use; otherwise the widget lands in the narrow left art gutter and its
+   own columns collapse. Matches how activity and media slides lay their body. */
+.lk__page--interactive .lk__body { grid-template-columns: minmax(0, 1fr); }
 /* Progressive reveal: a page sits lifted and faded until it scrolls into view,
    then settles. The hidden state is added by JS only, so content never hides
    without the observer to bring it back; reduced motion skips the class. */
