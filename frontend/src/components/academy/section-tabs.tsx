@@ -16,7 +16,7 @@ import { TrailDock, type TrailLink } from "./trail-dock";
 import { useCoach } from "./coach-context";
 import { HostedLabSetupNote } from "./hosted-lab-button";
 import { TopicVideo } from "./topic-video";
-import { lessonMeta, bannerFor } from "@/lib/academy-lesson-meta";
+import { lessonMeta, bannerForTab } from "@/lib/academy-lesson-meta";
 import { bannerIdentity } from "./banner-glyphs";
 
 // Clicking a sidebar link to a different tab on this same page (the
@@ -404,7 +404,7 @@ export function SectionTabs({
     return () => window.clearTimeout(t);
   }, [active]);
 
-  const banner = bannerFor(phaseSlug, entrySlug, current.label);
+  const banner = bannerForTab(phaseSlug, entrySlug, active);
   const bannerId = bannerIdentity(entrySlug, current.label);
   const panel =
     current.kind === "quiz" ? (

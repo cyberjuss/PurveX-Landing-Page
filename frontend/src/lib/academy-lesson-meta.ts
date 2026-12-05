@@ -230,47 +230,48 @@ export function lessonMeta(phaseSlug: string, entrySlug: string, label: string):
   return META[`${phaseSlug}/${entrySlug}`]?.[label];
 }
 
-// Every entry gets a licensed hero photo so no page falls back to a bare
-// gradient. All four are graded to one dark-violet house tone by
-// scripts/grade-banner-photos.py so they read as a set; they are themed to the
-// entry (optics for foundations, racks for infrastructure, switches for
-// networking, code for crypto and detection). A section with its own
-// bannerImage overrides its entry's hero. Credits are carried where the licence
-// asks for them (code.jpg is CC0 and needs none).
+// A library of licensed photos, each graded to one dark-violet house tone by
+// scripts/grade-banner-photos.py so they read as a set. Every tab draws a
+// different one, so no two banners in a week repeat. The order interleaves
+// subjects (optics, racks, code, keys, cables, chips...) so neighbouring tabs
+// never land on two near-identical rack shots. Credits are carried where the
+// licence asks for them (code.jpg is CC0 and needs none).
 type Banner = { image: string; credit?: string };
-const HERO = {
-  optics: { image: "/academy-img/heroes/optics.jpg", credit: "INESC TEC, CC BY 3.0" },
-  racks: { image: "/academy-img/heroes/racks.jpg", credit: "NOIRLab/NSF/AURA/T. Slovinsky, CC BY 4.0" },
-  switches: { image: "/academy-img/heroes/switches.jpg", credit: "Shixart1985, CC BY 2.0" },
-  code: { image: "/academy-img/heroes/code.jpg" },
-} satisfies Record<string, Banner>;
+const BANNER_LIBRARY: Banner[] = [
+  { image: "/academy-img/heroes/optics.jpg", credit: "INESC TEC, CC BY 3.0" },
+  { image: "/academy-img/heroes/racks.jpg", credit: "NOIRLab/NSF/AURA/T. Slovinsky, CC BY 4.0" },
+  { image: "/academy-img/heroes/keys.jpg", credit: "The indian dev, CC BY-SA 4.0" },
+  { image: "/academy-img/heroes/code.jpg" },
+  { image: "/academy-img/heroes/patch2.jpg", credit: "Robert.Harker, CC BY-SA 3.0" },
+  { image: "/academy-img/heroes/die.jpg", credit: "Pauli Rautakorpi, CC BY 2.0" },
+  { image: "/academy-img/heroes/blades.jpg", credit: "devopstom, CC BY-SA 2.0" },
+  { image: "/academy-img/heroes/keyboard.jpg", credit: "Shixart1985, CC BY 2.0" },
+  { image: "/academy-img/heroes/patch.jpg", credit: "Robert.Harker, CC BY-SA 3.0" },
+  { image: "/academy-img/heroes/chassis.jpg", credit: "Raysonho, CC BY-SA 3.0" },
+  { image: "/academy-img/heroes/code2.jpg", credit: "Martin Vorel, CC BY-SA 4.0" },
+  { image: "/academy-img/heroes/rack2.jpg", credit: "Rajagupta546, CC BY-SA 4.0" },
+  { image: "/academy-img/heroes/aisle.jpg", credit: "Christopher Bowns, CC BY-SA 2.0" },
+  { image: "/academy-img/heroes/rear.jpg", credit: "Robert.Harker, CC BY-SA 3.0" },
+  { image: "/academy-img/heroes/platter.jpg", credit: "Alchemist-hp, CC BY-SA 3.0" },
+  { image: "/academy-img/heroes/switches.jpg", credit: "Shixart1985, CC BY 2.0" },
+];
 
-const ENTRY_BANNER: Record<string, Banner> = {
-  "phase-1/week-1": HERO.optics,
-  "phase-1/week-2": HERO.code,
-  "phase-1/week-3": HERO.switches,
-  "phase-1/week-4": HERO.racks,
-  "phase-1/home-lab-setup": HERO.racks,
-  "phase-1/home-lab-directory": HERO.code,
-  "phase-1/home-lab-desk": HERO.code,
-  "phase-1/home-lab-challenges": HERO.switches,
-  "phase-2/soc-mindset": HERO.racks,
-  "phase-2/week-1": HERO.switches,
-  "phase-2/week-2": HERO.code,
-  "phase-2/baselines-thresholds": HERO.code,
-  "phase-2/detection-writing": HERO.code,
-  "phase-2/kill-chain": HERO.switches,
-};
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
 
-/** The banner image and credit for a section: its own hero photo if it has one,
- *  otherwise its entry's themed hero. */
-export function bannerFor(
-  phaseSlug: string,
-  entrySlug: string,
-  label: string
-): { image?: string; credit?: string } {
-  const sm = lessonMeta(phaseSlug, entrySlug, label);
-  if (sm?.bannerImage) return { image: sm.bannerImage, credit: sm.bannerCredit };
-  const hero = ENTRY_BANNER[`${phaseSlug}/${entrySlug}`];
-  return hero ? { image: hero.image, credit: hero.credit } : {};
+/** A distinct banner for a tab: the library is walked from a per-entry offset by
+ *  the tab's index, so every tab in a week gets a different photo and different
+ *  weeks start on different photos. With more tabs than the library has, it
+ *  wraps, but no week has that many tabs. */
+export function bannerForTab(phaseSlug: string, entrySlug: string, tabIndex: number): { image: string; credit?: string } {
+  const n = BANNER_LIBRARY.length;
+  const off = hashStr(`${phaseSlug}/${entrySlug}`) % n;
+  const b = BANNER_LIBRARY[(off + Math.max(0, tabIndex)) % n];
+  return { image: b.image, credit: b.credit };
 }

@@ -34,12 +34,27 @@ HIGH = (156, 146, 214)     # soft violet
 KEEP = 0.26                # how much desaturated original to mix back
 VIGNETTE = 0.34            # corner darkening strength
 
-# source file -> (output name, vertical focal point 0..1, brightness trim)
+# source file -> (output name, vertical focal point 0..1, brightness trim).
+# The first four are the original heroes; the rest widen the library so every
+# banner in a week can be a different photo. All are graded to the one tone, so
+# a bright source (an aisle, a patch panel) still lands dark and on-brand.
 JOBS = {
     "optics.jpg":   ("optics",   0.46, 1.00),
     "racks.jpg":    ("racks",    0.52, 0.98),
     "switches.jpg": ("switches", 0.48, 1.04),
     "code.jpg":     ("code",     0.42, 1.00),
+    "keyboard.jpg": ("keyboard", 0.50, 1.08),
+    "keys.jpg":     ("keys",     0.55, 1.14),
+    "aisle.jpg":    ("aisle",    0.50, 0.90),
+    "platter.jpg":  ("platter",  0.50, 1.00),
+    "code2.jpg":    ("code2",    0.42, 1.00),
+    "die.jpg":      ("die",      0.50, 1.00),
+    "blades.jpg":   ("blades",   0.46, 1.05),
+    "chassis.jpg":  ("chassis",  0.50, 1.00),
+    "patch.jpg":    ("patch",    0.50, 0.95),
+    "rack2.jpg":    ("rack2",    0.50, 1.00),
+    "patch2.jpg":   ("patch2",   0.50, 1.00),
+    "rear.jpg":     ("rear",     0.50, 1.08),
 }
 
 
