@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
-import { Check, Copy, Mic, RotateCcw, ShieldCheck, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { Check, Copy, Mic, Paperclip, RotateCcw, ShieldCheck, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { useCoach, type CoachMessage, type FeedbackTag } from "@/components/academy/coach-context";
 import { COACH_MODE_LABELS, COACH_MODES, coachStarters, interviewStarters } from "@/lib/academy-coach-mode";
 import { useResults } from "@/lib/academy-client";
@@ -298,6 +298,7 @@ export function CoachChat() {
   const spoken = useRef(messages.length);
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
   const blocked = busy || !enabled || remaining === 0;
   const canSend = Boolean(input.trim() || images.length);
 
@@ -353,6 +354,15 @@ export function CoachChat() {
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
+
+  // Grow the composer with its contents, up to a cap, the way a modern chat box
+  // does, then scroll inside itself. Resets to one line once a message is sent.
+  useEffect(() => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
+  }, [input]);
 
   async function addFiles(files: Iterable<File>) {
     if (blocked) return;
@@ -488,106 +498,114 @@ export function CoachChat() {
             void addFiles(e.dataTransfer.files);
           }}
         >
-          <div className="pc-modes" role="radiogroup" aria-label="Coach mode">
-            {COACH_MODES.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={mode === id}
-                className={`pc-mode${mode === id ? " pc-mode--on" : ""}`}
-                onClick={() => setMode(id)}
-              >
-                {COACH_MODE_LABELS[id]}
-              </button>
-            ))}
-          </div>
-          {images.length > 0 && (
-            <div className="pc-shots">
-              {images.map((image, i) => (
-                <div key={`${image.data.slice(0, 24)}-${i}`} className="pc-shot">
-                  {/* A pasted screenshot, held as a data URL: nothing for next/image to optimise. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={coachImageSrc(image)} alt="" className="pc-shot__img" />
-                  <button
-                    type="button"
-                    className="pc-shot__x"
-                    aria-label="Remove screenshot"
-                    onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
+          <div className={`pc-composer${blocked ? " is-blocked" : ""}`}>
+            <div className="pc-modes" role="radiogroup" aria-label="Coach mode">
+              {COACH_MODES.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === id}
+                  className={`pc-mode${mode === id ? " pc-mode--on" : ""}`}
+                  onClick={() => setMode(id)}
+                >
+                  {COACH_MODE_LABELS[id]}
+                </button>
               ))}
             </div>
-          )}
-          <textarea
-            className="pc-dock__field"
-            aria-label="Message the coach"
-            rows={2}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onPaste={(e) => {
-              const files = imagesFromClipboard(e.clipboardData);
-              if (!files.length) return;
-              e.preventDefault();
-              void addFiles(files);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-            placeholder={
-              mode === "check"
-                ? "What do you want guidance on?"
-                : mode === "mentor"
-                  ? "What real-world situation are you mapping?"
-                  : mode === "interview"
-                    ? "Answer the question or paste your resume"
-                    : "Where are you stuck?"
-            }
-            maxLength={6000}
-            disabled={!enabled}
-            autoFocus
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            multiple
-            hidden
-            onChange={(e) => {
-              void addFiles(e.target.files || []);
-              e.target.value = "";
-            }}
-          />
-          <div className="pc-dock__tools">
-            <button
-              type="button"
-              className="pc-dock__tool"
-              disabled={blocked || attaching || images.length >= COACH_IMAGE_MAX}
-              onClick={() => fileRef.current?.click()}
-            >
-              Upload
-            </button>
-            {mode === "interview" && speechIn && (
-              <button
-                type="button"
-                className="pc-dock__tool inline-flex items-center justify-center gap-1.5"
-                disabled={blocked}
-                aria-pressed={listening}
-                onClick={toggleMic}
-              >
-                {listening ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                {listening ? "Stop" : "Speak"}
-              </button>
+            {images.length > 0 && (
+              <div className="pc-shots">
+                {images.map((image, i) => (
+                  <div key={`${image.data.slice(0, 24)}-${i}`} className="pc-shot">
+                    {/* A pasted screenshot, held as a data URL: nothing for next/image to optimise. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={coachImageSrc(image)} alt="" className="pc-shot__img" />
+                    <button
+                      type="button"
+                      className="pc-shot__x"
+                      aria-label="Remove screenshot"
+                      onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
+            <textarea
+              ref={taRef}
+              className="pc-dock__field pc-composer__field"
+              aria-label="Message the coach"
+              rows={1}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onPaste={(e) => {
+                const files = imagesFromClipboard(e.clipboardData);
+                if (!files.length) return;
+                e.preventDefault();
+                void addFiles(files);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
+              placeholder={
+                mode === "check"
+                  ? "What do you want guidance on?"
+                  : mode === "mentor"
+                    ? "What real-world situation are you mapping?"
+                    : mode === "interview"
+                      ? "Answer the question or paste your resume"
+                      : "Where are you stuck?"
+              }
+              maxLength={6000}
+              disabled={!enabled}
+              autoFocus
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              multiple
+              hidden
+              onChange={(e) => {
+                void addFiles(e.target.files || []);
+                e.target.value = "";
+              }}
+            />
+            <div className="pc-composer__bar">
+              <div className="pc-composer__tools">
+                <button
+                  type="button"
+                  className="pc-iconbtn"
+                  aria-label="Attach a screenshot"
+                  title="Attach a screenshot"
+                  disabled={blocked || attaching || images.length >= COACH_IMAGE_MAX}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <Paperclip className="h-4 w-4" aria-hidden />
+                </button>
+                {mode === "interview" && speechIn && (
+                  <button
+                    type="button"
+                    className={`pc-iconbtn${listening ? " is-on" : ""}`}
+                    aria-label={listening ? "Stop" : "Speak"}
+                    title={listening ? "Stop" : "Speak"}
+                    aria-pressed={listening}
+                    disabled={blocked}
+                    onClick={toggleMic}
+                  >
+                    {listening ? <Square className="h-4 w-4" aria-hidden /> : <Mic className="h-4 w-4" aria-hidden />}
+                  </button>
+                )}
+              </div>
+              <button type="submit" disabled={blocked || attaching || !canSend} className="pc-dock__send pc-composer__send">
+                Send
+              </button>
+            </div>
           </div>
-          <button type="submit" disabled={blocked || attaching || !canSend} className="pc-dock__send">
-            Send
-          </button>
           {attachError && <p className="pc-dock__err">{attachError}</p>}
           {remaining !== null && (
             <p className="pc-dock__left">

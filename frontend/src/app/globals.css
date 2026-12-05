@@ -5873,7 +5873,53 @@ textarea.pc-dock__field {
 .pc-dock__send:hover:not(:disabled) { filter: brightness(1.08); }
 .pc-dock__send:active:not(:disabled) { transform: translateY(1px); }
 .pc-dock__send:disabled { opacity: 0.3; }
-.pc-dock__left { margin: 10px 0 0; font-size: var(--ty-small); color: var(--pc-text-3); }
+.pc-dock__left { margin: 10px 2px 0; font-size: var(--ty-small); color: var(--pc-text-3); }
+
+/* ==== Composer-first dock ====
+   The mode strip, the input and the tools live inside one card that lights up
+   as a single surface on focus, the way a modern assistant's composer does. */
+.pc-composer {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--pc-line); border-radius: 3px;
+  background: var(--pc-bg); overflow: hidden;
+  transition: border-color var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease);
+}
+.pc-composer:focus-within {
+  border-color: var(--pc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 14%, transparent);
+}
+.pc-composer.is-blocked { opacity: 0.7; }
+/* Mode strip sits snug at the top of the card as a slim tab row. */
+.pc-composer .pc-modes { margin: 0; padding: 2px 12px 0; gap: 4px; border-bottom: 1px solid var(--pc-line); background: var(--pc-bg-2); }
+.pc-composer .pc-mode { height: 34px; }
+.pc-composer .pc-shots { margin: 10px 12px 0; }
+/* The input is borderless now -- the card carries the frame and the focus ring. */
+.pc-composer__field,
+.pc-composer textarea.pc-dock__field {
+  min-height: 0 !important; margin: 0 !important; padding: 12px 14px 4px !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  max-height: 168px; overflow-y: auto;
+}
+.pc-composer__field:focus { box-shadow: none !important; }
+/* Action bar inside the card: icon tools on the left, Send on the right. */
+.pc-composer__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 8px; }
+.pc-composer__tools { display: flex; align-items: center; gap: 2px; }
+.pc-iconbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border: 0; border-radius: 3px;
+  background: none; color: var(--pc-text-3); cursor: pointer;
+  transition: color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease);
+}
+.pc-iconbtn:hover:not(:disabled) { color: var(--pc-text); background: var(--pc-accent-soft); }
+.pc-iconbtn:disabled { opacity: 0.35; cursor: default; }
+.pc-iconbtn.is-on { color: var(--pc-accent); background: var(--pc-accent-soft); }
+/* Send sized for the bar rather than full width. */
+.pc-composer__send { width: auto; height: 34px; padding: 0 16px; }
+/* Dark theme: lift the card off the black panel so it reads as its own surface. */
+.pc-root[data-academy-theme="dark"] .pc-composer,
+html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer { background: #0b0b11; border-color: #23232f; }
+.pc-root[data-academy-theme="dark"] .pc-composer .pc-modes,
+html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer .pc-modes { background: #0b0b11; border-bottom-color: #20202b; }
 
 /* Drills: daily and timed practice on the student's own directory */
 .dr { padding-bottom: 64px; }
