@@ -5913,8 +5913,17 @@ textarea.pc-dock__field {
 .pc-iconbtn:hover:not(:disabled) { color: var(--pc-text); background: var(--pc-accent-soft); }
 .pc-iconbtn:disabled { opacity: 0.35; cursor: default; }
 .pc-iconbtn.is-on { color: var(--pc-accent); background: var(--pc-accent-soft); }
-/* Send sized for the bar rather than full width. */
-.pc-composer__send { width: auto; height: 34px; padding: 0 16px; }
+/* Send is a compact accent icon button, not a wide text slab -- the whole point
+   of the composer-first look. Muted (not an alarming grey block) when empty. */
+.pc-composer__send {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 4px;
+  background: var(--pc-accent); color: #fff; cursor: pointer;
+  transition: filter var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), color var(--ax-dur) var(--ax-ease);
+}
+.pc-composer__send:hover:not(:disabled) { filter: brightness(1.08); }
+.pc-composer__send:active:not(:disabled) { transform: translateY(1px) scale(0.96); }
+.pc-composer__send:disabled { background: transparent; border-color: var(--pc-line); color: var(--pc-text-3); opacity: 1; cursor: default; }
 /* Dark theme: lift the card off the black panel so it reads as its own surface. */
 .pc-root[data-academy-theme="dark"] .pc-composer,
 html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer { background: #0b0b11; border-color: #23232f; }

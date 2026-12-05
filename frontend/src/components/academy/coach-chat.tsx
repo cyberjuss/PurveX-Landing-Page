@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
-import { Check, Copy, Mic, Paperclip, RotateCcw, ShieldCheck, Sparkles, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { ArrowUp, Check, Copy, Mic, Paperclip, RotateCcw, ShieldCheck, Sparkles, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { useCoach, type CoachMessage, type FeedbackTag } from "@/components/academy/coach-context";
 import { COACH_MODE_LABELS, COACH_MODES, coachStarters, interviewStarters } from "@/lib/academy-coach-mode";
 import { useResults } from "@/lib/academy-client";
@@ -623,8 +623,8 @@ export function CoachChat() {
                   </button>
                 )}
               </div>
-              <button type="submit" disabled={blocked || attaching || !canSend} className="pc-dock__send pc-composer__send">
-                Send
+              <button type="submit" disabled={blocked || attaching || !canSend} className="pc-composer__send" aria-label="Send" title="Send (Enter)">
+                <ArrowUp className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </div>
