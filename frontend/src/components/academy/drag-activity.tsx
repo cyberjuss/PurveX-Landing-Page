@@ -594,7 +594,7 @@ function ChoiceActivity({ activity }: { activity: Extract<DeckActivity, { kind: 
     ? ""
     : predict
       ? last.correct
-        ? "Here's why"
+        ? ""
         : "Hold that thought · The next slides show why"
       : last.correct
         ? tried.length === 1
@@ -630,7 +630,10 @@ function ChoiceActivity({ activity }: { activity: Extract<DeckActivity, { kind: 
                 </span>
                 <span>{curlyQuotes(o.text)}</span>
               </button>
-              {picked && o.why ? (
+              {/* In predict mode the activity-level explanation below covers it,
+                  so the per-option why is dropped to avoid saying it twice; in
+                  check mode it stays as the "why that is wrong, try again" hint. */}
+              {picked && o.why && !predict ? (
                 <p className="lkc__why">{curlyQuotes(o.why)}</p>
               ) : null}
             </li>
