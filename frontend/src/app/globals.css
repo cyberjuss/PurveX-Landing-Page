@@ -6868,3 +6868,21 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   text-transform: uppercase;
   color: var(--rd-accent, #5546e0);
 }
+
+/* Lineless tickets: drop the hard borders and the left-accent bar from the
+   message and task panels -- they read from a soft tint alone, no connecting
+   lines -- and pull in the message's loose line spacing (the option-list
+   line-height leaked onto it) so the reported lines sit as one tight block.
+   p.<class> keeps these ahead of `.ad-mission > p` on specificity. */
+.academy-prose p.ad-mission__scene {
+  border: none;
+  line-height: 1.5;
+  padding: 0.7rem 0.9rem;
+  margin: 0 0 0.7rem;
+}
+.academy-prose p.ad-mission__task {
+  border: none;
+  line-height: 1.5;
+  padding: 0.7rem 0.9rem;
+  margin: 0 0 0.7rem;
+}
