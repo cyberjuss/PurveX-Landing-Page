@@ -3410,17 +3410,20 @@ body:has(.lp) {
 .academy-prose .ad-answer-guide > :not(summary) { margin: 0.5rem 0 0; font-size: var(--ty-body); color: var(--pvrx-text-secondary-light); }
 .academy-prose .ad-answer-guide p { margin: 0; font-size: var(--ty-body); color: var(--pvrx-text-secondary-light); }
 .academy-prose .ad-answer-guide ul { margin: 0.4rem 0; padding-left: 1.15rem; }
-.academy-prose .ad-brief { max-width: 68ch; margin: 0 0 1.25rem; }
-.academy-prose .ad-brief .rd-kicker { margin: 0 0 6px; }
-.academy-prose .ad-brief h3 { margin: 0 0 0.65rem; }
+.academy-prose .ad-brief { max-width: 68ch; margin: 0 0 1.6rem; }
+.academy-prose .ad-brief .rd-kicker { margin: 0 0 12px; }
+.academy-prose .ad-brief h3 { margin: 0 0 1rem; }
 .academy-prose .ad-brief__ask {
-  margin: 0 0 1.1rem;
+  margin: 0 0 1.35rem;
   font-family: var(--font-display);
   font-size: var(--ty-lead);
-  line-height: 1.4;
+  line-height: 1.5;
   font-weight: 400;
   color: var(--rd-ink-2, #475569);
 }
+.academy-prose .ad-brief > p { margin: 0 0 1rem; line-height: 1.65; }
+.academy-prose .ad-brief ul { margin: 0 0 1.1rem; line-height: 1.7; }
+.academy-prose .ad-brief ul li { margin: 0.3rem 0; }
 .academy-prose .ad-brief--off { display: none; }
 .rd:has(.ad-brief) .ax-question { display: none; }
 .academy-prose:has(.ad-brief:not(.ad-brief--off)) .ad-progress { display: none; }
@@ -6789,6 +6792,9 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
    Everything is drawn from the --rd theme tokens so it holds in light and dark. */
 .academy-prose .ad-mission {
   padding: 1.2rem 1.35rem 1.4rem;
+  /* No outline on the card itself -- the header strip's tint and the card's
+     own soft fill carry each ticket, so the last ruled line comes off too. */
+  border: none;
   background:
     radial-gradient(130% 90% at 100% 0%, color-mix(in srgb, var(--rd-accent) 7%, transparent), transparent 55%),
     color-mix(in srgb, var(--rd-accent) 2.5%, transparent);
