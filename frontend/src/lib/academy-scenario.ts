@@ -451,15 +451,29 @@ Return only JSON, no other text:
  * (accounts, event ids, the fix). Returns one rewrite per incident, in order,
  * or null when it could not run (then the caller keeps the template wording).
  */
+/** A rotating style card so successive shifts read differently, not just per
+ *  role. The caller seeds the pick on the shift, so a student's Tuesday shift
+ *  and their next one get a different framing even for the same incidents. */
+export const SHIFT_VOICES = [
+  "Lean terse and clipped this shift, like a busy queue at shift change: short senders, no throat-clearing.",
+  "A touch more context this shift, as a thorough colleague would write it: one line of background before the ask.",
+  "Vary the senders widely: mix named staff, team aliases (People Operations, IT change review, the service desk) and tooling (the SIEM, the EDR, the monitoring platform).",
+  "Open each item a different way: one on the symptom, one on the business impact, one on exactly what the tool saw.",
+  "Frame it as an early-morning handover queue: things found overnight that landed before anyone clocked in.",
+  "Frame it as a mid-afternoon rush: interruptions arriving while other work is already open.",
+];
+
 export async function shiftNarrator(
   apiKey: string,
   roleLabels: string[],
-  incidents: { id: string; kind: "alert" | "ticket"; severity: string; from: string; title: string; brief: string }[]
+  incidents: { id: string; kind: "alert" | "ticket"; severity: string; from: string; title: string; brief: string }[],
+  variety?: string
 ): Promise<({ from: string; title: string; brief: string } | null)[] | null> {
   if (!incidents.length) return null;
   const roleLine = roleLabels.length ? roleLabels.join(" and ") : "an entry-level IT or security hire";
+  const varyLine = variety ? `\nThis shift's voice: ${variety}` : "";
   const system = `You write the wording for a training shift on a fictional company's IT/security desk (PurveX Financial). Each incident is a real task the trainee will investigate and remediate in their own Active Directory lab. Rewrite the sender, the title, and the brief so it reads like a real item in that person's queue on the job, and different from the last shift.
-Ground it in the trainee's target role and what they are actually responsible for: ${roleLine}.
+Ground it in the trainee's target role and what they are actually responsible for: ${roleLine}.${varyLine}
 - Help desk / desktop support: password lockouts and resets, disabled or misconfigured accounts, access and group-membership requests, onboarding and offboarding. Write tickets from named staff or managers, in plain business language.
 - SOC analyst / cyber analyst / IR analyst: triage SIEM detections, confirm or dismiss them from the evidence, contain compromised or abused accounts, and escalate. Write alerts in the clipped voice of a detection tool, with the detail an analyst would triage.
 Rules:

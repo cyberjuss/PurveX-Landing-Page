@@ -1,10 +1,10 @@
 import "server-only";
 import type { LabSnapshot } from "@/lib/academy-lab";
 import { confirmOnLab } from "@/lib/academy-lab-pull";
-import { HANDOFF_GRADES, handoffReviewer, responseGrader, shiftNarrator, type HandoffReview } from "@/lib/academy-scenario";
+import { HANDOFF_GRADES, handoffReviewer, responseGrader, shiftNarrator, SHIFT_VOICES, type HandoffReview } from "@/lib/academy-scenario";
 import { cleanupShiftLab, hostedLabStatus, injectIncident, requestLabSync } from "@/lib/academy-hosted";
 import { roleLabel } from "@/lib/academy-certs";
-import { levelFor, weekStart, type DrillEntry, type Item } from "@/lib/academy-drills";
+import { levelFor, seeded, weekStart, type DrillEntry, type Item } from "@/lib/academy-drills";
 import type { Results, Skill } from "@/lib/academy-score";
 import { loadDrills, loadLabState, loadProfile, loadProgress, loadShift, saveDrill, saveShift } from "@/lib/academy-store";
 import { SHIFT_JOB } from "@/lib/academy-proof";
@@ -314,10 +314,14 @@ async function narrateShift(run: ShiftRun, roles: import("@/lib/academy-certs").
   });
   if (items.some((x) => x === null)) return;
   const labels = roles.map((r) => roleLabel(r));
+  // A different voice per shift, seeded on when it started, so two shifts read
+  // differently even when they share an incident or a role.
+  const voice = SHIFT_VOICES[Math.floor(seeded(`voice:${run.startedAt}`)() * SHIFT_VOICES.length)];
   const written = await shiftNarrator(
     apiKey,
     labels,
-    items as { id: string; kind: "alert" | "ticket"; severity: string; from: string; title: string; brief: string }[]
+    items as { id: string; kind: "alert" | "ticket"; severity: string; from: string; title: string; brief: string }[],
+    voice
   ).catch(() => null);
   if (!written) return;
   run.incidents.forEach((inc, n) => {

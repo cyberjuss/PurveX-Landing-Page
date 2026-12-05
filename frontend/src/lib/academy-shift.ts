@@ -446,12 +446,16 @@ export const INCIDENTS: IncidentDef[] = [
       "Add the user to Compliance Users, then confirm the membership.",
     ],
     bind: (pick) => {
-      const v = pick(VICTIMS.filter((x) => ["priya.nair", "sam.whitfield", "jordan.ellis"].includes(x.sam)));
+      // The script removes them from -Group first, then the student adds them, so
+      // the request can target any department group each shift, not only Compliance.
+      const v = pick(VICTIMS);
+      const toDept = pick(Object.keys(DEPT_GROUP).filter((d) => d !== v.dept));
+      const group = DEPT_GROUP[toDept];
       return {
-        args: { Sam: v.sam, Group: "Compliance Users" },
-        resolve: [{ c: { t: "member", sam: v.sam, group: "Compliance Users", want: true } as Check, label: `${v.sam} is in Compliance Users` }],
-        diagnosis: { prompt: "Which group grants Compliance access?", accept: ["compliance users", "compliance"] },
-        brief: `${v.name} is moving to Compliance and needs the access their team uses. Add them to the right group so they can do their job — grant only what the request asks for.`,
+        args: { Sam: v.sam, Group: group },
+        resolve: [{ c: { t: "member", sam: v.sam, group, want: true } as Check, label: `${v.sam} is in ${group}` }],
+        diagnosis: { prompt: `Which group grants ${toDept} access?`, accept: [group.toLowerCase(), toDept.toLowerCase()] },
+        brief: `${v.name} is moving to ${toDept} and needs the access their team uses. Add them to the right group so they can do their job — grant only what the request asks for.`,
       };
     },
   },
@@ -674,6 +678,17 @@ export const INCIDENTS: IncidentDef[] = [
       "One machine has no matching asset record and does not belong.",
       "Disable the computer account to contain it, keep it as evidence, then escalate.",
     ],
+    // The script joins whatever -Name it is given into the Workstations OU, so
+    // the rogue machine is named differently each shift.
+    bind: (pick) => {
+      const name = pick(["WKS-TEMP7", "LAB-PC3", "TMP-WKS9", "WKS-NEW2", "WS-RELAY1"]);
+      return {
+        args: { Name: name },
+        resolve: [{ c: { t: "computer", name, enabled: false } as Check, label: `the rogue machine ${name} is disabled` }],
+        diagnosis: { prompt: "What is the name of the rogue machine?", accept: [name.toLowerCase(), name.toLowerCase().replace(/-/g, " "), name.toLowerCase().replace(/-/g, "")] },
+        brief: `A computer account "${name}" with no asset record appeared in the IT Workstations OU. Treat it as an unauthorized machine: contain it by disabling the account, and keep it as evidence. Do not delete it yet.`,
+      };
+    },
   },
   {
     id: "audit-disabled",
@@ -812,9 +827,21 @@ export const INCIDENTS: IncidentDef[] = [
     rubric: ["Named the account and when it was created", "Named the 4720 that recorded the creation", "Disabled it instead of deleting it", "Escalated as a possible backdoor"],
     hints: [
       "Look for a recently created account that no one recognizes (Security log 4720).",
-      "svc.update has no HR record and does not match any real hire.",
+      "The new account has no HR record and does not match any real hire.",
       "Disable the account to contain it, keep it as evidence, then escalate.",
     ],
+    // The script creates whatever -Name it is given, so the backdoor is a
+    // different service-style name each shift. None of these is a baseline
+    // account, so disabling it never touches a real one.
+    bind: (pick) => {
+      const name = pick(["svc.update", "svc.sync", "svc.monitor", "svc.winrm", "svc.ldapbind"]);
+      return {
+        args: { Name: name },
+        resolve: [{ c: { t: "enabled", sam: name, want: false } as Check, label: `the rogue account ${name} is disabled` }],
+        diagnosis: { prompt: "What is the name of the rogue account?", accept: [name, name.replace(".", " "), name.split(".")[1]] },
+        brief: `A new user account "${name}" appeared in the directory overnight with no HR record — a backdoor an attacker may have created to keep access. Contain it by disabling the account, and keep it as evidence. Do not delete it yet.`,
+      };
+    },
   },
   {
     id: "targeted-bruteforce",
@@ -1066,9 +1093,9 @@ const ASK: Record<string, (x: AskCtx) => Question[]> = {
     { prompt: "Which account option is checked? Give its name.", accept: ["not require kerberos", "preauth", "pre-auth", "preauthentication"] },
     { prompt: "Which event ID records the change to the account?", accept: ["4738"] },
   ],
-  "access-request": ({ v }) => [
+  "access-request": ({ v, args }) => [
     { prompt: "Which event ID will record the user being added?", accept: ["4728"] },
-    { prompt: "What is the Compliance Users group's scope?", accept: ["global"] },
+    { prompt: `What is the ${args.Group ?? "Compliance Users"} group's scope?`, accept: ["global"] },
     titleQ(v, "priya.nair"),
   ],
   offboarding: ({ v }) => [
