@@ -5604,8 +5604,23 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
   animation: pc-slide var(--ax-dur) var(--ax-ease) both;
 }
 @keyframes pc-slide { from { transform: translateX(100%) } to { transform: translateX(0) } }
+/* A soft aurora that drifts behind the top of the panel: paints over the black
+   base and under the content, so the header reads as lit from within rather
+   than sitting on a flat fill. One element, very low intensity -- the whole
+   "out of this world" cue, kept quiet enough that text contrast is untouched. */
+.pc-panel::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -150px; left: 50%; width: 150%; height: 340px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--pc-accent) 22%, transparent), transparent 72%);
+  animation: pc-aurora 16s ease-in-out infinite alternate;
+}
+@keyframes pc-aurora {
+  from { transform: translateX(-54%) translateY(-8px); opacity: 0.7; }
+  to { transform: translateX(-46%) translateY(6px); opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .pc-panel, .pc-backdrop { animation: none }
+  .pc-panel, .pc-backdrop, .pc-panel::before, .pc-head__title::before, .pc-ticket { animation: none !important }
 }
 
 /* Four labels on one line. Equal quarters cut Double-check at its hyphen, so
@@ -5632,7 +5647,12 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; }
 .pc-head__title { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-family: var(--font-display); font-size: var(--ty-h3); font-weight: 600; letter-spacing: -0.03em; color: var(--pc-text); }
 /* A small live dot, so the panel reads as an assistant that is on, not a label. */
-.pc-head__title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pc-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 20%, transparent); }
+.pc-head__title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pc-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 20%, transparent); animation: pc-live 2.6s ease-in-out infinite; }
+/* The dot breathes, so the panel reads as an assistant that is on and waiting. */
+@keyframes pc-live {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 22%, transparent); opacity: 1; }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pc-accent) 7%, transparent); opacity: 0.82; }
+}
 .pc-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--pc-text-3); }
 .pc-icon:hover { color: var(--pc-text); }
 .pc-icon:disabled { opacity: 0.4; }
@@ -5647,7 +5667,16 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
   padding: 13px 40px 13px 14px; border: 1px solid var(--pc-line); background: var(--pc-bg-2); text-align: left;
   color: var(--pc-text);
   transition: border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
+  /* backwards, not both: the rows settle in on open, then hand transform back
+     to :hover/:active so those still work after the entrance finishes. */
+  animation: pc-ticket-in 0.42s var(--ax-ease) backwards;
 }
+.pc-tickets li:nth-child(1) .pc-ticket { animation-delay: 0.03s; }
+.pc-tickets li:nth-child(2) .pc-ticket { animation-delay: 0.09s; }
+.pc-tickets li:nth-child(3) .pc-ticket { animation-delay: 0.15s; }
+.pc-tickets li:nth-child(4) .pc-ticket { animation-delay: 0.21s; }
+.pc-tickets li:nth-child(n+5) .pc-ticket { animation-delay: 0.27s; }
+@keyframes pc-ticket-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 .pc-ticket i { display: block; width: 2px; height: 20px; flex-shrink: 0; background: var(--pc-accent); transition: height var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease); }
 .pc-ticket span { font-family: var(--font-display); font-size: var(--ty-lead); font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; }
 .pc-ticket::after {
