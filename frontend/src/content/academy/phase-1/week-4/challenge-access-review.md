@@ -19,11 +19,11 @@
 <div class="ad-mission" data-id="w4-02" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 01 · Warm-up · Authentication · Executive Request · INC-1093</span>
 <h4>The MFA Exemption Request</h4>
-<p><strong>CFO · 8:45 AM</strong><br>The MFA prompts slow me down when I'm approving payments between meetings<br>Can IT turn MFA off for the executive team? We're careful with our passwords<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish<br><strong>C</strong> Turn MFA off but make executives change their password every month instead</p>
+<p><strong>CFO · 8:45 AM</strong><br>The MFA prompts slow me down when I'm approving payments between meetings<br>Can IT turn MFA off for the executive team? We're careful with our passwords<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish</p>
 <p><strong>Task:</strong> Select how IT should answer and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The MFA Exemption Request" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -31,12 +31,12 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">A long password still falls to a convincing phishing page. MFA is what stops a stolen password from being enough on its own.</div>
-<div class="ad-miss" data-guess="c">Changing a password more often doesn't help once it's been phished, because the attacker uses it straight away. A second factor is what stops them.</div>
+<div class="ad-miss" data-guess="b">Changing a password more often doesn't help once it's been phished, because the attacker uses it straight away. A second factor is what stops them.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -220,24 +220,24 @@
 <div class="ad-mission ad-mission--capstone" data-id="w4-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 06 · Stretch · Broken Access Control · Client Portal · INC-1093</span>
 <h4>Change One Number in the URL</h4>
-<p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and viewed their statement at <code>/statements?client=1042</code><br>Out of curiosity they changed it to <code>1043</code> and saw another client's statement<br>What failed and what is the fix?<br><strong>A</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>B</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS</p>
+<p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and viewed their statement at <code>/statements?client=1042</code><br>Out of curiosity they changed it to <code>1043</code> and saw another client's statement<br>What failed and what is the fix?<br><strong>A</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>B</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS</p>
 <p><strong>Task:</strong> Select the failure and the fix and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Change One Number in the URL" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>The client really was who they said they were, and the connection was private. Ask what the server forgot to check after that.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">The client was correctly signed in as themselves. MFA proves identity, which wasn't the problem here.</div>
+<div class="ad-miss" data-guess="b">The client was correctly signed in as themselves. MFA proves identity, which wasn't the problem here.</div>
 <div class="ad-miss" data-guess="c">HTTPS keeps the page private between the client and the server. The server itself handed over a statement it should have refused.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

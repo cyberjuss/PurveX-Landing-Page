@@ -105,24 +105,24 @@
 <div class="ad-mission" data-id="dk-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Call 03 · Warm-up · Unlock or Reset · Tuesday · INC-1094</span>
 <h4>Locked, Not Forgotten</h4>
-<p><strong>Maya Okafor · Wealth Management · Tuesday · 8:52 AM</strong><br>I know my new password<br>Caps Lock was on and I mistyped it a few times<br>Now it says my account is locked<br><strong>A</strong> Reset the password and force another change<br><strong>B</strong> Unlock the account and leave the password alone<br><strong>C</strong> Enable the account</p>
+<p><strong>Maya Okafor · Wealth Management · Tuesday · 8:52 AM</strong><br>I know my new password<br>Caps Lock was on and I mistyped it a few times<br>Now it says my account is locked<br><strong>A</strong> Unlock the account and leave the password alone<br><strong>B</strong> Reset the password and force another change<br><strong>C</strong> Enable the account</p>
 <p><strong>Task:</strong> Select the fix that matches this call and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Locked, Not Forgotten" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Ask the same question as yesterday: does Maya still know the password this time?</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Maya still knows the password, so a reset throws away a perfectly good one and adds another temporary password to the world.</div>
+<div class="ad-miss" data-guess="b">Maya still knows the password, so a reset throws away a perfectly good one and adds another temporary password to the world.</div>
 <div class="ad-miss" data-guess="c">Locked and disabled are different settings. Nothing here says the account was disabled, only that too many wrong passwords locked it.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -376,11 +376,11 @@
 <div class="ad-mission ad-mission--capstone" data-id="dk-10" data-attempts="0">
 <span class="ad-mission__num">Call 10 · Stretch · Close the Week · Friday · INC-1094</span>
 <h4>Close the Transfer</h4>
-<p><strong>Sam Whitfield · Wealth Management · Friday · 4:30 PM</strong><br>Maya says everything works now<br>Before you close the ticket can you say what had to be true for the account to count as fixed?<br><strong>A</strong> The Title and the Description match the new role<br><strong>B</strong> The folder above the account and its Member Of both match the new department<br><strong>C</strong> The password was reset and the account is unlocked</p>
+<p><strong>Sam Whitfield · Wealth Management · Friday · 4:30 PM</strong><br>Maya says everything works now<br>Before you close the ticket can you say what had to be true for the account to count as fixed?<br><strong>A</strong> The Title and the Description match the new role<br><strong>B</strong> The password was reset and the account is unlocked<br><strong>C</strong> The folder above the account and its Member Of both match the new department</p>
 <p><strong>Task:</strong> Confirm Maya's account sits in Wealth Management's Users folder and group, is out of Operations Users, and is enabled.<br>Then select what a finished transfer needs and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close the Transfer" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -388,12 +388,12 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">Title and Description help people read the account, but neither one changes its policy or access.</div>
-<div class="ad-miss" data-guess="c">Those fixed this week's sign-in calls. A transfer is about where the account lives and what it can reach.</div>
+<div class="ad-miss" data-guess="b">Those fixed this week's sign-in calls. A transfer is about where the account lives and what it can reach.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

@@ -19,11 +19,11 @@
 <div class="ad-mission" data-id="w2-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 01 · Warm-up · Encryption · Medium · INC-1091</span>
 <h4>The Recovery Key Call</h4>
-<p><strong>Phone call · 8:30 AM</strong><br>"Hi this is Sam Whitfield from Wealth Management<br>My laptop rebooted for an update and now a blue BitLocker screen is asking for a 48-digit key<br>I'm calling from my personal phone and I have a client in ten minutes<br>Can you read me the key?"<br><strong>A</strong> Read the key out now since the client meeting cannot wait<br><strong>B</strong> Confirm this is really Sam first by calling back on the number in the directory or checking with Sam's manager then give the key<br><strong>C</strong> Tell Sam the data cannot be recovered and the laptop must be wiped</p>
+<p><strong>Phone call · 8:30 AM</strong><br>"Hi this is Sam Whitfield from Wealth Management<br>My laptop rebooted for an update and now a blue BitLocker screen is asking for a 48-digit key<br>I'm calling from my personal phone and I have a client in ten minutes<br>Can you read me the key?"<br><strong>A</strong> Read the key out now since the client meeting cannot wait<br><strong>B</strong> Tell Sam the data cannot be recovered and the laptop must be wiped<br><strong>C</strong> Confirm this is really Sam first by calling back on the number in the directory or checking with Sam's manager then give the key</p>
 <p><strong>Task:</strong> Select what you would do and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Recovery Key Call" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -31,12 +31,12 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">Anyone can say they're Sam, and urgency is a classic pressure tactic. The key unlocks everything on the drive, so check who you're talking to first.</div>
-<div class="ad-miss" data-guess="c">Nothing is lost. BitLocker is doing its job, and the recovery key unlocks the drive with all of Sam's data intact.</div>
+<div class="ad-miss" data-guess="b">Nothing is lost. BitLocker is doing its job, and the recovery key unlocks the drive with all of Sam's data intact.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -182,24 +182,24 @@
 <div class="ad-mission ad-mission--capstone" data-id="w2-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 05 · Stretch · Wrap-up · Report to the IT Lead · INC-1091</span>
 <h4>Fix the Script for Good</h4>
-<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Following up on the settlement script from this morning<br>Operations still needs it to run every night<br>What is the correct remediation?"<br><strong>A</strong> Encrypt the password with AES and keep the key in the same script so it can decrypt at run time<br><strong>B</strong> Remove the password from the script and store it in a secrets vault or run the job under a managed service account then rotate the exposed password<br><strong>C</strong> Replace the password with its SHA-256 hash so no one can read it</p>
+<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Following up on the settlement script from this morning<br>Operations still needs it to run every night<br>What is the correct remediation?"<br><strong>A</strong> Remove the password from the script and store it in a secrets vault or run the job under a managed service account then rotate the exposed password<br><strong>B</strong> Encrypt the password with AES and keep the key in the same script so it can decrypt at run time<br><strong>C</strong> Replace the password with its SHA-256 hash so no one can read it</p>
 <p><strong>Task:</strong> Select the correct remediation and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Fix the Script for Good" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Think about what each of the three methods can and can't do. The script has to send the real password to the vendor every night.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Encryption only protects data from people who don't have the key. With the key sitting in the same script, anyone who can read the script can decrypt the password.</div>
+<div class="ad-miss" data-guess="b">Encryption only protects data from people who don't have the key. With the key sitting in the same script, anyone who can read the script can decrypt the password.</div>
 <div class="ad-miss" data-guess="c">A hash can't be turned back into the password, so the script couldn't sign in to the vendor any more. Hashing is for checking a password, not for sending one.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

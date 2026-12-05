@@ -72,7 +72,7 @@ Notice that two different answers sit side by side here. Inbound traffic that no
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>A. No, it would be blocked by the same default inbound traffic already gets</code></p>
+<p class="ad-flag__code"><code>A. No, it would be blocked by the same default that inbound traffic already gets</code></p>
 </div>
 <div>
 <span>Why it matters</span>

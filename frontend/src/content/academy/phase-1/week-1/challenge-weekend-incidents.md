@@ -63,24 +63,24 @@
 <div class="ad-mission" data-id="w1-04" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Warm-up · Vulnerabilities and Threats · INC-1090</span>
 <h4>Weakness or Threat?</h4>
-<p><strong>Alex Rivera · IT · 8:24 AM</strong><br>I'm writing up the client export for Compliance<br>Which of these describes it correctly?<br><strong>A</strong> The vulnerability is the Operations staff and the threat is the client file<br><strong>B</strong> The vulnerability is client data stored where Operations can read it and the threat is anyone using an Operations account like a curious colleague or an attacker who stole one<br><strong>C</strong> The vulnerability is the CSV file format and the threat is Wealth Management</p>
+<p><strong>Alex Rivera · IT · 8:24 AM</strong><br>I'm writing up the client export for Compliance<br>Which of these describes it correctly?<br><strong>A</strong> The vulnerability is client data stored where Operations can read it and the threat is anyone using an Operations account like a curious colleague or an attacker who stole one<br><strong>B</strong> The vulnerability is the Operations staff and the threat is the client file<br><strong>C</strong> The vulnerability is the CSV file format and the threat is Wealth Management</p>
 <p><strong>Task:</strong> Select the correct description and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Weakness or Threat?" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>A vulnerability is a weakness in a system or process. A threat is something or someone that could take advantage of it.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">People aren't the weakness here, and a file can't act on its own. Ask which part is the flaw and which part could exploit it.</div>
+<div class="ad-miss" data-guess="b">People aren't the weakness here, and a file can't act on its own. Ask which part is the flaw and which part could exploit it.</div>
 <div class="ad-miss" data-guess="c">The file format did nothing wrong, and Wealth Management owns the data. Look for the flaw in where the data was stored.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

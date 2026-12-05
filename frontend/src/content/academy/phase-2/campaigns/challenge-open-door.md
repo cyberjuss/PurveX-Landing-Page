@@ -148,7 +148,7 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="windowsdiagnosticssync|systemindexmaintenance|officetelemetryagent">That task belongs to a different campaign that's already closed. Find the one tied to this door instead.</div>
+<div class="ad-miss" data-guess="windowsdiagnosticssync|systemindexmaintenance|officetelemetryagent">That task belongs to a different finding that's already closed. Find the one tied to this door instead.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

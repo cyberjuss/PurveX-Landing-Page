@@ -183,7 +183,7 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="8080|4444">Those ports belong to a beacon from another campaign this phase, and that one is already closed. Capture this task's own connection instead.</div>
+<div class="ad-miss" data-guess="8080|4444">Those ports belong to a beacon from another finding this phase, and that one is already closed. Capture this task's own connection instead.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
