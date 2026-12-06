@@ -5880,7 +5880,7 @@ textarea.pc-dock__field {
    as a single surface on focus, the way a modern assistant's composer does. */
 .pc-composer {
   display: flex; flex-direction: column;
-  border: 1px solid var(--pc-line); border-radius: 3px;
+  border: 1px solid var(--pc-line); border-radius: 14px;
   background: var(--pc-bg); overflow: hidden;
   transition: border-color var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease);
 }
@@ -5890,7 +5890,7 @@ textarea.pc-dock__field {
 }
 .pc-composer.is-blocked { opacity: 0.7; }
 /* Mode strip sits snug at the top of the card as a slim tab row. */
-.pc-composer .pc-modes { margin: 0; padding: 2px 12px 0; gap: 4px; border-bottom: 1px solid var(--pc-line); background: var(--pc-bg-2); }
+.pc-composer .pc-modes { margin: 0; padding: 6px 12px 0; gap: 4px; border-bottom: 1px solid var(--pc-line); background: transparent; }
 .pc-composer .pc-mode { height: 34px; }
 .pc-composer .pc-shots { margin: 10px 12px 0; }
 /* The input is borderless now -- the card carries the frame and the focus ring. */
@@ -5906,7 +5906,7 @@ textarea.pc-dock__field {
 .pc-composer__tools { display: flex; align-items: center; gap: 2px; }
 .pc-iconbtn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; border: 0; border-radius: 3px;
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
   background: none; color: var(--pc-text-3); cursor: pointer;
   transition: color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease);
 }
@@ -5917,7 +5917,7 @@ textarea.pc-dock__field {
    of the composer-first look. Muted (not an alarming grey block) when empty. */
 .pc-composer__send {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 4px;
+  width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: 50%;
   background: var(--pc-accent); color: #fff; cursor: pointer;
   transition: filter var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), color var(--ax-dur) var(--ax-ease);
 }
@@ -5928,7 +5928,7 @@ textarea.pc-dock__field {
 .pc-root[data-academy-theme="dark"] .pc-composer,
 html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer { background: #0b0b11; border-color: #23232f; }
 .pc-root[data-academy-theme="dark"] .pc-composer .pc-modes,
-html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer .pc-modes { background: #0b0b11; border-bottom-color: #20202b; }
+html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer .pc-modes { background: transparent; border-bottom-color: #20202b; }
 
 /* ==== Follow-up chips ====
    Under the latest Coach reply: tappable next questions, so the thread keeps
