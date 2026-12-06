@@ -5878,57 +5878,54 @@ textarea.pc-dock__field {
 /* ==== Composer-first dock ====
    The mode strip, the input and the tools live inside one card that lights up
    as a single surface on focus, the way a modern assistant's composer does. */
-.pc-composer {
-  display: flex; flex-direction: column;
-  border: 1px solid var(--pc-line); border-radius: 14px;
-  background: var(--pc-bg); overflow: hidden;
-  transition: border-color var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease);
-}
-.pc-composer:focus-within {
-  border-color: var(--pc-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-accent) 14%, transparent);
-}
+/* Flat composer: no card and no box. The modes are quiet text, the input sits
+   on a single accent-aware underline like a prompt, and the controls are ghost
+   icons that brighten on use. */
+.pc-composer { display: flex; flex-direction: column; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.pc-composer:focus-within { box-shadow: none; }
 .pc-composer.is-blocked { opacity: 0.7; }
-/* Mode strip sits snug at the top of the card as a slim tab row. */
-.pc-composer .pc-modes { margin: 0; padding: 6px 12px 0; gap: 4px; border-bottom: 1px solid var(--pc-line); background: transparent; }
-.pc-composer .pc-mode { height: 34px; }
-.pc-composer .pc-shots { margin: 10px 12px 0; }
-/* The input is borderless now -- the card carries the frame and the focus ring. */
+.pc-composer .pc-modes { margin: 0 0 12px; padding: 0; gap: 16px; border-bottom: 0; background: transparent; justify-content: flex-start; }
+.pc-composer .pc-mode { height: auto; padding: 0; border: 0; border-bottom: 0; font-size: var(--ty-micro); letter-spacing: 0.1em; color: var(--pc-text-3); }
+.pc-composer .pc-mode:hover { color: var(--pc-text); }
+.pc-composer .pc-mode--on { color: var(--pc-accent); background: transparent; border: 0; }
+.pc-composer .pc-shots { margin: 0 0 10px; }
+/* The input is a single line on an accent-aware underline, with no box around it. */
 .pc-composer__field,
 .pc-composer textarea.pc-dock__field {
-  min-height: 0 !important; margin: 0 !important; padding: 12px 14px 4px !important;
-  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  min-height: 0 !important; margin: 0 !important; padding: 4px 0 10px !important;
+  border: 0 !important; border-bottom: 1px solid var(--pc-line) !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
   max-height: 168px; overflow-y: auto;
 }
-.pc-composer__field:focus { box-shadow: none !important; }
-/* Action bar inside the card: icon tools on the left, Send on the right. */
-.pc-composer__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 8px; }
-.pc-composer__tools { display: flex; align-items: center; gap: 2px; }
+.pc-composer__field:focus { border-bottom-color: var(--pc-accent) !important; box-shadow: none !important; }
+/* A flat row of ghost controls under the line. */
+.pc-composer__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 0; }
+.pc-composer__tools { display: flex; align-items: center; gap: 2px; margin-left: -6px; }
 .pc-iconbtn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  width: 30px; height: 30px; border: 0; border-radius: 6px;
   background: none; color: var(--pc-text-3); cursor: pointer;
-  transition: color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease);
+  transition: color var(--ax-dur) var(--ax-ease);
 }
-.pc-iconbtn:hover:not(:disabled) { color: var(--pc-text); background: var(--pc-accent-soft); }
+.pc-iconbtn:hover:not(:disabled) { color: var(--pc-text); background: transparent; }
 .pc-iconbtn:disabled { opacity: 0.35; cursor: default; }
-.pc-iconbtn.is-on { color: var(--pc-accent); background: var(--pc-accent-soft); }
-/* Send is a compact accent icon button, not a wide text slab -- the whole point
-   of the composer-first look. Muted (not an alarming grey block) when empty. */
+.pc-iconbtn.is-on { color: var(--pc-accent); }
+/* Send is a ghost arrow, not a filled button: muted when empty, accent and
+   lifting when there is something to send. */
 .pc-composer__send {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: 50%;
-  background: var(--pc-accent); color: #fff; cursor: pointer;
-  transition: filter var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), color var(--ax-dur) var(--ax-ease);
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--pc-accent); cursor: pointer;
+  transition: color var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease), opacity var(--ax-dur) var(--ax-ease);
 }
-.pc-composer__send:hover:not(:disabled) { filter: brightness(1.08); }
-.pc-composer__send:active:not(:disabled) { transform: translateY(1px) scale(0.96); }
-.pc-composer__send:disabled { background: transparent; border-color: var(--pc-line); color: var(--pc-text-3); opacity: 1; cursor: default; }
-/* Dark theme: lift the card off the black panel so it reads as its own surface. */
-.pc-root[data-academy-theme="dark"] .pc-composer,
-html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer { background: #0b0b11; border-color: #23232f; }
-.pc-root[data-academy-theme="dark"] .pc-composer .pc-modes,
-html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer .pc-modes { background: transparent; border-bottom-color: #20202b; }
+.pc-composer__send:hover:not(:disabled) { transform: translateY(-2px); }
+.pc-composer__send:active:not(:disabled) { transform: translateY(0); }
+.pc-composer__send:disabled { background: transparent; color: var(--pc-text-3); opacity: 0.4; cursor: default; }
+/* Dark theme: there is no card to lift, only the underline colour to set. */
+.pc-root[data-academy-theme="dark"] .pc-composer__field,
+html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer__field { border-bottom-color: #23232f !important; }
+.pc-root[data-academy-theme="dark"] .pc-composer__field:focus,
+html:has(.academy-bg[data-academy-theme="dark"]) .pc-composer__field:focus { border-bottom-color: var(--pc-accent) !important; }
 
 /* ==== Follow-up chips ====
    Under the latest Coach reply: tappable next questions, so the thread keeps
