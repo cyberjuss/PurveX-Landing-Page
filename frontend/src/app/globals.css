@@ -7074,53 +7074,44 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   padding: 14px 20px 6px;
   counter-reset: coachopt;
 }
+/* Option rows match the Coach's follow-up chips: light bordered rows, no index,
+   a chevron that slides in on hover. Same component language as the panel. */
 .ad-coach-card__opt {
   appearance: none; -webkit-appearance: none; cursor: pointer;
   position: relative;
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center;
   width: 100%; text-align: left;
-  padding: 12px 38px 12px 14px; border-radius: 2px;
+  padding: 10px 34px 10px 13px; border-radius: 4px;
   border: 1px solid var(--pvrx-border-light, #e2e8f0);
-  background: var(--pvrx-surface-alt-light, #f8fafc);
-  font-size: 0.9rem; font-weight: 600; line-height: 1.3;
-  color: var(--pvrx-text-primary-light, #0f172a);
-  transition: border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease);
+  background: none;
+  font-size: 0.875rem; font-weight: 500; line-height: 1.35;
+  color: var(--pvrx-text-secondary-light, #475569);
+  transition: border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease), color var(--ax-dur) var(--ax-ease), box-shadow var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
 }
-/* A mono index so the list reads like a command palette, not a web form. */
-.ad-coach-card__opt::before {
-  counter-increment: coachopt;
-  content: counter(coachopt, decimal-leading-zero);
-  flex: none;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
-  color: var(--rd-ink-3, #94a3b8);
-  transition: color var(--ax-dur) var(--ax-ease);
-}
-/* A chevron that slides in on hover/focus -- the "go" affordance. */
 .ad-coach-card__opt::after {
   content: "\2192";
-  position: absolute; right: 13px; top: 50%;
-  transform: translateY(-50%) translateX(-4px);
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%) translateX(-3px);
   font-size: 0.95rem; color: var(--rd-accent, #6a5cff);
   opacity: 0; transition: opacity var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
 }
 .ad-coach-card__opt:hover, .ad-coach-card__opt:focus-visible {
   outline: none;
-  border-color: var(--rd-accent, #6a5cff);
-  background: color-mix(in srgb, var(--rd-accent, #6a5cff) 8%, var(--pvrx-surface-alt-light, #f8fafc));
+  border-color: color-mix(in srgb, var(--rd-accent, #6a5cff) 55%, var(--pvrx-border-light, #e2e8f0));
+  background: color-mix(in srgb, var(--rd-accent, #6a5cff) 8%, transparent);
+  color: var(--pvrx-text-primary-light, #0f172a);
   box-shadow: inset 2px 0 0 var(--rd-accent, #6a5cff);
 }
-.ad-coach-card__opt:hover::before, .ad-coach-card__opt:focus-visible::before { color: var(--rd-accent, #6a5cff); }
 .ad-coach-card__opt:hover::after, .ad-coach-card__opt:focus-visible::after { opacity: 1; transform: translateY(-50%) translateX(0); }
 .ad-coach-card__opt:active { transform: translateY(1px); }
 .ad-coach-card__ask {
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: row; align-items: flex-end; gap: 8px;
   padding: 16px 20px 20px;
   border-top: 1px solid var(--rd-line, #e2e8f0);
 }
 .ad-coach-card__input {
-  width: 100%; resize: vertical; min-height: 46px;
-  padding: 11px 13px; border-radius: 2px;
+  flex: 1; resize: none; min-height: 44px; max-height: 140px;
+  padding: 11px 13px; border-radius: 4px;
   border: 1px solid var(--pvrx-border-light, #e2e8f0);
   background: #fff; color: var(--pvrx-text-primary-light, #0f172a);
   font-family: inherit; font-size: 0.9rem; line-height: 1.45;
@@ -7131,31 +7122,27 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   outline: none; border-color: var(--rd-accent, #6a5cff);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent, #6a5cff) 16%, transparent);
 }
+/* Send is the same ghost arrow as the Coach composer, not a filled button. */
 .ad-coach-card__send {
-  appearance: none; -webkit-appearance: none; cursor: pointer; align-self: flex-end;
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 40px; padding: 0 18px; border-radius: 2px;
-  border: 1px solid transparent; color: #fff; background: var(--rd-accent, #6a5cff);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
-  transition: filter var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
+  appearance: none; -webkit-appearance: none; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 44px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--rd-accent, #6a5cff);
+  font-size: 1.15rem; line-height: 1;
+  transition: color var(--ax-dur) var(--ax-ease), transform var(--ax-dur) var(--ax-ease);
 }
-/* A return glyph so the shortcut (Enter sends) reads without a tooltip. */
-.ad-coach-card__send::after { content: "\21B5"; font-size: 0.95rem; opacity: 0.75; }
-.ad-coach-card__send:hover { filter: brightness(1.08); }
-.ad-coach-card__send:active { transform: translateY(1px); }
-/* Dark theme: match the hint-card panel's near-black surface. */
+.ad-coach-card__send:hover { transform: translateY(-2px); }
+.ad-coach-card__send:active { transform: translateY(0); }
+/* Dark theme */
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt {
-  border-color: #223047; background: #0d0b12; color: #e8eef8;
+  border-color: #223047; background: none; color: #9aa8bc;
 }
-.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt::before { color: #5b6b82; }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:hover,
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:focus-visible {
-  border-color: #9a8cff; background: color-mix(in srgb, #9a8cff 14%, #0d0b12); box-shadow: inset 2px 0 0 #9a8cff;
+  border-color: #9a8cff; background: color-mix(in srgb, #9a8cff 14%, transparent); color: #e8eef8; box-shadow: inset 2px 0 0 #9a8cff;
 }
-.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:hover::before,
-.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:focus-visible::before { color: #9a8cff; }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt::after { color: #9a8cff; }
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__send { color: #9a8cff; }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__ask { border-top-color: #223047; }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__input {
   border-color: #223047; background: #0d0b12; color: #e8eef8;

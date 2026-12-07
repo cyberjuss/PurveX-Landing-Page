@@ -886,7 +886,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
         "</div>" +
         '<div class="ad-coach-card__ask">' +
         '<textarea class="ad-coach-card__input" rows="2" placeholder="Or ask your own about this incident…"></textarea>' +
-        '<button type="button" class="ad-coach-card__send">Ask</button>' +
+        '<button type="button" class="ad-coach-card__send" aria-label="Ask" title="Ask">↑</button>' +
         "</div>" +
         "</aside>";
       document.body.appendChild(root);
