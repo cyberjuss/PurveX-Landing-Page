@@ -1861,9 +1861,11 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 
 /* "Compare your answer" and "What you should see": the model answer stays
    folded until the student has thought it through. */
-.lk-answer { margin: 14px 0 0; border: 1px solid var(--rd-line, rgba(16,25,46,0.14)); border-radius: 10px; padding: 10px 14px; background: color-mix(in srgb, var(--rd-accent, #5546e0) 4%, transparent); }
-.lk-answer > summary { cursor: pointer; font-weight: 700; font-size: var(--ty-note, 13px); color: var(--rd-accent, #5546e0); list-style: none; }
+.lk-answer { margin: 16px 0; border: 1px solid var(--rd-line, rgba(16,25,46,0.14)); border-left: 3px solid var(--rd-accent, #5546e0); border-radius: 0; background: color-mix(in srgb, var(--rd-accent, #5546e0) 2.5%, transparent); overflow: hidden; }
+.lk-answer > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 11px 14px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-accent, #5546e0); list-style: none; }
 .lk-answer > summary::-webkit-details-marker { display: none; }
-.lk-answer > summary::before { content: "+ "; }
-.lk-answer[open] > summary::before { content: "− "; }
-.lk-answer > p { margin: 10px 0 0; }
+.lk-answer > summary::before { content: "\25B8"; font-size: 0.9em; transition: transform var(--ax-dur-fast, 0.15s) ease; }
+.lk-answer[open] > summary::before { transform: rotate(90deg); }
+.lk-answer[open] > summary { border-bottom: 1px solid var(--rd-line, rgba(16,25,46,0.1)); }
+.lk-answer > :not(summary) { margin: 0; padding: 12px 14px; line-height: 1.6; }
+.lk-answer > :not(summary) + :not(summary) { padding-top: 0; }
