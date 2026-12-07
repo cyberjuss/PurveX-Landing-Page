@@ -13,6 +13,17 @@ You met service accounts briefly on the Accounts tab. A **service account** give
 * **Restricted logon hours.** If a backup job only runs overnight, its **Logon Hours** should say so, which makes a logon outside that window a red flag.
 * **A filled-in Description.** A line such as "Runs the nightly backup job on IT-WKS01" tells the next person what breaks if this account is disabled.
 
+<div class="pv-ref">
+<p class="pv-ref__term">Service account</p>
+<dl>
+<dt>Is</dt><dd>An identity for a scheduled task or process, not a person</dd>
+<dt>Lives in</dt><dd><code>OU=ServiceAccounts</code>, named with an <code>svc-</code> prefix</dd>
+<dt>Normal</dt><dd>Password never expires · a long random password IT rotates · Logon Hours that match the job · a Description naming the job</dd>
+<dt>Not normal</dt><dd>In a staff group like IT Users · named like a person · a logon outside its hours</dd>
+<dt>Check</dt><dd><code>Get-ADUser svc-backup-job -Properties PasswordNeverExpires, Description, LogonHours</code></dd>
+</dl>
+</div>
+
 ### Onboarding by Mirroring Group Membership
 
 Group membership also gives you a quick way to set up new staff, because the fastest way to onboard someone into an existing role is to copy a peer's groups. If PurveX hires a second Help Desk Technician, for example:
@@ -33,3 +44,9 @@ level: 3
 Good practice: It lives in OU=ServiceAccounts | Its Description names the job and its run window | Its Logon Hours match the backup window
 Red flag: A service account is a member of IT Users | A service account can sign in to any workstation's desktop | A service account is named j.smith, like a person
 ```
+
+<div class="pv-tolab">
+<span class="pv-tolab__label">Take it to the lab</span>
+<a href="/range/phase-1/home-lab-challenges">Ticket Queue · The Backup Account (INC-1044)</a>
+<span class="pv-tolab__skill">Proves · Set up a service account safely</span>
+</div>
