@@ -66,3 +66,9 @@ Confidentiality: The Wealth Management client export is sitting in the Operation
 Integrity: A wire approval's account number changed overnight | A firewall rule was quietly edited to allow Remote Desktop
 Availability: Nobody can open the file shares this morning | The time clock is down at shift change
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Availability</p>
+<dl>
+<dt>Is</dt><dd>The right people can reach it when they need it</dd><dt>Fails when</dt><dd>Access is blocked or the system is down</dd><dt>In the lab</dt><dd>A firewall rule left on, blocking SMB to a whole floor</dd><dt>Control</dt><dd>Redundancy, backups, and undoing temporary changes</dd></dl>
+</div>

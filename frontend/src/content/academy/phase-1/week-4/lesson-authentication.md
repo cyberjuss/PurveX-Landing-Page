@@ -97,3 +97,9 @@ Make the change, since caller ID confirms it's Jordan :: Caller ID is easy to fa
 Refuse and close the ticket :: Jordan may be genuine. Verify, don't refuse.
 why: The ten-minute deadline is the detail that should slow you down. Pressure to skip a step is the most common social engineering move.
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Authentication and MFA</p>
+<dl>
+<dt>Is</dt><dd>Proving who you are</dd><dt>Factors</dt><dd>Something you know, have, or are</dd><dt>Hardest to phish</dt><dd>A hardware key or passkey, then number-matching, then codes</dd><dt>Weakest</dt><dd>A password alone · a long one still falls to a phishing page</dd></dl>
+</div>

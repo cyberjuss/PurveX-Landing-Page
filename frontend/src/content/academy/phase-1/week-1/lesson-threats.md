@@ -32,3 +32,9 @@ level: 2
 Vulnerability: The VPN has no MFA | An intern's account is still enabled after they left | Port 23 is open on the domain controller
 Threat: A criminal group spraying common passwords | An unhappy employee with admin rights | Ransomware arriving in a phishing email | A flood at the data center
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Threat</p>
+<dl>
+<dt>Is</dt><dd>Something or someone that could use a weakness</dd><dt>Example</dt><dd>A curious colleague, or an attacker with a stolen account</dd><dt>Pair with</dt><dd>The vulnerability it would exploit</dd><dt>Note</dt><dd>A file or format cannot act on its own, so it is not a threat</dd></dl>
+</div>

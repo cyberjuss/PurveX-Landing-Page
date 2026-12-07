@@ -13,3 +13,9 @@ No detection on audit logging being disabled = The SOC goes blind to exactly the
 A detection set with too high a threshold = A real attack produces enough signal to qualify, but not enough to cross the bar, and it passes through unflagged
 A detection that nobody ever tunes = It keeps firing on last year's baseline while this year's normal behavior has already moved past it
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Why detections matter</p>
+<dl>
+<dt>Problem</dt><dd>Nobody can watch every log by hand</dd><dt>Detection</dt><dd>A standing query that fires on a known pattern</dd><dt>Good one</dt><dd>Catches the attack, stays quiet on normal work</dd><dt>Built from</dt><dd>A real baseline and a defensible threshold, not a hunch</dd></dl>
+</div>

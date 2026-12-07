@@ -63,3 +63,9 @@ Yes, a matching SHA-256 proves the file is genuine :: A match only proves the fi
 Yes, as long as the email came from the vendor's domain :: Email can be spoofed or compromised, and both items arrived through it.
 why: A reference only counts when it arrives through a different channel than the file.
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Hashing</p>
+<dl>
+<dt>Is</dt><dd>A one-way fingerprint of the exact bytes</dd><dt>Reversible</dt><dd>No · the same input always gives the same hash</dd><dt>Use</dt><dd>Check a file is unchanged · store passwords</dd><dt>Signal</dt><dd>Any difference in the hash means the data changed</dd></dl>
+</div>

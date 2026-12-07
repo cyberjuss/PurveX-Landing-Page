@@ -44,3 +44,9 @@ Malicious downloads: A normal-looking installer from a cracked-software site
 Removable media: A USB drive on a machine with no internet access
 Exploited software: An infection with no user action at all
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">How malware gets in</p>
+<dl>
+<dt>Phishing</dt><dd>An attachment or link someone opens, the most common way</dd><dt>Drive-by</dt><dd>A compromised or malicious web page</dd><dt>Removable media</dt><dd>A planted USB</dd><dt>Trusted software</dt><dd>A tampered installer that fails its checksum</dd><dt>Defense</dt><dd>Do not open what you did not expect · verify the hash</dd></dl>
+</div>

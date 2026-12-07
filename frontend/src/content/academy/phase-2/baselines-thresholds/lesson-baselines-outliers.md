@@ -30,3 +30,9 @@ Outlier: Microsoft Word spawns a PowerShell process that then reaches out to the
 ```
 
 Did you notice the same shape in all three? First you establish what normally happens, for whom and when, and then you flag whatever breaks that pattern. That repeatable shape is the real skill, much more than any one of the examples above.
+
+<div class="pv-ref">
+<p class="pv-ref__term">Baseline and outlier</p>
+<dl>
+<dt>Baseline</dt><dd>What normal looks like, read off real peers, not guessed</dd><dt>Outlier</dt><dd>The one that breaks the pattern, like an account with a group its peers lack</dd><dt>Build from</dt><dd>Several peers in the same role</dd><dt>Then</dt><dd>The odd one out is what you investigate</dd></dl>
+</div>

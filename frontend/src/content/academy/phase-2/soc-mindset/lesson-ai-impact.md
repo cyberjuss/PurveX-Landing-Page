@@ -13,3 +13,9 @@ prompt: Sort each task by whether AI now typically handles the first pass, or it
 AI handles the first pass: Correlating related alerts into one case | Enriching an alert with account and host context | Drafting a summary of what happened
 Still needs a human: Deciding whether the AI's conclusion holds up | Judging whether to escalate, contain, or close | Explaining the decision in a way another analyst or an auditor can review
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">AI and the SOC role</p>
+<dl>
+<dt>Speeds up</dt><dd>Summarizing alerts, drafting queries, first-pass triage</dd><dt>Still human</dt><dd>The decision to contain, the judgment call, the escalation</dd><dt>Risk</dt><dd>Trusting an answer you did not verify</dd><dt>Takeaway</dt><dd>AI is a faster junior, not the analyst</dd></dl>
+</div>

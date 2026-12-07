@@ -20,3 +20,9 @@ Missed: A help desk account targeted by repeated guesses, 7 failures in ten minu
 ```
 
 Notice what moved between the two sorts. The password spray is caught either way, because it's loud. Targeted guessing against a single account is quieter. It's arguably more dangerous, because the attacker already has someone specific in mind. Yet only the lower threshold catches it. So no threshold is simply correct. The right one is whichever balances the false positives your environment can tolerate against the attacks it can afford to miss.
+
+<div class="pv-ref">
+<p class="pv-ref__term">Setting a threshold</p>
+<dl>
+<dt>Too low</dt><dd>Drowns the queue in false alarms, real users locked out</dd><dt>Too high</dt><dd>Lets the attack through, dozens of free guesses</dd><dt>Pick</dt><dd>A defensible band between the two, sized from the real baseline</dd><dt>Example</dt><dd>Lock after about 10 failures, not 3 and not 50</dd></dl>
+</div>

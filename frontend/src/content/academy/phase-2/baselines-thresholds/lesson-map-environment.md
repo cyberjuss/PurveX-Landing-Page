@@ -21,3 +21,9 @@ prompt: Match each port to the service it belongs to.
 53 = DNS, which is how every machine finds the domain controller in the first place
 22 = SSH, for a terminal session on the Linux server
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Mapping your environment</p>
+<dl>
+<dt>Why</dt><dd>You cannot spot abnormal until you know normal</dd><dt>Read</dt><dd>Listening ports, services, accounts and groups, from the machine itself</dd><dt>Command</dt><dd><code>Get-NetTCPConnection -State Listen</code> or <code>netstat -ano</code></dd><dt>Trap</dt><dd>A port the lesson never named is usually a real service, not a compromise</dd></dl>
+</div>

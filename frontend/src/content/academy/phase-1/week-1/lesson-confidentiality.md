@@ -61,3 +61,9 @@ Authentication = Someone signed in as Sam Whitfield with a guessed password
 Access control = Riley in Operations could open the Wealth Management client list
 Encryption = Jordan's spreadsheet was read off the hotel Wi-Fi as it was sent
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Confidentiality</p>
+<dl>
+<dt>Is</dt><dd>Only the right people can read the data</dd><dt>Fails when</dt><dd>Data is exposed to someone with no need for it</dd><dt>In the lab</dt><dd>A client list readable in the Operations share</dd><dt>Control</dt><dd>Least-privilege access, and encryption at rest and in transit</dd></dl>
+</div>

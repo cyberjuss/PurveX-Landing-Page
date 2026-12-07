@@ -78,3 +78,9 @@ The two accounts belong to the same person :: Two people with the same password 
 The values are encrypted, so they're safe :: A matching value means a fast, unsalted calculation, which is the weakest kind of storage.
 why: Identical values reveal reuse, and one crack unlocks every account that shares it.
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Storing passwords safely</p>
+<dl>
+<dt>Never</dt><dd>Plain text, or a plain unsalted hash</dd><dt>Salt</dt><dd>A unique random value per password, so equal passwords differ</dd><dt>Slow hash</dt><dd>bcrypt, scrypt or Argon2 · slow on purpose to resist guessing</dd><dt>Signal</dt><dd>Two accounts with the same hash share a password, so no salt</dd></dl>
+</div>

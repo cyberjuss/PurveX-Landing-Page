@@ -62,3 +62,9 @@ level: 3
 Normal: DNS lookups sent to the domain controller | Kerberos sign-ins on port 88 to the domain controller | HTTPS to the firm's web apps on port 443
 Worth a second look: Mail sent straight to the internet instead of through the mail server | A remote desktop session opened from another workstation | A password sent over plain HTTP | Its own address starting 169.254
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">TCP vs UDP</p>
+<dl>
+<dt>TCP</dt><dd>Connection, ordered, acknowledged · a handshake first</dd><dt>UDP</dt><dd>No connection, fire and forget · faster, no guarantee</dd><dt>Use</dt><dd>TCP for files and web · UDP for DNS and streaming</dd><dt>Port</dt><dd>Names the service on a host, like 445 SMB or 443 HTTPS</dd></dl>
+</div>

@@ -25,3 +25,9 @@ So before you move on, open your Shift console and work three incidents from you
 - Classify it P1, P2 or P3 by impact, rather than by how urgent the wording sounds.
 
 Do that, and you'll have done this week for real rather than just read it.
+
+<div class="pv-ref">
+<p class="pv-ref__term">Default posture</p>
+<dl>
+<dt>Allowlist</dt><dd>Deny by default, permit only what is named · stricter, safer</dd><dt>Blocklist</dt><dd>Permit by default, block only what is named · permissive</dd><dt>Windows</dt><dd>Inbound blocked by default · outbound allowed by default</dd><dt>Why it matters</dt><dd>An outbound allowlist stops a beacon with no rule written against it</dd></dl>
+</div>

@@ -87,3 +87,9 @@ Email it to the personal address so Morgan can get back to work :: A new channel
 Tell Morgan the drive can't be recovered :: The key is stored for exactly this, so there is no need to wipe anything.
 why: Travel, urgency and a new channel are the pressure pattern to notice. Document the call and escalate if they push back.
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Encryption</p>
+<dl>
+<dt>Is</dt><dd>Scrambling data so only a key can read it</dd><dt>Reversible</dt><dd>Yes, with the key · useless to anyone without it</dd><dt>Watch</dt><dd>A key stored next to the data protects nothing</dd><dt>Use</dt><dd>Keeping data secret at rest and in transit</dd></dl>
+</div>

@@ -28,3 +28,9 @@ Read it from top to bottom, which is the order KQL runs it in:
 4. Sort the worst first.
 
 Notice that this query doesn't decide anything yet. All it does is produce a table, and the next lesson adds the piece that turns that table into an actual alert.
+
+<div class="pv-ref">
+<p class="pv-ref__term">KQL basics</p>
+<dl>
+<dt>Table</dt><dd>Where the data lives, like SecurityEvent or DeviceProcessEvents</dd><dt>where</dt><dd>Filters rows, like <code>where TimeGenerated > ago(24h)</code></dd><dt>summarize</dt><dd>Counts or groups, like <code>summarize c = count() by Account</code></dd><dt>Pipe</dt><dd>Each step feeds the next with the pipe character</dd></dl>
+</div>

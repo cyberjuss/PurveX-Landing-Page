@@ -60,3 +60,9 @@ Confidentiality = Could anyone have seen this?
 Integrity = Is this still what it was?
 Availability = Can people reach it when they need it?
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Integrity</p>
+<dl>
+<dt>Is</dt><dd>The data is still exactly what it was</dd><dt>Fails when</dt><dd>It is changed without authority, even one field</dd><dt>In the lab</dt><dd>A wire approval with a swapped account number</dd><dt>Control</dt><dd>A hash saved when approved, compared later</dd></dl>
+</div>

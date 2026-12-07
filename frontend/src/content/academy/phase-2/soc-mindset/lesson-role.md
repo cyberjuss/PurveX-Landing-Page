@@ -16,3 +16,9 @@ Tier 1: Triage the incoming alert queue | Close an alert as a false positive | E
 Tier 2: Scope what an account or host touched | Determine the root cause of an escalated alert | Coordinate the response to a confirmed incident
 Tier 3: Hunt for attacker behavior no alert has flagged | Build or tune a detection rule | Run an in-depth security assessment
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">What a Tier 1 analyst does</p>
+<dl>
+<dt>Watches</dt><dd>The alert queue from the SIEM</dd><dt>Does</dt><dd>Triage each alert · gather the who/what/when/where/why · contain and escalate</dd><dt>Does not</dt><dd>Deep forensics or rule tuning, that is Tier 2 and Detection</dd><dt>Goal</dt><dd>Decide fast whether an alert is nothing, or the start of something</dd></dl>
+</div>

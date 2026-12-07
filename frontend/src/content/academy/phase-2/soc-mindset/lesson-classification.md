@@ -24,3 +24,9 @@ P1 (Critical): Ransomware actively encrypting a file server | Confirmed domain a
 P2 (High): A phishing email that one user clicked before anyone reported it | Malware found on a single workstation, contained before it spread
 P3 (Routine): A password reset request outside normal hours with no other red flags | A vulnerability scan flags an out-of-date but unexploited plugin
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Classifying an incident</p>
+<dl>
+<dt>P1 Critical</dt><dd>Active breach in progress · work first</dd><dt>P2 High</dt><dd>A real gap needing a fast look, like a time that checks out but a workstation that does not</dd><dt>P3 Routine</dt><dd>Worth a record, worked when the queue allows</dd><dt>Rule</dt><dd>Classify by what the evidence shows, not how alarming it sounds</dd></dl>
+</div>

@@ -22,3 +22,9 @@ Zero Trust = Trust nothing by default, verify every request continuously
 Lateral movement after one compromised account = What a perimeter model allows that Zero Trust is built to prevent
 Least privilege, enforced on every request = The practical habit Zero Trust turns into policy
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Zero Trust</p>
+<dl>
+<dt>Idea</dt><dd>Being inside the network is not being trusted</dd><dt>Verify</dt><dd>Every request, by who it is, not where it comes from</dd><dt>Breaks</dt><dd>A rule that trusts a whole subnet, like Any inbound on 445</dd><dt>Goal</dt><dd>A stolen foothold reaches nothing extra on its own</dd></dl>
+</div>

@@ -73,3 +73,9 @@ Plenty. A connection on a fixed interval around the clock is a pattern people do
 Find out which process on the workstation is making the connection, and escalate with that evidence.
 
 </details>
+
+<div class="pv-ref">
+<p class="pv-ref__term">TLS / HTTPS</p>
+<dl>
+<dt>Is</dt><dd>Encryption plus identity for traffic on the wire</dd><dt>Gives</dt><dd>Eavesdroppers see nothing, and a verified server</dd><dt>Certificate</dt><dd>Proves the server is who it claims · a warning means do not trust it</dd><dt>Port</dt><dd>443</dd></dl>
+</div>

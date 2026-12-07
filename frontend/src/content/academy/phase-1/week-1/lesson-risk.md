@@ -64,3 +64,9 @@ level: 3
 Lowers likelihood: Turn on MFA for the VPN | Disable the old intern account | Close port 23 on the domain controller
 Lowers impact: Keep offline backups of the Finance share | Separate the client systems from the office network | Limit the client list to Wealth Management only
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Risk</p>
+<dl>
+<dt>Is</dt><dd>Likelihood times impact</dd><dt>Rank by</dt><dd>How certain the harm is, how soon, and whether it can be undone</dd><dt>Highest first</dt><dd>Certain, imminent, irreversible harm, like a wire about to send</dd><dt>Use it</dt><dd>To decide what to fix or escalate first</dd></dl>
+</div>

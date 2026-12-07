@@ -86,3 +86,9 @@ The backup ran normally overnight :: A backup job doesn't sit at a remote deskto
 An admin was testing the backup :: Admins shouldn't sign in as a service account, so this still needs checking.
 why: An attacker in a service account often has far more access than a person would.
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Authorization</p>
+<dl>
+<dt>Is</dt><dd>What an identity is allowed to reach</dd><dt>Granted through</dt><dd>Groups, never account by account</dd><dt>Least privilege</dt><dd>Only the access a job needs, nothing left over</dd><dt>Signal</dt><dd>Access that outlived its reason, like an audit that ended months ago</dd></dl>
+</div>

@@ -81,3 +81,9 @@ Ransomware: A call comes in that every file on the WealthManagement share now en
 Spyware and infostealers: An analyst notices one account signed in from a new location using a password that was never reset or shared, and nothing else on the machine looks different
 Rootkit: Defender reports a clean scan on a machine, but the Shift queue shows that same machine quietly sending large amounts of data out every night for two weeks
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Types of malware</p>
+<dl>
+<dt>Virus</dt><dd>Attaches to a file and spreads when it runs</dd><dt>Worm</dt><dd>Spreads on its own across the network</dd><dt>Trojan</dt><dd>Looks safe, like a double-extension file</dd><dt>Ransomware</dt><dd>Encrypts data and demands payment</dd><dt>RAT / backdoor</dt><dd>Gives an attacker ongoing remote control</dd></dl>
+</div>

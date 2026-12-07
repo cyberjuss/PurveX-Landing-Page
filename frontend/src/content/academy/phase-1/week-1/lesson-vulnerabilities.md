@@ -51,3 +51,9 @@ Correct the configuration = A firewall rule allows Remote Desktop from anywhere
 Strengthen the password policy = Accounts can still use passwords like Summer2026
 Close the port = Port 23 is open on the domain controller and nobody knows why
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Vulnerability</p>
+<dl>
+<dt>Is</dt><dd>A weakness in a system or process</dd><dt>Example</dt><dd>Client data stored where a whole department can read it</dd><dt>Not</dt><dd>The person or attacker, that is the threat</dd><dt>Fix</dt><dd>Remove the weakness · you cannot remove every attacker</dd></dl>
+</div>

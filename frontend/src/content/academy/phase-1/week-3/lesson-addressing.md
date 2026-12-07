@@ -125,3 +125,9 @@ level: 2
 /26 = 255.255.255.192, with 62 usable hosts
 /30 = 255.255.255.252, with 2 usable hosts
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">IP addressing</p>
+<dl>
+<dt>IPv4</dt><dd>Four numbers like 10.250.40.10 · a network part and a host part</dd><dt>Subnet / CIDR</dt><dd>A /24 means the first three numbers are the network</dd><dt>Private</dt><dd>Ranges 10.x, 172.16-31.x and 192.168.x, inside the firm</dd><dt>Check</dt><dd><code>ipconfig</code> on Windows, <code>ip a</code> on Linux</dd></dl>
+</div>

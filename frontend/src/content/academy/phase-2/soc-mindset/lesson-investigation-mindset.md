@@ -20,3 +20,9 @@ Compare what happened against that baseline
 Decide: escalate, close as benign, or request more data
 Document what you checked and why you decided what you decided
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">The investigation mindset</p>
+<dl>
+<dt>First</dt><dd>Read the record before you act, not the alert headline</dd><dt>Verify</dt><dd>The account, the change, whether it matches the job</dd><dt>Ask</dt><dd>Is this normal for this account?</dd><dt>Trap</dt><dd>A scary-sounding alert may be approved · check before reacting</dd></dl>
+</div>
