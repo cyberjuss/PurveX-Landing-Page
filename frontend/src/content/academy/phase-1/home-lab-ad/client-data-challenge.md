@@ -223,10 +223,10 @@
 <span class="ad-mission__num">Task 06 · Apply it · Integrity · Medium</span>
 <h4>Fingerprint the Register</h4>
 <p><strong>Situation:</strong> If anyone edits the client register without permission, the firm needs a way to prove it.<br>A record of the file's hash today is that proof later.</p>
-<p><strong>Task:</strong> Take the SHA-256 hash of the client register as it sits on the share, without opening and saving it first, and record it in the data inventory.<br>Then report how many hexadecimal characters the hash is.</p>
+<p><strong>Task:</strong> Take the SHA-256 hash of the client register as it sits on the share, without opening and saving it first.<br>Type the hash.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for Fingerprint the Register" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{64}" data-accept="sixty-four">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for Fingerprint the Register" placeholder="64 hex characters" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{30a686be6a88e251ecdc84a4addc4336348f7edc32992a36ac2efff9404fcbea}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -234,20 +234,20 @@
 <ul>
 <li>On the domain controller, open PowerShell.</li>
 <li>Run <code>Get-FileHash C:\PurveX\Shares\Clients\client-register-SAMPLE.csv -Algorithm SHA256</code>.</li>
-<li>Record the Hash value, then count its characters: a SHA-256 hash is always 64 of them.</li>
+<li>Copy the Hash value and paste it here.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="#">A SHA-256 hash is a fixed length whatever the file holds. Count the characters in the value Get-FileHash printed.</div>
+<div class="ad-miss" data-guess="#">A SHA-256 hash is 64 letters and digits. Run Get-FileHash with -Algorithm SHA256 and copy the whole value.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{64}</code></p>
+<p class="ad-flag__code"><code>GTF{30a686be6a88e251ecdc84a4addc4336348f7edc32992a36ac2efff9404fcbea}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>A SHA-256 hash is always 64 hexadecimal characters, however large the file is, yet changing even one digit in one client's row changes every one of them. A recorded hash lets anyone prove later whether the file is still the one the firm signed off. If the value you recorded ever changes with no approved edit behind it, treat it as a real change to the file.</p>
+<p>A hash is a fingerprint of the file's exact bytes, so changing even one digit in one client's row changes it completely. A recorded hash lets anyone prove later whether the file is still the one the firm signed off. If your hash ever differs from this one, check first whether you ran the command the same way. Once that's ruled out, treat the mismatch as a real change to the file.</p>
 </div>
 <div>
 <span>What to do</span>
