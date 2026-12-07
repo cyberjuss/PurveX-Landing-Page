@@ -28,3 +28,13 @@ Persistence: Create Account: Domain Account (T1136.002)
 Privilege Escalation: Account Manipulation (T1098)
 Defense Evasion: Impair Defenses (T1562.002)
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">MITRE ATT&amp;CK, in one line</p>
+<dl>
+<dt>What it is</dt><dd>A catalog of real attacker techniques, each with an ID like T1110.003</dd>
+<dt>Tactic</dt><dd>The attacker goal (Credential Access, Persistence, Command and Control)</dd>
+<dt>Technique</dt><dd>How they do it (Password Spraying, Scheduled Task)</dd>
+<dt>Use it</dt><dd>Name what you saw by its technique, so a detection has a target to hunt</dd>
+</dl>
+</div>

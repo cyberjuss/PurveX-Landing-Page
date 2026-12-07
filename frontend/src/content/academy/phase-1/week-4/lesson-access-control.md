@@ -79,3 +79,13 @@ Whether the link is hidden for every non-admin role :: Hiding the link was never
 Whether the admin page uses HTTPS :: Encryption protects the traffic, not who is allowed to load the page.
 why: If the page loads for an ordinary user, hiding the link was the only thing protecting it.
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Authentication vs authorization</p>
+<dl>
+<dt>Authentication</dt><dd>Proving who you are (password plus MFA) · event 4624 success, 4625 fail</dd>
+<dt>Authorization</dt><dd>What you are allowed to reach, granted through groups</dd>
+<dt>Access control</dt><dd>The server enforcing authorization on every request</dd>
+<dt>Broken when</dt><dd>You are signed in correctly but can reach something you should not, like changing an ID in a URL</dd>
+</dl>
+</div>

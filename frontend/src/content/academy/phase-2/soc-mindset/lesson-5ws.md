@@ -22,3 +22,14 @@ When: The timestamp of the event | Whether that time falls inside or outside a n
 Where: The hostname or IP address involved | Which network segment that host sits on
 Why: The business reason the account might have done this | Whether an attacker would have a reason to do the same thing
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">The five questions of an investigation</p>
+<dl>
+<dt>Who</dt><dd>The account · event field Account Name</dd>
+<dt>What</dt><dd>What happened · the event ID and its action</dd>
+<dt>When</dt><dd>The time stamp</dd>
+<dt>Where</dt><dd>The host or workstation</dd>
+<dt>Why</dt><dd>The reason it failed · the Status / Sub Status code (0xC000006A wrong password, 0xC0000064 no such account)</dd>
+</dl>
+</div>

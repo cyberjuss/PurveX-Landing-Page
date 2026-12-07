@@ -25,3 +25,16 @@ Installation
 Command and Control
 Actions on Objectives
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">The Cyber Kill Chain</p>
+<dl>
+<dt>1 Reconnaissance</dt><dd>Finding targets (account-name guessing)</dd>
+<dt>2 Weaponization</dt><dd>Building the payload, off your network</dd>
+<dt>3 Delivery</dt><dd>Getting it in (a phishing attachment)</dd>
+<dt>4 Exploitation</dt><dd>Making it run (a guessed password that works)</dd>
+<dt>5 Installation</dt><dd>Staying in (a scheduled task)</dd>
+<dt>6 Command and Control</dt><dd>Calling home (a beacon)</dd>
+<dt>7 Actions on Objectives</dt><dd>Doing the damage (stealing the data)</dd>
+</dl>
+</div>

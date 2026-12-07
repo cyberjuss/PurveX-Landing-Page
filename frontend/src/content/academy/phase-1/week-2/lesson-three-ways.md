@@ -101,3 +101,13 @@ It isn't hidden at all, because Base64 is encoding, and anyone can reverse it. W
 </ul>
 
 </details>
+
+<div class="pv-ref">
+<p class="pv-ref__term">Encoding vs encryption vs hashing</p>
+<dl>
+<dt>Encoding</dt><dd>Reversible with no key (Base64, hex) · for transport, not secrecy</dd>
+<dt>Encryption</dt><dd>Reversible only with the key · for keeping data secret</dd>
+<dt>Hashing</dt><dd>One-way, cannot be reversed · for checking integrity or storing passwords</dd>
+<dt>Tell them apart</dt><dd>Needs a key to undo? encryption. No key but reversible? encoding. Cannot be undone? a hash</dd>
+</dl>
+</div>

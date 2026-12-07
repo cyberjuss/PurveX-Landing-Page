@@ -61,3 +61,13 @@ Integrity: Hashing | Digital signatures | Audit logs
 Availability: Backups | Redundancy | Patching
 ```
 
+
+<div class="pv-ref">
+<p class="pv-ref__term">The CIA triad, at a glance</p>
+<dl>
+<dt>Confidentiality</dt><dd>Only the right people can read it · breaks when data is exposed (a client list in the wrong share)</dd>
+<dt>Integrity</dt><dd>It is still what it was · breaks when data is changed without authority (an altered wire)</dd>
+<dt>Availability</dt><dd>The right people can reach it when needed · breaks when access is blocked (a file share down)</dd>
+<dt>First question</dt><dd>Which of the three did this break? That decides the response and who to tell</dd>
+</dl>
+</div>

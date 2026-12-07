@@ -53,3 +53,15 @@ level: 2
 22 = An admin opening a remote shell on a Linux server
 25 = A mail server sending mail out
 ```
+
+<div class="pv-ref">
+<p class="pv-ref__term">Ports a domain controller listens on</p>
+<dl>
+<dt>53</dt><dd>DNS</dd>
+<dt>88</dt><dd>Kerberos authentication</dd>
+<dt>389 / 636</dt><dd>LDAP / LDAPS, directory queries</dd>
+<dt>445</dt><dd>SMB, file shares</dd>
+<dt>3389</dt><dd>RDP, remote desktop</dd>
+<dt>Check</dt><dd><code>Get-NetTCPConnection -State Listen | Sort-Object LocalPort</code></dd>
+</dl>
+</div>

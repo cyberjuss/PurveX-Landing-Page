@@ -20,3 +20,14 @@ Here are the five parts, in the order you build them:
 5. **Escalation.** Decide what happens the moment the detection fires.
 
 Over the next few pages, each part gets its own lesson. By the end, they'll add up to one real, complete detection for Password Spraying (T1110.003).
+
+<div class="pv-ref">
+<p class="pv-ref__term">The TRACE method</p>
+<dl>
+<dt>T · Technique</dt><dd>Name the ATT&amp;CK technique the detection hunts</dd>
+<dt>R · Reference</dt><dd>The log table and time window, where to look</dd>
+<dt>A · Aggregate</dt><dd>Count the one number that matters (distinct accounts, launches per day)</dd>
+<dt>C · Condition</dt><dd>The threshold that separates attack from noise</dd>
+<dt>E · Escalation</dt><dd>Priority and severity when it fires</dd>
+</dl>
+</div>

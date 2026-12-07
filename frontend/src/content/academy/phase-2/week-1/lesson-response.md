@@ -78,3 +78,13 @@ Then hand up:
 - The host is already isolated
 
 With all of that, the next analyst has everything they need to pick up the investigation without asking Taylor what happened all over again.
+
+<div class="pv-ref">
+<p class="pv-ref__term">Reading a malware alert</p>
+<dl>
+<dt>Process started</dt><dd>Security 4688, or Sysmon event 1 with more detail</dd>
+<dt>Sysmon fields</dt><dd>Image (what ran) · ParentImage (what launched it) · CommandLine (what it was told to do)</dd>
+<dt>Red flag</dt><dd>An Office app spawning powershell.exe · a hidden-window command · a beacon on a non-standard port</dd>
+<dt>Signature vs behavior</dt><dd>Antivirus matches known files (EICAR); EDR watches what a program does</dd>
+</dl>
+</div>
