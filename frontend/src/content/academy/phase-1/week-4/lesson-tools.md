@@ -36,3 +36,9 @@ Event Viewer, event 4625 = Has someone been guessing this password?
 Get-ADGroupMember = Who holds Domain Admins?
 Get-ADPrincipalGroupMembership = What can this one user reach?
 ```
+
+<div class="pv-tolab">
+<span class="pv-tolab__label">Take it to the lab</span>
+<a href="/range/phase-1/week-4#the-quarterly-access-review">Challenge · The Quarterly Access Review</a>
+<span class="pv-tolab__skill">Proves · Give an account only the access its job needs</span>
+</div>

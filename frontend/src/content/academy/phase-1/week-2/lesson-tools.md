@@ -35,3 +35,9 @@ From Hex = 507572766558
 From Base64 = UHVydmVY
 SHA2 (256) = A file you need to verify
 ```
+
+<div class="pv-tolab">
+<span class="pv-tolab__label">Take it to the lab</span>
+<a href="/range/phase-1/week-2#tuesday-after-the-breach">Challenge · Tuesday After the Breach</a>
+<span class="pv-tolab__skill">Proves · Tell encoding, encryption and hashing apart in a breach</span>
+</div>
