@@ -596,12 +596,23 @@ const HP_CSS = `
 .pz-step:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5) }
 
 /* Console life */
-.sb-li.is-on { animation: sb-rowglow 2.6s ease-in-out infinite }
-@keyframes sb-rowglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,140,255,0) } 50% { box-shadow: 0 0 20px -5px rgba(154,140,255,.55) } }
+/* the critical alert "arrives" after the console boots */
+.sb-li.is-on { animation: sb-rowglow 2.6s ease-in-out 2.1s infinite, sb-arrive .65s var(--ease) 1.4s both }
+@keyframes sb-arrive { 0% { opacity: 0; transform: translateX(-18px) } 55% { opacity: 1 } 100% { transform: none } }
+@keyframes sb-rowglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,140,255,0) } 50% { box-shadow: 0 0 22px -5px rgba(154,140,255,.6) } }
+/* critical counter pops when the alert lands */
+.sb-cell.is-p1 b { animation: sb-pop .7s var(--ease) 1.5s 1 }
+@keyframes sb-pop { 0%, 100% { transform: none } 40% { transform: scale(1.22) } }
 .sb-li__state i { animation: sb-dot 1.5s ease-out infinite }
 @keyframes sb-dot { 0% { box-shadow: 0 0 0 0 rgba(248,113,113,.6) } 70% { box-shadow: 0 0 0 5px rgba(248,113,113,0) } 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0) } }
 .sb-prog i { transform-origin: left; animation: sb-fill 1.1s var(--ease) .6s both }
 @keyframes sb-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+/* ambient screen sweep — a live console */
+.sb::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(154,140,255,.07) 50%, transparent 58%); transform: translateX(-120%); animation: sb-sweep 8s ease-in-out 2.4s infinite }
+@keyframes sb-sweep { 0% { transform: translateX(-120%) } 26%, 100% { transform: translateX(120%) } }
+/* submit button breathes */
+.sb-submit { animation: sb-breathe 3.2s ease-in-out 2s infinite }
+@keyframes sb-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,140,255,0) } 50% { box-shadow: 0 0 26px -4px rgba(154,140,255,.6) } }
 
 @media (prefers-reduced-motion: reduce) {
   .pz-hero > *, .pz-stage,
@@ -610,7 +621,8 @@ const HP_CSS = `
   .pz-proof[data-r], .pz-close[data-r] {
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
-  .sb-li.is-on, .sb-li__state i, .sb-prog i { animation: none }
+  .sb-li.is-on, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
+  .sb::after { display: none }
   .pz-step:hover { transform: none }
 }
 `;
