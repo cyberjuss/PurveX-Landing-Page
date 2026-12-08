@@ -162,18 +162,22 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab. The clock starts, exactly like a live SOC." },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would — and never hands you the answer." },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check." },
+  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC" },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer" },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check" },
 ];
 
-const PROOF = ["Real Active Directory labs", "An AI coach on every lab", "Proof employers can verify"];
+const PROOF = [
+  { t: "Real Active Directory labs", d: "Your own live domain, not a screenshot or a quiz" },
+  { t: "An AI coach on every lab", d: "Senior-analyst questions, never the answer" },
+  { t: "Proof employers can verify", d: "A record tied to work you actually did" },
+];
 
 const OFFERS = [
   {
     label: "Training",
     title: "Get job-ready, and prove it",
-    body: "Practice in your own Active Directory lab with an AI coach, and walk away with proof of skill employers can verify.",
+    body: "Practice in your own Active Directory lab with an AI coach, and walk away with proof of skill employers can verify",
     who: "For students, schools, and employers",
     cta: "Explore training",
     href: "/cybersecurity-training",
@@ -182,7 +186,7 @@ const OFFERS = [
   {
     label: "Consulting",
     title: "Make your alerts actually fire",
-    body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks.",
+    body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks",
     who: "Book 30 minutes",
     cta: "Book a call",
     href: "/about/founder#consulting",
@@ -229,7 +233,7 @@ export default function HomePage() {
         <h1>Break into cybersecurity<br />by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
-          evidence employers can verify. This is the actual desk you train on.
+          evidence employers can verify — the actual desk you train on
         </p>
         <div className="pz-hero__cta">
           <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
@@ -245,13 +249,13 @@ export default function HomePage() {
 
       <section className="pz-stage" aria-label="The PurveX shift desk">
         <ShiftShowcase />
-        <p className="pz-stage__cap">The PurveX shift desk — a live SOC console where real alerts hit your own lab.</p>
+        <p className="pz-stage__cap">The PurveX shift desk — a live SOC console where real alerts hit your own lab</p>
       </section>
 
       {/* ── How it works ── */}
-      <section className="pz-sec">
+      <section className="pz-sec" data-r>
         <p className="pz-kicker pz-kicker--center">How it works</p>
-        <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs.</h2>
+        <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs</h2>
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
@@ -264,9 +268,9 @@ export default function HomePage() {
       </section>
 
       {/* ── Offers ── */}
-      <section className="pz-sec" id="what-we-offer">
+      <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Two ways PurveX makes security real.</h2>
+        <h2 className="pz-h2">Two ways PurveX makes security real</h2>
         <div className="pz-offers">
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
@@ -282,12 +286,17 @@ export default function HomePage() {
       </section>
 
       {/* ── Proof band ── */}
-      <section className="pz-proof" aria-label="What makes PurveX real">
-        {PROOF.map((p) => (<div key={p} className="pz-proof__item"><Check size={16} /> {p}</div>))}
+      <section className="pz-proof" aria-label="What makes PurveX real" data-r>
+        {PROOF.map((p) => (
+          <div key={p.t} className="pz-proof__item">
+            <span className="pz-proof__ic"><Check size={16} /></span>
+            <span className="pz-proof__tx"><strong>{p.t}</strong><span>{p.d}</span></span>
+          </div>
+        ))}
       </section>
 
       {/* ── Reviews ── */}
-      <section className="pz-sec" id="reviews">
+      <section className="pz-sec" id="reviews" data-r>
         <p className="pz-kicker pz-kicker--center">Reviews</p>
         <ol className="pz-reviews">
           {REVIEWS.map((r) => (
@@ -334,11 +343,11 @@ export default function HomePage() {
       <LeadMagnet />
 
       {/* ── Close ── */}
-      <section className="pz-close">
+      <section className="pz-close" data-r>
         <div className="pz-close__copy">
           <p className="pz-kicker">Get started</p>
-          <h2 className="pz-h2">Bring one problem.</h2>
-          <p className="pz-close__sub">Thirty minutes. A detection, a cohort, or a look at the platform.</p>
+          <h2 className="pz-h2">Bring one problem</h2>
+          <p className="pz-close__sub">Thirty minutes — a detection, a cohort, or a look at the platform</p>
           <div className="pz-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">Book 30 minutes</a>
             <Link href="/about" className="sp-btn sp-btn--ghost sp-btn--lg">About PurveX</Link>
@@ -496,15 +505,20 @@ const HP_CSS = `
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
-.pz-step { padding: 30px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
-.pz-step__n { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -.03em; color: var(--accent-deep) }
-.pz-step strong { display: block; margin-top: 14px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
-.pz-step p { margin: 10px 0 0; font-size: .94rem; line-height: 1.55; color: var(--muted) }
+.pz-step { position: relative; padding: 32px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
+.pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
+.pz-step__n { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%) }
+.pz-step strong { display: block; margin-top: 20px; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pz-step strong::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 12px; background: var(--accent); transition: width .35s var(--ease) }
+.pz-step:hover strong::after { width: 48px }
+.pz-step p { margin: 12px 0 0; font-size: .94rem; line-height: 1.6; color: var(--muted) }
 
 .pz-offers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px }
 .pz-offer { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: 36px 32px 32px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
+.pz-offer::after { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: var(--accent) }
 .pz-offer:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
 .pz-offer--dark { background: linear-gradient(155deg, #241d6b, #120d3b); border-color: transparent; color: #fff }
+.pz-offer--dark::after { background: #9a8cff }
 .pz-offer__n { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
 .pz-offer--dark .pz-offer__n { color: #b9aeff }
 .pz-offer__icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 18px 0 0; border: 1px solid rgba(106,92,255,.3); background: var(--accent-soft); color: var(--accent-deep) }
@@ -518,15 +532,18 @@ const HP_CSS = `
 .pz-offer--dark em { color: #fff }
 
 /* proof band */
-.pz-proof { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 112px; border: 1px solid var(--border); background: #fff }
-.pz-proof__item { display: flex; align-items: center; gap: 11px; padding: 22px 28px; font-size: .92rem; font-weight: 600; color: var(--ink) }
+.pz-proof { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 112px; border: 1px solid var(--border-strong); background: #fff }
+.pz-proof__item { display: flex; align-items: flex-start; gap: 14px; padding: 26px 28px }
 .pz-proof__item + .pz-proof__item { border-left: 1px solid var(--border) }
-.pz-proof__item svg { color: var(--accent-deep); flex-shrink: 0 }
+.pz-proof__ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: var(--accent-soft); color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
+.pz-proof__tx strong { display: block; font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pz-proof__tx > span { display: block; margin-top: 4px; font-size: .84rem; line-height: 1.45; color: var(--muted) }
 @media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid var(--border) } }
 
 /* reviews */
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
-.pz-review { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
+.pz-review { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
+.pz-review::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
 .pz-review__photo { width: 104px; height: 128px; overflow: hidden; background: var(--accent-soft); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%) }
 .pz-review__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 16% }
 .pz-review blockquote { margin: 0; font-size: 1.08rem; line-height: 1.55; color: var(--ink) }
@@ -550,5 +567,53 @@ const HP_CSS = `
   .pz-sec, .pz-proof, .pz-close { padding-top: 72px; margin-top: 72px }
   .pz-proof { margin-top: 72px }
   .pz-hero__cta .sp-btn { width: 100% }
+}
+
+/* ── Motion ── */
+@keyframes pz-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
+.pz-hero > * { opacity: 0; animation: pz-in .85s var(--ease) both }
+.pz-badge { animation-delay: .04s }
+.pz-hero h1 { animation-delay: .13s }
+.pz-hero__sub { animation-delay: .26s }
+.pz-hero__cta { animation-delay: .38s }
+.pz-hero__trust { animation-delay: .48s }
+.pz-stage { opacity: 0; animation: pz-in 1s var(--ease) .52s both }
+
+/* Scroll reveal — chrome's IntersectionObserver adds .in to [data-r]. */
+.pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
+.pz-sec[data-r].in .pz-kicker { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .08s }
+.pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review {
+  opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
+.pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .26s }
+.pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
+.pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
+.pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease) }
+.pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
+
+/* Micro-interactions */
+.pz-step { transition: transform .35s var(--ease), border-color .35s var(--ease) }
+.pz-step:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5) }
+
+/* Console life */
+.sb-li.is-on { animation: sb-rowglow 2.6s ease-in-out infinite }
+@keyframes sb-rowglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,140,255,0) } 50% { box-shadow: 0 0 20px -5px rgba(154,140,255,.55) } }
+.sb-li__state i { animation: sb-dot 1.5s ease-out infinite }
+@keyframes sb-dot { 0% { box-shadow: 0 0 0 0 rgba(248,113,113,.6) } 70% { box-shadow: 0 0 0 5px rgba(248,113,113,0) } 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0) } }
+.sb-prog i { transform-origin: left; animation: sb-fill 1.1s var(--ease) .6s both }
+@keyframes sb-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-hero > *, .pz-stage,
+  .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2,
+  .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review,
+  .pz-proof[data-r], .pz-close[data-r] {
+    animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  .sb-li.is-on, .sb-li__state i, .sb-prog i { animation: none }
+  .pz-step:hover { transform: none }
 }
 `;
