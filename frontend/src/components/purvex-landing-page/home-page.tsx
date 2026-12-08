@@ -26,18 +26,37 @@ const QUEUE = [
 
 const LIFECYCLE = ["New", "Investigating", "Submitted", "Closed"] as const;
 const RESP_STEPS = [
-  { t: "Investigate", d: "Read what your lab shows before you change anything.", done: true },
-  { t: "Fix it in your lab", d: "The check reads your live lab, so the change has to be real.", done: false },
-  { t: "Answer", d: "Which account was escalated, and who added it?", done: false },
-  { t: "Closing note", d: "What happened and what you changed.", done: false },
+  { t: "Investigate", d: "Read what your lab shows before you change anything." },
+  { t: "Fix it in your lab", d: "The check reads your live lab, so the change has to be real." },
+  { t: "Answer", d: "Which account was escalated, and who added it?" },
+  { t: "Closing note", d: "What happened and what you changed." },
 ] as const;
 
 function ShiftShowcase() {
   const [left, setLeft] = useState(24 * 60 + 18);
+  const [step, setStep] = useState(1); // response steps worked, loops 1→4→1
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : s)), 1000);
     return () => window.clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let alive = true;
+    let i = 1;
+    let timer = 0;
+    const tick = () => {
+      if (!alive) return;
+      setStep(i);
+      const end = i >= RESP_STEPS.length;
+      i = end ? 1 : i + 1;
+      timer = window.setTimeout(tick, end ? 2800 : 1500);
+    };
+    timer = window.setTimeout(tick, 1800);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
   }, []);
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 
@@ -144,17 +163,21 @@ function ShiftShowcase() {
         <aside className="sb-resp">
           <p className="sb-k">Your response</p>
           <ol className="sb-steps">
-            {RESP_STEPS.map((s, i) => (
-              <li key={s.t} className={s.done ? "is-done" : ""}>
-                <span className="sb-step__n">{s.done ? <Check size={13} /> : i + 1}</span>
-                <span className="sb-step__body"><strong>{s.t}</strong><span>{s.d}</span></span>
-              </li>
-            ))}
+            {RESP_STEPS.map((s, i) => {
+              const done = i < step;
+              const now = i === step && step < RESP_STEPS.length;
+              return (
+                <li key={s.t} className={`${done ? "is-done" : ""}${now ? " is-now" : ""}`}>
+                  <span className="sb-step__n">{done ? <Check size={13} /> : i + 1}</span>
+                  <span className="sb-step__body"><strong>{s.t}</strong><span>{s.d}</span></span>
+                </li>
+              );
+            })}
           </ol>
           <div className="sb-tools">
             <span className="sb-tool"><LifeBuoy size={13} /> Think it through</span>
           </div>
-          <span className="sb-submit"><Check size={15} /> Submit and check</span>
+          <span className={`sb-submit${step >= RESP_STEPS.length ? " is-ready" : ""}`}><Check size={15} /> Submit and check</span>
         </aside>
       </div>
     </div>
@@ -480,13 +503,17 @@ const HP_CSS = `
 .sb-resp .sb-k { margin: 0 0 14px }
 .sb-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
 .sb-steps li { display: flex; gap: 11px }
-.sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2) }
+.sb-steps li { transition: opacity .4s var(--ease) }
+.sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2); transition: background .45s var(--ease), border-color .45s var(--ease), color .45s var(--ease) }
 .sb-steps .is-done .sb-step__n { background: var(--ac); border-color: var(--ac); color: #000 }
-.sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i) }
+.sb-steps .is-now .sb-step__n { border-color: var(--ac); color: var(--ac); box-shadow: 0 0 0 3px rgba(154,140,255,.14) }
+.sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i); transition: color .45s var(--ease) }
+.sb-steps .is-now .sb-step__body strong { color: #fff }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
 .sb-tools { margin: 16px 0 0 }
 .sb-tool { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--ln); font-size: .72rem; font-weight: 600; color: var(--i2) }
-.sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding: 12px; background: var(--ac); color: #000; font-weight: 700; font-size: .82rem }
+.sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding: 12px; background: var(--ac); color: #000; font-weight: 700; font-size: .82rem; transition: transform .4s var(--ease), filter .4s var(--ease) }
+.sb-submit.is-ready { transform: translateY(-2px); filter: brightness(1.08) }
 
 @keyframes sb-blink { 50% { opacity: .35 } }
 @media (prefers-reduced-motion: reduce) { .sb-live i { animation: none } }
