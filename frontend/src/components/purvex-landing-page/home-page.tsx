@@ -311,7 +311,7 @@ export default function HomePage() {
       {/* ── How it works ── */}
       <section className="pz-sec" data-r>
         <p className="pz-kicker pz-kicker--center">How it works</p>
-        <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs</h2>
+        <h2 className="pz-h2 pz-h2--center">From alert to proof the way a real SOC runs</h2>
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
