@@ -1,19 +1,9 @@
-import type { Metadata } from "next";
-// The full platform page is kept in @/components/purvex-landing-page/platform-page
-// for launch -- swap the render below back to <PlatformPage /> when it ships.
-import PlatformComingSoon from "@/components/purvex-landing-page/platform-coming-soon";
+import { redirect } from "next/navigation";
 
-const title = "PurveX Platform — Coming soon";
-const description =
-  "PurveX runs real attack tests against your SIEM and shows exactly where an alert failed. Join the waitlist to be first in.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description },
-  twitter: { title, description },
-};
-
+// The platform is not something we're shipping yet, so /platform is hidden:
+// it redirects home and is kept out of the nav and sitemap. To bring it back,
+// restore the render below to <PlatformComingSoon /> (waitlist) or
+// <PlatformPage /> (the full page) -- both components are still in the repo.
 export default function Page() {
-  return <PlatformComingSoon />;
+  redirect("/");
 }

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Linkedin, Star } from "lucide-react";
 import {
-  IconAlert, IconBook, IconChain, IconCoverage, IconGraduate, IconHeadset, IconIdentity, IconKey,
+  IconAlert, IconBook, IconCoverage, IconGraduate, IconHeadset, IconIdentity, IconKey,
   IconRecord, IconSchedule, IconShield, IconSignal, IconTune, IconValidate,
 } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
@@ -155,14 +155,6 @@ const OFFERS = [
     who: "For students, schools, and employers",
     href: "/cybersecurity-training",
     Icon: IconGraduate,
-  },
-  {
-    label: "Platform",
-    title: "Prove your alerts work",
-    body: "Software that runs real attack tests against your SIEM and shows exactly where an alert failed.",
-    who: "Coming soon · Join the waitlist",
-    href: "/platform",
-    Icon: IconChain,
   },
   {
     label: "Consulting",

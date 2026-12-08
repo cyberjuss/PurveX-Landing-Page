@@ -35,7 +35,6 @@ type NavMenu = {
 const NAV_MENUS: NavMenu[] = [
   { key: "home", label: "Home", href: "/" },
   { key: "training", label: "Training", href: "/cybersecurity-training" },
-  { key: "platform", label: "Platform", href: "/platform" },
   { key: "about", label: "About", href: "/about" },
 ];
 
@@ -251,10 +250,6 @@ export function SiteChrome({
               <Link href="/cybersecurity-training">Cybersecurity Training</Link>
               <Link href="/range">Range</Link>
               <Link href="/about">About</Link>
-            </div>
-            <div className="sp-footer__col">
-              <h4>Platform</h4>
-              <Link href="/platform">PurveX Platform</Link>
             </div>
             <div className="sp-footer__col">
               <h4>Legal</h4>
