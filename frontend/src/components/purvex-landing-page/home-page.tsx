@@ -366,13 +366,16 @@ export default function HomePage() {
       </section>
 
       {/* ── Proof band ── */}
-      <section className="pz-proof" aria-label="What makes PurveX real" data-r>
-        {PROOF.map((p) => (
-          <div key={p.t} className="pz-proof__item">
-            <span className="pz-proof__ic"><Check size={16} /></span>
-            <span className="pz-proof__tx"><strong>{p.t}</strong><span>{p.d}</span></span>
-          </div>
-        ))}
+      <section className="pz-sec pz-provenance" aria-label="What makes PurveX real" data-r>
+        <p className="pz-kicker pz-kicker--center">What makes it real</p>
+        <div className="pz-proof">
+          {PROOF.map((p) => (
+            <div key={p.t} className="pz-proof__item">
+              <span className="pz-proof__ic"><Check size={16} /></span>
+              <span className="pz-proof__tx"><strong>{p.t}</strong><span>{p.d}</span></span>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ── Reviews ── */}
@@ -634,14 +637,15 @@ const HP_CSS = `
 .pz-proofart__tag { position: absolute; top: -14px; left: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; background: var(--accent-deep); color: #fff; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 12px 26px -10px rgba(85,70,224,.7) }
 @media (max-width: 860px) { .pz-proofart { grid-template-columns: 1fr; gap: 30px } }
 
-/* proof band */
-.pz-proof { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 112px; border: 1px solid var(--border-strong); background: #fff }
-.pz-proof__item { display: flex; align-items: flex-start; gap: 14px; padding: 26px 28px }
-.pz-proof__item + .pz-proof__item { border-left: 1px solid var(--border) }
-.pz-proof__ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: var(--accent-soft); color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
-.pz-proof__tx strong { display: block; font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
-.pz-proof__tx > span { display: block; margin-top: 4px; font-size: .84rem; line-height: 1.45; color: var(--muted) }
-@media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid var(--border) } }
+/* proof band — a dark SOC strip that echoes the console */
+.pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
+.pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
+.pz-proof__item { display: flex; align-items: flex-start; gap: 15px; padding: 30px 30px }
+.pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
+.pz-proof__ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; background: rgba(154,140,255,.16); color: #c3b8ff; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
+.pz-proof__tx strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; color: #fff }
+.pz-proof__tx > span { display: block; margin-top: 5px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.62) }
+@media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid rgba(255,255,255,.09) } }
 
 /* reviews */
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
@@ -667,8 +671,7 @@ const HP_CSS = `
 }
 @media (max-width: 680px) {
   .pz-hero { padding-top: 48px }
-  .pz-sec, .pz-proof, .pz-close { padding-top: 72px; margin-top: 72px }
-  .pz-proof { margin-top: 72px }
+  .pz-sec, .pz-close { padding-top: 72px }
   .pz-hero__cta .sp-btn { width: 100% }
 }
 
