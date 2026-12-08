@@ -226,7 +226,7 @@ export default function HomePage() {
       {/* ── Hero ── */}
       <section className="pz-hero">
         <span className="pz-badge"><i /> AI-coached SOC labs</span>
-        <h1>Do the work<br /><em>before you get the job.</em></h1>
+        <h1>Break into cybersecurity<br />by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
           evidence employers can verify. This is the actual desk you train on.
