@@ -308,6 +308,17 @@ export default function HomePage() {
         <p className="pz-stage__cap">The real PurveX shift desk — click a queue card or a step to try it</p>
       </section>
 
+      {/* ── Mission glimpse ── */}
+      <section className="pz-sec pz-mission" data-r>
+        <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
+        <h2 className="pz-h2 pz-h2--center">No team should need to be enterprise-sized to be secure</h2>
+        <p className="pz-mission__lead">
+          PurveX helps security teams prove their defenses actually work — and trains the people who run
+          them. One loop: test it, fix it, teach it.
+        </p>
+        <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
+      </section>
+
       {/* ── How it works ── */}
       <section className="pz-sec" data-r>
         <p className="pz-kicker pz-kicker--center">How it works</p>
@@ -322,29 +333,6 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* ── Proof artifact (real portal output) ── */}
-      <section className="pz-sec pz-proofart" data-r>
-        <div className="pz-proofart__copy">
-          <p className="pz-kicker">The proof</p>
-          <h2 className="pz-h2">Walk away with a portfolio employers trust</h2>
-          <p className="pz-proofart__lead">
-            Every case you close writes to a verifiable record — the role you are targeting, the skills you
-            proved, and work checked automatically in your own live lab
-          </p>
-          <ul className="pz-proofart__list">
-            <li><Check size={16} /> Auto-verified from your live lab, not self-reported</li>
-            <li><Check size={16} /> A shareable link and a one-click PDF</li>
-            <li><Check size={16} /> Mapped to real SOC and help-desk roles</li>
-          </ul>
-          <Link href="/cybersecurity-training" className="sp-btn sp-btn--prim">See how it works <ArrowRight size={15} /></Link>
-        </div>
-        <figure className="pz-proofart__frame">
-          <span className="pz-proofart__tag"><Check size={13} /> Live-verified</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marketing/portfolio-example.png" alt="A PurveX candidate portfolio showing certifications and hands-on experience auto-verified in a live Active Directory lab" />
-        </figure>
       </section>
 
       {/* ── Offers ── */}
@@ -624,18 +612,12 @@ const HP_CSS = `
 .pz-offer em { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-style: normal; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep) }
 .pz-offer--dark em { color: #fff }
 
-/* proof artifact (real portal portfolio) */
-.pz-proofart { display: grid; grid-template-columns: .92fr 1.08fr; gap: 52px; align-items: center }
-.pz-proofart__lead { margin: 18px 0 0; max-width: 42ch; color: var(--ink-soft); font-size: 1.06rem; line-height: 1.6 }
-.pz-proofart__list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px }
-.pz-proofart__list li { display: flex; align-items: center; gap: 10px; font-size: .96rem; font-weight: 500; color: var(--ink) }
-.pz-proofart__list svg { color: var(--accent-deep); flex: none }
-.pz-proofart .sp-btn { margin-top: 30px }
-.pz-proofart__frame { position: relative; background: #fff; padding: 14px; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 46px 100px -54px rgba(16,8,64,.55) }
-.pz-proofart__frame::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
-.pz-proofart__frame img { display: block; width: 100%; height: auto; border: 1px solid var(--border) }
-.pz-proofart__tag { position: absolute; top: -14px; left: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; background: var(--accent-deep); color: #fff; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 12px 26px -10px rgba(85,70,224,.7) }
-@media (max-width: 860px) { .pz-proofart { grid-template-columns: 1fr; gap: 30px } }
+/* mission glimpse */
+.pz-mission { text-align: center }
+.pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
+.pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
+.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
+.pz-mission__link:hover { gap: 11px }
 
 /* proof band — a dark SOC strip that echoes the console */
 .pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
