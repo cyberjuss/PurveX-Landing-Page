@@ -61,6 +61,10 @@ export async function saveReview(
   if (!Number.isFinite(rating) || rating < 1 || rating > 5) return { ok: false, error: "Pick a rating from 1 to 5 stars." };
   const quote = clean(body.quote, QUOTE_MAX);
   if (quote.length < QUOTE_MIN) return { ok: false, error: "Write a sentence or two about your experience." };
+  // No links: URLs are the most common spam payload in a public testimonial.
+  if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|xyz|ru|info|biz|online|site|shop|link)\b/i.test(quote)) {
+    return { ok: false, error: "Please remove any links from your review." };
+  }
 
   const row = {
     user_id: userId,

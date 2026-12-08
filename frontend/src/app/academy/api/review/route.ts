@@ -3,6 +3,7 @@ import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { isAcademyAdmin } from "@/lib/academy-classes";
 import { getAcademyStudent, type AcademyStudent } from "@/lib/academy-student";
 import { loadMyReview, saveReview, setReviewHidden } from "@/lib/academy-reviews";
+import { loadProofData } from "@/lib/academy-proof-data";
 
 export const runtime = "nodejs";
 
@@ -29,6 +30,18 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const a = await me(request);
   if (a.error) return a.error;
+
+  // Anti-spam. A review requires a real, confirmed account that has actually
+  // done lab work -- which a bot would have to fake all the way through.
+  // getAcademyStudent only returns an email when Supabase has confirmed it.
+  if (!a.student.email) {
+    return NextResponse.json({ error: "Confirm your email address first, then leave a review." }, { status: 403 });
+  }
+  const proof = await loadProofData(a.student.id);
+  if (!proof.items.length) {
+    return NextResponse.json({ error: "Complete at least one lab before leaving a review." }, { status: 403 });
+  }
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
