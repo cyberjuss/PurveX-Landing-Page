@@ -9,6 +9,9 @@ import {
 } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
+import { initialsAvatar } from "@/lib/initials-avatar";
+
+type LiveReview = { id: string; name: string; role: string | null; rating: number; quote: string };
 
 const ALERTS = [
   { title: "Suspicious service account", sev: "High", time: "02:11", id: "4624", acct: "svc-payroll", host: "FIN-WKS14", Icon: IconIdentity },
@@ -209,6 +212,19 @@ function AlertTape() {
 }
 
 export default function HomePage() {
+  const [liveReviews, setLiveReviews] = useState<LiveReview[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/reviews")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d && Array.isArray(d.reviews)) setLiveReviews(d.reviews as LiveReview[]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <SiteChrome active="home">
       <section className="hx">
@@ -284,6 +300,26 @@ export default function HomePage() {
                       <Linkedin size={13} /> LinkedIn
                     </a>
                   ) : null}
+                </footer>
+              </div>
+            </li>
+          ))}
+          {liveReviews.map((r) => (
+            <li key={r.id}>
+              <div className="hp-voice__photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={initialsAvatar(r.name)} alt="" />
+              </div>
+              <div>
+                <blockquote>{r.quote}</blockquote>
+                <footer>
+                  <strong>{r.name}</strong>
+                  {r.role ? <span>{r.role}</span> : null}
+                  <span className="hp-voice__stars" aria-label={`${r.rating}.0 rating`}>
+                    {Array.from({ length: r.rating }).map((_, i) => (
+                      <Star key={i} size={13} />
+                    ))}
+                  </span>
                 </footer>
               </div>
             </li>
