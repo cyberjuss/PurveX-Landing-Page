@@ -41,11 +41,9 @@ const NAV_MENUS: NavMenu[] = [
 export function SiteChrome({
   active,
   children,
-  theme = "light",
 }: {
   active: NavKey;
   children: React.ReactNode;
-  theme?: "light" | "dark";
 }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const parallaxRef = useRef<HTMLDivElement>(null);
@@ -139,7 +137,7 @@ export function SiteChrome({
   };
 
   return (
-    <div className={`sp${theme === "dark" ? " sp--dark" : ""}`} ref={pageRef}>
+    <div className="sp" ref={pageRef}>
       <div className="sp-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden />
       <div className="sp-bg" aria-hidden>
         <div className="sp-bg__grad" />
@@ -774,102 +772,4 @@ export const CHROME_CSS = `
 .sp .sp-hero__badge, .sp .sp-hero__h1, .sp .sp-hero__sub, .sp .sp-hero__actions, .sp .sp-hero__strip {
   animation: none; opacity: 1; filter: none;
 }
-
-/* ═══════════════════════════════════════════════
-   DARK GLASS THEME (.sp--dark)
-   Opt-in per page via <SiteChrome theme="dark">. A deep indigo canvas
-   with ambient glow, frosted-glass chrome, and a violet/cyan accent.
-   Scoped so light pages are untouched.
-   ═══════════════════════════════════════════════ */
-.sp--dark {
-  --bg: #07060f;
-  --surface: rgba(255,255,255,.045);
-  --surface-alt: rgba(255,255,255,.025);
-  --border: rgba(255,255,255,.1);
-  --border-strong: rgba(255,255,255,.17);
-  --ink: #f5f4ff;
-  --ink-soft: rgba(230,228,255,.76);
-  --muted: rgba(205,203,240,.58);
-  --muted-dim: rgba(190,188,230,.42);
-  --accent: #8b7cff;
-  --accent-deep: #b4a9ff;
-  --accent-soft: rgba(139,124,255,.16);
-  --glow: #5fd9ff;
-  --grad-accent: linear-gradient(135deg, #9a8cff 0%, #7a6bff 50%, #5fd9ff 125%);
-  --grad-border: linear-gradient(135deg, rgba(154,140,255,.7), rgba(95,217,255,.2) 50%, rgba(255,255,255,.05) 100%);
-  --highlight: inset 0 1px 0 rgba(255,255,255,.1);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
-  --shadow-md: 0 20px 44px -24px rgba(0,0,0,.8);
-  --shadow-lg: 0 30px 70px -30px rgba(0,0,0,.85), 0 0 50px -20px rgba(139,124,255,.4);
-  --glass: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
-  --glass-blur: saturate(1.25) blur(18px);
-  color: var(--ink);
-  background: var(--bg);
-}
-
-/* Ambient glow field (chrome hides .sp-bg by default; dark turns it on). */
-.sp--dark .sp-bg { display: block }
-.sp--dark .sp-bg__grad {
-  background:
-    radial-gradient(ellipse 80% 55% at 50% -12%, rgba(122,107,255,.26), transparent 60%),
-    radial-gradient(ellipse 50% 45% at 88% 2%, rgba(95,217,255,.12), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 8% 40%, rgba(139,124,255,.12), transparent 65%),
-    linear-gradient(180deg, #0a0817, #07060f 60%);
-}
-.sp--dark .sp-bg__orb--1 { background: radial-gradient(circle, rgba(122,107,255,.5), transparent 70%) }
-.sp--dark .sp-bg__orb--2 { background: radial-gradient(circle, rgba(95,217,255,.34), transparent 70%) }
-.sp--dark .sp-bg__grid {
-  opacity: .55;
-  background-image:
-    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse 70% 55% at 50% 12%, black, transparent 80%);
-}
-.sp--dark .sp-bg::after { mix-blend-mode: overlay; opacity: .05 }
-
-/* Nav + progress */
-.sp--dark .sp-nav { background: rgba(10,8,22,.5); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3) }
-.sp--dark .sp-nav--s { background: rgba(10,8,22,.82); border-bottom-color: rgba(139,124,255,.22) }
-.sp--dark .sp-logo { color: var(--ink) }
-.sp--dark .sp-nav__link { color: var(--ink-soft) }
-.sp--dark .sp-nav__link:hover, .sp--dark .sp-nav__link:focus-visible { color: var(--ink) }
-.sp--dark .sp-nav__link--active { color: var(--accent-deep) }
-.sp--dark .sp-nav__burger { color: var(--ink) }
-.sp--dark .sp-progress { box-shadow: 0 0 12px 1px rgba(139,124,255,.7) }
-
-/* Buttons: the "one button style" turns to glass on dark */
-.sp--dark .sp-btn, .sp--dark .hp-close__book, .sp--dark .hold button {
-  border-color: rgba(154,140,255,.45); background: rgba(255,255,255,.05); color: var(--ink);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-}
-.sp--dark .sp-btn:hover, .sp--dark .hp-close__book:hover, .sp--dark .hold button:hover {
-  background: rgba(139,124,255,.2); border-color: var(--accent); color: #fff;
-}
-.sp--dark .sp-nav__book { color: var(--accent-deep); border-color: rgba(154,140,255,.4) }
-.sp--dark .sp-nav__book:hover { background: rgba(139,124,255,.18); border-color: var(--accent) }
-/* Primary stays a lit gradient but brighter for dark */
-.sp--dark .sp-btn--prim, .sp--dark .hold button {
-  background: var(--grad-accent); color: #0a0817; border-color: transparent; font-weight: 700;
-  box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 12px 30px -10px rgba(122,107,255,.7);
-}
-.sp--dark .sp-btn--prim:hover, .sp--dark .hold button:hover { filter: brightness(1.08); color: #0a0817; background: var(--grad-accent); transform: translateY(-1px) }
-
-/* Eyebrows: short rule keeps, colour lifts */
-.sp--dark .sp-tag, .sp--dark .sp-hero__badge { color: var(--accent-deep) }
-.sp--dark .sp-tag::before, .sp--dark .sp-hero__badge::before { background: var(--grad-accent) }
-
-/* Mobile overlay */
-.sp--dark .sp-mobile {
-  background: radial-gradient(72% 55% at 50% 30%, rgba(122,107,255,.16), transparent 70%), rgba(7,6,15,.98);
-}
-.sp--dark .sp-mobile__group { border-bottom-color: var(--border) }
-.sp--dark .sp-mobile__toplink { color: var(--ink) }
-.sp--dark .sp-mobile__meta a { color: var(--muted) }
-.sp--dark .sp-dock { background: linear-gradient(to top, rgba(7,6,15,.96) 55%, rgba(7,6,15,0)) }
-.sp--dark .sp-dock .sp-btn, .sp--dark .sp-dock .sp-btn:hover { background: var(--grad-accent); color: #0a0817 }
-
-/* Footer */
-.sp--dark .sp-footer::before { background: linear-gradient(90deg, transparent, rgba(139,124,255,.5), rgba(255,255,255,.1) 50%, transparent) }
-.sp--dark .sp-footer__brand p, .sp--dark .sp-footer__col a, .sp--dark .sp-footer__bottom { color: var(--muted) }
-.sp--dark .sp-footer__col a:hover, .sp--dark .sp-footer__bottom a:hover { color: var(--accent-deep) }
 `;
