@@ -159,7 +159,7 @@ const OFFERS = [
     label: "Platform",
     title: "Prove your alerts work",
     body: "Software that runs real attack tests against your SIEM and shows exactly where an alert failed.",
-    who: "Free to start, self-hosted",
+    who: "Coming soon · Join the waitlist",
     href: "/platform",
     Icon: IconChain,
   },

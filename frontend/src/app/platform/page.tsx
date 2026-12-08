@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import PlatformPage from "@/components/purvex-landing-page/platform-page";
+// The full platform page is kept in @/components/purvex-landing-page/platform-page
+// for launch -- swap the render below back to <PlatformPage /> when it ships.
+import PlatformComingSoon from "@/components/purvex-landing-page/platform-coming-soon";
 
-const title = "Detection Validation Platform";
+const title = "PurveX Platform — Coming soon";
 const description =
-  "PurveX runs real attack tests in your environment and shows which security alerts fired, which missed, and why.";
+  "PurveX runs real attack tests against your SIEM and shows exactly where an alert failed. Join the waitlist to be first in.";
 
 export const metadata: Metadata = {
   title,
@@ -13,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PlatformPage />;
+  return <PlatformComingSoon />;
 }
