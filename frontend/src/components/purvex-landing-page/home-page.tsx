@@ -222,45 +222,57 @@ export default function HomePage() {
   }, []);
   return (
     <SiteChrome active="home">
-      <section className="hx">
-        <ol className="hx-index">
-          {charges.map((c, i) => (
-            <li key={c.href}>
-              <Link href={c.href}>
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <strong>{c.title}</strong>
-                <p>{c.body}</p>
-              </Link>
-            </li>
-          ))}
-        </ol>
-
-        <div className="hx-copy">
-          <h1>Open<br />the<br /><em>case.</em></h1>
-          <p>Hands-on cybersecurity training that proves real skill, and detection testing that shows exactly where your alerts miss.</p>
-          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center", marginTop: "28px" }}>
-            <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">
-              Start training
-            </Link>
-            <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">
-              Book 30 minutes
-            </a>
-          </div>
-          <p className="hx-trust">
-            <span className="hx-trust__stars" aria-label="Rated 5 out of 5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
-              ))}
-            </span>
-            <span className="hx-trust__txt">&ldquo;One of the best services.&rdquo; — Kenneth Ellington, Ellington Cyber Academy</span>
-          </p>
+      <section className="cx-hero">
+        <div className="cx-bar">
+          <span className="cx-bar__id">CASE · INC-2281</span>
+          <span className="cx-bar__org">PurveX — Security Operations Academy</span>
+          <span className="cx-bar__live"><i />OPEN</span>
         </div>
 
-        <aside className="hx-file" aria-hidden="true">
-          <CaseCard />
-        </aside>
+        <div className="cx-main">
+          <div className="cx-main__copy">
+            <h1>Open<br />the <em>case.</em></h1>
+            <p>Hands-on cybersecurity training that proves real skill — and detection testing that shows exactly where your alerts miss.</p>
+            <div className="cx-main__cta">
+              <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
+              <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">
+                Book 30 minutes
+              </a>
+            </div>
+            <p className="cx-trust">
+              <span className="cx-trust__stars" aria-label="Rated 5 out of 5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
+                ))}
+              </span>
+              <span>&ldquo;One of the best services.&rdquo; — Kenneth Ellington, Ellington Cyber Academy</span>
+            </p>
+          </div>
+          <aside className="cx-main__file" aria-hidden="true">
+            <CaseCard />
+          </aside>
+        </div>
 
-        <AlertTape />
+        <div className="cx-feed">
+          <span className="cx-feed__label">Live alert feed</span>
+          <AlertTape />
+        </div>
+
+        <div className="cx-problem">
+          <p className="cx-problem__kicker">The problem we exist to fix</p>
+          <ol className="cx-charges">
+            {charges.map((c, i) => (
+              <li key={c.href}>
+                <Link href={c.href}>
+                  <span className="cx-charges__n">{String(i + 1).padStart(2, "0")}</span>
+                  <strong>{c.title}</strong>
+                  <p>{c.body}</p>
+                  <em aria-hidden>→</em>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className="hx-cred" aria-label="What makes PurveX real">
@@ -368,6 +380,116 @@ export default function HomePage() {
 }
 
 const HP_CSS = `
+/* ═══ Case-dossier hero — bordered, dense, grounded ═══ */
+.cx-hero {
+  width: 100vw; margin-left: calc(50% - 50vw);
+  padding: 0 max(24px, calc((100vw - 1240px) / 2));
+  border-top: 2px solid var(--ink);
+}
+.cx-bar {
+  display: flex; align-items: center; gap: 16px; height: 46px;
+  font-family: var(--font-mono); font-size: .72rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.cx-bar__id { color: var(--accent-deep); font-weight: 700 }
+.cx-bar__org { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cx-bar__live { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; flex: none }
+.cx-bar__live i { width: 8px; height: 8px; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); animation: cx-blink 1.8s steps(1, end) infinite }
+@keyframes cx-blink { 50% { opacity: .3 } }
+
+.cx-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  border-bottom: 1px solid var(--border);
+}
+.cx-main__copy {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px 56px 60px 0; border-right: 1px solid var(--border);
+}
+.cx-main__copy h1 {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(3.8rem, 7vw, 6.6rem); line-height: .86; letter-spacing: -.055em; color: var(--ink);
+}
+.cx-main__copy h1 em { font-style: normal; color: var(--accent-deep) }
+.cx-main__copy > p { margin: 24px 0 0; max-width: 42ch; color: var(--ink-soft); font-size: 1.08rem; line-height: 1.55 }
+.cx-main__cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0 }
+.cx-main__cta .sp-btn { align-self: flex-start }
+.cx-trust { display: flex; align-items: center; gap: 10px; margin: 26px 0 0; flex-wrap: wrap }
+.cx-trust__stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
+.cx-trust > span:last-child { font-size: .82rem; color: var(--muted); max-width: 44ch; line-height: 1.4 }
+.cx-main__file {
+  display: flex; align-items: center; justify-content: center; padding: 44px 0 44px 48px;
+  background: radial-gradient(130% 100% at 100% 0%, rgba(106,92,255,.07), transparent 58%);
+}
+.cx-main__file .hp-case { width: min(360px, 100%); margin: 0 }
+
+.cx-feed {
+  display: flex; align-items: center; gap: 18px; height: 50px;
+  border-bottom: 1px solid var(--border); overflow: hidden;
+}
+.cx-feed__label {
+  flex: none; display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep);
+}
+.cx-feed__label::before { content: ""; width: 7px; height: 7px; background: var(--accent); animation: cx-blink 1.8s steps(1, end) infinite }
+.cx-feed .hx-tape { flex: 1; min-width: 0; margin: 0; border-top: 0 }
+
+.cx-problem { padding: 40px 0 0 }
+.cx-problem__kicker {
+  margin: 0 0 20px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep);
+}
+.cx-charges {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1.5px solid var(--ink);
+}
+.cx-charges li + li { border-left: 1px solid var(--border) }
+.cx-charges a {
+  position: relative; display: block; padding: 26px 26px 30px 0; color: inherit; text-decoration: none;
+  transition: transform .3s var(--ease);
+}
+.cx-charges li + li a { padding-left: 26px }
+.cx-charges a::after {
+  content: ""; position: absolute; left: 0; right: 26px; top: -1.5px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
+}
+.cx-charges li + li a::after { left: 26px }
+.cx-charges a:hover::after, .cx-charges a:focus-visible::after { transform: scaleX(1) }
+.cx-charges__n {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; letter-spacing: -.03em;
+  color: transparent; -webkit-text-stroke: 1.25px rgba(106,92,255,.5); transition: color .2s var(--ease), -webkit-text-stroke .2s var(--ease);
+}
+.cx-charges a:hover .cx-charges__n, .cx-charges a:focus-visible .cx-charges__n { color: var(--accent); -webkit-text-stroke: 0 }
+.cx-charges strong { display: block; margin-top: 12px; font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.cx-charges p { margin: 8px 0 0; max-width: 32ch; color: var(--muted); font-size: .9rem; line-height: 1.5 }
+.cx-charges em {
+  position: absolute; right: 26px; bottom: 26px; font-style: normal; font-family: var(--font-display);
+  font-weight: 700; color: var(--accent-deep); opacity: 0; transform: translateX(-6px); transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+.cx-charges a:hover em, .cx-charges a:focus-visible em { opacity: 1; transform: none }
+@keyframes cx-in { from { opacity: 0; transform: translateX(44px) rotate(2deg) } to { opacity: 1; transform: rotate(-1.6deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .cx-bar__live i, .cx-feed__label::before { animation: none }
+  .cx-charges a:hover { transform: none }
+}
+@media (max-width: 980px) {
+  .cx-hero { width: auto; margin-left: 0; padding: 0; border-top-width: 2px }
+  .cx-main { grid-template-columns: 1fr }
+  .cx-main__copy { padding: 36px 0 36px; border-right: 0; border-bottom: 1px solid var(--border) }
+  .cx-main__copy h1 { font-size: clamp(3.2rem, 15vw, 5rem) }
+  .cx-main__cta .sp-btn { flex: 1 }
+  .cx-main__file { padding: 32px 0; justify-content: center }
+  .cx-feed__label { display: none }
+  .cx-charges { grid-template-columns: 1fr }
+  .cx-charges li + li { border-left: 0 }
+  .cx-charges li + li a { padding-left: 0 }
+  .cx-charges li + li a::after { left: 0 }
+  .cx-charges a { padding: 22px 0 24px }
+  .cx-charges em { position: static; display: inline-block; opacity: 1; transform: none; margin-top: 10px }
+}
+
 .hx {
   position: relative;
   display: grid;
@@ -446,7 +568,7 @@ const HP_CSS = `
 .hx-cred li + li { border-left: 1px solid var(--border) }
 .hx-cred li svg { color: var(--accent-deep); flex-shrink: 0 }
 @media (max-width: 720px) { .hx-cred li + li { border-left: 0; border-top: 1px solid var(--border) } }
-.hx-work, .hx-why { padding: 112px 0 0 }
+.hx-work, .hx-why { padding: 96px 0 0 }
 .hx-work__kicker {
   margin: 0 0 22px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700;
   letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep);
@@ -944,7 +1066,7 @@ const HP_CSS = `
 .hp-tile__link--light { color: var(--accent-deep) }
 .hp-deck[data-r], .hp-deck[data-r] > * { opacity: 1; transform: none; filter: none; transition: none }
 
-.hp-voice-wrap { padding-top: 112px }
+.hp-voice-wrap { padding-top: 96px }
 .hp-voice-wrap .hx-work__kicker { text-align: center }
 .hp-reviews { list-style: none; margin: 18px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
 .hp-reviews li {
@@ -989,7 +1111,7 @@ const HP_CSS = `
 .hp-close {
   position: relative; overflow: visible;
   display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px; align-items: center;
-  margin-top: 0; padding: 112px 0 0;
+  margin-top: 0; padding: 96px 0 0;
   background: none; color: var(--ink); border: 0;
 }
 .hp-close::before { display: none }
