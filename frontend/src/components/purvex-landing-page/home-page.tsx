@@ -162,9 +162,9 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC" },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer" },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check" },
+  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab" },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk" },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record" },
 ];
 
 const PROOF = [
@@ -262,6 +262,7 @@ export default function HomePage() {
               <span className="pz-step__n">{s.n}</span>
               <strong>{s.t}</strong>
               <p>{s.d}</p>
+              <span className="pz-step__tag"><i />{s.tag}</span>
             </div>
           ))}
         </div>
@@ -371,14 +372,17 @@ const HP_CSS = `
 }
 .pz-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
 .pz-stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
-.pz-kicker { margin: 0 0 12px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
-.pz-kicker--center { text-align: center }
+.pz-kicker { display: inline-flex; align-items: center; gap: 11px; margin: 0 0 14px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-kicker::before { content: ""; width: 22px; height: 2px; background: currentColor }
+.pz-kicker--center { display: flex; justify-content: center }
+.pz-kicker--center::before { display: none }
 .pz-h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 3.6vw, 2.9rem); letter-spacing: -.035em; line-height: 1.05; color: var(--ink); max-width: 20ch }
 .pz-h2--center { text-align: center; margin: 0 auto }
 
 /* hero */
-.pz-hero { text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
-.pz-hero h1 { margin: 24px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.6vw, 4.6rem); line-height: 1; letter-spacing: -.045em; color: var(--ink) }
+.pz-hero { position: relative; text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
+.pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 460px; background: radial-gradient(46% 50% at 50% 42%, rgba(106,92,255,.12), transparent 72%); z-index: -1; pointer-events: none }
+.pz-hero h1 { margin: 24px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.8vw, 4.9rem); line-height: .98; letter-spacing: -.045em; color: var(--ink) }
 .pz-hero h1 em { font-style: normal; color: var(--accent-deep) }
 .pz-hero__sub { margin: 24px auto 0; max-width: 600px; color: var(--ink-soft); font-size: 1.16rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
@@ -505,13 +509,15 @@ const HP_CSS = `
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
-.pz-step { position: relative; padding: 32px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
+.pz-step { position: relative; display: flex; flex-direction: column; min-height: 288px; padding: 32px 28px 26px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
 .pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
 .pz-step__n { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%) }
 .pz-step strong { display: block; margin-top: 20px; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-step strong::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 12px; background: var(--accent); transition: width .35s var(--ease) }
 .pz-step:hover strong::after { width: 48px }
 .pz-step p { margin: 12px 0 0; font-size: .94rem; line-height: 1.6; color: var(--muted) }
+.pz-step__tag { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-step__tag i { width: 6px; height: 6px; background: var(--accent); flex: none }
 
 .pz-offers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px }
 .pz-offer { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: 36px 32px 32px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
