@@ -229,7 +229,6 @@ export default function HomePage() {
     <SiteChrome active="home">
       {/* ── Hero ── */}
       <section className="pz-hero">
-        <span className="pz-badge"><i /> AI-coached SOC labs</span>
         <h1>Break into cybersecurity<br />by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
@@ -364,13 +363,6 @@ export default function HomePage() {
 
 const HP_CSS = `
 /* ═══ Concept B — product-showcase homepage (light, hard-cut) ═══ */
-.pz-badge {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
-  background: #fff; border: 1px solid var(--border-strong); border-radius: 999px;
-  font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--accent-deep);
-}
-.pz-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
 .pz-stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
 .pz-kicker { display: inline-flex; align-items: center; gap: 11px; margin: 0 0 14px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
 .pz-kicker::before { content: ""; width: 22px; height: 2px; background: currentColor }
@@ -382,7 +374,7 @@ const HP_CSS = `
 /* hero */
 .pz-hero { position: relative; text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
 .pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 460px; background: radial-gradient(46% 50% at 50% 42%, rgba(106,92,255,.12), transparent 72%); z-index: -1; pointer-events: none }
-.pz-hero h1 { margin: 24px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.8vw, 4.9rem); line-height: .98; letter-spacing: -.045em; color: var(--ink) }
+.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.8vw, 4.9rem); line-height: .98; letter-spacing: -.045em; color: var(--ink) }
 .pz-hero h1 em { font-style: normal; color: var(--accent-deep) }
 .pz-hero__sub { margin: 24px auto 0; max-width: 600px; color: var(--ink-soft); font-size: 1.16rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
@@ -578,8 +570,7 @@ const HP_CSS = `
 /* ── Motion ── */
 @keyframes pz-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
 .pz-hero > * { opacity: 0; animation: pz-in .85s var(--ease) both }
-.pz-badge { animation-delay: .04s }
-.pz-hero h1 { animation-delay: .13s }
+.pz-hero h1 { animation-delay: .08s }
 .pz-hero__sub { animation-delay: .26s }
 .pz-hero__cta { animation-delay: .38s }
 .pz-hero__trust { animation-delay: .48s }
