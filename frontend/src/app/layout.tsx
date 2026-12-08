@@ -8,6 +8,24 @@ const defaultTitle = "PurveX";
 const defaultDescription =
   "PurveX helps organizations strengthen their security operations and develop the cybersecurity talent needed to support them.";
 
+// Structured data for brand search results and knowledge-panel eligibility.
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "PurveX",
+    url: "https://purvex.io",
+    logo: "https://purvex.io/logo.png",
+    description: defaultDescription,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "PurveX",
+    url: "https://purvex.io",
+  },
+];
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://purvex.io"),
   title: { default: defaultTitle, template: "%s | PurveX" },
@@ -77,6 +95,11 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" sizes="180x180" href="/logo.png?v=6" />
         <link rel="shortcut icon" href="/purvex-favicon.svg?v=3" />
         {nonce ? <meta name="csp-nonce" content={nonce} /> : null}
+        <script
+          type="application/ld+json"
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body className={`${inter.className} text-foreground`} suppressHydrationWarning>
         <RootClientLayout>{children}</RootClientLayout>
