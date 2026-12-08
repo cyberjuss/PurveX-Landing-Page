@@ -322,7 +322,7 @@ export default function HomePage() {
       {/* ── How it works ── */}
       <section className="pz-sec" data-r>
         <p className="pz-kicker pz-kicker--center">How it works</p>
-        <h2 className="pz-h2 pz-h2--center">From alert to proof the way a real SOC runs</h2>
+        <h2 className="pz-h2 pz-h2--center">From alert to proof</h2>
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
@@ -338,7 +338,7 @@ export default function HomePage() {
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Two ways PurveX makes security real</h2>
+        <h2 className="pz-h2">Learn the work or tune the SOC</h2>
         <div className="pz-offers">
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
@@ -357,10 +357,14 @@ export default function HomePage() {
       <section className="pz-sec pz-provenance" aria-label="What makes PurveX real" data-r>
         <p className="pz-kicker pz-kicker--center">What makes it real</p>
         <div className="pz-proof">
-          {PROOF.map((p) => (
+          {PROOF.map((p, i) => (
             <div key={p.t} className="pz-proof__item">
-              <span className="pz-proof__ic"><Check size={16} /></span>
-              <span className="pz-proof__tx"><strong>{p.t}</strong><span>{p.d}</span></span>
+              <div className="pz-proof__top">
+                <span className="pz-proof__ic"><Check size={15} /></span>
+                <span className="pz-proof__ix">0{i + 1}</span>
+              </div>
+              <strong>{p.t}</strong>
+              <span className="pz-proof__d">{p.d}</span>
             </div>
           ))}
         </div>
@@ -622,11 +626,14 @@ const HP_CSS = `
 /* proof band — a dark SOC strip that echoes the console */
 .pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
 .pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
-.pz-proof__item { display: flex; align-items: flex-start; gap: 15px; padding: 30px 30px }
+.pz-proof__item { position: relative; display: flex; flex-direction: column; padding: 28px 30px 30px; transition: background .3s var(--ease) }
+.pz-proof__item:hover { background: rgba(255,255,255,.035) }
 .pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
-.pz-proof__ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; background: rgba(154,140,255,.16); color: #c3b8ff; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
-.pz-proof__tx strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; color: #fff }
-.pz-proof__tx > span { display: block; margin-top: 5px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.62) }
+.pz-proof__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px }
+.pz-proof__ic { display: grid; place-items: center; width: 38px; height: 38px; background: var(--accent); color: #fff; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%) }
+.pz-proof__ix { font-family: var(--font-mono); font-size: .78rem; font-weight: 700; letter-spacing: .1em; color: rgba(195,184,255,.7) }
+.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: #fff }
+.pz-proof__d { display: block; margin-top: 9px; font-size: .88rem; line-height: 1.5; color: rgba(255,255,255,.64) }
 @media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid rgba(255,255,255,.09) } }
 
 /* reviews */
