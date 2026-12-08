@@ -32,15 +32,39 @@ const RESP_STEPS = [
   { t: "Closing note", d: "What happened and what you changed." },
 ] as const;
 
+const INCIDENTS = {
+  "INC-2104": {
+    sev: "Critical", pr: "is-p1", KindIcon: Crown, arrived: "20s ago",
+    title: "Account added to Domain Admins",
+    body: (<>A help desk account added <b>j.patel</b> to Domain Admins on DC01. No change ticket is on file.</>),
+    why: ["Domain Admins can reach every system in the forest", "The change has no approval behind it"],
+    attack: ["T1098", "Account Manipulation"],
+    answer: "Which account was escalated, and who added it?",
+  },
+  "INC-2103": {
+    sev: "High", pr: "is-p2", KindIcon: UserX, arrived: "2m ago",
+    title: "Disabled account used",
+    body: (<>A sign-in succeeded on <b>svc-backup</b> — an account disabled three weeks ago. The source host is DC02.</>),
+    why: ["A disabled account should never authenticate", "Re-enabled with no ticket points to misuse"],
+    attack: ["T1078", "Valid Accounts"],
+    answer: "Which disabled account signed in, and from where?",
+  },
+} as const;
+
+type IncKey = keyof typeof INCIDENTS;
+
 function ShiftShowcase() {
   const [left, setLeft] = useState(24 * 60 + 18);
-  const [step, setStep] = useState(1); // response steps worked, loops 1→4→1
+  const [sel, setSel] = useState<IncKey>("INC-2104"); // which incident is open
+  const [step, setStep] = useState(1); // response steps worked
+  const [auto, setAuto] = useState(true); // auto-play until the visitor takes over
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : s)), 1000);
     return () => window.clearInterval(t);
   }, []);
   useEffect(() => {
+    if (!auto) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let alive = true;
     let i = 1;
@@ -57,12 +81,16 @@ function ShiftShowcase() {
       alive = false;
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [auto, sel]);
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   const lcNow = step >= RESP_STEPS.length ? 2 : 1; // Submitted when the case is done, else Investigating
+  const inc = INCIDENTS[sel];
+  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); };
+  const workTo = (i: number) => { setStep(i + 1); setAuto(false); };
+  const submit = () => { setStep(RESP_STEPS.length); setAuto(false); };
 
   return (
-    <div className="sb" aria-hidden="true">
+    <div className="sb" role="group" aria-label="Interactive PurveX shift desk demo">
       {/* top bar */}
       <header className="sb-bar">
         <div className="sb-bar__id">
@@ -92,16 +120,18 @@ function ShiftShowcase() {
           <div className="sb-tabs"><span className="is-on"><Inbox size={14} /> Queue <b>2</b></span><span>Inbox</span></div>
           <p className="sb-group">Open <b>2</b></p>
           <ul className="sb-list">
-            {QUEUE.filter((q) => q.state !== "solved").map((q) => (
-              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${q.no === "INC-2104" ? " is-on" : ""}${q.no === "INC-2103" ? " sb-li--arrive2" : ""}`}>
-                <span className="sb-li__top">
-                  <span className="sb-li__sev">{q.sev}</span>
-                  <q.Icon size={13} />
-                  <span className="sb-li__no">{q.no}</span>
-                  <span className="sb-li__state">{q.state === "new" ? <><i /> New · {q.age}</> : q.age}</span>
-                </span>
-                <span className="sb-li__title">{q.title}</span>
-                <span className="sb-li__from">{q.from}</span>
+            {QUEUE.filter((q) => q.state !== "solved").map((q, idx) => (
+              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${sel === q.no ? " is-sel" : ""} ${idx === 0 ? "sb-li--arrive1" : "sb-li--arrive2"}`}>
+                <button type="button" className="sb-li__hit" aria-pressed={sel === q.no} aria-label={`Open ${q.no}: ${q.title}`} onClick={() => pickIncident(q.no as IncKey)}>
+                  <span className="sb-li__top">
+                    <span className="sb-li__sev">{q.sev}</span>
+                    <q.Icon size={13} />
+                    <span className="sb-li__no">{q.no}</span>
+                    <span className="sb-li__state">{q.state === "new" ? <><i /> New · {q.age}</> : q.age}</span>
+                  </span>
+                  <span className="sb-li__title">{q.title}</span>
+                  <span className="sb-li__from">{q.from}</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -124,13 +154,13 @@ function ShiftShowcase() {
         {/* incident detail */}
         <main className="sb-main">
           <div className="sb-meta">
-            <span className="sb-pri is-p1">Critical</span>
-            <span className="sb-chip"><Crown size={13} /> Alert</span>
-            <span className="sb-chip sb-chip--mono"><Hash size={12} /> INC-2104</span>
-            <span className="sb-chip"><Clock size={13} /> Arrived 20s ago</span>
+            <span className={`sb-pri ${inc.pr}`}>{inc.sev}</span>
+            <span className="sb-chip"><inc.KindIcon size={13} /> Alert</span>
+            <span className="sb-chip sb-chip--mono"><Hash size={12} /> {sel}</span>
+            <span className="sb-chip"><Clock size={13} /> Arrived {inc.arrived}</span>
             <span className="sb-chip"><GraduationCap size={13} /> Security</span>
           </div>
-          <h3 className="sb-title">Account added to Domain Admins</h3>
+          <h3 className="sb-title">{inc.title}</h3>
           <ol className="sb-life">
             {LIFECYCLE.map((l, i) => (
               <li key={l} className={i < lcNow ? "is-done" : i === lcNow ? "is-now" : ""}>
@@ -144,17 +174,17 @@ function ShiftShowcase() {
               <span className="sb-who"><strong>Automated detection</strong><span>Monitoring</span></span>
               <span className="sb-k">Alert</span>
             </header>
-            <p>A help desk account added <b>j.patel</b> to Domain Admins on DC01. No change ticket is on file.</p>
+            <p>{inc.body}</p>
           </section>
           <div className="sb-pair">
             <section className="sb-panel sb-panel--why">
               <span className="sb-k">Why it matters</span>
-              <ul><li>Domain Admins can reach every system in the forest</li><li>The change has no approval behind it</li></ul>
+              <ul className="sb-why">{inc.why.map((w) => <li key={w}>{w}</li>)}</ul>
             </section>
             <span className="sb-attack">
               <span className="sb-k">MITRE ATT&amp;CK</span>
-              <strong>T1098</strong>
-              <span>Account Manipulation</span>
+              <strong>{inc.attack[0]}</strong>
+              <span>{inc.attack[1]}</span>
               <ArrowUpRight size={14} className="sb-attack__out" />
             </span>
           </div>
@@ -167,10 +197,13 @@ function ShiftShowcase() {
             {RESP_STEPS.map((s, i) => {
               const done = i < step;
               const now = i === step && step < RESP_STEPS.length;
+              const d = i === 2 ? inc.answer : s.d;
               return (
                 <li key={s.t} className={`${done ? "is-done" : ""}${now ? " is-now" : ""}`}>
-                  <span className="sb-step__n">{done ? <Check size={13} /> : i + 1}</span>
-                  <span className="sb-step__body"><strong>{s.t}</strong><span>{s.d}</span></span>
+                  <button type="button" className="sb-step__hit" aria-pressed={done} onClick={() => workTo(i)}>
+                    <span className="sb-step__n">{done ? <Check size={13} /> : i + 1}</span>
+                    <span className="sb-step__body"><strong>{s.t}</strong><span>{d}</span></span>
+                  </button>
                 </li>
               );
             })}
@@ -178,7 +211,7 @@ function ShiftShowcase() {
           <div className="sb-tools">
             <span className="sb-tool"><LifeBuoy size={13} /> Think it through</span>
           </div>
-          <span className={`sb-submit${step >= RESP_STEPS.length ? " is-ready" : ""}`}><Check size={15} /> Submit and check</span>
+          <button type="button" className={`sb-submit${step >= RESP_STEPS.length ? " is-ready" : ""}`} onClick={submit}><Check size={15} /> Submit and check</button>
         </aside>
       </div>
     </div>
@@ -272,7 +305,7 @@ export default function HomePage() {
 
       <section className="pz-stage" aria-label="The PurveX shift desk">
         <ShiftShowcase />
-        <p className="pz-stage__cap">The PurveX shift desk — a live SOC console where real alerts hit your own lab</p>
+        <p className="pz-stage__cap">The real PurveX shift desk — click a queue card or a step to try it</p>
       </section>
 
       {/* ── How it works ── */}
@@ -289,6 +322,29 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* ── Proof artifact (real portal output) ── */}
+      <section className="pz-sec pz-proofart" data-r>
+        <div className="pz-proofart__copy">
+          <p className="pz-kicker">The proof</p>
+          <h2 className="pz-h2">Walk away with a portfolio employers trust</h2>
+          <p className="pz-proofart__lead">
+            Every case you close writes to a verifiable record — the role you are targeting, the skills you
+            proved, and work checked automatically in your own live lab
+          </p>
+          <ul className="pz-proofart__list">
+            <li><Check size={16} /> Auto-verified from your live lab, not self-reported</li>
+            <li><Check size={16} /> A shareable link and a one-click PDF</li>
+            <li><Check size={16} /> Mapped to real SOC and help-desk roles</li>
+          </ul>
+          <Link href="/cybersecurity-training" className="sp-btn sp-btn--prim">See how it works <ArrowRight size={15} /></Link>
+        </div>
+        <figure className="pz-proofart__frame">
+          <span className="pz-proofart__tag"><Check size={13} /> Live-verified</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marketing/portfolio-example.png" alt="A PurveX candidate portfolio showing certifications and hands-on experience auto-verified in a live Active Directory lab" />
+        </figure>
       </section>
 
       {/* ── Offers ── */}
@@ -453,10 +509,13 @@ const HP_CSS = `
 .sb-group { margin: 0; padding: 10px 16px 8px; font-family: var(--font-mono); font-size: .56rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--i3) }
 .sb-group b { color: var(--i2) }
 .sb-list { list-style: none; margin: 0; padding: 0 10px }
-.sb-li { display: block; padding: 11px 12px; margin-bottom: 6px; border: 1px solid var(--ln); border-left: 3px solid var(--ln) }
+.sb-li { display: block; padding: 11px 12px; margin-bottom: 6px; border: 1px solid var(--ln); border-left: 3px solid var(--ln); transition: background .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease) }
 .sb-li.is-critical { border-left-color: var(--p1) } .sb-li.is-high { border-left-color: var(--p2) } .sb-li.is-routine { border-left-color: var(--p3) }
-.sb-li.is-on { background: rgba(154,140,255,.08); border-color: rgba(154,140,255,.45); border-left-color: var(--ac) }
+.sb-li.is-sel { background: rgba(154,140,255,.1); border-color: rgba(154,140,255,.5); border-left-color: var(--ac); box-shadow: 0 0 24px -8px rgba(154,140,255,.55) }
+.sb-li:not(.is-sel):not(.is-done):hover { border-color: rgba(154,140,255,.35); background: rgba(154,140,255,.04) }
 .sb-li.is-done { opacity: .5; border-left-color: var(--ok) }
+.sb-li__hit { display: block; width: 100%; margin: 0; padding: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer }
+.sb-li__hit:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px }
 .sb-li__top { display: flex; align-items: center; gap: 7px; color: var(--i3) }
 .sb-li__sev { font-family: var(--font-mono); font-size: .54rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--i2) }
 .sb-li.is-critical .sb-li__sev { color: var(--p1) } .sb-li.is-high .sb-li__sev { color: var(--p2) }
@@ -471,6 +530,7 @@ const HP_CSS = `
 .sb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px }
 .sb-pri { padding: 4px 9px; font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase }
 .sb-pri.is-p1 { background: rgba(248,113,113,.16); color: var(--p1) }
+.sb-pri.is-p2 { background: rgba(251,191,36,.16); color: var(--p2) }
 .sb-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--ln); font-size: .66rem; font-weight: 600; color: var(--i2) }
 .sb-chip--mono { font-family: var(--font-mono) }
 .sb-title { margin: 16px 0 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; color: #fff }
@@ -503,8 +563,10 @@ const HP_CSS = `
 .sb-resp { padding: 20px 18px; display: flex; flex-direction: column; overflow: hidden }
 .sb-resp .sb-k { margin: 0 0 14px }
 .sb-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
-.sb-steps li { display: flex; gap: 11px }
-.sb-steps li { transition: opacity .4s var(--ease) }
+.sb-steps li { display: block; transition: opacity .4s var(--ease) }
+.sb-step__hit { display: flex; gap: 11px; width: 100%; margin: 0; padding: 4px; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 2px; transition: background .3s var(--ease) }
+.sb-step__hit:hover { background: rgba(255,255,255,.04) }
+.sb-step__hit:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
 .sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2); transition: background .45s var(--ease), border-color .45s var(--ease), color .45s var(--ease) }
 .sb-steps .is-done .sb-step__n { background: var(--ac); border-color: var(--ac); color: #000 }
 .sb-steps .is-now .sb-step__n { border-color: var(--ac); color: var(--ac); box-shadow: 0 0 0 3px rgba(154,140,255,.14) }
@@ -513,7 +575,9 @@ const HP_CSS = `
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
 .sb-tools { margin: 16px 0 0 }
 .sb-tool { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--ln); font-size: .72rem; font-weight: 600; color: var(--i2) }
-.sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding: 12px; background: var(--ac); color: #000; font-weight: 700; font-size: .82rem; transition: transform .4s var(--ease), filter .4s var(--ease) }
+.sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: auto; padding: 12px; background: var(--ac); color: #000; font-family: inherit; font-weight: 700; font-size: .82rem; border: 0; cursor: pointer; transition: transform .4s var(--ease), filter .4s var(--ease) }
+.sb-submit:hover { filter: brightness(1.06) }
+.sb-submit:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px }
 .sb-submit.is-ready { transform: translateY(-2px); filter: brightness(1.08) }
 
 @keyframes sb-blink { 50% { opacity: .35 } }
@@ -556,6 +620,19 @@ const HP_CSS = `
 .pz-offer--dark small { color: rgba(255,255,255,.6) }
 .pz-offer em { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-style: normal; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep) }
 .pz-offer--dark em { color: #fff }
+
+/* proof artifact (real portal portfolio) */
+.pz-proofart { display: grid; grid-template-columns: .92fr 1.08fr; gap: 52px; align-items: center }
+.pz-proofart__lead { margin: 18px 0 0; max-width: 42ch; color: var(--ink-soft); font-size: 1.06rem; line-height: 1.6 }
+.pz-proofart__list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px }
+.pz-proofart__list li { display: flex; align-items: center; gap: 10px; font-size: .96rem; font-weight: 500; color: var(--ink) }
+.pz-proofart__list svg { color: var(--accent-deep); flex: none }
+.pz-proofart .sp-btn { margin-top: 30px }
+.pz-proofart__frame { position: relative; background: #fff; padding: 14px; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 46px 100px -54px rgba(16,8,64,.55) }
+.pz-proofart__frame::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
+.pz-proofart__frame img { display: block; width: 100%; height: auto; border: 1px solid var(--border) }
+.pz-proofart__tag { position: absolute; top: -14px; left: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; background: var(--accent-deep); color: #fff; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 12px 26px -10px rgba(85,70,224,.7) }
+@media (max-width: 860px) { .pz-proofart { grid-template-columns: 1fr; gap: 30px } }
 
 /* proof band */
 .pz-proof { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 112px; border: 1px solid var(--border-strong); background: #fff }
@@ -624,11 +701,10 @@ const HP_CSS = `
 .pz-step:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5) }
 
 /* Console life */
-/* the critical alert "arrives" after the console boots */
-.sb-li.is-on { animation: sb-rowglow 2.6s ease-in-out 2.1s infinite, sb-arrive .65s var(--ease) 1.4s both }
+/* the two alerts "arrive" in sequence as the console boots */
+.sb-li--arrive1 { animation: sb-arrive .65s var(--ease) 1.4s both }
 .sb-li--arrive2 { animation: sb-arrive .65s var(--ease) 1.95s both }
 @keyframes sb-arrive { 0% { opacity: 0; transform: translateX(-18px) } 55% { opacity: 1 } 100% { transform: none } }
-@keyframes sb-rowglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,140,255,0) } 50% { box-shadow: 0 0 22px -5px rgba(154,140,255,.6) } }
 /* critical counter pops when the alert lands */
 .sb-cell.is-p1 b { animation: sb-pop .7s var(--ease) 1.5s 1 }
 @keyframes sb-pop { 0%, 100% { transform: none } 40% { transform: scale(1.22) } }
@@ -650,7 +726,7 @@ const HP_CSS = `
   .pz-proof[data-r], .pz-close[data-r] {
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
-  .sb-li.is-on, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
+  .sb-li--arrive1, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
   .sb::after { display: none }
   .pz-step:hover { transform: none }
 }
