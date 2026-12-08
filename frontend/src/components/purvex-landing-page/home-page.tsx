@@ -59,6 +59,7 @@ function ShiftShowcase() {
     };
   }, []);
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const lcNow = step >= RESP_STEPS.length ? 2 : 1; // Submitted when the case is done, else Investigating
 
   return (
     <div className="sb" aria-hidden="true">
@@ -92,7 +93,7 @@ function ShiftShowcase() {
           <p className="sb-group">Open <b>2</b></p>
           <ul className="sb-list">
             {QUEUE.filter((q) => q.state !== "solved").map((q) => (
-              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${q.no === "INC-2104" ? " is-on" : ""}`}>
+              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${q.no === "INC-2104" ? " is-on" : ""}${q.no === "INC-2103" ? " sb-li--arrive2" : ""}`}>
                 <span className="sb-li__top">
                   <span className="sb-li__sev">{q.sev}</span>
                   <q.Icon size={13} />
@@ -132,8 +133,8 @@ function ShiftShowcase() {
           <h3 className="sb-title">Account added to Domain Admins</h3>
           <ol className="sb-life">
             {LIFECYCLE.map((l, i) => (
-              <li key={l} className={i < 1 ? "is-done" : i === 1 ? "is-now" : ""}>
-                <i>{i < 1 ? <Check size={11} /> : null}</i>{l}
+              <li key={l} className={i < lcNow ? "is-done" : i === lcNow ? "is-now" : ""}>
+                <i>{i < lcNow ? <Check size={11} /> : null}</i>{l}
               </li>
             ))}
           </ol>
@@ -625,6 +626,7 @@ const HP_CSS = `
 /* Console life */
 /* the critical alert "arrives" after the console boots */
 .sb-li.is-on { animation: sb-rowglow 2.6s ease-in-out 2.1s infinite, sb-arrive .65s var(--ease) 1.4s both }
+.sb-li--arrive2 { animation: sb-arrive .65s var(--ease) 1.95s both }
 @keyframes sb-arrive { 0% { opacity: 0; transform: translateX(-18px) } 55% { opacity: 1 } 100% { transform: none } }
 @keyframes sb-rowglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,140,255,0) } 50% { box-shadow: 0 0 22px -5px rgba(154,140,255,.6) } }
 /* critical counter pops when the alert lands */
@@ -648,7 +650,7 @@ const HP_CSS = `
   .pz-proof[data-r], .pz-close[data-r] {
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
-  .sb-li.is-on, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
+  .sb-li.is-on, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
   .sb::after { display: none }
   .pz-step:hover { transform: none }
 }
