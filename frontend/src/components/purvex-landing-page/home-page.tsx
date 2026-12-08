@@ -9,6 +9,7 @@ import {
 } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
+import { LeadMagnet } from "./lead-magnet";
 import { initialsAvatar } from "@/lib/initials-avatar";
 
 type LiveReview = { id: string; name: string; role: string | null; rating: number; quote: string };
@@ -242,10 +243,15 @@ export default function HomePage() {
 
         <div className="hx-copy">
           <h1>Open<br />the<br /><em>case.</em></h1>
-          <p>A detection, a student ticket, or a test that names the miss.</p>
-          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">
-            Book 30 minutes
-          </a>
+          <p>Hands-on cybersecurity training that proves real skill, and detection testing that shows exactly where your alerts miss.</p>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+            <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">
+              Start training
+            </Link>
+            <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">
+              Book 30 minutes
+            </a>
+          </div>
         </div>
 
         <aside className="hx-file" aria-hidden="true">
@@ -326,6 +332,8 @@ export default function HomePage() {
           ))}
         </ol>
       </section>
+
+      <LeadMagnet />
 
       <section className="hp-close" data-r>
         <div className="hp-close__copy">
