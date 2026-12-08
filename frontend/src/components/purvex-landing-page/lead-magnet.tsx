@@ -74,7 +74,7 @@ export function LeadMagnet() {
 }
 
 const LM_CSS = `
-.lm { padding: 56px 20px; display: flex; justify-content: center; }
+.lm { padding: 112px 0 0; display: flex; justify-content: center; }
 .lm__inner { width: 100%; max-width: 620px; text-align: center; border: 1px solid rgba(15,23,42,0.1); border-left: 3px solid var(--accent, #5546e0); background: #fff; padding: 36px 34px 30px; }
 .lm__kicker { margin: 0 0 10px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent, #5546e0); }
 .lm__title { margin: 0 0 12px; font-family: var(--font-display, system-ui, sans-serif); font-size: clamp(24px, 4vw, 32px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink, #0f172a); }

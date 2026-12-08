@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Linkedin, Star } from "lucide-react";
+import { Check, Linkedin, Star } from "lucide-react";
 import {
   IconAlert, IconBook, IconCoverage, IconGraduate, IconHeadset, IconIdentity, IconKey,
   IconRecord, IconSchedule, IconShield, IconSignal, IconTune, IconValidate,
@@ -153,6 +153,7 @@ const OFFERS = [
     title: "Get job-ready, and prove it",
     body: "Practice in your own lab with an AI coach and walk away with proof of skill employers can verify.",
     who: "For students, schools, and employers",
+    cta: "Explore training",
     href: "/cybersecurity-training",
     Icon: IconGraduate,
   },
@@ -161,6 +162,7 @@ const OFFERS = [
     title: "Make your alerts actually fire",
     body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks.",
     who: "Book 30 minutes",
+    cta: "Book a call",
     href: "/about/founder#consulting",
     Icon: IconValidate,
   },
@@ -178,7 +180,7 @@ function OfferDesk() {
             <strong>{o.title}</strong>
             <p>{o.body}</p>
             <small>{o.who}</small>
-            <em>Learn more</em>
+            <em>{o.cta} →</em>
           </Link>
         ))}
       </div>
@@ -261,6 +263,14 @@ export default function HomePage() {
         <AlertTape />
       </section>
 
+      <section className="hx-cred" aria-label="What makes PurveX real">
+        <ul>
+          <li><Check size={17} /> Real Active Directory labs</li>
+          <li><Check size={17} /> An AI coach on every lab</li>
+          <li><Check size={17} /> Proof employers can verify</li>
+        </ul>
+      </section>
+
       <OfferDesk />
 
       <section className="hx-why">
@@ -337,6 +347,7 @@ export default function HomePage() {
 
       <section className="hp-close" data-r>
         <div className="hp-close__copy">
+          <p className="hx-work__kicker">Get started</p>
           <h2>Bring one problem</h2>
           <p className="hp-close__sub">Thirty minutes. A detection, a cohort, or a look at the platform.</p>
           <div className="hp-close__row">
@@ -429,28 +440,33 @@ const HP_CSS = `
 .hx-tape__track svg { flex: none; color: var(--accent-deep) }
 .hx-tape__track b { color: var(--accent-deep); font-weight: 700 }
 .hx-tape__track i { font-style: normal; color: var(--muted) }
+.hx-cred { margin-top: 8px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border) }
+.hx-cred ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap }
+.hx-cred li { flex: 1; min-width: 220px; padding: 22px 28px; font-size: .92rem; font-weight: 600; letter-spacing: -.01em; color: var(--ink); display: flex; align-items: center; gap: 11px }
+.hx-cred li + li { border-left: 1px solid var(--border) }
+.hx-cred li svg { color: var(--accent-deep); flex-shrink: 0 }
+@media (max-width: 720px) { .hx-cred li + li { border-left: 0; border-top: 1px solid var(--border) } }
 .hx-work, .hx-why { padding: 112px 0 0 }
 .hx-work__kicker {
   margin: 0 0 22px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700;
   letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep);
 }
 .hx-wire {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px;
   border-top: 1.5px solid var(--ink); padding-top: 0;
 }
 .hx-tag {
-  position: relative; display: flex; flex-direction: column; min-height: 280px;
-  margin-top: var(--hang); padding: 0 28px 8px 0; color: inherit; text-decoration: none;
+  position: relative; display: flex; flex-direction: column; min-height: 300px;
+  margin-top: var(--hang); padding: 0 24px 8px 0; color: inherit; text-decoration: none;
   transition: transform .35s var(--ease);
 }
-.hx-tag:nth-child(1) { --hang: 36px }
-.hx-tag:nth-child(2) { --hang: 78px; padding-left: 22px }
-.hx-tag:nth-child(3) { --hang: 48px; padding-left: 22px }
+.hx-tag:nth-child(1) { --hang: 40px }
+.hx-tag:nth-child(2) { --hang: 76px; padding-left: 34px }
 .hx-tag::before {
   content: ""; position: absolute; left: 12px; bottom: 100%; width: 1px; height: var(--hang);
   background: var(--ink);
 }
-.hx-tag:nth-child(2)::before, .hx-tag:nth-child(3)::before { left: 34px }
+.hx-tag:nth-child(2)::before { left: 46px }
 .hx-tag:hover, .hx-tag:focus-visible { transform: translateY(8px) }
 .hx-tag svg { display: block; margin: 0 0 16px; color: var(--accent-deep) }
 .hx-tag span {
@@ -458,17 +474,18 @@ const HP_CSS = `
   text-transform: uppercase; color: var(--accent-deep);
 }
 .hx-tag strong {
-  display: block; margin-top: 10px; max-width: 11ch;
+  display: block; margin-top: 10px; max-width: 14ch;
   font-family: var(--font-display); font-weight: 700;
   font-size: clamp(1.85rem, 2.8vw, 2.7rem); line-height: .92; letter-spacing: -.045em;
 }
-.hx-tag p { margin: 14px 0 0; max-width: 32ch; color: var(--ink-soft); font-size: .95rem; line-height: 1.45 }
-.hx-tag small { display: block; margin-top: 12px; font-size: .84rem; font-weight: 600; color: var(--accent-deep) }
+.hx-tag p { margin: 14px 0 0; max-width: 34ch; color: var(--ink-soft); font-size: .95rem; line-height: 1.45 }
+.hx-tag small { display: block; margin-top: 14px; font-size: .84rem; font-weight: 600; color: var(--accent-deep) }
 .hx-tag em {
-  margin-top: 18px; font-style: normal; font-family: var(--font-display); font-weight: 700;
-  color: var(--accent-deep); border-bottom: 2px solid transparent; width: fit-content;
+  margin-top: auto; padding-top: 18px; font-style: normal; font-family: var(--font-display); font-weight: 700;
+  color: var(--accent-deep); width: fit-content;
 }
-.hx-tag:hover em, .hx-tag:focus-visible em { border-bottom-color: var(--accent) }
+.hx-tag em::after { content: ""; display: block; height: 2px; margin-top: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease) }
+.hx-tag:hover em::after, .hx-tag:focus-visible em::after { transform: scaleX(1) }
 .hx-why__sheet {
   display: grid; grid-template-columns: 1fr 1fr; margin-top: 0;
   background: #fff; border: 1px solid rgba(85,70,224,.22); border-left: 4px solid var(--accent);
@@ -551,7 +568,7 @@ const HP_CSS = `
   .hx-index p { max-width: none; margin-top: 4px }
   .hx-file .hp-ticket, .hx-file .hp-case__stack, .hx-file .hp-case__stack--2 { transform: none }
   .hx-file .hp-ticket { animation-name: hp-ticket-in }
-  .hx-work, .hx-why { padding-top: 72px }
+  .hx-work, .hx-why, .hp-voice-wrap, .lm { padding-top: 72px }
   .hx-wire { grid-template-columns: 1fr }
   .hx-tag { min-height: 0; padding-bottom: 28px }
   .hx-tag, .hx-tag:nth-child(2), .hx-tag:nth-child(3) { --hang: 28px; padding-left: 0 }
@@ -972,8 +989,8 @@ const HP_CSS = `
 .hp-close {
   position: relative; overflow: visible;
   display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px; align-items: center;
-  margin-top: 88px; padding: 72px 0 0;
-  background: none; color: var(--ink); border: 0; border-top: 1px solid var(--border);
+  margin-top: 0; padding: 112px 0 0;
+  background: none; color: var(--ink); border: 0;
 }
 .hp-close::before { display: none }
 .hp-close__copy, .hp-close .hold { position: relative; z-index: 1 }
@@ -1073,7 +1090,7 @@ const HP_CSS = `
   .hp-reviews { grid-template-columns: 1fr }
   .hp-reviews li { grid-template-columns: 76px minmax(0, 1fr); padding: 16px }
   .hp-voice__photo { width: 76px; height: 96px }
-  .hp-close, .hp-perk { grid-template-columns: 1fr; gap: 28px; padding: 48px 0 0 }
+  .hp-close, .hp-perk { grid-template-columns: 1fr; gap: 28px; padding: 72px 0 0 }
   .hp-perk__stage .hp-case { margin: 0 auto }
   .hp-perk__stage .hp-dock { margin: -34px auto 0 }
   .hp-perk__cards { grid-template-columns: 1fr 1fr }
@@ -1081,7 +1098,7 @@ const HP_CSS = `
 @media (max-width: 680px) {
   .hp-hero__actions { flex-direction: column }
   .hp-hero__actions .sp-btn { width: 100% }
-  .hp-section, .hp-voice-wrap { padding-top: 72px }
+  .hp-section, .hp-voice-wrap, .lm { padding-top: 72px }
   .hp-reviews li { grid-template-columns: 1fr; padding: 20px }
   .hp-voice__photo { width: 64px; height: 64px }
   .hp-reviews blockquote { font-size: 1.02rem }
@@ -1089,7 +1106,7 @@ const HP_CSS = `
   .hp-tile__stub { margin: 0 -20px 18px; padding: 11px 20px }
   .hp-tile--labs { padding-bottom: 28px }
   .hp-tile--labs .hp-tile__stub { margin-bottom: 22px }
-  .hp-close { margin-top: 64px; padding: 40px 0 0 }
+  .hp-close { margin-top: 0; padding: 72px 0 0 }
   .hp-close__book, .hp-perk__go { width: 100%; justify-content: center }
   .hp-perk { padding: 40px 0 0 }
   .hp-perk__cards { grid-template-columns: 1fr }
