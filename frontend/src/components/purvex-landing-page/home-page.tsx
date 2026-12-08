@@ -150,16 +150,16 @@ const REVIEWS = [
 const OFFERS = [
   {
     label: "Training",
-    title: "Training that builds real skill",
-    body: "Learners practice in their own lab with an AI coach and finish with proof employers can check.",
+    title: "Get job-ready, and prove it",
+    body: "Practice in your own lab with an AI coach and walk away with proof of skill employers can verify.",
     who: "For students, schools, and employers",
     href: "/cybersecurity-training",
     Icon: IconGraduate,
   },
   {
     label: "Consulting",
-    title: "Hands-on detection help",
-    body: "The founder works with your team to write, test, and tune the detections in your SIEM.",
+    title: "Make your alerts actually fire",
+    body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks.",
     who: "Book 30 minutes",
     href: "/about/founder#consulting",
     Icon: IconValidate,
@@ -236,7 +236,7 @@ export default function HomePage() {
         <div className="hx-copy">
           <h1>Open<br />the<br /><em>case.</em></h1>
           <p>Hands-on cybersecurity training that proves real skill, and detection testing that shows exactly where your alerts miss.</p>
-          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center", marginTop: "28px" }}>
             <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">
               Start training
             </Link>
@@ -244,6 +244,14 @@ export default function HomePage() {
               Book 30 minutes
             </a>
           </div>
+          <p className="hx-trust">
+            <span className="hx-trust__stars" aria-label="Rated 5 out of 5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
+              ))}
+            </span>
+            <span className="hx-trust__txt">&ldquo;One of the best services.&rdquo; — Kenneth Ellington, Ellington Cyber Academy</span>
+          </p>
         </div>
 
         <aside className="hx-file" aria-hidden="true">
@@ -393,7 +401,10 @@ const HP_CSS = `
 }
 .hx-copy h1 em { font-style: normal; color: var(--accent-deep); }
 .hx-copy p { margin: 22px 0 0; max-width: 28ch; color: var(--ink-soft); font-size: 1.05rem; line-height: 1.5 }
-.hx-copy .sp-btn { margin-top: 28px; align-self: flex-start }
+.hx-copy .sp-btn { align-self: flex-start }
+.hx-trust { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; flex-wrap: wrap }
+.hx-trust__stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
+.hx-trust__txt { font-size: .8rem; color: var(--ink-soft); max-width: 40ch; line-height: 1.4 }
 .hx-file { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: center; padding: 28px 20px 28px 0 }
 .hx-file .hp-case { width: min(360px, 100%); margin: 0 }
 .hx-file .hp-case__stack {
