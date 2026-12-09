@@ -8,10 +8,10 @@
 //
 // npm run check:lab-script fails if this file and the scripts disagree.
 
-export const LAB_SCRIPT_VERSION = 30;
+export const LAB_SCRIPT_VERSION = 31;
 
 export const LAB_SCRIPT_HASHES: Record<string, string> = {
-  "Build-Environment.ps1": "c24fb971e530b21ec26218ada7139f822d8c579ef34c97a2a213056cde7e03c4",
+  "Build-Environment.ps1": "cdbbdee478531b7bcd80e095f6acc3c99c448634c8aba9cb57a8068d9077d5d3",
   "incidents/Incident-AccessRequest.ps1": "e00bbcd8721e003b150d2a27ec056e4421002ff227be40cad20080e348938bff",
   "incidents/Incident-AdminPSO.ps1": "e9b341b0c36a2145e51d171148ffbdfe00363931a5232e1a9381023aaf40f7ce",
   "incidents/Incident-ApprovedChange.ps1": "798d3f544fb6df3805b8380995d8accfe5c81f38c2e43670332768a5b4f2db1a",
@@ -34,6 +34,7 @@ export const LAB_SCRIPT_HASHES: Record<string, string> = {
   "incidents/Incident-Reversible.ps1": "bfd47b2ac14e580a20ca34942ad8575d6f98183408ebb9742f87cd90261d0e76",
   "incidents/Incident-RogueAdmin.ps1": "0988726a5b1678725e5bf36640e7fca147620290694c21f29b2e28253b16e58a",
   "incidents/Incident-RogueComputer.ps1": "996ee1b3ca547afa163c0d67037bbe8e4740428f2687c45903e89653f8dead8c",
+  "incidents/Incident-ServerAdmins.ps1": "50d9de2949c52a4369ac272c7e169501b12b6198883def25b6ac2758df8afbd0",
   "incidents/Incident-Spray.ps1": "99e703a4d166d814e71c450b8f5b99ad4a4c1f221a4c9c42af357fffde185d15",
   "incidents/Incident-WeakPolicy.ps1": "c79d67ff9f69749ed7b8c1a3be0aabe4a6525d1f1b9d64bf52575b6a0dbc8a98",
   "incidents/Incident-WrongOU.ps1": "b646654df9f4aee801d583d3dda18f94b529653f7f0ddc604b7e9311200e1c60",
