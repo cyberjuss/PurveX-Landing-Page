@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyScriptUpdateCommand, firstBootScript, sessionMinutes, shouldStopIdle, verifyDownloaded } from "@/lib/academy-hosted";
+import { applyScriptUpdateCommand, firstBootScript, labReadiness, sessionMinutes, shouldStopIdle, verifyDownloaded } from "@/lib/academy-hosted";
 import { LAB_SCRIPT_HASHES } from "@/lib/lab-script-hashes";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -248,6 +248,32 @@ try {
     const got = shouldStopIdle(c.args);
     t(c.name, got.stop === c.stop, got.why);
   }
+
+  // --- when a lab is ready to open ---------------------------------------
+  // Ready used to mean "running and has ever reported", so a restarted lab was
+  // Ready while Windows was still booting and Open failed to connect. Ready now
+  // means "reported since this boot", with web01 warm too, and a fallback so a
+  // broken sync can never trap a student on Starting.
+  const S = 1000;
+  const created = 0;
+  const lr = (o: Partial<Parameters<typeof labReadiness>[0]>) =>
+    labReadiness({ uploadedAt: NaN, createdAt: created, dcState: "running", dcStartedAt: 100 * MIN, hasLinux: true, linuxState: "running", linuxStartedAt: 100 * MIN, now: 102 * MIN, ...o });
+  const ready: { name: string; got: { built: boolean; linked: boolean }; built: boolean; linked: boolean }[] = [
+    { name: "a first boot with no report yet is building, not ready", got: lr({ dcStartedAt: 0, linuxStartedAt: 0, now: 5 * MIN }), built: false, linked: false },
+    { name: "a first boot that has reported is ready", got: lr({ dcStartedAt: 0, linuxStartedAt: 0, uploadedAt: 6 * MIN, now: 7 * MIN }), built: true, linked: true },
+    { name: "a restart with only a pre-stop report is resuming, not ready", got: lr({ uploadedAt: 50 * MIN }), built: true, linked: false },
+    { name: "a restart that has reported since booting is ready", got: lr({ uploadedAt: 101 * MIN }), built: true, linked: true },
+    { name: "a restart whose sync never comes back is ready after the fallback", got: lr({ uploadedAt: 50 * MIN, now: 109 * MIN }), built: true, linked: true },
+    { name: "web01 still pending holds Ready back", got: lr({ uploadedAt: 101 * MIN, linuxState: "pending" }), built: true, linked: false },
+    { name: "web01 running a few seconds holds Ready back", got: lr({ uploadedAt: 101 * MIN, linuxStartedAt: 102 * MIN - 10 * S }), built: true, linked: false },
+    { name: "web01 running past its warm-up lets Ready through", got: lr({ uploadedAt: 101 * MIN, linuxStartedAt: 102 * MIN - 60 * S }), built: true, linked: true },
+    { name: "web01 that could not be read does not hold Ready back", got: lr({ uploadedAt: 101 * MIN, linuxState: null }), built: true, linked: true },
+    { name: "a lab built before web01 existed is ready without it", got: lr({ uploadedAt: 101 * MIN, hasLinux: false, linuxState: null }), built: true, linked: true },
+    { name: "web01 stuck stopped is ready after the fallback", got: lr({ uploadedAt: 101 * MIN, linuxState: "stopped", now: 109 * MIN }), built: true, linked: true },
+    { name: "a stopped lab is never ready", got: lr({ uploadedAt: 101 * MIN, dcState: "stopped" }), built: true, linked: false },
+    { name: "an unknown boot time keeps the old rule", got: lr({ uploadedAt: 50 * MIN, dcStartedAt: null }), built: true, linked: true },
+  ];
+  for (const c of ready) t(c.name, c.got.built === c.built && c.got.linked === c.linked, JSON.stringify(c.got));
 
   // --- every running pod is reachable by some sweep ----------------------
   // A lab stops for one of three reasons: its session ran out, nobody is
