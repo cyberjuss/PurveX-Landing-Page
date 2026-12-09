@@ -32,17 +32,21 @@ Model is `NEWSLETTER_MODEL` (default `claude-sonnet-5-5`; set `claude-opus-4-8`
 for the highest quality). Each draft has `subject:` / `preview:` frontmatter and
 a Markdown body.
 
-## This is the first slice
+## Built so far
 
-The generator proves the hard part — that the content is PurveX's own teaching,
-not AI slop. Still to build, in order:
+- **Generator** (this folder) — drafts in PurveX's voice, writes Markdown to
+  `drafts/`, and upserts the draft into Supabase (`newsletter_issues`) when
+  `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set.
+- **Schema** — `public.newsletter_issues` (draft → approved → sent). RLS is on
+  with no policies, so only the service-role admin API can read it.
+- **Review page** — `/academy/instructor/newsletter` (admins only), backed by
+  `/academy/api/admin/newsletter`. Edit a draft and mark it approved.
 
-1. **Supabase schema** — `newsletter_issues` (draft → approved → sent) so drafts
-   live somewhere reviewable, not just on disk.
-2. **Review UI** — a small admin page to edit a draft and mark it approved.
-3. **Sender (Resend)** — render the approved issue and send to confirmed
-   subscribers, with a real unsubscribe link.
-4. **Double opt-in** — confirm subscribers before adding anyone gathered for the
+## Still to build, in order
+
+1. **Sender (Resend)** — render an approved issue and send to confirmed
+   subscribers via the existing `src/lib/email.ts`, with a real unsubscribe link.
+2. **Double opt-in** — confirm subscribers before adding anyone gathered for the
    checklist to a recurring send (required for compliance and deliverability).
-5. **Monthly cron** — auto-draft the next topic so a draft is always waiting for
+3. **Monthly cron** — auto-draft the next topic so a draft is always waiting for
    review. Nothing auto-sends.

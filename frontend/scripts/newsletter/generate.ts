@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createClient } from "@supabase/supabase-js";
 import { TOPICS, type Topic } from "./topics.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -121,6 +122,33 @@ async function generate(t: Topic, apiKey: string, styleGuide: string): Promise<s
   return text;
 }
 
+/** Split the `subject:`/`preview:` frontmatter off the Markdown body. */
+function parseDraft(raw: string): { subject: string; preview: string; bodyMd: string } {
+  const m = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+  if (!m) return { subject: "", preview: "", bodyMd: raw.trim() };
+  const fm = m[1];
+  const grab = (k: string) => (fm.match(new RegExp(`^${k}:\\s*(.+)$`, "m"))?.[1] ?? "").trim();
+  return { subject: grab("subject"), preview: grab("preview"), bodyMd: m[2].trim() };
+}
+
+/** Upsert the draft into Supabase so the review page can see it. Optional. */
+async function saveToDb(topic: Topic, raw: string): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return false;
+  const { subject, preview, bodyMd } = parseDraft(raw);
+  const db = createClient(url, key);
+  const { error } = await db.from("newsletter_issues").upsert(
+    { n: topic.n, slug: topic.slug, subject, preview, body_md: bodyMd, status: "draft", model: MODEL, updated_at: new Date().toISOString() },
+    { onConflict: "slug" },
+  );
+  if (error) {
+    console.error(`(Draft saved to disk, but DB upsert failed: ${error.message})`);
+    return false;
+  }
+  return true;
+}
+
 async function main() {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
@@ -137,6 +165,9 @@ async function main() {
   const out = join(DRAFTS, `${String(topic.n).padStart(2, "0")}-${topic.slug}.md`);
   writeFileSync(out, draft + "\n", "utf8");
   console.log(`\nWrote draft → ${out}`);
+
+  const saved = await saveToDb(topic, draft);
+  if (saved) console.log("Saved to the newsletter_issues table — review it at /academy/instructor/newsletter");
   console.log("Review and edit it before it goes anywhere near a send.\n");
 }
 
