@@ -501,7 +501,7 @@ export default function HomePage() {
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Training built on the real work</h2>
+        <h2 className="pz-h2">Training on the real work</h2>
         <div className="pz-offers pz-offers--single">
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className="pz-offer">
