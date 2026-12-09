@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, Loader2, Lock, X } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
-import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
+import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
 // Imported here, not in globals.css, so the styles always arrive with the component.
@@ -58,6 +58,11 @@ type Data = {
 
 const TRACKS: Track[] = ["soc", "help", "sys"];
 const plain = (parts: StarPart[]) => parts.map((p) => p[1]).join(" ");
+// Items keep their newest-first order inside each group; groups the student
+// has no work in yet are left out, the same way the Skills section already drops them.
+function byGroup(items: WorkItem[]): { group: string; items: WorkItem[] }[] {
+  return PROOF_GROUP_ORDER.map((group) => ({ group, items: items.filter((it) => it.group === group) })).filter((g) => g.items.length);
+}
 // The todo prompt for a job not done yet: the action taken, not the result of
 // having done it, since "verified by an automated lab check" reads oddly for
 // something the student has not done.
@@ -732,23 +737,28 @@ export function ProofEditor() {
                 </button>
               ))}
             </div>
-            <ul className="pf-bullets">
-              {items.map((it) => (
-                <li key={it.job}>
-                  <p>
-                    {it.bullets[track].map(([k, text], i) => (
-                      <span key={i} className={`pf-s pf-s--${k}`}>
-                        {text}
-                        {i < it.bullets[track].length - 1 ? " " : ""}
-                      </span>
-                    ))}
-                  </p>
-                  <button type="button" className="pf-btn" onClick={async () => say((await copyText(plain(it.bullets[track]))) ? "Bullet copied" : "Select the text and copy it")}>
-                    Copy
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {byGroup(items).map((g) => (
+              <div key={g.group} className="pf-bgroup">
+                <h3 className="pf-bgroup__head">{g.group}</h3>
+                <ul className="pf-bullets">
+                  {g.items.map((it) => (
+                    <li key={it.job}>
+                      <p>
+                        {it.bullets[track].map(([k, text], i) => (
+                          <span key={i} className={`pf-s pf-s--${k}`}>
+                            {text}
+                            {i < it.bullets[track].length - 1 ? " " : ""}
+                          </span>
+                        ))}
+                      </p>
+                      <button type="button" className="pf-btn" onClick={async () => say((await copyText(plain(it.bullets[track]))) ? "Bullet copied" : "Select the text and copy it")}>
+                        Copy
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
 
           {data.skills.length > 0 && (
