@@ -163,8 +163,8 @@ function ShiftShowcase() {
 
 const STEPS = [
   { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab. The clock starts, exactly like a live SOC." },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would — and never hands you the answer." },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check." },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would. It never hands you the answer." },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab: a verifiable record employers can actually check." },
 ];
 
 const PROOF = ["Real Active Directory labs", "An AI coach on every lab", "Proof employers can verify"];
@@ -228,8 +228,8 @@ export default function HomePage() {
         <span className="pz-badge"><i /> AI-coached SOC labs</span>
         <h1>Break into cybersecurity<br />by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
-          Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
-          evidence employers can verify. This is the actual desk you train on.
+          Investigate real incidents in your own Active Directory lab, prove every fix, and walk
+          away with evidence employers can verify.
         </p>
         <div className="pz-hero__cta">
           <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
@@ -243,16 +243,18 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="pz-stage" aria-label="The PurveX shift desk">
+      <section className="pz-stage pz-reveal" data-r aria-label="The PurveX shift desk">
         <ShiftShowcase />
-        <p className="pz-stage__cap">The PurveX shift desk — a live SOC console where real alerts hit your own lab.</p>
+        <p className="pz-stage__cap">The PurveX shift desk: a live SOC console where real alerts hit your own lab.</p>
       </section>
 
       {/* ── How it works ── */}
       <section className="pz-sec">
-        <p className="pz-kicker pz-kicker--center">How it works</p>
-        <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs.</h2>
-        <div className="pz-steps">
+        <div className="pz-reveal" data-r>
+          <p className="pz-kicker pz-kicker--center">How it works</p>
+          <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs.</h2>
+        </div>
+        <div className="pz-steps pz-group" data-r>
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
               <span className="pz-step__n">{s.n}</span>
@@ -265,9 +267,11 @@ export default function HomePage() {
 
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer">
-        <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Two ways PurveX makes security real.</h2>
-        <div className="pz-offers">
+        <div className="pz-reveal" data-r>
+          <p className="pz-kicker">What we offer</p>
+          <h2 className="pz-h2">Two ways PurveX makes security real.</h2>
+        </div>
+        <div className="pz-offers pz-group" data-r>
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
               <span className="pz-offer__n">{o.label === "Training" ? "01" : "02"} — {o.label}</span>
@@ -282,14 +286,14 @@ export default function HomePage() {
       </section>
 
       {/* ── Proof band ── */}
-      <section className="pz-proof" aria-label="What makes PurveX real">
+      <section className="pz-proof pz-group" data-r aria-label="What makes PurveX real">
         {PROOF.map((p) => (<div key={p} className="pz-proof__item"><Check size={16} /> {p}</div>))}
       </section>
 
       {/* ── Reviews ── */}
       <section className="pz-sec" id="reviews">
-        <p className="pz-kicker pz-kicker--center">Reviews</p>
-        <ol className="pz-reviews">
+        <p className="pz-kicker pz-kicker--center pz-reveal" data-r>Reviews</p>
+        <ol className="pz-reviews pz-group" data-r>
           {REVIEWS.map((r) => (
             <li key={r.name} className="pz-review">
               <div className="pz-review__photo">
@@ -335,7 +339,7 @@ export default function HomePage() {
 
       {/* ── Close ── */}
       <section className="pz-close">
-        <div className="pz-close__copy">
+        <div className="pz-close__copy pz-reveal" data-r>
           <p className="pz-kicker">Get started</p>
           <h2 className="pz-h2">Bring one problem.</h2>
           <p className="pz-close__sub">Thirty minutes. A detection, a cohort, or a look at the platform.</p>
@@ -376,10 +380,45 @@ const HP_CSS = `
 .pz-hero__trust { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 28px 0 0; flex-wrap: wrap }
 .pz-hero__trust > span:last-child { font-size: .84rem; color: var(--muted) }
 
+/* Hero load-in -- above the fold, so this plays on paint rather than waiting
+   on the scroll-triggered [data-r] system below. Same technique as the
+   shared .sp-hero in chrome.tsx, scoped to this page's own hero markup. */
+.pz-hero .pz-badge, .pz-hero h1, .pz-hero__sub, .pz-hero__cta, .pz-hero__trust {
+  opacity: 0; animation: pz-hero-in .85s var(--ease) both;
+}
+.pz-hero .pz-badge { animation-delay: .04s }
+.pz-hero h1 { animation-delay: .12s }
+.pz-hero__sub { animation-delay: .24s }
+.pz-hero__cta { animation-delay: .36s }
+.pz-hero__trust { animation-delay: .46s }
+@keyframes pz-hero-in { from { opacity: 0; transform: translateY(16px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
+@media (prefers-reduced-motion: reduce) {
+  .pz-hero .pz-badge, .pz-hero h1, .pz-hero__sub, .pz-hero__cta, .pz-hero__trust { animation: none; opacity: 1 }
+}
+
 /* stage */
 .pz-stage { margin: 56px 0 0; position: relative }
-.pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0 }
+.pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0; animation: pz-glow 7s ease-in-out infinite }
 .pz-stage__cap { position: relative; z-index: 1; margin: 20px 0 0; text-align: center; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; color: var(--muted) }
+@keyframes pz-glow { 0%, 100% { opacity: .7 } 50% { opacity: 1 } }
+
+/* Scroll reveal (home-page local) -- reuses the [data-r]/IntersectionObserver
+   hook SiteChrome already wires up in chrome.tsx. .pz-reveal fades one
+   element in; .pz-group fades its own children in a short stagger, same
+   recipe chrome.tsx uses for .sp-cards etc. */
+.pz-reveal[data-r] { opacity: 0; transform: translateY(22px); filter: blur(5px); transition: opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease) }
+.pz-reveal[data-r].in { opacity: 1; transform: none; filter: blur(0) }
+.pz-group[data-r] { opacity: 1; transform: none; filter: none; transition: none }
+.pz-group[data-r] > * { opacity: 0; transform: translateY(24px); filter: blur(4px); transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s var(--ease) }
+.pz-group[data-r].in > * { opacity: 1; transform: none; filter: blur(0) }
+.pz-group[data-r] > *:nth-child(1) { transition-delay: .03s }
+.pz-group[data-r] > *:nth-child(2) { transition-delay: .1s }
+.pz-group[data-r] > *:nth-child(3) { transition-delay: .17s }
+.pz-group[data-r] > *:nth-child(4) { transition-delay: .24s }
+@media (prefers-reduced-motion: reduce) {
+  .pz-stage::before { animation: none }
+  .pz-reveal[data-r], .pz-group[data-r], .pz-group[data-r] > * { opacity: 1; transform: none; filter: none; transition: none }
+}
 
 /* ── The shift desk replica (pure-black portal console) ── */
 .sb {
@@ -496,7 +535,8 @@ const HP_CSS = `
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
-.pz-step { padding: 30px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
+.pz-step { padding: 30px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
+.pz-step:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
 .pz-step__n { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -.03em; color: var(--accent-deep) }
 .pz-step strong { display: block; margin-top: 14px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-step p { margin: 10px 0 0; font-size: .94rem; line-height: 1.55; color: var(--muted) }
@@ -519,7 +559,8 @@ const HP_CSS = `
 
 /* proof band */
 .pz-proof { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 112px; border: 1px solid var(--border); background: #fff }
-.pz-proof__item { display: flex; align-items: center; gap: 11px; padding: 22px 28px; font-size: .92rem; font-weight: 600; color: var(--ink) }
+.pz-proof__item { display: flex; align-items: center; gap: 11px; padding: 22px 28px; font-size: .92rem; font-weight: 600; color: var(--ink); transition: background .25s var(--ease) }
+.pz-proof__item:hover { background: var(--accent-soft) }
 .pz-proof__item + .pz-proof__item { border-left: 1px solid var(--border) }
 .pz-proof__item svg { color: var(--accent-deep); flex-shrink: 0 }
 @media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid var(--border) } }
