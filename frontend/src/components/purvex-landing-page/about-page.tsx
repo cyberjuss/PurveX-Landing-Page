@@ -2,34 +2,34 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Linkedin, Radar, Wrench } from "lucide-react";
+import { ArrowRight, GraduationCap, Linkedin, Radar, Search } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 
-/* About. A short summary, not a landing page: what PurveX is, how the three
-   offers fit together, who's behind it, and one way to reach out. The full
-   founder story and the consulting offer live on /about/founder; this page
-   just points there. */
+/* About. A short summary, not a landing page: what PurveX is, how a student
+   goes from a live lab to a portfolio, who's behind it, and one way to reach
+   out. The full founder story lives on /about/founder; this page points there. */
 
 export default function AboutPage() {
   return (
     <SiteChrome active="about">
       <section className="ab-hero">
         <span className="sp-tag">About</span>
-        <h1>Small teams deserve enterprise-grade security.</h1>
+        <h1>Learn cybersecurity on the real thing.</h1>
         <p className="ab-hero__lead">
-          PurveX tests your defenses, fixes what&apos;s broken, and trains the analysts who keep it that way.
+          PurveX trains the next analysts the way the job actually works — on a live lab, with real cases a
+          check grades, and proof employers can verify.
         </p>
         <div className="ab-loop">
-          <Link href="/platform" className="ab-loop__step">
-            <Radar size={16} aria-hidden /> <span>01</span> Test it
-          </Link>
-          <ArrowRight size={14} className="ab-loop__arrow" aria-hidden />
-          <Link href="/about/founder#consulting" className="ab-loop__step">
-            <Wrench size={16} aria-hidden /> <span>02</span> Fix it
+          <Link href="/cybersecurity-training" className="ab-loop__step">
+            <Radar size={16} aria-hidden /> <span>01</span> Train it
           </Link>
           <ArrowRight size={14} className="ab-loop__arrow" aria-hidden />
           <Link href="/cybersecurity-training" className="ab-loop__step">
-            <GraduationCap size={16} aria-hidden /> <span>03</span> Teach it
+            <Search size={16} aria-hidden /> <span>02</span> Prove it
+          </Link>
+          <ArrowRight size={14} className="ab-loop__arrow" aria-hidden />
+          <Link href="/cybersecurity-training" className="ab-loop__step">
+            <GraduationCap size={16} aria-hidden /> <span>03</span> Show it
           </Link>
         </div>
       </section>
@@ -53,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-cta">
-        <p>Ready to see where your coverage breaks?</p>
+        <p>Ready to train on the real thing?</p>
         <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
           Book 30 minutes <ArrowRight size={15} />
         </a>
