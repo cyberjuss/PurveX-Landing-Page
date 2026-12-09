@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Bell, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
-  LifeBuoy, Radar, Star, UserX, Zap,
+  LifeBuoy, Radar, Search, ShieldCheck, Star, UserX, Wrench, Zap,
 } from "lucide-react";
 import { IconGraduate, IconValidate } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
@@ -219,9 +219,9 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab" },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk" },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record" },
+  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab", Icon: Bell },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk", Icon: Search },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record", Icon: ShieldCheck },
 ];
 
 const PROOF = [
@@ -316,11 +316,11 @@ export default function HomePage() {
           PurveX helps security teams prove their defenses actually work, and trains the people who run them.
         </p>
         <div className="pz-loop">
-          <Link href="/platform" className="pz-loop__step"><span>01</span>Test it</Link>
+          <Link href="/platform" className="pz-loop__step"><Radar size={15} aria-hidden /><span>01</span>Test it</Link>
           <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
-          <Link href="/about/founder#consulting" className="pz-loop__step"><span>02</span>Fix it</Link>
+          <Link href="/about/founder#consulting" className="pz-loop__step"><Wrench size={15} aria-hidden /><span>02</span>Fix it</Link>
           <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
-          <Link href="/cybersecurity-training" className="pz-loop__step"><span>03</span>Teach it</Link>
+          <Link href="/cybersecurity-training" className="pz-loop__step"><GraduationCap size={15} aria-hidden /><span>03</span>Teach it</Link>
         </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
@@ -332,7 +332,10 @@ export default function HomePage() {
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
-              <span className="pz-step__n">{s.n}</span>
+              <div className="pz-step__top">
+                <span className="pz-step__n">{s.n}</span>
+                <span className={`pz-step__icon${s.n === "01" ? " pz-step__icon--live" : ""}`}><s.Icon size={20} aria-hidden /></span>
+              </div>
               <strong>{s.t}</strong>
               <p>{s.d}</p>
               <span className="pz-step__tag"><i />{s.tag}</span>
@@ -592,7 +595,12 @@ const HP_CSS = `
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
 .pz-step { position: relative; display: flex; flex-direction: column; min-height: 288px; padding: 32px 28px 26px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
 .pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
+.pz-step__top { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .pz-step__n { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%) }
+.pz-step__icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; background: var(--accent-soft); border: 1px solid rgba(106,92,255,.3); color: var(--accent-deep); transition: transform .4s var(--ease), background .4s var(--ease) }
+.pz-step:hover .pz-step__icon { transform: scale(1.1) rotate(-6deg); background: var(--accent); color: #fff }
+.pz-step__icon--live { animation: pz-icon-pulse 2.4s ease-in-out infinite }
+@keyframes pz-icon-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(106,92,255,.35) } 50% { box-shadow: 0 0 0 7px rgba(106,92,255,0) } }
 .pz-step strong { display: block; margin-top: 20px; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-step strong::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 12px; background: var(--accent); transition: width .35s var(--ease) }
 .pz-step:hover strong::after { width: 48px }
@@ -635,7 +643,9 @@ const HP_CSS = `
   color: var(--ink); text-decoration: none; transition: transform .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
 }
 .pz-loop__step span { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; color: var(--accent-deep) }
+.pz-loop__step svg { color: var(--accent-deep); transition: transform .4s var(--ease) }
 .pz-loop__step:hover { transform: translateY(-2px); border-color: rgba(106,92,255,.5); color: var(--accent-deep) }
+.pz-loop__step:hover svg { transform: scale(1.15) rotate(-8deg) }
 .pz-loop__arrow { color: var(--muted); flex: none }
 @media (max-width: 560px) {
   .pz-loop { gap: 8px }
@@ -737,5 +747,6 @@ const HP_CSS = `
   .sb-li--arrive1, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
   .sb::after { display: none }
   .pz-step:hover { transform: none }
+  .pz-step__icon--live { animation: none }
 }
 `;
