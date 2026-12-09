@@ -830,6 +830,20 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     prompt: "Block web01 from reaching the domain controller on plain LDAP and confirm in Wireshark the bind no longer crosses the wire.",
     skill: "security",
   },
+  "w3-09": {
+    id: "w3-09",
+    challenge: "network-change",
+    title: "Confirm the Access Is Really Gone",
+    prompt: "Try to trigger the removed job the same way as before and report what sudo prints now.",
+    skill: "troubleshooting",
+  },
+  "w3-10": {
+    id: "w3-10",
+    challenge: "network-change",
+    title: "Name the Real Root Cause",
+    prompt: "Choose whether the incident's root cause was the bind, the file pull, or both together.",
+    skill: "risk",
+  },
   "w4-06": {
     id: "w4-06",
     challenge: "access-review",

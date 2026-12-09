@@ -49,6 +49,8 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "w3-06": "troubleshooting",
   "w3-07": "security",
   "w3-08": "security",
+  "w3-09": "troubleshooting",
+  "w3-10": "risk",
   "w4-06": "logs",
   "w4-01": "access",
   "w4-02": "access",
