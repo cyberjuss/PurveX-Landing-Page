@@ -13,7 +13,7 @@
 
 <div class="ad-progress">
 <div class="ad-progress__track"><div id="ad-progress-bar" class="ad-progress__bar"></div></div>
-<span id="ad-progress-label" class="ad-progress__label">0 / 6 solved</span>
+<span id="ad-progress-label" class="ad-progress__label">0 / 10 solved</span>
 </div>
 
 <div class="ad-mission" data-id="w4-02" data-attempts="0" data-hands-on="false">
@@ -244,6 +244,160 @@
 <div>
 <span>Why it matters</span>
 <p>Authentication worked but the server never checked authorization, letting anyone signed in read any client's statement just by counting, so report it to the developers as critical and to Compliance as a possible breach.</p>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w4-07" data-attempts="0">
+<span class="ad-mission__num">Finding 07 · Apply it · Account Lifecycle · Medium · INC-1086</span>
+<h4>The Service Account With No Record</h4>
+<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>Compliance flagged <code>svc-reporting</code> because nobody can say when it's supposed to run<br>The ticket that created it says the vendor's export job is approved for 2 AM to 4 AM only<br>Right now the account's Description just says "Window not set"</p>
+<p><strong>Task:</strong> Open <code>svc-reporting</code> and record its approved run window in the Description field.<br>Report what you entered.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Service Account With No Record" placeholder="a time window" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{02:00-04:00}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>A service account's Description is where its approved schedule gets written down, so anyone reviewing the account later knows whether an odd-hours sign-in is normal or not.</p>
+<ul>
+<li>In Active Directory Users and Computers, find <code>svc-reporting</code> in the service accounts folder.</li>
+<li>Open its Properties, go to the General tab, and replace the Description with the approved window from the ticket.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Set-ADUser -Identity svc-reporting -Description "02:00-04:00"</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="window not set">That's the placeholder you're replacing, not the answer. Read the ticket for the window the vendor's export job is actually approved to run in.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{02:00-04:00}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A service account with no documented schedule gives you nothing to compare against when you're checking whether a 3 PM sign-in is the vendor's job or an attacker using a credential nobody's watching. Undocumented service accounts are exactly where that kind of misuse hides longest.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Record the approved window for every service account when it's created, not after an audit asks for it, and check sign-in times against it periodically.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w4-08" data-attempts="0">
+<span class="ad-mission__num">Finding 08 · Apply it · Account Lifecycle · Medium · INC-1087</span>
+<h4>The Workstation Nobody's Touched</h4>
+<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>Asset tracking can't account for a workstation called <code>OPS-WKS11</code> in Operations<br>Nobody on the team remembers issuing it and nobody's logged in from it in months<br>Find it and take it out of service until someone can explain it</p>
+<p><strong>Task:</strong> Find the computer object that nobody can account for and disable it.<br>Report its name.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Workstation Nobody's Touched" placeholder="a computer name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{ops-wks11}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Computer accounts sit in a Workstations folder under each department, the same as user accounts sit in a Users folder.</p>
+<ul>
+<li>In Active Directory Users and Computers, open Departments → Operations → Workstations.</li>
+<li>Right-click the computer object and choose Disable.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Get-ADComputer -SearchBase "OU=Workstations,OU=Operations,OU=Departments,$((Get-ADDomain).DistinguishedName)" -Filter *</code></li>
+<li>Once you have its name: <code>Disable-ADAccount -Identity &lt;ComputerName&gt;$</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{OPS-WKS11}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A computer account nobody can account for is either a decommissioned machine someone forgot to remove or a device that shouldn't be on the domain at all. Either way, a working domain-joined account that no one is watching is a foothold waiting for someone to use it.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Disable it now and confirm with asset tracking before deleting it outright, then add computer accounts to the same review cycle as user accounts so stale ones don't sit unnoticed for months.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w4-09" data-attempts="0">
+<span class="ad-mission__num">Finding 09 · Apply it · Password Policy · Medium · INC-1088</span>
+<h4>The Password Compliance Almost Missed</h4>
+<p><strong>Devon Brooks · Compliance · 11:30 AM</strong><br>Every staff account is supposed to rotate its password on the same schedule<br>One account in Compliance's own team was set up with a password that never expires and nobody caught it until this review</p>
+<p><strong>Task:</strong> Find the Compliance account whose password is set to never expire and fix it.<br>Report its username.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Password Compliance Almost Missed" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{sana.iqbal}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>"Password never expires" is a flag on the account, not something you can see just by looking at the username.</p>
+<ul>
+<li>In Active Directory Users and Computers, open each Compliance account's Properties and check the Account tab for "Password never expires."</li>
+<li>Clear the checkbox on the one that has it set.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Get-ADUser -SearchBase "OU=Users,OU=Compliance,OU=Departments,$((Get-ADDomain).DistinguishedName)" -Filter * -Properties PasswordNeverExpires | Where-Object PasswordNeverExpires</code></li>
+<li>Once you have the account's name: <code>Set-ADUser -Identity &lt;SamAccountName&gt; -PasswordNeverExpires $false</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{sana.iqbal}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A password policy only works if it applies to everyone. One exception, even an accidental one, is one account an attacker can sit on indefinitely without ever being forced to rotate a stolen credential.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Clear the flag and confirm the account rotates on the standard schedule going forward. When you review access, check this flag the same way you check group membership.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission ad-mission--capstone" data-id="w4-10" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">Finding 10 · Stretch · Risk · Accountability · INC-1093</span>
+<h4>Name the Missing A</h4>
+<p><strong>Review wrap-up · 4:00 PM</strong><br>Look back at the shared reception login from earlier in this review<br>Three people signed in as the same account, so when something went wrong at the front desk nobody could say which of them did it<br><strong>A</strong> Authentication was missing, because nobody proved who they were<br><strong>B</strong> Authorization was missing, because the account had too much access<br><strong>C</strong> Accounting was missing, because actions couldn't be tied back to one person<br><strong>D</strong> Encryption was missing, because the password sat on a sticky note</p>
+<p><strong>Task:</strong> Name the one piece of the Triple A that this finding was really about and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Name the Missing A" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>The account did sign in successfully every time, and its access matched what reception needed. What it couldn't do, after the fact, was tell you which of the three people was the one who acted.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">The account authenticated fine each time; the sign-in itself worked. The problem showed up only when someone needed to know who was behind it.</div>
+<div class="ad-miss" data-guess="b">Reception needing front-desk access wasn't the issue. The access was appropriate; it just couldn't be pinned to a single person.</div>
+<div class="ad-miss" data-guess="d">The sticky note was how the password leaked, not why the account failed to explain who did what. Even without the sticky note, three people sharing one login still couldn't be told apart.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Authentication and authorization can both work exactly as designed and you can still have no idea who did something, if the account behind the keyboard is shared. Accounting is the record that lets "who did this" have an answer, and a shared login erases it for everyone who uses it.</p>
+</div>
 </div>
 </div>
 </div>

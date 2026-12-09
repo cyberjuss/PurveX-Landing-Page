@@ -886,6 +886,34 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     prompt: "Name the failure and the fix when changing a client number shows another client's statement.",
     skill: "access",
   },
+  "w4-07": {
+    id: "w4-07",
+    challenge: "access-review",
+    title: "The Service Account With No Record",
+    prompt: "Record svc-reporting's approved run window in its Description field.",
+    skill: "access",
+  },
+  "w4-08": {
+    id: "w4-08",
+    challenge: "access-review",
+    title: "The Workstation Nobody's Touched",
+    prompt: "Find the computer account nobody can account for in Operations and disable it.",
+    skill: "access",
+  },
+  "w4-09": {
+    id: "w4-09",
+    challenge: "access-review",
+    title: "The Password Compliance Almost Missed",
+    prompt: "Find the Compliance account with a password that never expires and fix it.",
+    skill: "access",
+  },
+  "w4-10": {
+    id: "w4-10",
+    challenge: "access-review",
+    title: "Name the Missing A",
+    prompt: "Decide which piece of the Triple A the shared reception login finding was really about.",
+    skill: "logs",
+  },
 };
 
 export const CHALLENGE_PATHS: Record<
