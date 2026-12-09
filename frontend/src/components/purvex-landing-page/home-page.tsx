@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
-  LifeBuoy, Radar, Star, UserX, Zap,
+  ArrowRight, ArrowUpRight, Bell, Check, Clock, Compass, Crown, GraduationCap, Hash, Inbox, Linkedin,
+  LifeBuoy, MessageSquare, Radar, Rocket, Search, ShieldCheck, Sparkles, Star, UserX, Zap,
 } from "lucide-react";
 import { IconGraduate, IconValidate } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
@@ -162,9 +162,9 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab. The clock starts, exactly like a live SOC." },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would. It never hands you the answer." },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab: a verifiable record employers can actually check." },
+  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab. The clock starts, exactly like a live SOC.", Icon: Radar },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would. It never hands you the answer.", Icon: Search },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab: a verifiable record employers can actually check.", Icon: ShieldCheck },
 ];
 
 const PROOF = ["Real Active Directory labs", "An AI coach on every lab", "Proof employers can verify"];
@@ -251,13 +251,16 @@ export default function HomePage() {
       {/* ── How it works ── */}
       <section className="pz-sec">
         <div className="pz-reveal" data-r>
-          <p className="pz-kicker pz-kicker--center">How it works</p>
+          <p className="pz-kicker pz-kicker--center"><Compass size={13} /> How it works</p>
           <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs.</h2>
         </div>
         <div className="pz-steps pz-group" data-r>
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
-              <span className="pz-step__n">{s.n}</span>
+              <span className="pz-step__top">
+                <span className="pz-step__icon"><s.Icon size={20} /></span>
+                <span className="pz-step__n">{s.n}</span>
+              </span>
               <strong>{s.t}</strong>
               <p>{s.d}</p>
             </div>
@@ -268,7 +271,7 @@ export default function HomePage() {
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer">
         <div className="pz-reveal" data-r>
-          <p className="pz-kicker">What we offer</p>
+          <p className="pz-kicker"><Sparkles size={13} /> What we offer</p>
           <h2 className="pz-h2">Two ways PurveX makes security real.</h2>
         </div>
         <div className="pz-offers pz-group" data-r>
@@ -292,7 +295,7 @@ export default function HomePage() {
 
       {/* ── Reviews ── */}
       <section className="pz-sec" id="reviews">
-        <p className="pz-kicker pz-kicker--center pz-reveal" data-r>Reviews</p>
+        <p className="pz-kicker pz-kicker--center pz-reveal" data-r><MessageSquare size={13} /> Reviews</p>
         <ol className="pz-reviews pz-group" data-r>
           {REVIEWS.map((r) => (
             <li key={r.name} className="pz-review">
@@ -340,7 +343,7 @@ export default function HomePage() {
       {/* ── Close ── */}
       <section className="pz-close">
         <div className="pz-close__copy pz-reveal" data-r>
-          <p className="pz-kicker">Get started</p>
+          <p className="pz-kicker"><Rocket size={13} /> Get started</p>
           <h2 className="pz-h2">Bring one problem.</h2>
           <p className="pz-close__sub">Thirty minutes. A detection, a cohort, or a look at the platform.</p>
           <div className="pz-close__row">
@@ -366,8 +369,9 @@ const HP_CSS = `
 }
 .pz-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
 .pz-stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
-.pz-kicker { margin: 0 0 12px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
-.pz-kicker--center { text-align: center }
+.pz-kicker { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-kicker svg { flex-shrink: 0 }
+.pz-kicker--center { justify-content: center }
 .pz-h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 3.6vw, 2.9rem); letter-spacing: -.035em; line-height: 1.05; color: var(--ink); max-width: 20ch }
 .pz-h2--center { text-align: center; margin: 0 auto }
 
@@ -537,6 +541,8 @@ const HP_CSS = `
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
 .pz-step { padding: 30px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
 .pz-step:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
+.pz-step__top { display: flex; align-items: center; justify-content: space-between }
+.pz-step__icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid rgba(106,92,255,.3); background: var(--accent-soft); color: var(--accent-deep) }
 .pz-step__n { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -.03em; color: var(--accent-deep) }
 .pz-step strong { display: block; margin-top: 14px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-step p { margin: 10px 0 0; font-size: .94rem; line-height: 1.55; color: var(--muted) }
