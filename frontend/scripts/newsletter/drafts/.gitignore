@@ -1,0 +1,3 @@
+# Generated newsletter drafts — edit a copy before sending, don't commit raw output.
+*.md
+!.gitignore

@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "eval:coach": "npx -y tsx --tsconfig scripts/coach-eval/tsconfig.json scripts/coach-eval/eval.ts",
+    "newsletter:draft": "npx -y tsx --tsconfig scripts/newsletter/tsconfig.json scripts/newsletter/generate.ts",
     "check:range": "npx -y tsx --tsconfig scripts/range-check/tsconfig.json scripts/range-check/check.ts",
     "check:coach-cache": "npx -y tsx --tsconfig scripts/coach-cache/tsconfig.json scripts/coach-cache/check.ts",
     "sign:lab-script": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sign-lab-script.ps1",
