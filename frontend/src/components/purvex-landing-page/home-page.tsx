@@ -408,6 +408,42 @@ export default function HomePage() {
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
+      {/* ── Vision / where PurveX is headed ── */}
+      <section className="pz-sec pz-vision" data-r>
+        <div className="pz-vision__head">
+          <p className="pz-kicker">Where we're headed</p>
+          <h2 className="pz-h2">Make proven security the default — not a luxury</h2>
+          <p className="pz-vision__lead">
+            Testing whether a defense holds, and training the people who run it, has always been locked
+            behind enterprise budgets. We're building to put both within reach of every team that defends.
+          </p>
+          <Link href="/about" className="pz-mission__link">Read the full vision <ArrowRight size={15} /></Link>
+        </div>
+        <ol className="pz-vision__list">
+          <li className="pz-vision__item">
+            <span className="pz-vision__ix"><Zap size={16} aria-hidden /></span>
+            <div className="pz-vision__body">
+              <strong>Proof on demand</strong>
+              <p>Turn &ldquo;did that fix actually work?&rdquo; into something any team can verify in an afternoon — not audit once a year.</p>
+            </div>
+          </li>
+          <li className="pz-vision__item">
+            <span className="pz-vision__ix"><GraduationCap size={16} aria-hidden /></span>
+            <div className="pz-vision__body">
+              <strong>Analysts grown on real work</strong>
+              <p>Train defenders on live incidents in their own labs, so skill is proven long before the interview.</p>
+            </div>
+          </li>
+          <li className="pz-vision__item">
+            <span className="pz-vision__ix"><ShieldCheck size={16} aria-hidden /></span>
+            <div className="pz-vision__body">
+              <strong>A record that travels</strong>
+              <p>Verifiable evidence of real work that employers, auditors, and teammates can trust at a glance.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
       {/* ── How it works ── */}
       <section className="pz-sec" data-r>
         <p className="pz-kicker pz-kicker--center">How it works</p>
@@ -800,6 +836,26 @@ const HP_CSS = `
   .pz-loop__arrow { justify-self: center; transform: rotate(90deg) }
 }
 
+/* vision — where PurveX is headed (asymmetric statement + roadmap list) */
+.pz-vision { display: grid; grid-template-columns: .95fr 1.05fr; gap: 28px 64px; align-items: start }
+.pz-vision .pz-h2 { max-width: 15ch }
+.pz-vision__lead { margin: 22px 0 0; max-width: 44ch; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.62 }
+.pz-vision__head .pz-mission__link { margin-top: 26px }
+.pz-vision__list { list-style: none; margin: 6px 0 0; padding: 0; position: relative }
+.pz-vision__list::before { content: ""; position: absolute; left: 22px; top: 24px; bottom: 26px; width: 2px; background: linear-gradient(var(--accent), rgba(106,92,255,0)); opacity: .35 }
+.pz-vision__item { position: relative; display: grid; grid-template-columns: 46px 1fr; gap: 22px; padding-bottom: 30px }
+.pz-vision__item:last-child { padding-bottom: 0 }
+.pz-vision__ix {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px;
+  background: #fff; border: 1px solid var(--border-strong); color: var(--accent-deep);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  transition: background .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease), transform .35s var(--ease);
+}
+.pz-vision__item:hover .pz-vision__ix { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-3px) }
+.pz-vision__body strong { display: block; font-family: var(--font-display); font-size: 1.18rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pz-vision__body p { margin: 7px 0 0; font-size: .96rem; line-height: 1.55; color: var(--muted) }
+@media (max-width: 860px) { .pz-vision { grid-template-columns: 1fr; gap: 36px } }
+
 /* proof band — a dark SOC strip that echoes the console */
 .pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
 .pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
@@ -855,14 +911,17 @@ const HP_CSS = `
 .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
 .pz-sec[data-r].in .pz-kicker { opacity: 1; transform: none }
 .pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .08s }
-.pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review {
+.pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review, .pz-sec[data-r] .pz-vision__item {
   opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
-.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review, .pz-sec[data-r].in .pz-vision__item { opacity: 1; transform: none }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
 .pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .26s }
 .pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
 .pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
+.pz-sec[data-r].in .pz-vision__item:nth-child(1) { transition-delay: .16s }
+.pz-sec[data-r].in .pz-vision__item:nth-child(2) { transition-delay: .28s }
+.pz-sec[data-r].in .pz-vision__item:nth-child(3) { transition-delay: .4s }
 .pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease) }
 .pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
 
@@ -892,7 +951,7 @@ const HP_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .pz-hero > *:not(.pz-hero__bg), .pz-stage,
   .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2,
-  .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review,
+  .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review, .pz-sec[data-r] .pz-vision__item,
   .pz-proof[data-r], .pz-close[data-r] {
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
