@@ -680,6 +680,9 @@ export function buildSkills(items: WorkItem[], hasLab: boolean, didCtf: boolean,
 
 export const SHOTS_PER_ITEM = 5;
 
+/** How many screenshot-enabled work items a student can star as their top picks. */
+export const SHOTS_FEATURED_MAX = 5;
+
 /** A certification the student adds beyond the ones Goals tracks. */
 export type ExtraCert = { name: string; status: "earned" | "booked" | "studying"; date?: string };
 

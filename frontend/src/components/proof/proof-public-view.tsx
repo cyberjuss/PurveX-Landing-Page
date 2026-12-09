@@ -125,6 +125,11 @@ export function ProofPublicView({
     const mine = data.shots.filter((s) => s.job === job);
     return mine.slice(0, SHOTS_PER_ITEM);
   };
+  // The student's starred top picks lead the list; everything else keeps its order.
+  const featured = settings.shotsFeatured ?? [];
+  const sortedItems = featured.length
+    ? [...data.items].sort((a, b) => Number(featured.includes(b.job)) - Number(featured.includes(a.job)))
+    : data.items;
 
   const actions = (
     <>
@@ -231,13 +236,22 @@ export function ProofPublicView({
             {data.lastLabCheck && ` Last checked ${day(data.lastLabCheck)}.`}
           </p>
           <ul className="pp-jobs">
-            {data.items.map((it) => {
+            {sortedItems.map((it) => {
               const shots = shotsFor(it.job);
+              const isFeatured = featured.includes(it.job);
               return (
                 <li key={it.job} className={shots.length ? "has-shots" : ""}>
                   <div className="pp-job">
                     <h3>
                       {it.title}
+                      {isFeatured && (
+                        <span className="pp-featured" title="One of the student's top picks">
+                          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none">
+                            <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+                          </svg>
+                          Top pick
+                        </span>
+                      )}
                       {it.verified && (
                         <span className="pp-verified" title="From a pod Range built, not a self-report">
                           <svg viewBox="0 0 24 24" aria-hidden="true">

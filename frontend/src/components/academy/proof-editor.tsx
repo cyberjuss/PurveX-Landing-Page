@@ -3,9 +3,9 @@
 import type { CompetencyBadge } from "@/lib/academy-competencies";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, UserRound, Video, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, Star, UserRound, Video, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
-import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
+import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { groupIcon } from "@/lib/academy-proof-icons";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
@@ -20,6 +20,7 @@ type Settings = {
   published: boolean;
   showSkills: boolean;
   shotsOn: string[];
+  shotsFeatured: string[];
   avatarPath?: string | null;
   resumePath?: string | null;
   contactEmail?: string | null;
@@ -367,6 +368,20 @@ export function ProofEditor() {
     setBusy(false);
     if (!res.ok) say("Could not remove that screenshot · Try again", true);
     await load();
+  }
+
+  function toggleFeatured(job: string) {
+    if (!data) return;
+    const { shotsFeatured } = data.settings;
+    if (shotsFeatured.includes(job)) {
+      save({ shotsFeatured: shotsFeatured.filter((j) => j !== job) });
+      return;
+    }
+    if (shotsFeatured.length >= SHOTS_FEATURED_MAX) {
+      say(`Pick up to ${SHOTS_FEATURED_MAX} top picks · Unstar one first`, true);
+      return;
+    }
+    save({ shotsFeatured: [...shotsFeatured, job] });
   }
 
   if (error) return <p className="pf-error">{error}</p>;
@@ -836,10 +851,14 @@ export function ProofEditor() {
 
           <section className="pf-sec">
             <SecHead icon={Camera}>Screenshots</SecHead>
-            <p>Optional. Turn them on for any lab task and add up to {SHOTS_PER_ITEM}. Employers click through them on that task.</p>
+            <p>
+              Optional. Turn them on for any lab task and add up to {SHOTS_PER_ITEM}. Star up to {SHOTS_FEATURED_MAX} as your
+              top picks &mdash; those show first on your public page. Employers click through them on that task.
+            </p>
             <ul className="pf-shots">
               {items.map((it) => {
                 const on = settings.shotsOn.includes(it.job);
+                const featured = settings.shotsFeatured.includes(it.job);
                 const mine = data.shots.filter((s) => s.job === it.job);
                 const inputId = `pf-shot-${it.job}`;
                 return (
@@ -851,6 +870,18 @@ export function ProofEditor() {
                           {on ? (mine.length ? `${mine.length} of ${SHOTS_PER_ITEM} screenshot${mine.length === 1 ? "" : "s"}` : "On · add a screenshot") : "Off"}
                         </small>
                       </span>
+                      {on && (
+                        <button
+                          type="button"
+                          aria-pressed={featured}
+                          aria-label={featured ? `Unstar ${it.title} as a top pick` : `Star ${it.title} as a top pick`}
+                          className={`pf-star${featured ? " is-on" : ""}`}
+                          disabled={busy}
+                          onClick={() => toggleFeatured(it.job)}
+                        >
+                          <Star className="h-4 w-4" fill={featured ? "currentColor" : "none"} />
+                        </button>
+                      )}
                       <button
                         type="button"
                         role="switch"

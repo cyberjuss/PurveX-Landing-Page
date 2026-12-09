@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
-import { AVAILABILITY, CLEARANCE, SHOTS_PER_ITEM, WORK_AUTH, type ExtraCert } from "@/lib/academy-proof";
+import { AVAILABILITY, CLEARANCE, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, WORK_AUTH, type ExtraCert } from "@/lib/academy-proof";
 import { loadProofData, shareBlockers } from "@/lib/academy-proof-data";
 import {
   addShot,
@@ -56,7 +56,7 @@ async function auth(request: Request, requirePro = true) {
 /** An unpublished starting point for a student who has not saved anything yet. */
 function draftSettings(student: AcademyStudent, shotsOn: string[]): ProofSettings {
   const name = draftName(student);
-  return { slug: slugify(name), displayName: name, published: false, showSkills: true, shotsOn, credentialId: newCredentialId(), updatedAt: new Date().toISOString() };
+  return { slug: slugify(name), displayName: name, published: false, showSkills: true, shotsOn, shotsFeatured: [], credentialId: newCredentialId(), updatedAt: new Date().toISOString() };
 }
 
 function emailName(email: string | null) {
@@ -87,6 +87,7 @@ export async function GET(request: Request) {
     published: false,
     showSkills: true,
     shotsOn: [],
+    shotsFeatured: [],
     credentialId: "",
     updatedAt: "",
   };
@@ -166,6 +167,10 @@ export async function PUT(request: Request) {
     }
   }
   const shotsOn = (Array.isArray(body.shotsOn) ? body.shotsOn : prev?.shotsOn ?? []).filter((j): j is string => typeof j === "string" && jobs.has(j));
+  // Only items with screenshots switched on can be starred, and only up to the cap.
+  const shotsFeatured = (Array.isArray(body.shotsFeatured) ? body.shotsFeatured : prev?.shotsFeatured ?? [])
+    .filter((j): j is string => typeof j === "string" && shotsOn.includes(j))
+    .slice(0, SHOTS_FEATURED_MAX);
   const published = body.published ?? prev?.published ?? false;
   if (published) {
     const blockers = shareBlockers(data.items);
@@ -177,6 +182,7 @@ export async function PUT(request: Request) {
     published,
     showSkills: body.showSkills ?? prev?.showSkills ?? true,
     shotsOn,
+    shotsFeatured,
     avatarPath: prev?.avatarPath ?? null,
     resumePath: prev?.resumePath ?? null,
     contactEmail,

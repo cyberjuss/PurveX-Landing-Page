@@ -148,7 +148,7 @@
   .pp-id { flex-direction: column; align-items: flex-start; gap: 16px; }
   /* Saving as PDF is a desk job. On a phone it only pushes the useful buttons down. */
   .pp .pp-print { display: none; }
-  .pp-job h3 .pp-verified { display: flex; width: fit-content; margin: 6px 0 0; }
+  .pp-job h3 .pp-verified, .pp-job h3 .pp-featured { display: flex; width: fit-content; margin: 6px 0 0; }
   .pp-avatar { width: 92px; height: 92px; }
   .pp-cta__btns, .pp-cta__btns .pp-btn { width: 100%; }
   .pp-reach .pp-btn { flex: 1 1 100%; }  .pp-viewer__stage { padding: 10px; }
@@ -166,6 +166,15 @@
 }
 .pp-verified svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media print { .pp-verified { color: #1d5c45; } }
+
+/* The student's own pick of their strongest work, starred in the editor. */
+.pp-featured {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; padding: 2px 8px;
+  vertical-align: middle; font-size: 11.5px; font-weight: 650; letter-spacing: 0.01em; white-space: nowrap;
+  color: var(--pp-accent-2); background: rgba(85, 70, 224, 0.08); box-shadow: inset 0 0 0 1px rgba(85, 70, 224, 0.28); border-radius: 2px;
+}
+.pp-featured svg { width: 11px; height: 11px; }
+@media print { .pp-featured { color: #3b2fa6; } }
 
 /* Verified challenge clips: the recording, a Verified solve badge on the frame,
    and a stamp tying it to the solve date and the student's credential. */
