@@ -347,6 +347,7 @@ export const PLANTED_TICKETS = [
   "INC-1086",
   "INC-1087",
   "INC-1088",
+  "INC-1089",
 ] as const;
 
 /** Which of these tickets the lab has not planted yet. */

@@ -104,7 +104,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 32
+$PurvexScriptVersion = 33
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -1572,6 +1572,24 @@ function Ensure-PhaseOneChallengeTickets {
             Write-Host "  Planted INC-1088: a Compliance account exempt from password expiration" -ForegroundColor Green
         }
         catch { Write-Host "  Could not plant INC-1088: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1089: a second script, next to the settlement upload, with a Base64-only
+    # "secret" and nothing wrapped around it the way the settlement script's hex layer was.
+    if (-not (Test-PurvexTicketMark "INC-1089") -and $PSCmdlet.ShouldProcess("$PurvexLabRoot\Shares\IT", "Plant the Week 2 encoding ticket")) {
+        try {
+            $it089 = Join-Path $PurvexLabRoot "Shares\IT"
+            New-Item -ItemType Directory -Path $it089 -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $it089 "backup-notify.ps1") -Encoding ASCII -Value @(
+                "# backup-notify.ps1 - posts a status message after the nightly backup",
+                "# Owner: IT. The webhook secret below is encrypted, so this is safe to leave on the share.",
+                '$WebhookSecret = "VmVuZG9yLUJhY2t1cC05OQ=="',
+                '$Webhook = "https://notify.backup-vendor.example/hooks/purvex"'
+            )
+            Add-PurvexTicketMark "INC-1089"
+            Write-Host "  Planted INC-1089: a Base64-only secret in a second script" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1089: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 }
 
