@@ -313,9 +313,15 @@ export default function HomePage() {
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
         <h2 className="pz-h2 pz-h2--center">No team should need to be enterprise-sized to be secure</h2>
         <p className="pz-mission__lead">
-          PurveX helps security teams prove their defenses actually work — and trains the people who run
-          them. One loop: test it, fix it, teach it.
+          PurveX helps security teams prove their defenses actually work, and trains the people who run them.
         </p>
+        <div className="pz-loop">
+          <Link href="/platform" className="pz-loop__step"><span>01</span>Test it</Link>
+          <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
+          <Link href="/about/founder#consulting" className="pz-loop__step"><span>02</span>Fix it</Link>
+          <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
+          <Link href="/cybersecurity-training" className="pz-loop__step"><span>03</span>Teach it</Link>
+        </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
@@ -613,11 +619,28 @@ const HP_CSS = `
 .pz-offer--dark em { color: #fff }
 
 /* mission glimpse */
-.pz-mission { text-align: center }
+.pz-mission { position: relative; text-align: center; padding-top: 72px; padding-bottom: 72px }
+.pz-mission::before, .pz-mission::after { content: ""; position: absolute; left: 50%; width: min(1100px, 92vw); height: 1px; transform: translateX(-50%); background: var(--border) }
+.pz-mission::before { top: 0 }
+.pz-mission::after { bottom: 0 }
 .pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
-.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
+.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
 .pz-mission__link:hover { gap: 11px }
+
+.pz-loop { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 32px auto 0; flex-wrap: wrap }
+.pz-loop__step {
+  display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; background: #fff;
+  border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .96rem;
+  color: var(--ink); text-decoration: none; transition: transform .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+}
+.pz-loop__step span { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; color: var(--accent-deep) }
+.pz-loop__step:hover { transform: translateY(-2px); border-color: rgba(106,92,255,.5); color: var(--accent-deep) }
+.pz-loop__arrow { color: var(--muted); flex: none }
+@media (max-width: 560px) {
+  .pz-loop { gap: 8px }
+  .pz-loop__arrow { transform: rotate(90deg) }
+}
 
 /* proof band — a dark SOC strip that echoes the console */
 .pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
