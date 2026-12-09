@@ -16,8 +16,11 @@ export async function sendHold(input: { name: string; email: string; need: strin
 
   if (error) {
     if (error.code === "PGRST205" || /conversation_holds/i.test(error.message)) {
-      throw new Error("Holds table is not set up. Run frontend/supabase/holds.sql in the Supabase SQL editor.");
+      // Setup detail for the developer — never shown to visitors.
+      console.error("[holds] The conversation_holds table is missing. Run frontend/supabase/holds.sql in the Supabase SQL editor.");
+      throw new Error("We couldn't save that just now. Please try again in a moment.");
     }
-    throw new Error(error.message || "Unable to send right now. Try again.");
+    console.error("[holds] insert failed:", error.message);
+    throw new Error("We couldn't save that just now. Please try again in a moment.");
   }
 }
