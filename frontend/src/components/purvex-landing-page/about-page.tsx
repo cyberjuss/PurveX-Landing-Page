@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Linkedin } from "lucide-react";
+import { ArrowRight, GraduationCap, Linkedin, Radar, Wrench } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 
 /* About. A short summary, not a landing page: what PurveX is, how the three
-   offers fit together in one sentence, who's behind it, and one way to
-   reach out. The full founder story and the consulting offer live on
-   /about/founder; this page just points there. */
+   offers fit together, who's behind it, and one way to reach out. The full
+   founder story and the consulting offer live on /about/founder; this page
+   just points there. */
 
 export default function AboutPage() {
   return (
@@ -16,12 +16,22 @@ export default function AboutPage() {
       <section className="ab-hero">
         <span className="sp-tag">About</span>
         <h1>Small teams deserve enterprise-grade security.</h1>
-        <p>PurveX helps security teams prove their defenses work, and trains the people who run them.</p>
-        <p>
-          One loop: <Link href="/platform">Platform</Link> finds the gaps,{" "}
-          <Link href="/about/founder#consulting">Consulting</Link> closes them, and{" "}
-          <Link href="/cybersecurity-training">Training</Link> builds the analysts who keep them closed.
+        <p className="ab-hero__lead">
+          PurveX tests your defenses, fixes what&apos;s broken, and trains the analysts who keep it that way.
         </p>
+        <div className="ab-loop">
+          <Link href="/platform" className="ab-loop__step">
+            <Radar size={16} aria-hidden /> <span>01</span> Test it
+          </Link>
+          <ArrowRight size={14} className="ab-loop__arrow" aria-hidden />
+          <Link href="/about/founder#consulting" className="ab-loop__step">
+            <Wrench size={16} aria-hidden /> <span>02</span> Fix it
+          </Link>
+          <ArrowRight size={14} className="ab-loop__arrow" aria-hidden />
+          <Link href="/cybersecurity-training" className="ab-loop__step">
+            <GraduationCap size={16} aria-hidden /> <span>03</span> Teach it
+          </Link>
+        </div>
       </section>
 
       <section className="ab-founder">
@@ -43,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-cta">
-        <p>Want to talk through your team, your SIEM, or your training program?</p>
+        <p>Ready to see where your coverage breaks?</p>
         <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
           Book 30 minutes <ArrowRight size={15} />
         </a>
@@ -60,9 +70,18 @@ const AB_CSS = `
   margin: 18px 0 0; font-family: var(--font-display); font-weight: 600;
   font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.18; letter-spacing: -.03em; color: var(--ink);
 }
-.ab-hero p { margin: 18px 0 0; font-size: 1.05rem; line-height: 1.65; color: var(--ink-soft) }
-.ab-hero p a { color: var(--accent-deep); font-weight: 650; text-decoration: none }
-.ab-hero p a:hover { text-decoration: underline; text-underline-offset: 3px }
+.ab-hero__lead { margin: 18px 0 0; max-width: 54ch; font-size: 1.12rem; line-height: 1.65; color: var(--ink-soft) }
+
+.ab-loop { display: flex; align-items: center; gap: 12px; margin: 28px 0 0; flex-wrap: wrap }
+.ab-loop__step {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: #fff;
+  border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .94rem;
+  color: var(--ink); text-decoration: none; transition: transform .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+}
+.ab-loop__step svg { color: var(--accent-deep) }
+.ab-loop__step span { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; color: var(--accent-deep) }
+.ab-loop__step:hover { transform: translateY(-2px); border-color: rgba(106,92,255,.5); color: var(--accent-deep) }
+.ab-loop__arrow { color: var(--muted); flex: none }
 
 .ab-founder {
   display: flex; gap: 24px; align-items: flex-start; max-width: 640px; margin: 64px auto 0;
@@ -82,6 +101,8 @@ const AB_CSS = `
 .ab-cta p { margin: 0; font-size: 1rem; color: var(--ink-soft) }
 
 @media (max-width: 560px) {
+  .ab-loop { gap: 8px }
+  .ab-loop__arrow { transform: rotate(90deg) }
   .ab-founder { flex-direction: column }
   .ab-cta { flex-direction: column; align-items: flex-start }
 }
