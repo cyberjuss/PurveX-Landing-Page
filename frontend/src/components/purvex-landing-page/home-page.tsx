@@ -382,21 +382,24 @@ export default function HomePage() {
         </p>
         <div className="pz-loop">
           <Link href="/platform" className="pz-loop__step">
-            <span className="pz-loop__top"><span className="pz-loop__ic"><Radar size={20} aria-hidden /></span><span className="pz-loop__n">01</span></span>
+            <span className="pz-loop__n" aria-hidden>01</span>
+            <span className="pz-loop__ic"><Radar size={22} aria-hidden /></span>
             <strong>Test it</strong>
             <span className="pz-loop__d">Prove where the defense breaks</span>
             <span className="pz-loop__go">Platform <ArrowRight size={14} aria-hidden /></span>
           </Link>
           <ArrowRight size={16} className="pz-loop__arrow" aria-hidden />
           <Link href="/about/founder#consulting" className="pz-loop__step">
-            <span className="pz-loop__top"><span className="pz-loop__ic"><Wrench size={20} aria-hidden /></span><span className="pz-loop__n">02</span></span>
+            <span className="pz-loop__n" aria-hidden>02</span>
+            <span className="pz-loop__ic"><Wrench size={22} aria-hidden /></span>
             <strong>Fix it</strong>
             <span className="pz-loop__d">Tune the detections until they fire</span>
             <span className="pz-loop__go">Consulting <ArrowRight size={14} aria-hidden /></span>
           </Link>
           <ArrowRight size={16} className="pz-loop__arrow" aria-hidden />
           <Link href="/cybersecurity-training" className="pz-loop__step">
-            <span className="pz-loop__top"><span className="pz-loop__ic"><GraduationCap size={20} aria-hidden /></span><span className="pz-loop__n">03</span></span>
+            <span className="pz-loop__n" aria-hidden>03</span>
+            <span className="pz-loop__ic"><GraduationCap size={22} aria-hidden /></span>
             <strong>Teach it</strong>
             <span className="pz-loop__d">Train the analysts who run them</span>
             <span className="pz-loop__go">Training <ArrowRight size={14} aria-hidden /></span>
@@ -767,11 +770,10 @@ const HP_CSS = `
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   transition: transform .35s var(--ease), border-color .35s var(--ease);
 }
-.pz-loop__step::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--accent) }
+.pz-loop__step::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--accent); z-index: 2 }
 .pz-loop__step:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
-.pz-loop__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px }
 .pz-loop__ic {
-  display: grid; place-items: center; width: 46px; height: 46px; flex: none;
+  position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; flex: none; margin-bottom: 18px;
   background: var(--accent-soft); color: var(--accent-deep);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   animation: pz-icon-float 3.6s ease-in-out infinite;
@@ -780,7 +782,13 @@ const HP_CSS = `
 .pz-loop__step:nth-of-type(2) .pz-loop__ic { animation-delay: .4s }
 .pz-loop__step:nth-of-type(3) .pz-loop__ic { animation-delay: .8s }
 .pz-loop__step:hover .pz-loop__ic { transform: scale(1.12) rotate(-6deg); background: var(--accent); color: #fff; animation-play-state: paused }
-.pz-loop__n { font-family: var(--font-mono); font-size: .82rem; font-weight: 700; letter-spacing: .06em; color: var(--accent-deep) }
+.pz-loop__n {
+  position: absolute; right: 10px; bottom: -18px; z-index: 0; pointer-events: none;
+  font-family: var(--font-display); font-size: 6rem; font-weight: 700; line-height: 1; letter-spacing: -.05em;
+  color: var(--accent); opacity: .07; transition: opacity .35s var(--ease), transform .35s var(--ease);
+}
+.pz-loop__step:hover .pz-loop__n { opacity: .13; transform: translateY(-3px) }
+.pz-loop__step strong, .pz-loop__d, .pz-loop__go { position: relative; z-index: 1 }
 .pz-loop__step strong { font-family: var(--font-display); font-size: 1.32rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-loop__d { margin-top: 8px; font-size: .9rem; line-height: 1.45; color: var(--muted) }
 .pz-loop__go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
