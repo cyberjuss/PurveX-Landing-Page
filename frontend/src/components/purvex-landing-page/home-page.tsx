@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity, ArrowRight, ArrowUpRight, Award, Bell, Camera, Check, Clock, Crown, GraduationCap, Hash,
-  Inbox, Linkedin, LifeBuoy, Radar, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Sparkles,
+  Inbox, Linkedin, LifeBuoy, Radar, Search, ShieldCheck, SlidersHorizontal, Sparkles,
   Star, UserX, Wrench, Zap,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
@@ -437,33 +437,9 @@ export default function HomePage() {
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
         <h2 className="pz-h2 pz-h2--center">Prove the defense<br />Train the defender</h2>
         <p className="pz-mission__lead">
-          You train on your own live Active Directory lab, work real cases a check grades for real, and leave
-          with a portfolio employers can verify.
+          Certifications test what you can memorize. Attackers don&apos;t. PurveX puts you on live systems — the
+          exact work a SOC analyst does — so skill is something you prove, not just claim.
         </p>
-        <div className="pz-cycle">
-          <ol className="pz-cycle__rail">
-            <li className="pz-cycle__phase">
-              <Link href="/cybersecurity-training" className="pz-cycle__node"><Radar size={26} aria-hidden /></Link>
-              <span className="pz-cycle__meta"><span className="pz-cycle__n">01</span><strong>Train it</strong></span>
-              <p>Stand up your own live AD lab</p>
-            </li>
-            <li className="pz-cycle__flow" aria-hidden><span /></li>
-            <li className="pz-cycle__phase">
-              <Link href="/cybersecurity-training" className="pz-cycle__node"><Search size={26} aria-hidden /></Link>
-              <span className="pz-cycle__meta"><span className="pz-cycle__n">02</span><strong>Prove it</strong></span>
-              <p>Close real cases a check grades live</p>
-            </li>
-            <li className="pz-cycle__flow" aria-hidden><span /></li>
-            <li className="pz-cycle__phase">
-              <Link href="/cybersecurity-training" className="pz-cycle__node"><GraduationCap size={26} aria-hidden /></Link>
-              <span className="pz-cycle__meta"><span className="pz-cycle__n">03</span><strong>Show it</strong></span>
-              <p>Build a portfolio employers verify</p>
-            </li>
-          </ol>
-          <div className="pz-cycle__back" aria-hidden>
-            <span className="pz-cycle__badge"><RotateCcw size={13} /> One continuous loop</span>
-          </div>
-        </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
