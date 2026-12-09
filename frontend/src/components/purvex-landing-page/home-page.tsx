@@ -276,17 +276,22 @@ function HeroBackdrop() {
         <path d="M520 110 L480 30" />
         <path d="M650 170 L700 240" />
       </g>
-      <g fill="currentColor">
-        <circle cx="80" cy="220" r="5" />
-        <circle cx="220" cy="140" r="6" />
-        <circle cx="220" cy="40" r="4" />
-        <circle cx="360" cy="200" r="5" />
-        <circle cx="420" cy="260" r="4" />
-        <circle cx="520" cy="110" r="6" />
-        <circle cx="480" cy="30" r="4" />
-        <circle cx="650" cy="170" r="5" />
-        <circle cx="700" cy="240" r="4" />
-        <circle cx="760" cy="90" r="5" />
+      {/* a packet tracing the spine of the directory — the one real path */}
+      <circle className="pz-bg__packet" r="3.5" fill="currentColor">
+        <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"
+          path="M80 220 L220 140 L360 200 L520 110 L650 170 L760 90" />
+      </circle>
+      <g className="pz-bg__nodes" fill="currentColor">
+        <circle cx="80" cy="220" r="5" style={{ ["--d" as string]: "0s" }} />
+        <circle cx="220" cy="140" r="6" style={{ ["--d" as string]: ".5s" }} />
+        <circle cx="220" cy="40" r="4" style={{ ["--d" as string]: "1.1s" }} />
+        <circle cx="360" cy="200" r="5" style={{ ["--d" as string]: "1.6s" }} />
+        <circle cx="420" cy="260" r="4" style={{ ["--d" as string]: "2.2s" }} />
+        <circle cx="520" cy="110" r="6" style={{ ["--d" as string]: "2.7s" }} />
+        <circle cx="480" cy="30" r="4" style={{ ["--d" as string]: "3.3s" }} />
+        <circle cx="650" cy="170" r="5" style={{ ["--d" as string]: "3.8s" }} />
+        <circle cx="700" cy="240" r="4" style={{ ["--d" as string]: "4.4s" }} />
+        <circle cx="760" cy="90" r="5" style={{ ["--d" as string]: "4.9s" }} />
       </g>
     </svg>
   );
@@ -340,6 +345,12 @@ export default function HomePage() {
       {/* ── Hero ── */}
       <section className="pz-hero">
         <HeroBackdrop />
+        <span className="pz-hero__eyebrow">
+          <span className="pz-stars" aria-label="Rated 5 out of 5">
+            {Array.from({ length: 5 }).map((_, i) => (<Star key={i} size={12} fill="currentColor" strokeWidth={0} />))}
+          </span>
+          <span>Trusted by Ellington Cyber Academy</span>
+        </span>
         <h1>Break in by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
@@ -349,15 +360,15 @@ export default function HomePage() {
           <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
         </div>
-        <p className="pz-hero__trust">
-          <span className="pz-stars" aria-label="Rated 5 out of 5">
-            {Array.from({ length: 5 }).map((_, i) => (<Star key={i} size={14} fill="currentColor" strokeWidth={0} />))}
-          </span>
-          <span>&ldquo;One of the best services.&rdquo; — Kenneth Ellington, Ellington Cyber Academy</span>
-        </p>
+        <ul className="pz-hero__feats" aria-label="What you get">
+          <li><Radar size={15} aria-hidden /> Your own live AD lab</li>
+          <li><Search size={15} aria-hidden /> AI coach on every case</li>
+          <li><ShieldCheck size={15} aria-hidden /> Proof employers verify</li>
+        </ul>
       </section>
 
       <section className="pz-stage" aria-label="The PurveX shift desk">
+        <span className="pz-stage__cue" aria-hidden><i /> The real shift desk — try it live</span>
         <ShiftShowcase />
       </section>
 
@@ -519,22 +530,36 @@ const HP_CSS = `
 .pz-h2--center { text-align: center; margin: 0 auto }
 
 /* hero */
-.pz-hero { position: relative; text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
-.pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 460px; background: radial-gradient(46% 50% at 50% 42%, rgba(106,92,255,.12), transparent 72%); z-index: -1; pointer-events: none }
+.pz-hero { position: relative; text-align: center; max-width: 860px; margin: 0 auto; padding: 92px 0 0 }
+.pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 520px; background: radial-gradient(46% 50% at 50% 40%, rgba(106,92,255,.14), transparent 72%); z-index: -1; pointer-events: none }
 /* A faint node-network standing in for "the directory", instead of a plain
    gradient glow. Low opacity so it never fights the headline for attention. */
-.pz-hero__bg { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1100px, 150%); height: 360px; z-index: -1; opacity: .07; color: var(--accent-deep); pointer-events: none }
+.pz-hero__bg { position: absolute; left: 50%; top: -40px; transform: translateX(-50%); width: min(1180px, 156%); height: 400px; z-index: -1; opacity: .12; color: var(--accent-deep); pointer-events: none }
 .pz-bg__line { stroke-dasharray: 5 7; animation: pz-art-flow 7s linear infinite }
-.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 4.6vw, 3.8rem); line-height: 1.02; letter-spacing: -.04em; color: var(--ink) }
-.pz-hero h1 em { font-style: normal; color: var(--accent-deep) }
-.pz-hero__sub { margin: 24px auto 0; max-width: 600px; color: var(--ink-soft); font-size: 1.16rem; line-height: 1.6 }
+.pz-bg__packet { filter: drop-shadow(0 0 5px currentColor) }
+.pz-bg__nodes circle { transform-box: fill-box; transform-origin: center; animation: pz-bg-twinkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s) }
+@keyframes pz-bg-twinkle { 0%, 100% { opacity: .55; transform: scale(1) } 50% { opacity: 1; transform: scale(1.35) } }
+
+.pz-hero__eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 13px; background: #fff; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .78rem; font-weight: 600; color: var(--ink-soft); box-shadow: 0 10px 30px -18px rgba(16,8,64,.4) }
+.pz-hero__eyebrow .pz-stars { gap: 1px }
+.pz-hero h1 { margin: 22px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1; letter-spacing: -.045em; color: var(--ink) }
+.pz-hero h1 em { font-style: normal; color: var(--accent-deep); position: relative; white-space: nowrap }
+.pz-hero h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .1em; background: linear-gradient(90deg, var(--accent), transparent); border-radius: 2px; transform: scaleX(0); transform-origin: left; animation: pz-underline 1s var(--ease) 1s forwards }
+@keyframes pz-underline { to { transform: scaleX(1) } }
+.pz-hero__sub { margin: 26px auto 0; max-width: 620px; color: var(--ink-soft); font-size: 1.18rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
-.pz-hero__trust { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 28px 0 0; flex-wrap: wrap }
-.pz-hero__trust > span:last-child { font-size: .84rem; color: var(--muted) }
+.pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 34px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
+.pz-hero__feats li { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
+.pz-hero__feats svg { color: var(--accent-deep) }
+.pz-hero__feats li + li { position: relative; padding-left: 26px }
+.pz-hero__feats li + li::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); transform: translateY(-50%) }
 
 /* stage */
-.pz-stage { margin: 56px 0 0; position: relative }
+.pz-stage { margin: 64px 0 0; position: relative }
 .pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0 }
+.pz-stage__cue { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 22px; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-stage__cue i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(106,92,255,.5); animation: pz-cue-pulse 2s ease-out infinite }
+@keyframes pz-cue-pulse { 0% { box-shadow: 0 0 0 0 rgba(106,92,255,.5) } 70% { box-shadow: 0 0 0 8px rgba(106,92,255,0) } 100% { box-shadow: 0 0 0 0 rgba(106,92,255,0) } }
 
 /* ── The shift desk replica (light portal console) ── */
 .sb {
@@ -796,11 +821,12 @@ const HP_CSS = `
 /* ── Motion ── */
 @keyframes pz-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
 .pz-hero > *:not(.pz-hero__bg) { opacity: 0; animation: pz-in .85s var(--ease) both }
-.pz-hero h1 { animation-delay: .08s }
-.pz-hero__sub { animation-delay: .26s }
-.pz-hero__cta { animation-delay: .38s }
-.pz-hero__trust { animation-delay: .48s }
-.pz-stage { opacity: 0; animation: pz-in 1s var(--ease) .52s both }
+.pz-hero__eyebrow { animation-delay: 0s }
+.pz-hero h1 { animation-delay: .12s }
+.pz-hero__sub { animation-delay: .28s }
+.pz-hero__cta { animation-delay: .4s }
+.pz-hero__feats { animation-delay: .52s }
+.pz-stage { opacity: 0; animation: pz-in 1s var(--ease) .6s both }
 
 /* Scroll reveal — chrome's IntersectionObserver adds .in to [data-r]. */
 .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
@@ -853,5 +879,8 @@ const HP_CSS = `
   .pz-step__icon, .pz-step__icon--live, .pz-loop__ic { animation: none }
   .pz-art__line, .pz-art__sweep, .pz-bg__line { animation: none }
   .pz-art__ring { animation: none; opacity: 0 }
+  .pz-bg__nodes circle, .pz-bg__packet, .pz-stage__cue i, .pz-hero h1 em::after { animation: none }
+  .pz-bg__packet { display: none }
+  .pz-hero h1 em::after { transform: scaleX(1) }
 }
 `;
