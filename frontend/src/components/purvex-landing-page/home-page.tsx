@@ -255,15 +255,27 @@ const OFFERS = [
 // investigated (Training) and noise tuning down to the one real alert
 // (Consulting) -- in place of a generic icon-in-a-box.
 function OfferArtTraining() {
+  // Your live AD domain, mapped as a tree: one endpoint under investigation
+  // (the pulsing node), one already cleared (the green check).
   return (
     <svg className="pz-offer__art" viewBox="0 0 180 110" fill="none" aria-hidden>
-      <path className="pz-art__line" d="M90 26 V46 M90 46 L34 72 M90 46 L90 72 M90 46 L146 72" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <rect x="78" y="10" width="24" height="16" rx="2" className="pz-art__node pz-art__node--root" />
-      <rect x="22" y="72" width="24" height="16" rx="2" className="pz-art__node" />
-      <rect x="74" y="68" width="32" height="24" rx="3" className="pz-art__ring" />
-      <rect x="78" y="72" width="24" height="16" rx="2" className="pz-art__node pz-art__node--live" />
-      <rect x="134" y="72" width="24" height="16" rx="2" className="pz-art__node pz-art__node--done" />
-      <path d="M139 80 l4 4 l8 -8" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {/* spine from the domain down to the bus, then a drop to each endpoint */}
+      <path className="pz-art__line" d="M90 30 V46 M26 58 H154 M90 46 V58 M26 58 V72 M74 58 V72 M110 58 V72 M154 58 V72"
+        stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      {/* root domain controller */}
+      <rect x="64" y="10" width="52" height="20" rx="3" className="pz-art__node pz-art__node--root" />
+      <circle cx="74" cy="20" r="3.4" fill="currentColor" opacity=".5" />
+      <rect x="82" y="15" width="26" height="2.6" rx="1.3" fill="currentColor" opacity=".32" />
+      <rect x="82" y="22" width="18" height="2.6" rx="1.3" fill="currentColor" opacity=".32" />
+      {/* endpoints hanging off the bus */}
+      <rect x="14" y="72" width="24" height="18" rx="3" className="pz-art__node" />
+      {/* under investigation — pulsing highlight ring */}
+      <rect x="58" y="68" width="32" height="26" rx="4" className="pz-art__ring" />
+      <rect x="62" y="72" width="24" height="18" rx="3" className="pz-art__node pz-art__node--live" />
+      <rect x="98" y="72" width="24" height="18" rx="3" className="pz-art__node" />
+      {/* cleared */}
+      <rect x="142" y="72" width="24" height="18" rx="3" className="pz-art__node pz-art__node--done" />
+      <path d="M149 81 l3.6 3.6 l7 -7" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -300,14 +312,25 @@ function HeroBackdrop() {
   );
 }
 function OfferArtConsulting() {
+  // A wall of alert noise, all sitting below the threshold — and the one real
+  // signal we tune the SOC to surface, breaking through the line.
+  const noise = [9, 15, 7, 13, 16, 8, 14, 6, 12, 9, 15, 7, 11, 8];
   return (
     <svg className="pz-offer__art" viewBox="0 0 180 110" fill="none" aria-hidden>
-      <line x1="10" y1="86" x2="170" y2="86" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" />
-      <path d="M10 86 l10 -6 l8 10 l10 -14 l9 9 l10 -5 l8 8 l9 -11" stroke="rgba(255,255,255,.35)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M108 86 L128 30 L148 86" stroke="#9a8cff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <rect className="pz-art__sweep" x="0" y="14" width="22" height="78" />
-      <circle cx="128" cy="30" r="9" className="pz-art__ring pz-art__ring--dot" />
-      <circle cx="128" cy="30" r="4" fill="#9a8cff" />
+      {/* baseline + alert threshold */}
+      <line x1="10" y1="88" x2="170" y2="88" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" />
+      <line x1="10" y1="38" x2="170" y2="38" stroke="rgba(154,140,255,.5)" strokeWidth="1.3" strokeDasharray="4 5" />
+      {/* the noise — nothing crosses the line */}
+      <g>
+        {noise.map((h, i) => (
+          <rect key={i} x={12 + i * 7.6} y={88 - h} width="4" height={h} rx="1" fill="rgba(255,255,255,.2)" />
+        ))}
+      </g>
+      {/* the one real alert, crossing the threshold */}
+      <rect x="128" y="20" width="11" height="68" rx="2.5" className="pz-art__signal" />
+      <rect className="pz-art__sweep" x="0" y="14" width="22" height="74" />
+      <circle cx="133.5" cy="20" r="9" className="pz-art__ring pz-art__ring--dot" />
+      <circle cx="133.5" cy="20" r="4" fill="#9a8cff" />
     </svg>
   );
 }
@@ -744,6 +767,7 @@ const HP_CSS = `
 .pz-art__node--done { fill: #16a34a; stroke: #16a34a }
 .pz-art__ring { fill: none; stroke: var(--accent, #6a5cff); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pz-art-ring 2.6s ease-out infinite }
 .pz-art__ring--dot { stroke: #9a8cff }
+.pz-art__signal { fill: #9a8cff; filter: drop-shadow(0 0 7px rgba(154,140,255,.6)) }
 .pz-art__sweep { fill: rgba(255,255,255,.07); transform-box: fill-box; animation: pz-art-sweep 3.4s ease-in-out infinite }
 @keyframes pz-art-flow { to { stroke-dashoffset: -36 } }
 @keyframes pz-art-ring { 0% { opacity: .55; transform: scale(.75) } 70% { opacity: 0; transform: scale(1.15) } 100% { opacity: 0; transform: scale(1.15) } }
