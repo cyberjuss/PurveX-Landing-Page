@@ -225,6 +225,7 @@ const STEPS = [
 
 const PROOF = [
   { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot" },
+  { t: "An AI coach, not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over" },
   { t: "A real shift, not a quiz", d: "The Desk deals a fresh case from your lab daily, and Live shift puts you on-call while alerts land" },
   { t: "A résumé made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed" },
 ];
@@ -804,17 +805,23 @@ const HP_CSS = `
 @keyframes pz-cycle-flow-v { 0% { transform: translateY(-100%) } 100% { transform: translateY(100%) } }
 
 /* proof band — a dark SOC strip that echoes the console */
-.pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
+.pz-proof { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
 .pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
-.pz-proof__item { position: relative; display: flex; flex-direction: column; padding: 28px 30px 30px; transition: background .3s var(--ease) }
+.pz-proof__item { position: relative; display: flex; flex-direction: column; padding: 26px 24px 28px; transition: background .3s var(--ease) }
 .pz-proof__item:hover { background: rgba(255,255,255,.035) }
 .pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
 .pz-proof__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px }
-.pz-proof__ic { display: grid; place-items: center; width: 38px; height: 38px; background: var(--accent); color: #fff; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%) }
-.pz-proof__ix { font-family: var(--font-mono); font-size: .78rem; font-weight: 700; letter-spacing: .1em; color: rgba(195,184,255,.7) }
-.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: #fff }
-.pz-proof__d { display: block; margin-top: 9px; font-size: .88rem; line-height: 1.5; color: rgba(255,255,255,.64) }
-@media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid rgba(255,255,255,.09) } }
+.pz-proof__ic { display: grid; place-items: center; width: 36px; height: 36px; background: var(--accent); color: #fff; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%) }
+.pz-proof__ix { font-family: var(--font-mono); font-size: .76rem; font-weight: 700; letter-spacing: .1em; color: rgba(195,184,255,.7) }
+.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #fff }
+.pz-proof__d { display: block; margin-top: 9px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.64) }
+@media (max-width: 1000px) and (min-width: 621px) {
+  .pz-proof { grid-template-columns: repeat(2, 1fr) }
+  .pz-proof__item + .pz-proof__item { border-left: 0 }
+  .pz-proof__item:nth-child(even) { border-left: 1px solid rgba(255,255,255,.09) }
+  .pz-proof__item:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.09) }
+}
+@media (max-width: 620px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid rgba(255,255,255,.09) } }
 
 /* reviews */
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
