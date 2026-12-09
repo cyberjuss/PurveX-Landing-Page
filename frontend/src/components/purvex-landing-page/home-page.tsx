@@ -241,19 +241,10 @@ const OFFERS = [
     cta: "Explore training",
     href: "/cybersecurity-training",
   },
-  {
-    label: "Consulting",
-    title: "Make your alerts actually fire",
-    body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks",
-    who: "Book 30 minutes",
-    cta: "Book a call",
-    href: "/about/founder#consulting",
-  },
 ];
 
-// Small custom illustrations for the offer cards -- a domain tree being
-// investigated (Training) and noise tuning down to the one real alert
-// (Consulting) -- in place of a generic icon-in-a-box.
+// Small custom illustration for the training offer card -- a domain tree being
+// investigated, in place of a generic icon-in-a-box.
 function OfferArtTraining() {
   // Your live AD domain, mapped as a tree: one endpoint under investigation
   // (the pulsing node), one already cleared (the green check).
@@ -311,30 +302,6 @@ function HeroBackdrop() {
     </svg>
   );
 }
-function OfferArtConsulting() {
-  // A wall of alert noise, all sitting below the threshold — and the one real
-  // signal we tune the SOC to surface, breaking through the line.
-  const noise = [9, 15, 7, 13, 16, 8, 14, 6, 12, 9, 15, 7, 11, 8];
-  return (
-    <svg className="pz-offer__art" viewBox="0 0 180 110" fill="none" aria-hidden>
-      {/* baseline + alert threshold */}
-      <line x1="10" y1="88" x2="170" y2="88" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" />
-      <line x1="10" y1="38" x2="170" y2="38" stroke="rgba(154,140,255,.5)" strokeWidth="1.3" strokeDasharray="4 5" />
-      {/* the noise — nothing crosses the line */}
-      <g>
-        {noise.map((h, i) => (
-          <rect key={i} x={12 + i * 7.6} y={88 - h} width="4" height={h} rx="1" fill="rgba(255,255,255,.2)" />
-        ))}
-      </g>
-      {/* the one real alert, crossing the threshold */}
-      <rect x="128" y="20" width="11" height="68" rx="2.5" className="pz-art__signal" />
-      <rect className="pz-art__sweep" x="0" y="14" width="22" height="74" />
-      <circle cx="133.5" cy="20" r="9" className="pz-art__ring pz-art__ring--dot" />
-      <circle cx="133.5" cy="20" r="4" fill="#9a8cff" />
-    </svg>
-  );
-}
-
 // A distinct animated line-art motif per proof card: a live trace (pulse), a
 // policy splitting into settings (split), the AI coach circling (orbit), and a
 // rank that only climbs (climb). All CSS-driven so reduced-motion can stop them.
@@ -470,27 +437,27 @@ export default function HomePage() {
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
         <h2 className="pz-h2 pz-h2--center">Prove the defense<br />Train the defender</h2>
         <p className="pz-mission__lead">
-          Most teams just hope their defenses hold. PurveX makes them prove it — then trains the analysts
-          who run them on the exact same work.
+          You train on your own live Active Directory lab, work real cases a check grades for real, and leave
+          with a portfolio employers can verify.
         </p>
         <div className="pz-cycle">
           <ol className="pz-cycle__rail">
             <li className="pz-cycle__phase">
-              <Link href="/platform" className="pz-cycle__node"><Radar size={26} aria-hidden /></Link>
-              <span className="pz-cycle__meta"><span className="pz-cycle__n">01</span><strong>Test it</strong></span>
-              <p>Prove where the defense breaks</p>
+              <Link href="/cybersecurity-training" className="pz-cycle__node"><Radar size={26} aria-hidden /></Link>
+              <span className="pz-cycle__meta"><span className="pz-cycle__n">01</span><strong>Train it</strong></span>
+              <p>Stand up your own live AD lab</p>
             </li>
             <li className="pz-cycle__flow" aria-hidden><span /></li>
             <li className="pz-cycle__phase">
-              <Link href="/about/founder#consulting" className="pz-cycle__node"><Wrench size={26} aria-hidden /></Link>
-              <span className="pz-cycle__meta"><span className="pz-cycle__n">02</span><strong>Fix it</strong></span>
-              <p>Tune the detections until they fire</p>
+              <Link href="/cybersecurity-training" className="pz-cycle__node"><Search size={26} aria-hidden /></Link>
+              <span className="pz-cycle__meta"><span className="pz-cycle__n">02</span><strong>Prove it</strong></span>
+              <p>Close real cases a check grades live</p>
             </li>
             <li className="pz-cycle__flow" aria-hidden><span /></li>
             <li className="pz-cycle__phase">
               <Link href="/cybersecurity-training" className="pz-cycle__node"><GraduationCap size={26} aria-hidden /></Link>
-              <span className="pz-cycle__meta"><span className="pz-cycle__n">03</span><strong>Teach it</strong></span>
-              <p>Train the analysts who run them</p>
+              <span className="pz-cycle__meta"><span className="pz-cycle__n">03</span><strong>Show it</strong></span>
+              <p>Build a portfolio employers verify</p>
             </li>
           </ol>
           <div className="pz-cycle__back" aria-hidden>
@@ -522,12 +489,12 @@ export default function HomePage() {
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Get job-ready, or get your alerts firing</h2>
-        <div className="pz-offers">
+        <h2 className="pz-h2">Training built on the real work</h2>
+        <div className="pz-offers pz-offers--single">
           {OFFERS.map((o) => (
-            <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
-              <span className="pz-offer__n">{o.label === "Training" ? "01" : "02"} — {o.label}</span>
-              {o.label === "Training" ? <OfferArtTraining /> : <OfferArtConsulting />}
+            <Link key={o.href} href={o.href} className="pz-offer">
+              <span className="pz-offer__n">{o.label}</span>
+              <OfferArtTraining />
               <strong>{o.title}</strong>
               <p>{o.body}</p>
               <small>{o.who}</small>
@@ -611,7 +578,7 @@ export default function HomePage() {
         <div className="pz-close__copy">
           <p className="pz-kicker">Get started</p>
           <h2 className="pz-h2">Bring one problem</h2>
-          <p className="pz-close__sub">Thirty minutes — a detection, a cohort, or a look at the platform</p>
+          <p className="pz-close__sub">Thirty minutes — a cohort, a lab, or a look at the platform</p>
           <div className="pz-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">Book 30 minutes</a>
             <Link href="/about" className="sp-btn sp-btn--ghost sp-btn--lg">About PurveX</Link>
@@ -820,6 +787,7 @@ const HP_CSS = `
 .pz-step__tag i { width: 6px; height: 6px; background: var(--accent); flex: none }
 
 .pz-offers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px }
+.pz-offers--single { grid-template-columns: minmax(0, 640px); justify-content: center }
 .pz-offer { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: 36px 32px 32px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
 .pz-offer::after { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: var(--accent) }
 .pz-offer:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
@@ -827,9 +795,8 @@ const HP_CSS = `
 .pz-offer--dark::after { background: #9a8cff }
 .pz-offer__n { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
 .pz-offer--dark .pz-offer__n { color: #b9aeff }
-/* Offer illustrations: a domain tree being investigated (Training), noise
-   tuning down to the one real alert (Consulting). Small, custom, animated
-   -- not a generic icon in a box. */
+/* Offer illustration: a domain tree being investigated (Training). Small,
+   custom, animated -- not a generic icon in a box. */
 .pz-offer__art { display: block; width: 100%; height: 84px; margin: 18px 0 0; overflow: visible; transition: transform .4s var(--ease) }
 .pz-offer:hover .pz-offer__art { transform: translateY(-3px) }
 .pz-art__line { color: rgba(106,92,255,.4); stroke-dasharray: 4 5; animation: pz-art-flow 2.4s linear infinite }
