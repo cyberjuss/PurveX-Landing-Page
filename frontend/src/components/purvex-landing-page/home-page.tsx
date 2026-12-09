@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Bell, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
-  LifeBuoy, Radar, Search, ShieldCheck, Star, UserX, Wrench, Zap,
+  LifeBuoy, Radar, RotateCcw, Search, ShieldCheck, Star, UserX, Wrench, Zap,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
@@ -380,30 +380,29 @@ export default function HomePage() {
           Most teams just hope their defenses hold. PurveX makes them prove it — then trains the analysts
           who run them on the exact same work.
         </p>
-        <div className="pz-loop">
-          <Link href="/platform" className="pz-loop__step">
-            <span className="pz-loop__n" aria-hidden>01</span>
-            <span className="pz-loop__ic"><Radar size={22} aria-hidden /></span>
-            <strong>Test it</strong>
-            <span className="pz-loop__d">Prove where the defense breaks</span>
-            <span className="pz-loop__go">Platform <ArrowRight size={14} aria-hidden /></span>
-          </Link>
-          <ArrowRight size={16} className="pz-loop__arrow" aria-hidden />
-          <Link href="/about/founder#consulting" className="pz-loop__step">
-            <span className="pz-loop__n" aria-hidden>02</span>
-            <span className="pz-loop__ic"><Wrench size={22} aria-hidden /></span>
-            <strong>Fix it</strong>
-            <span className="pz-loop__d">Tune the detections until they fire</span>
-            <span className="pz-loop__go">Consulting <ArrowRight size={14} aria-hidden /></span>
-          </Link>
-          <ArrowRight size={16} className="pz-loop__arrow" aria-hidden />
-          <Link href="/cybersecurity-training" className="pz-loop__step">
-            <span className="pz-loop__n" aria-hidden>03</span>
-            <span className="pz-loop__ic"><GraduationCap size={22} aria-hidden /></span>
-            <strong>Teach it</strong>
-            <span className="pz-loop__d">Train the analysts who run them</span>
-            <span className="pz-loop__go">Training <ArrowRight size={14} aria-hidden /></span>
-          </Link>
+        <div className="pz-cycle">
+          <ol className="pz-cycle__rail">
+            <li className="pz-cycle__phase">
+              <Link href="/platform" className="pz-cycle__node"><Radar size={26} aria-hidden /></Link>
+              <span className="pz-cycle__meta"><span className="pz-cycle__n">01</span><strong>Test it</strong></span>
+              <p>Prove where the defense breaks</p>
+            </li>
+            <li className="pz-cycle__flow" aria-hidden><span /></li>
+            <li className="pz-cycle__phase">
+              <Link href="/about/founder#consulting" className="pz-cycle__node"><Wrench size={26} aria-hidden /></Link>
+              <span className="pz-cycle__meta"><span className="pz-cycle__n">02</span><strong>Fix it</strong></span>
+              <p>Tune the detections until they fire</p>
+            </li>
+            <li className="pz-cycle__flow" aria-hidden><span /></li>
+            <li className="pz-cycle__phase">
+              <Link href="/cybersecurity-training" className="pz-cycle__node"><GraduationCap size={26} aria-hidden /></Link>
+              <span className="pz-cycle__meta"><span className="pz-cycle__n">03</span><strong>Teach it</strong></span>
+              <p>Train the analysts who run them</p>
+            </li>
+          </ol>
+          <div className="pz-cycle__back" aria-hidden>
+            <span className="pz-cycle__badge"><RotateCcw size={13} /> One continuous loop</span>
+          </div>
         </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
@@ -805,42 +804,46 @@ const HP_CSS = `
 .pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
 .pz-mission__link:hover { gap: 11px }
 
-.pz-loop { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; margin: 44px auto 0; max-width: 860px; gap: 14px; text-align: left }
-.pz-loop__step {
-  position: relative; display: flex; flex-direction: column; padding: 24px 22px 22px; background: #fff;
-  border: 1px solid var(--border-strong); color: var(--ink); text-decoration: none;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-  transition: transform .35s var(--ease), border-color .35s var(--ease);
-}
-.pz-loop__step::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--accent); z-index: 2 }
-.pz-loop__step:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
-.pz-loop__ic {
-  position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; flex: none; margin-bottom: 18px;
-  background: var(--accent-soft); color: var(--accent-deep);
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+/* the loop — a continuous cycle rail (test → fix → teach → repeat) */
+.pz-cycle { position: relative; max-width: 820px; margin: 48px auto 0 }
+.pz-cycle__rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: start }
+.pz-cycle__phase { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 10px }
+.pz-cycle__node {
+  display: grid; place-items: center; width: 70px; height: 70px;
+  background: var(--accent-soft); border: 1px solid rgba(106,92,255,.3); color: var(--accent-deep);
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+  box-shadow: 0 14px 30px -16px rgba(85,70,224,.5);
   animation: pz-icon-float 3.6s ease-in-out infinite;
-  transition: transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease);
+  transition: transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease), box-shadow .4s var(--ease);
 }
-.pz-loop__step:nth-of-type(2) .pz-loop__ic { animation-delay: .4s }
-.pz-loop__step:nth-of-type(3) .pz-loop__ic { animation-delay: .8s }
-.pz-loop__step:hover .pz-loop__ic { transform: scale(1.12) rotate(-6deg); background: var(--accent); color: #fff; animation-play-state: paused }
-.pz-loop__n {
-  position: absolute; right: 10px; bottom: -18px; z-index: 0; pointer-events: none;
-  font-family: var(--font-display); font-size: 6rem; font-weight: 700; line-height: 1; letter-spacing: -.05em;
-  color: var(--accent); opacity: .07; transition: opacity .35s var(--ease), transform .35s var(--ease);
+.pz-cycle__phase:nth-child(3) .pz-cycle__node { animation-delay: .4s }
+.pz-cycle__phase:nth-child(5) .pz-cycle__node { animation-delay: .8s }
+.pz-cycle__phase:hover .pz-cycle__node { transform: scale(1.1) rotate(-6deg); background: var(--accent); color: #fff; box-shadow: 0 20px 40px -16px rgba(85,70,224,.7); animation-play-state: paused }
+.pz-cycle__meta { display: flex; align-items: center; gap: 9px; margin-top: 20px }
+.pz-cycle__n { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .04em; color: var(--accent-deep); padding: 3px 7px; border: 1px solid var(--border-strong) }
+.pz-cycle__phase strong { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; letter-spacing: -.025em; color: var(--ink) }
+.pz-cycle__phase p { margin: 10px 0 0; max-width: 20ch; font-size: .9rem; line-height: 1.45; color: var(--muted) }
+.pz-cycle__flow { align-self: start; margin-top: 34px; height: 2px; min-width: 32px; position: relative; background: var(--border-strong); overflow: hidden }
+.pz-cycle__flow span { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); transform: translateX(-100%); animation: pz-cycle-flow 2.4s linear infinite }
+.pz-cycle__phase:nth-child(3) ~ .pz-cycle__flow span, .pz-cycle__rail .pz-cycle__flow:last-of-type span { animation-delay: 1.2s }
+@keyframes pz-cycle-flow { to { transform: translateX(100%) } }
+/* explicit loop-back bracket — the cycle repeats */
+.pz-cycle__back { position: relative; width: 66%; height: 22px; margin: 26px auto 0; border: 2px dashed var(--border-strong); border-top: 0 }
+.pz-cycle__badge {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; background: var(--surface, #fff);
+  border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .66rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--accent-deep);
 }
-.pz-loop__step:hover .pz-loop__n { opacity: .13; transform: translateY(-3px) }
-.pz-loop__step strong, .pz-loop__d, .pz-loop__go { position: relative; z-index: 1 }
-.pz-loop__step strong { font-family: var(--font-display); font-size: 1.32rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
-.pz-loop__d { margin-top: 8px; font-size: .9rem; line-height: 1.45; color: var(--muted) }
-.pz-loop__go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
-.pz-loop__go svg { transition: transform .25s var(--ease) }
-.pz-loop__step:hover .pz-loop__go svg { transform: translateX(3px) }
-.pz-loop__arrow { align-self: center; color: var(--border-strong); flex: none }
-@media (max-width: 760px) {
-  .pz-loop { grid-template-columns: 1fr; max-width: 420px; gap: 12px }
-  .pz-loop__arrow { justify-self: center; transform: rotate(90deg) }
+.pz-cycle__badge svg { animation: pz-cycle-spin 6s linear infinite }
+@keyframes pz-cycle-spin { to { transform: rotate(-360deg) } }
+@media (max-width: 680px) {
+  .pz-cycle__rail { grid-template-columns: 1fr }
+  .pz-cycle__flow { width: 2px; min-width: 0; height: 30px; margin: 10px auto; justify-self: center; background: var(--border-strong) }
+  .pz-cycle__flow span { background: linear-gradient(180deg, transparent, var(--accent), transparent); animation: pz-cycle-flow-v 2.4s linear infinite }
+  .pz-cycle__back { display: none }
 }
+@keyframes pz-cycle-flow-v { 0% { transform: translateY(-100%) } 100% { transform: translateY(100%) } }
 
 /* vision — where PurveX is headed (elevated panel + self-drawing roadmap) */
 .pz-vision__panel {
@@ -975,7 +978,9 @@ const HP_CSS = `
   .sb-li--arrive1, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
   .sb::after { display: none }
   .pz-step:hover { transform: none }
-  .pz-step__icon, .pz-step__icon--live, .pz-loop__ic { animation: none }
+  .pz-step__icon, .pz-step__icon--live, .pz-cycle__node { animation: none }
+  .pz-cycle__badge svg { animation: none }
+  .pz-cycle__flow span { animation: none; display: none }
   .pz-art__line, .pz-art__sweep, .pz-bg__line { animation: none }
   .pz-art__ring { animation: none; opacity: 0 }
   .pz-vision__list::before { transform: scaleY(1) !important; transition: none !important }
