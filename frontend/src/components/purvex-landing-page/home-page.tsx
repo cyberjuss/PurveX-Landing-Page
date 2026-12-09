@@ -440,6 +440,27 @@ export default function HomePage() {
           Certifications test what you can memorize. Attackers don&apos;t. PurveX puts you on live systems — the
           exact work a SOC analyst does — so skill is something you prove, not just claim.
         </p>
+        <div className="pz-why">
+          <div className="pz-why__card pz-why__card--quiz">
+            <span className="pz-why__tag">What a certificate asks</span>
+            <ul className="pz-why__quiz">
+              <li><i />A — Event 4624</li>
+              <li className="is-pick"><i />B — Event 4625</li>
+              <li><i />C — Event 4648</li>
+            </ul>
+            <p className="pz-why__foot">Memorized for the exam. Gone by Monday.</p>
+          </div>
+          <span className="pz-why__vs" aria-hidden>vs</span>
+          <div className="pz-why__card pz-why__card--live">
+            <span className="pz-why__tag pz-why__tag--accent">What PurveX asks</span>
+            <div className="pz-why__term">
+              <code><span className="pz-why__p">›</span>INC-2104 — account added to Domain Admins</code>
+              <code><span className="pz-why__p">›</span>contain it, then write the rule that catches it</code>
+              <code className="pz-why__pass"><Check size={13} aria-hidden />passed — graded on your live domain</code>
+            </div>
+            <p className="pz-why__foot">Done for real. Proof you keep.</p>
+          </div>
+        </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
@@ -804,6 +825,31 @@ const HP_CSS = `
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
 .pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
 .pz-mission__link:hover { gap: 11px }
+
+/* the "why": a certificate quiz vs. the real work, side by side */
+.pz-why { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 18px; max-width: 760px; margin: 40px auto 0; text-align: left }
+.pz-why__card { position: relative; display: flex; flex-direction: column; padding: 22px 24px 20px; border: 1px solid var(--border-strong); background: #fff; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%) }
+.pz-why__card--quiz { background: var(--surface-alt); opacity: .82 }
+.pz-why__card--live { border-color: rgba(106,92,255,.42); box-shadow: 0 22px 44px -30px rgba(85,70,224,.4) }
+.pz-why__card--live::after { content: ""; position: absolute; top: 0; right: 0; width: 15px; height: 15px; background: var(--accent) }
+.pz-why__tag { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
+.pz-why__tag--accent { color: var(--accent-deep) }
+.pz-why__quiz { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
+.pz-why__quiz li { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: .86rem; color: var(--muted) }
+.pz-why__quiz i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--border-strong) }
+.pz-why__quiz .is-pick { color: var(--ink-soft) }
+.pz-why__quiz .is-pick i { border-color: var(--muted); background: radial-gradient(circle, var(--muted) 42%, transparent 46%) }
+.pz-why__term { margin: 16px 0 0; display: flex; flex-direction: column; gap: 9px }
+.pz-why__term code { display: block; font-family: var(--font-mono); font-size: .8rem; line-height: 1.35; color: var(--ink-soft) }
+.pz-why__p { color: var(--accent); font-weight: 700; margin-right: 7px }
+.pz-why__pass { display: inline-flex !important; align-items: center; gap: 6px; color: var(--green); font-weight: 650 }
+.pz-why__foot { margin: auto 0 0; padding-top: 16px; font-size: .84rem; line-height: 1.45; color: var(--muted) }
+.pz-why__card--live .pz-why__foot { color: var(--ink-soft) }
+.pz-why__vs { align-self: center; font-family: var(--font-display); font-weight: 700; font-size: .92rem; font-style: italic; color: var(--muted-dim) }
+@media (max-width: 640px) {
+  .pz-why { grid-template-columns: 1fr; gap: 12px; max-width: 420px }
+  .pz-why__vs { padding: 2px 0 }
+}
 
 /* the loop — a continuous cycle rail (test → fix → teach → repeat) */
 .pz-cycle { position: relative; max-width: 820px; margin: 48px auto 0 }
