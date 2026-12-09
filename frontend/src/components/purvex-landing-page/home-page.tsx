@@ -335,6 +335,73 @@ function OfferArtConsulting() {
   );
 }
 
+// A distinct animated line-art motif per proof card: a live trace (pulse), a
+// policy splitting into settings (split), the AI coach circling (orbit), and a
+// rank that only climbs (climb). All CSS-driven so reduced-motion can stop them.
+const PROOF_MOTIF = ["pulse", "split", "orbit", "climb"] as const;
+function ProofMotif({ i }: { i: number }) {
+  if (i === 0) {
+    // pulse — a live heartbeat trace sweeping across the readout
+    const d = "M4 32 H30 l5 -20 l7 32 l6 -26 l5 14 H116";
+    return (
+      <svg className="pz-mviz" viewBox="0 0 120 48" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+        <path className="pz-mviz__ghost" d={d} stroke="currentColor" />
+        <path className="pz-mviz__trace" d={d} stroke="currentColor" />
+      </svg>
+    );
+  }
+  if (i === 1) {
+    // split — one policy branching into the real settings it writes
+    return (
+      <svg className="pz-mviz" viewBox="0 0 120 48" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+        <g className="pz-mviz__ghost" stroke="currentColor">
+          <path d="M4 24 H46" /><path d="M46 24 L110 9" /><path d="M46 24 L110 24" /><path d="M46 24 L110 39" />
+        </g>
+        <path className="pz-mviz__trace pz-mviz__trace--trunk" d="M4 24 H46" stroke="currentColor" />
+        <g className="pz-mviz__branches" stroke="currentColor">
+          <path d="M46 24 L110 9" /><path d="M46 24 L110 24" /><path d="M46 24 L110 39" />
+        </g>
+        <g className="pz-mviz__nodes" fill="currentColor">
+          <rect x="106" y="5" width="8" height="8" rx="1.6" />
+          <rect x="106" y="20" width="8" height="8" rx="1.6" />
+          <rect x="106" y="35" width="8" height="8" rx="1.6" />
+        </g>
+      </svg>
+    );
+  }
+  if (i === 2) {
+    // orbit — the AI coach circling the problem, guiding, not answering
+    return (
+      <svg className="pz-mviz" viewBox="0 0 120 48" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+        <circle className="pz-mviz__ghost" cx="60" cy="24" r="15" stroke="currentColor" strokeWidth="2" />
+        <circle className="pz-mviz__dot" cx="60" cy="24" r="3" fill="currentColor" />
+        <g className="pz-mviz__orbit">
+          <line x1="60" y1="24" x2="60" y2="9" stroke="currentColor" strokeWidth="1.4" opacity=".4" />
+          <circle className="pz-mviz__dot" cx="60" cy="9" r="3.6" fill="currentColor" />
+        </g>
+        <g className="pz-mviz__orbit pz-mviz__orbit--rev">
+          <circle className="pz-mviz__dot" cx="60" cy="39" r="2.4" fill="currentColor" opacity=".7" />
+        </g>
+      </svg>
+    );
+  }
+  // climb — a rank that only climbs, over rising bars
+  const d = "M4 40 L24 26 L42 32 L62 16 L80 22 L100 8 L116 12";
+  return (
+    <svg className="pz-mviz" viewBox="0 0 120 48" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+      <g className="pz-mviz__bars" fill="currentColor">
+        <rect x="12" y="36" width="5" height="8" rx="1" />
+        <rect x="40" y="30" width="5" height="14" rx="1" />
+        <rect x="68" y="22" width="5" height="22" rx="1" />
+        <rect x="96" y="12" width="5" height="32" rx="1" />
+      </g>
+      <path className="pz-mviz__ghost" d={d} stroke="currentColor" />
+      <path className="pz-mviz__trace" d={d} stroke="currentColor" />
+      <circle className="pz-mviz__pulse" cx="100" cy="8" r="3.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 const REVIEWS = [
   {
     name: "Kenneth Ellington",
@@ -476,8 +543,9 @@ export default function HomePage() {
         <div className="pz-proof">
           {PROOF.map((p, i) => (
             <div key={p.t} className="pz-proof__item">
-              <div className="pz-proof__top">
-                <span className="pz-proof__ic"><p.Icon size={18} aria-hidden /></span>
+              <div className={`pz-proof__viz pz-proof__viz--${PROOF_MOTIF[i]}`}>
+                <ProofMotif i={i} />
+                <span className="pz-proof__ic" aria-hidden><p.Icon size={14} /></span>
                 <span className="pz-proof__ix"><i aria-hidden />0{i + 1}</span>
               </div>
               <strong>{p.t}</strong>
@@ -848,19 +916,38 @@ const HP_CSS = `
 .pz-proof__item { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 26px 24px 28px; transition: background .3s var(--ease) }
 .pz-proof__item:hover { background: rgba(124,108,255,.07) }
 .pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
-.pz-proof__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px }
-.pz-proof__ic {
-  display: grid; place-items: center; width: 42px; height: 42px; color: #d7cfff;
-  background: linear-gradient(150deg, rgba(124,108,255,.34), rgba(85,70,224,.12));
-  border: 1px solid rgba(154,140,255,.45);
+/* per-card motif panel — a small live HUD readout, distinct per card */
+.pz-proof__viz {
+  position: relative; height: 58px; margin-bottom: 18px; overflow: hidden;
+  border: 1px solid rgba(154,140,255,.26);
+  background: radial-gradient(rgba(154,140,255,.13) 1px, transparent 1px) 0 0 / 11px 11px, rgba(9,5,28,.5);
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
-  box-shadow: 0 0 22px -5px rgba(124,108,255,.7), inset 0 0 14px rgba(124,108,255,.18);
-  transition: transform .35s var(--ease), box-shadow .35s var(--ease), color .35s var(--ease);
+  transition: border-color .35s var(--ease), box-shadow .35s var(--ease);
 }
-.pz-proof__item:hover .pz-proof__ic { transform: translateY(-3px); color: #fff; box-shadow: 0 0 30px -4px rgba(124,108,255,.9), inset 0 0 16px rgba(124,108,255,.28) }
-.pz-proof__ix { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: .76rem; font-weight: 700; letter-spacing: .14em; color: rgba(195,184,255,.72) }
-.pz-proof__ix i { width: 6px; height: 6px; border-radius: 50%; background: #7c6cff; box-shadow: 0 0 9px 1px #7c6cff; animation: pz-proof-blink 1.9s steps(1, end) infinite }
+.pz-proof__item:hover .pz-proof__viz { border-color: rgba(154,140,255,.5); box-shadow: inset 0 0 24px rgba(124,108,255,.2) }
+.pz-mviz { display: block; width: 100%; height: 100%; color: #b9aeff; filter: drop-shadow(0 0 4px rgba(154,140,255,.5)) }
+.pz-mviz path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.pz-mviz__ghost { opacity: .16 }
+.pz-proof__ic { position: absolute; left: 9px; bottom: 6px; display: grid; place-items: center; color: rgba(215,207,255,.62); z-index: 2 }
+.pz-proof__ix { position: absolute; top: 7px; right: 10px; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .12em; color: rgba(195,184,255,.78); z-index: 2 }
+.pz-proof__ix i { width: 5px; height: 5px; border-radius: 50%; background: #7c6cff; box-shadow: 0 0 8px 1px #7c6cff; animation: pz-proof-blink 1.9s steps(1, end) infinite }
 @keyframes pz-proof-blink { 50% { opacity: .25 } }
+/* motif animation — a lit segment travels each trace */
+.pz-mviz--pulse .pz-mviz__trace { stroke-dasharray: 54 240; animation: pz-m-dash 2.6s linear infinite }
+.pz-mviz--climb .pz-mviz__trace { stroke-dasharray: 46 260; animation: pz-m-dash 2.9s linear infinite }
+.pz-mviz--split .pz-mviz__trace--trunk { stroke-dasharray: 16 56; animation: pz-m-dash 1.8s linear infinite }
+.pz-mviz--split .pz-mviz__branches path { stroke-dasharray: 20 110; animation: pz-m-dash 2.3s linear infinite }
+.pz-mviz--split .pz-mviz__branches path:nth-child(2) { animation-delay: .22s }
+.pz-mviz--split .pz-mviz__branches path:nth-child(3) { animation-delay: .44s }
+.pz-mviz--split .pz-mviz__nodes rect { animation: pz-m-blink 2.3s ease-in-out infinite }
+.pz-mviz--split .pz-mviz__nodes rect:nth-child(2) { animation-delay: .22s }
+.pz-mviz--split .pz-mviz__nodes rect:nth-child(3) { animation-delay: .44s }
+.pz-mviz--orbit .pz-mviz__orbit { transform-box: view-box; transform-origin: 60px 24px; animation: pz-m-orbit 3.6s linear infinite }
+.pz-mviz--orbit .pz-mviz__orbit--rev { animation-duration: 5.2s; animation-direction: reverse }
+.pz-mviz__pulse { animation: pz-m-blink 1.8s ease-in-out infinite }
+@keyframes pz-m-dash { to { stroke-dashoffset: -300 } }
+@keyframes pz-m-blink { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+@keyframes pz-m-orbit { to { transform: rotate(360deg) } }
 .pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #fff }
 .pz-proof__d { display: block; margin-top: 9px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.64) }
 @media (max-width: 1000px) and (min-width: 621px) {
@@ -967,6 +1054,9 @@ const HP_CSS = `
   .pz-art__ring { animation: none; opacity: 0 }
   .pz-bg__nodes circle, .pz-bg__packet, .pz-stage__cue i, .pz-hero h1 em::after { animation: none }
   .pz-proof__ix i { animation: none }
+  .pz-mviz__trace, .pz-mviz__trace--trunk, .pz-mviz__branches path, .pz-mviz__nodes rect,
+  .pz-mviz__orbit, .pz-mviz__pulse { animation: none }
+  .pz-mviz__trace, .pz-mviz__trace--trunk, .pz-mviz__branches path { stroke-dasharray: none }
   .pz-proof::before { animation: none; display: none }
   .pz-bg__packet { display: none }
   .pz-hero h1 em::after { transform: scaleX(1) }
