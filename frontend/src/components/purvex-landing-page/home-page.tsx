@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, ArrowRight, ArrowUpRight, Award, Bell, Camera, Check, Clock, Crown, GraduationCap, Hash,
+  Activity, ArrowRight, ArrowUpRight, Award, Camera, Check, Clock, Crown, Hash,
   Inbox, Linkedin, LifeBuoy, Radar, Search, ShieldCheck, SlidersHorizontal, Sparkles,
-  Star, UserX, Wrench, Zap,
+  Star, UserX, Wrench,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
@@ -72,9 +72,14 @@ function ShiftShowcase() {
     const tick = () => {
       if (!alive) return;
       setStep(i);
-      const end = i >= RESP_STEPS.length;
-      i = end ? 1 : i + 1;
-      timer = window.setTimeout(tick, end ? 2800 : 1500);
+      // Walk through the response once, then rest at the start and hand the
+      // desk to the visitor — no perpetual looping motion.
+      if (i >= RESP_STEPS.length) {
+        timer = window.setTimeout(() => { if (alive) { setStep(1); setAuto(false); } }, 2600);
+        return;
+      }
+      i += 1;
+      timer = window.setTimeout(tick, 1500);
     };
     timer = window.setTimeout(tick, 1800);
     return () => {
@@ -107,11 +112,8 @@ function ShiftShowcase() {
           <span className="sb-cell is-closed"><b>4<em>/8</em></b><small>closed</small></span>
         </div>
         <div className="sb-bar__end">
-          <span className="sb-sound"><Bell size={15} /></span>
-          <span className="sb-next"><Zap size={14} /> Next <b>Critical</b></span>
           <span className="sb-timer"><small>Shift ends in</small><b>{clock}</b></span>
         </div>
-        <span className="sb-prog"><i style={{ width: "38%" }} /></span>
       </header>
 
       <div className="sb-body">
@@ -135,30 +137,14 @@ function ShiftShowcase() {
               </li>
             ))}
           </ul>
-          <p className="sb-group">Closed <b>2</b></p>
-          <ul className="sb-list">
-            {QUEUE.filter((q) => q.state === "solved").map((q) => (
-              <li key={q.no} className="sb-li is-done">
-                <span className="sb-li__top">
-                  <span className="sb-li__sev">{q.sev}</span>
-                  <q.Icon size={13} />
-                  <span className="sb-li__no">{q.no}</span>
-                  <span className="sb-li__state is-done"><Check size={11} /> Solved</span>
-                </span>
-                <span className="sb-li__title">{q.title}</span>
-              </li>
-            ))}
-          </ul>
         </aside>
 
         {/* incident detail */}
         <main className="sb-main">
           <div className="sb-meta">
             <span className={`sb-pri ${inc.pr}`}>{inc.sev}</span>
-            <span className="sb-chip"><inc.KindIcon size={13} /> Alert</span>
             <span className="sb-chip sb-chip--mono"><Hash size={12} /> {sel}</span>
             <span className="sb-chip"><Clock size={13} /> Arrived {inc.arrived}</span>
-            <span className="sb-chip"><GraduationCap size={13} /> Security</span>
           </div>
           <h3 className="sb-title">{inc.title}</h3>
           <ol className="sb-life">
