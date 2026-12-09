@@ -305,7 +305,6 @@ export default function HomePage() {
 
       <section className="pz-stage" aria-label="The PurveX shift desk">
         <ShiftShowcase />
-        <p className="pz-stage__cap">The real PurveX shift desk — click a queue card or a step to try it</p>
       </section>
 
       {/* ── Mission glimpse ── */}
@@ -459,7 +458,6 @@ const HP_CSS = `
 /* stage */
 .pz-stage { margin: 56px 0 0; position: relative }
 .pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0 }
-.pz-stage__cap { position: relative; z-index: 1; margin: 20px 0 0; text-align: center; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; color: var(--muted) }
 
 /* ── The shift desk replica (light portal console) ── */
 .sb {
