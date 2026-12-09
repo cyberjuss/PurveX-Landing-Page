@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, Camera, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
-  LifeBuoy, Radar, RotateCcw, Search, ShieldCheck, Star, UserX, Wrench, Zap,
+  Activity, ArrowRight, ArrowUpRight, Award, Bell, Camera, Check, Clock, Crown, GraduationCap, Hash,
+  Inbox, Linkedin, LifeBuoy, Radar, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Sparkles,
+  Star, UserX, Wrench, Zap,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
@@ -225,10 +226,10 @@ const STEPS = [
 ];
 
 const PROOF = [
-  { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot" },
-  { t: "The real Windows configs", d: "Group Policy, access control, and account hardening — the actual settings a SOC runs on, built by hand" },
-  { t: "An AI coach, not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over" },
-  { t: "A résumé made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed" },
+  { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot", Icon: Activity },
+  { t: "The real Windows configs", d: "Group Policy, access control, and account hardening — the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
+  { t: "An AI coach, not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over", Icon: Sparkles },
+  { t: "A résumé made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed", Icon: Award },
 ];
 
 const OFFERS = [
@@ -453,8 +454,8 @@ export default function HomePage() {
           {PROOF.map((p, i) => (
             <div key={p.t} className="pz-proof__item">
               <div className="pz-proof__top">
-                <span className="pz-proof__ic"><Check size={15} /></span>
-                <span className="pz-proof__ix">0{i + 1}</span>
+                <span className="pz-proof__ic"><p.Icon size={18} aria-hidden /></span>
+                <span className="pz-proof__ix"><i aria-hidden />0{i + 1}</span>
               </div>
               <strong>{p.t}</strong>
               <span className="pz-proof__d">{p.d}</span>
@@ -806,15 +807,36 @@ const HP_CSS = `
 }
 @keyframes pz-cycle-flow-v { 0% { transform: translateY(-100%) } 100% { transform: translateY(100%) } }
 
-/* proof band — a dark SOC strip that echoes the console */
-.pz-proof { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
-.pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
-.pz-proof__item { position: relative; display: flex; flex-direction: column; padding: 26px 24px 28px; transition: background .3s var(--ease) }
-.pz-proof__item:hover { background: rgba(255,255,255,.035) }
+/* proof band — a dark SOC/HUD strip that echoes the console */
+.pz-proof {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 40px; overflow: hidden;
+  background:
+    radial-gradient(rgba(154,140,255,.13) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #1b1542, #0d0924);
+  border: 1px solid rgba(154,140,255,.22);
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+  box-shadow: 0 44px 100px -54px rgba(16,8,64,.65);
+}
+.pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent); z-index: 3 }
+/* scanline sweep — a live console */
+.pz-proof::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(100deg, transparent 44%, rgba(124,108,255,.14) 50%, transparent 56%); transform: translateX(-130%); animation: pz-proof-scan 7s ease-in-out 1.5s infinite }
+@keyframes pz-proof-scan { 0% { transform: translateX(-130%) } 32%, 100% { transform: translateX(130%) } }
+.pz-proof__item { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 26px 24px 28px; transition: background .3s var(--ease) }
+.pz-proof__item:hover { background: rgba(124,108,255,.07) }
 .pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
 .pz-proof__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px }
-.pz-proof__ic { display: grid; place-items: center; width: 36px; height: 36px; background: var(--accent); color: #fff; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%) }
-.pz-proof__ix { font-family: var(--font-mono); font-size: .76rem; font-weight: 700; letter-spacing: .1em; color: rgba(195,184,255,.7) }
+.pz-proof__ic {
+  display: grid; place-items: center; width: 42px; height: 42px; color: #d7cfff;
+  background: linear-gradient(150deg, rgba(124,108,255,.34), rgba(85,70,224,.12));
+  border: 1px solid rgba(154,140,255,.45);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  box-shadow: 0 0 22px -5px rgba(124,108,255,.7), inset 0 0 14px rgba(124,108,255,.18);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), color .35s var(--ease);
+}
+.pz-proof__item:hover .pz-proof__ic { transform: translateY(-3px); color: #fff; box-shadow: 0 0 30px -4px rgba(124,108,255,.9), inset 0 0 16px rgba(124,108,255,.28) }
+.pz-proof__ix { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: .76rem; font-weight: 700; letter-spacing: .14em; color: rgba(195,184,255,.72) }
+.pz-proof__ix i { width: 6px; height: 6px; border-radius: 50%; background: #7c6cff; box-shadow: 0 0 9px 1px #7c6cff; animation: pz-proof-blink 1.9s steps(1, end) infinite }
+@keyframes pz-proof-blink { 50% { opacity: .25 } }
 .pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #fff }
 .pz-proof__d { display: block; margin-top: 9px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.64) }
 @media (max-width: 1000px) and (min-width: 621px) {
@@ -920,6 +942,8 @@ const HP_CSS = `
   .pz-art__line, .pz-art__sweep, .pz-bg__line { animation: none }
   .pz-art__ring { animation: none; opacity: 0 }
   .pz-bg__nodes circle, .pz-bg__packet, .pz-stage__cue i, .pz-hero h1 em::after { animation: none }
+  .pz-proof__ix i { animation: none }
+  .pz-proof::before { animation: none; display: none }
   .pz-bg__packet { display: none }
   .pz-hero h1 em::after { transform: scaleX(1) }
 }
