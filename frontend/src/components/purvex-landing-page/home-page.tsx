@@ -58,6 +58,7 @@ function ShiftShowcase() {
   const [sel, setSel] = useState<IncKey>("INC-2104"); // which incident is open
   const [step, setStep] = useState(1); // response steps worked
   const [auto, setAuto] = useState(true); // auto-play until the visitor takes over
+  const [nudge, setNudge] = useState(false); // "your turn" cue once the demo rests
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : s)), 1000);
@@ -75,7 +76,7 @@ function ShiftShowcase() {
       // Walk through the response once, then rest at the start and hand the
       // desk to the visitor — no perpetual looping motion.
       if (i >= RESP_STEPS.length) {
-        timer = window.setTimeout(() => { if (alive) { setStep(1); setAuto(false); } }, 2600);
+        timer = window.setTimeout(() => { if (alive) { setStep(1); setAuto(false); setNudge(true); } }, 2600);
         return;
       }
       i += 1;
@@ -90,9 +91,9 @@ function ShiftShowcase() {
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   const lcNow = step >= RESP_STEPS.length ? 2 : 1; // Submitted when the case is done, else Investigating
   const inc = INCIDENTS[sel];
-  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); };
-  const workTo = (i: number) => { setStep(i + 1); setAuto(false); };
-  const submit = () => { setStep(RESP_STEPS.length); setAuto(false); };
+  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); setNudge(false); };
+  const workTo = (i: number) => { setStep(i + 1); setAuto(false); setNudge(false); };
+  const submit = () => { setStep(RESP_STEPS.length); setAuto(false); setNudge(false); };
 
   return (
     <div className="sb" role="group" aria-label="Interactive PurveX shift desk demo">
@@ -123,7 +124,7 @@ function ShiftShowcase() {
           <p className="sb-group">Open <b>2</b></p>
           <ul className="sb-list">
             {QUEUE.filter((q) => q.state !== "solved").map((q, idx) => (
-              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${sel === q.no ? " is-sel" : ""} ${idx === 0 ? "sb-li--arrive1" : "sb-li--arrive2"}`}>
+              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${sel === q.no ? " is-sel" : ""}${nudge && q.no !== sel ? " sb-li--nudge" : ""} ${idx === 0 ? "sb-li--arrive1" : "sb-li--arrive2"}`}>
                 <button type="button" className="sb-li__hit" aria-pressed={sel === q.no} aria-label={`Open ${q.no}: ${q.title}`} onClick={() => pickIncident(q.no as IncKey)}>
                   <span className="sb-li__top">
                     <span className="sb-li__sev">{q.sev}</span>
@@ -177,8 +178,9 @@ function ShiftShowcase() {
         </main>
 
         {/* response rail */}
-        <aside className="sb-resp">
+        <aside className={`sb-resp${nudge ? " is-nudge" : ""}`}>
           <p className="sb-k">Your response</p>
+          {nudge && <p className="sb-nudge"><LifeBuoy size={13} /> Your turn — work a step, or open the other alert</p>}
           <ol className="sb-steps">
             {RESP_STEPS.map((s, i) => {
               const done = i < step;
@@ -736,6 +738,12 @@ const HP_CSS = `
 .sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2); transition: background .45s var(--ease), border-color .45s var(--ease), color .45s var(--ease) }
 .sb-steps .is-done .sb-step__n { background: var(--ac); border-color: var(--ac); color: #fff }
 .sb-steps .is-now .sb-step__n { border-color: var(--ac); color: var(--ac); box-shadow: 0 0 0 3px rgba(85,70,224,.12) }
+/* "your turn" cue once the demo rests */
+.sb-nudge { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: .74rem; font-weight: 650; color: var(--ac) }
+.sb-resp.is-nudge .sb-steps > li:first-child .sb-step__n { animation: sb-nudge 1.5s ease-in-out infinite }
+@keyframes sb-nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(85,70,224,.5) } 60% { box-shadow: 0 0 0 7px rgba(85,70,224,0) } }
+.sb-li--nudge { animation: sb-nudge-row 1.9s ease-in-out infinite }
+@keyframes sb-nudge-row { 0%, 100% { background: transparent } 50% { background: rgba(85,70,224,.06) } }
 .sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i); transition: color .45s var(--ease) }
 .sb-steps .is-now .sb-step__body strong { color: var(--ac) }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
@@ -1053,6 +1061,7 @@ const HP_CSS = `
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
   .sb-li--arrive1, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
+  .sb-li--nudge, .sb-resp.is-nudge .sb-steps > li:first-child .sb-step__n { animation: none }
   .sb::after { display: none }
   .pz-step:hover { transform: none }
   .pz-step__icon, .pz-step__icon--live, .pz-cycle__node { animation: none }
