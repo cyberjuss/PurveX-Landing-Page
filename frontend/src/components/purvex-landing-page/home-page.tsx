@@ -375,7 +375,7 @@ export default function HomePage() {
       {/* ── Mission glimpse ── */}
       <section className="pz-sec pz-mission" data-r>
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
-        <h2 className="pz-h2 pz-h2--center">Prove the defense &middot; train the defender</h2>
+        <h2 className="pz-h2 pz-h2--center">Prove the defense<br />Train the defender</h2>
         <p className="pz-mission__lead">
           Most teams just hope their defenses hold. PurveX makes them prove it — then trains the analysts
           who run them on the exact same work.
