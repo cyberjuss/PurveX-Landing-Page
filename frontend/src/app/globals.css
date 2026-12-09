@@ -5652,13 +5652,15 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
    rather than four flat words where only colour said which was live. */
 .pc-modes { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--pc-line); }
 .pc-mode {
-  flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 34px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
   background: none; padding: 0 2px; white-space: nowrap;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--pc-text-3); cursor: pointer;
   transition: color var(--ax-dur) var(--ax-ease), border-color var(--ax-dur) var(--ax-ease);
 }
+.pc-mode svg { flex-shrink: 0; opacity: 0.75; transition: opacity var(--ax-dur-fast) var(--ax-ease); }
+.pc-mode--on svg, .pc-mode:hover svg { opacity: 1; }
 /* Narrow phones: tighten the tracking before anything is forced to overflow. */
 @media (max-width: 380px) {
   .pc-mode { letter-spacing: 0.02em; }
@@ -5712,13 +5714,15 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-ticket:focus-visible { outline: none; border-color: var(--pc-accent); }
 .pc-ticket:active:not(:disabled) { transform: translateY(1px); }
 .pc-ticket:disabled { opacity: 0.45; }
-.pc-empty { margin: 48px 0 0; font-size: var(--ty-lead); line-height: 1.55; color: var(--pc-text-2); }
+.pc-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 48px 0 0; font-size: var(--ty-lead); line-height: 1.55; color: var(--pc-text-2); }
+.pc-empty > svg { color: var(--pc-text-3); }
 .pc-empty .pc-dock__send { width: auto; margin-top: 16px; padding: 0 16px; }
 
 .pc-thread { display: flex; flex-direction: column; gap: 28px; }
 .pc-thread:not(:empty) { margin-top: 4px; }
 .pc-user { margin: 0; white-space: pre-wrap; background: none; color: var(--pc-text); font-size: var(--ty-lead); line-height: 1.55; }
-.pc-reply__who { margin-bottom: 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pc-text-3); }
+.pc-reply__who { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pc-text-3); }
+.pc-reply__who svg { flex-shrink: 0; opacity: 0.8; }
 .pc-turn:has(.pc-text) .pc-reply__who { color: var(--pc-accent); }
 .pc-text { font-size: var(--ty-body); line-height: 1.65; color: var(--pc-text); }
 .pc-text > * + * { margin-top: 10px; }
@@ -5830,7 +5834,8 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 @media (prefers-reduced-motion: reduce) {
   .pc-dots i { animation: none; opacity: 0.55; }
 }
-.pc-error { margin-top: 16px; padding: 10px 0; border-top: 1px solid var(--pc-bad); color: var(--pc-bad); font-size: var(--ty-note); }
+.pc-error { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 10px 0; border-top: 1px solid var(--pc-bad); color: var(--pc-bad); font-size: var(--ty-note); }
+.pc-error svg { margin-top: 2px; }
 .pc-error__link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .pc-error__link:hover { opacity: .8; }
 

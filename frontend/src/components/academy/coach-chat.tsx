@@ -1,7 +1,28 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
-import { ArrowUp, Check, Copy, Mic, Paperclip, RotateCcw, ShieldCheck, Sparkles, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import {
+  ArrowUp,
+  Bot,
+  Check,
+  CircleSlash,
+  Compass,
+  Copy,
+  GraduationCap,
+  ListChecks,
+  Lock,
+  Mic,
+  Moon,
+  Paperclip,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+  User,
+  X,
+} from "lucide-react";
 import { useCoach, type CoachMessage, type FeedbackTag } from "@/components/academy/coach-context";
 import { COACH_MODE_LABELS, COACH_MODES, coachStarters, interviewStarters } from "@/lib/academy-coach-mode";
 import { useResults } from "@/lib/academy-client";
@@ -286,6 +307,13 @@ function RateReply({
 // Three ways to go deeper after a Coach reply, tuned to the mode. Tapping one
 // sends it like any other message, so the thread keeps flowing without the
 // student having to compose the obvious next question themselves.
+const MODE_ICON: Record<string, typeof Compass> = {
+  walkthrough: Compass,
+  check: ListChecks,
+  mentor: GraduationCap,
+  interview: Mic,
+};
+
 const FOLLOWUPS: Record<string, string[]> = {
   walkthrough: ["Show me an example", "What should I try next?", "Explain that more simply"],
   check: ["How would I spot it on the job?", "What do I do about it?", "Why does it matter?"],
@@ -426,6 +454,7 @@ export function CoachChat() {
         )}
         {messages.length === 0 && remaining === 0 && (
           <div className="pc-empty">
+            <Moon className="h-5 w-5" aria-hidden />
             <p>That’s all for today<br />Your 25 chats reset tomorrow</p>
             {process.env.NODE_ENV !== "production" && (
               <button type="button" className="pc-dock__send" onClick={() => void resetToday()}>
@@ -439,7 +468,10 @@ export function CoachChat() {
           {messages.map((m, i) =>
             m.role === "user" ? (
               <div key={i} className="pc-turn">
-                <p className="pc-reply__who">You</p>
+                <p className="pc-reply__who">
+                  <User className="h-3 w-3" aria-hidden />
+                  You
+                </p>
                 {m.images?.length ? (
                   <div className="pc-shots pc-shots--msg">
                     {m.images.map((image, j) => (
@@ -453,7 +485,10 @@ export function CoachChat() {
               </div>
             ) : (
               <div key={i} className="pc-turn">
-                <p className="pc-reply__who">Coach</p>
+                <p className="pc-reply__who">
+                  <Bot className="h-3 w-3" aria-hidden />
+                  Coach
+                </p>
                 <CoachText text={m.content} />
                 <RateReply message={m} onRate={(rating, detail) => rate(i, rating, detail)} />
                 {i === messages.length - 1 && !busy && enabled && remaining !== 0 && (
@@ -473,7 +508,10 @@ export function CoachChat() {
           )}
           {busy && (
             <div className="pc-turn">
-              <p className="pc-reply__who">Coach</p>
+              <p className="pc-reply__who">
+                <Bot className="h-3 w-3" aria-hidden />
+                Coach
+              </p>
               <div className="pc-thinking">
                 <span className="pc-dots" aria-hidden="true">
                   <i />
@@ -491,13 +529,19 @@ export function CoachChat() {
             means we have not finished setting it up. */}
         {locked ? (
           <p className="pc-error">
+            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
             PurveX Coach is part of Range Pro.{" "}
             <a href="/range/upgrade" className="pc-error__link">
               Get Pro for $49 a month
             </a>
           </p>
         ) : (
-          !enabled && <p className="pc-error">PurveX Coach is not on yet · Email support@purvex.io</p>
+          !enabled && (
+            <p className="pc-error">
+              <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              PurveX Coach is not on yet · Email support@purvex.io
+            </p>
+          )
         )}
       </div>
 
@@ -522,18 +566,22 @@ export function CoachChat() {
         >
           <div className={`pc-composer${blocked ? " is-blocked" : ""}`}>
             <div className="pc-modes" role="radiogroup" aria-label="Coach mode">
-              {COACH_MODES.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === id}
-                  className={`pc-mode${mode === id ? " pc-mode--on" : ""}`}
-                  onClick={() => setMode(id)}
-                >
-                  {COACH_MODE_LABELS[id]}
-                </button>
-              ))}
+              {COACH_MODES.map((id) => {
+                const ModeIcon = MODE_ICON[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === id}
+                    className={`pc-mode${mode === id ? " pc-mode--on" : ""}`}
+                    onClick={() => setMode(id)}
+                  >
+                    <ModeIcon className="h-3.5 w-3.5" aria-hidden />
+                    {COACH_MODE_LABELS[id]}
+                  </button>
+                );
+              })}
             </div>
             {images.length > 0 && (
               <div className="pc-shots">

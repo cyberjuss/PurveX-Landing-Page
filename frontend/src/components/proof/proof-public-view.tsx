@@ -3,6 +3,7 @@ import { ClipScroller } from "@/components/proof/clip-scroller";
 import { ProofGallery } from "@/components/proof/proof-gallery";
 import { ProofPrintButton } from "@/components/proof/proof-print-button";
 import { certStatusText, SHOTS_PER_ITEM } from "@/lib/academy-proof";
+import { groupIcon } from "@/lib/academy-proof-icons";
 import { badgeInitials, TIER_LABEL } from "@/lib/academy-competencies";
 import { RankEmblem } from "@/components/academy/rank-emblem";
 import type { ProofData } from "@/lib/academy-proof-data";
@@ -346,16 +347,24 @@ export function ProofPublicView({
           <section className="pp-sec">
             <h2>Skills</h2>
             <dl className="pp-skills">
-              {data.skills.map((g) => (
+              {data.skills.map((g) => {
+                const GroupIcon = groupIcon(g.group);
+                return (
                 <div key={g.group}>
-                  <dt>{g.group}</dt>
+                  <dt>
+                    <span className="pp-skills__mark" aria-hidden="true">
+                      <GroupIcon />
+                    </span>
+                    {g.group}
+                  </dt>
                   <dd>
                     {g.items.map((k) => (
                       <span key={k}>{k}</span>
                     ))}
                   </dd>
                 </div>
-              ))}
+                );
+              })}
             </dl>
           </section>
         )}
