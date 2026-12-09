@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
+  ArrowRight, ArrowUpRight, Bell, Camera, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
   LifeBuoy, Radar, RotateCcw, Search, ShieldCheck, Star, UserX, Wrench, Zap,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
@@ -218,9 +218,10 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab", Icon: Bell },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk", Icon: Search },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record", Icon: ShieldCheck },
+  { n: "01", t: "Learn your environment", d: "Stand up your own Active Directory domain and get to know what you defend — the users, machines, and logs", tag: "Your live AD lab", Icon: Radar },
+  { n: "02", t: "Clear the weekly challenge", d: "Investigate a fresh alert pulled from your own Security log, and work a new case at The Desk every day", tag: "Weekly challenge", Icon: Search },
+  { n: "03", t: "Harden the real configs", d: "Lock the domain down for real — Group Policy, access, and hardening that a check reads live, never multiple-choice", tag: "Real configurations", Icon: Wrench },
+  { n: "04", t: "Build your portfolio", d: "Capture screenshots and screen recordings of the work into a portfolio employers can actually watch", tag: "Screenshots & video", Icon: Camera },
 ];
 
 const PROOF = [
@@ -411,7 +412,7 @@ export default function HomePage() {
       {/* ── How it works ── */}
       <section className="pz-sec" data-r>
         <p className="pz-kicker pz-kicker--center">How it works</p>
-        <h2 className="pz-h2 pz-h2--center">From alert to proof</h2>
+        <h2 className="pz-h2 pz-h2--center">From first lab to portfolio</h2>
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
@@ -696,28 +697,29 @@ const HP_CSS = `
 
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
-.pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
-.pz-step { position: relative; display: flex; flex-direction: column; min-height: 288px; padding: 32px 28px 26px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
+.pz-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 52px }
+.pz-step { position: relative; display: flex; flex-direction: column; min-height: 272px; padding: 26px 22px 22px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
 .pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
 .pz-step__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px }
-.pz-step__n { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-top: 4px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .96rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
+.pz-step__n { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-top: 4px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .9rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
 .pz-step__icon {
-  display: grid; place-items: center; width: 64px; height: 64px; flex: none;
+  display: grid; place-items: center; width: 56px; height: 56px; flex: none;
   background: var(--accent-soft); border: 1px solid rgba(106,92,255,.3); color: var(--accent-deep);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
   transition: transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease);
   animation: pz-icon-float 3.6s ease-in-out infinite;
 }
-.pz-step:nth-child(2) .pz-step__icon { animation-delay: .4s }
-.pz-step:nth-child(3) .pz-step__icon { animation-delay: .8s }
+.pz-step:nth-child(2) .pz-step__icon { animation-delay: .3s }
+.pz-step:nth-child(3) .pz-step__icon { animation-delay: .6s }
+.pz-step:nth-child(4) .pz-step__icon { animation-delay: .9s }
 .pz-step:hover .pz-step__icon { transform: scale(1.12) rotate(-6deg); background: var(--accent); color: #fff; animation-play-state: paused }
 .pz-step__icon--live { animation: pz-icon-float 3.6s ease-in-out infinite, pz-icon-pulse 2.4s ease-in-out infinite }
 @keyframes pz-icon-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
 @keyframes pz-icon-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(106,92,255,.35) } 50% { box-shadow: 0 0 0 9px rgba(106,92,255,0) } }
-.pz-step strong { display: block; margin-top: 20px; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
-.pz-step strong::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 12px; background: var(--accent); transition: width .35s var(--ease) }
-.pz-step:hover strong::after { width: 48px }
-.pz-step p { margin: 12px 0 0; font-size: .94rem; line-height: 1.6; color: var(--muted) }
+.pz-step strong { display: block; margin-top: 18px; font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--ink) }
+.pz-step strong::after { content: ""; display: block; width: 26px; height: 2px; margin-top: 11px; background: var(--accent); transition: width .35s var(--ease) }
+.pz-step:hover strong::after { width: 44px }
+.pz-step p { margin: 11px 0 0; font-size: .89rem; line-height: 1.55; color: var(--muted) }
 .pz-step__tag { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
 .pz-step__tag i { width: 6px; height: 6px; background: var(--accent); flex: none }
 
@@ -841,10 +843,12 @@ const HP_CSS = `
 .pz-close { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-top: 112px }
 .pz-close__sub { margin: 14px 0 0; max-width: 36ch; color: var(--ink-soft); font-size: 1.04rem; line-height: 1.5 }
 .pz-close__row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px }
+@media (max-width: 1040px) and (min-width: 641px) { .pz-steps { grid-template-columns: repeat(2, 1fr) } }
 @media (max-width: 860px) {
   .pz-close { grid-template-columns: 1fr; gap: 32px }
-  .pz-offers, .pz-steps { grid-template-columns: 1fr }
+  .pz-offers { grid-template-columns: 1fr }
 }
+@media (max-width: 640px) { .pz-steps { grid-template-columns: 1fr } }
 @media (max-width: 680px) {
   .pz-hero { padding-top: 48px }
   .pz-sec, .pz-close { padding-top: 72px }
@@ -870,8 +874,9 @@ const HP_CSS = `
 }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review { opacity: 1; transform: none }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
-.pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .26s }
-.pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
+.pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .24s }
+.pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .32s }
+.pz-sec[data-r].in .pz-step:nth-child(4) { transition-delay: .4s }
 .pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
 .pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease) }
 .pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
