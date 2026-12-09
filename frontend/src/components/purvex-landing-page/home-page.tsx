@@ -431,7 +431,7 @@ export default function HomePage() {
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Learn the work or tune the SOC</h2>
+        <h2 className="pz-h2">Get job-ready, or get your alerts firing</h2>
         <div className="pz-offers">
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
