@@ -1,11 +1,12 @@
 "use client";
 
 import type { CompetencyBadge } from "@/lib/academy-competencies";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, Loader2, Lock, X } from "lucide-react";
+import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, Star, UserRound, Video, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
-import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
+import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
+import { groupIcon } from "@/lib/academy-proof-icons";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
 // Imported here, not in globals.css, so the styles always arrive with the component.
@@ -19,6 +20,7 @@ type Settings = {
   published: boolean;
   showSkills: boolean;
   shotsOn: string[];
+  shotsFeatured: string[];
   avatarPath?: string | null;
   resumePath?: string | null;
   contactEmail?: string | null;
@@ -58,6 +60,11 @@ type Data = {
 
 const TRACKS: Track[] = ["soc", "help", "sys"];
 const plain = (parts: StarPart[]) => parts.map((p) => p[1]).join(" ");
+// Items keep their newest-first order inside each group; groups the student
+// has no work in yet are left out, the same way the Skills section already drops them.
+function byGroup(items: WorkItem[]): { group: string; items: WorkItem[] }[] {
+  return PROOF_GROUP_ORDER.map((group) => ({ group, items: items.filter((it) => it.group === group) })).filter((g) => g.items.length);
+}
 // The todo prompt for a job not done yet: the action taken, not the result of
 // having done it, since "verified by an automated lab check" reads oddly for
 // something the student has not done.
@@ -74,6 +81,42 @@ async function copyText(text: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// A small tinted mark beside a section heading, the same square-with-hairline
+// pattern the rest of the portal uses for a tag or an icon.
+function SecHead({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <h2 className="pf-sec__h">
+      <span className="pf-sec__mark" aria-hidden="true">
+        <Icon className="h-4 w-4" />
+      </span>
+      {children}
+    </h2>
+  );
+}
+
+// A Copy button that shows its own result for a moment, instead of relying on
+// the toast alone -- the same Copy-to-Check swap the Coach's code blocks use.
+function CopyBtn({ text, className = "pf-btn", onDone }: { text: string; className?: string; onDone?: (ok: boolean) => void }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={async () => {
+        const ok = await copyText(text);
+        onDone?.(ok);
+        if (ok) {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        }
+      }}
+    >
+      {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
 }
 
 // The student's side of their portfolio: sharing, resume bullets, skills and
@@ -327,6 +370,20 @@ export function ProofEditor() {
     await load();
   }
 
+  function toggleFeatured(job: string) {
+    if (!data) return;
+    const { shotsFeatured } = data.settings;
+    if (shotsFeatured.includes(job)) {
+      save({ shotsFeatured: shotsFeatured.filter((j) => j !== job) });
+      return;
+    }
+    if (shotsFeatured.length >= SHOTS_FEATURED_MAX) {
+      say(`Pick up to ${SHOTS_FEATURED_MAX} top picks · Unstar one first`, true);
+      return;
+    }
+    save({ shotsFeatured: [...shotsFeatured, job] });
+  }
+
   if (error) return <p className="pf-error">{error}</p>;
   if (!data) {
     return (
@@ -354,6 +411,9 @@ export function ProofEditor() {
     <details className="pf-sec pf-todo-sec">
       <summary className="pf-todo-summary">
         <span className="pf-todo-h">
+          <span className="pf-sec__mark" aria-hidden="true">
+            <ListTodo className="h-4 w-4" />
+          </span>
           Tasks you can still add
           <span className="pf-todo-count">{todo.length}</span>
         </span>
@@ -446,7 +506,7 @@ export function ProofEditor() {
       ) : !showcase ? (
         <>
           <section className="pf-sec">
-            <h2>Nothing to show yet</h2>
+            <SecHead icon={Inbox}>Nothing to show yet</SecHead>
             <p>Your portfolio fills in as the lab confirms your work · Pick a task below</p>
           </section>
           {todoSection}
@@ -454,7 +514,7 @@ export function ProofEditor() {
       ) : (
         <>
           <section className="pf-sec">
-            <h2>Share your portfolio</h2>
+            <SecHead icon={Share2}>Share your portfolio</SecHead>
             <div className="pf-share">
               <div className="pf-vis">
                 <div>
@@ -530,7 +590,7 @@ export function ProofEditor() {
           </section>
 
           <section className="pf-sec">
-            <h2>Your details</h2>
+            <SecHead icon={UserRound}>Your details</SecHead>
             <p>Shown so an employer can reach you · Leave anything blank to hide it</p>
             <div className="pf-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -723,7 +783,7 @@ export function ProofEditor() {
           </section>
 
           <section className="pf-sec">
-            <h2>Resume bullets</h2>
+            <SecHead icon={FileText}>Resume bullets</SecHead>
             <p>Each bullet opens with an action verb · Pick the role you are applying for</p>
             <div className="pf-seg" role="group" aria-label="Role">
               {TRACKS.map((t) => (
@@ -732,29 +792,40 @@ export function ProofEditor() {
                 </button>
               ))}
             </div>
-            <ul className="pf-bullets">
-              {items.map((it) => (
-                <li key={it.job}>
-                  <p>
-                    {it.bullets[track].map(([k, text], i) => (
-                      <span key={i} className={`pf-s pf-s--${k}`}>
-                        {text}
-                        {i < it.bullets[track].length - 1 ? " " : ""}
-                      </span>
-                    ))}
-                  </p>
-                  <button type="button" className="pf-btn" onClick={async () => say((await copyText(plain(it.bullets[track]))) ? "Bullet copied" : "Select the text and copy it")}>
-                    Copy
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div key={track} className="pf-bgroups">
+              {byGroup(items).map((g) => {
+                const GroupIcon = groupIcon(g.group);
+                return (
+                  <div key={g.group} className="pf-bgroup">
+                    <h3 className="pf-bgroup__head">
+                      <GroupIcon className="h-3.5 w-3.5" aria-hidden />
+                      {g.group}
+                    </h3>
+                    <ul className="pf-bullets">
+                      {g.items.map((it) => (
+                        <li key={it.job}>
+                          <p>
+                            {it.bullets[track].map(([k, text], i) => (
+                              <span key={i} className={`pf-s pf-s--${k}`}>
+                                {text}
+                                {i < it.bullets[track].length - 1 ? " " : ""}
+                              </span>
+                            ))}
+                          </p>
+                          <CopyBtn text={plain(it.bullets[track])} onDone={(ok) => say(ok ? "Bullet copied" : "Select the text and copy it")} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           {data.skills.length > 0 && (
             <section className="pf-sec">
               <div className="pf-sec__top">
-                <h2>Skills section</h2>
+                <SecHead icon={Sparkles}>Skills section</SecHead>
                 <label className="pf-toggle">
                   <input type="checkbox" checked={settings.showSkills} disabled={busy} onChange={(e) => save({ showSkills: e.target.checked })} />
                   Show on profile
@@ -762,27 +833,34 @@ export function ProofEditor() {
               </div>
               <p>Keywords hiring systems scan for from your Range work</p>
               <div className="pf-ats">
-                <p>
-                  {data.skills.map((g) => (
-                    <span key={g.group}>
-                      <b>{g.group}:</b> {g.items.join(", ")}
-                      <br />
-                    </span>
-                  ))}
-                </p>
-                <button type="button" className="pf-btn" onClick={async () => say((await copyText(skillsText)) ? "Skills copied" : "Select the text and copy it")}>
-                  Copy
-                </button>
+                <dl className="pf-ats__list">
+                  {data.skills.map((g) => {
+                    const GroupIcon = groupIcon(g.group);
+                    return (
+                      <div key={g.group} className="pf-ats__row">
+                        <dt><GroupIcon className="h-3.5 w-3.5 pf-ats__icon" aria-hidden />{g.group}</dt>
+                        <dd>{g.items.join(", ")}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+                <div className="pf-ats__foot">
+                  <CopyBtn text={skillsText} onDone={(ok) => say(ok ? "Skills copied" : "Select the text and copy it")} />
+                </div>
               </div>
             </section>
           )}
 
           <section className="pf-sec">
-            <h2>Screenshots</h2>
-            <p>Optional. Turn them on for any lab task and add up to {SHOTS_PER_ITEM}. Employers click through them on that task.</p>
+            <SecHead icon={Camera}>Screenshots</SecHead>
+            <p>
+              Optional. Turn them on for any lab task and add up to {SHOTS_PER_ITEM}. Star up to {SHOTS_FEATURED_MAX} as your
+              top picks &mdash; those show first on your public page. Employers click through them on that task.
+            </p>
             <ul className="pf-shots">
               {items.map((it) => {
                 const on = settings.shotsOn.includes(it.job);
+                const featured = settings.shotsFeatured.includes(it.job);
                 const mine = data.shots.filter((s) => s.job === it.job);
                 const inputId = `pf-shot-${it.job}`;
                 return (
@@ -794,6 +872,18 @@ export function ProofEditor() {
                           {on ? (mine.length ? `${mine.length} of ${SHOTS_PER_ITEM} screenshot${mine.length === 1 ? "" : "s"}` : "On · add a screenshot") : "Off"}
                         </small>
                       </span>
+                      {on && (
+                        <button
+                          type="button"
+                          aria-pressed={featured}
+                          aria-label={featured ? `Unstar ${it.title} as a top pick` : `Star ${it.title} as a top pick`}
+                          className={`pf-star${featured ? " is-on" : ""}`}
+                          disabled={busy}
+                          onClick={() => toggleFeatured(it.job)}
+                        >
+                          <Star className="h-4 w-4" fill={featured ? "currentColor" : "none"} />
+                        </button>
+                      )}
                       <button
                         type="button"
                         role="switch"
@@ -831,7 +921,7 @@ export function ProofEditor() {
             </ul>
           </section>
           <section className="pf-sec">
-            <h2>Challenge clips</h2>
+            <SecHead icon={Video}>Challenge clips</SecHead>
             <p>
               Record a challenge, and once a question in it lands correct while you&apos;re recording, choose <strong>Add to my profile</strong> when you stop. The clip shows here with a Verified solve stamp.
             </p>

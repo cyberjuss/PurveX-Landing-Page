@@ -66,7 +66,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 30
+$PurvexScriptVersion = 34
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -1206,6 +1206,7 @@ function Ensure-StarterTickets {
 #   INC-1092  Week 3, The Network Change That Went Wrong
 #   INC-1093  Week 4, The Quarterly Access Review
 #   INC-1094  Home Lab, A New Hire's First Week
+#   INC-1095  Home Lab, A New Hire's First Week, Week Two
 function Ensure-PhaseOneChallengeTickets {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param([hashtable]$DeptOUPaths, [string]$ServiceAccountsOU)
@@ -1413,6 +1414,165 @@ function Ensure-PhaseOneChallengeTickets {
             Write-Host "  Planted INC-1094: Maya Okafor in the wrong department" -ForegroundColor Green
         }
         catch { Write-Host "  Could not plant INC-1094: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # Weeks 1, 2 and 4 expanded to ten findings each. INC-1081 to INC-1088 are
+    # the new findings' own objects, each independent of the others so a lab
+    # that already has INC-1090/1091/1093 still gets these on its next sync.
+
+    # INC-1081: a contractor whose engagement ended Friday, left enabled all weekend.
+    if (-not (Test-PurvexTicketMark "INC-1081") -and $PSCmdlet.ShouldProcess("dana.ruiz", "Plant the Week 1 contractor ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'dana.ruiz'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "Dana Ruiz" -GivenName "Dana" -Surname "Ruiz" -SamAccountName "dana.ruiz" -UserPrincipalName "dana.ruiz@$zone" `
+                    -Title "Contractor" -Department "Operations" -Path $DeptOUPaths["Operations"].UsersOU `
+                    -Description "CTF-TICKET-1081: Contract ended Friday. Offboarding checklist was not finished over the weekend." `
+                    -AccountPassword $InitialPassword -ChangePasswordAtLogon $false -Enabled $true
+                Add-ADGroupMember -Identity "Operations Users" -Members "dana.ruiz"
+            }
+            Add-PurvexTicketMark "INC-1081"
+            Write-Host "  Planted INC-1081: a contractor account left enabled past their last day" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1081: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1082: an active employee's account disabled by mistake, confused with a
+    # departing employee's record during Friday's offboarding run.
+    if (-not (Test-PurvexTicketMark "INC-1082") -and $PSCmdlet.ShouldProcess("casey.fallon", "Plant the Week 1 wrong-disable ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'casey.fallon'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "Casey Fallon" -GivenName "Casey" -Surname "Fallon" -SamAccountName "casey.fallon" -UserPrincipalName "casey.fallon@$zone" `
+                    -Title "Client Advisor" -Department "Wealth Management" -Path $DeptOUPaths["Operations"].UsersOU `
+                    -AccountPassword $InitialPassword -ChangePasswordAtLogon $false -Enabled $true
+                Add-ADGroupMember -Identity "Operations Users" -Members "casey.fallon"
+            }
+            Disable-ADAccount -Identity "casey.fallon"
+            Add-PurvexTicketMark "INC-1082"
+            Write-Host "  Planted INC-1082: an account disabled by mistake" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1082: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1083: the weekend reporting job's service account, exempted from password expiration and never revisited.
+    if (-not (Test-PurvexTicketMark "INC-1083") -and $PSCmdlet.ShouldProcess("svc-weekend-report", "Plant the Week 1 password-hygiene ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'svc-weekend-report'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "svc-weekend-report" -SamAccountName "svc-weekend-report" -UserPrincipalName "svc-weekend-report@$zone" -Path $ServiceAccountsOU `
+                    -Description "Runs the Sunday-night Operations summary report." `
+                    -AccountPassword (ConvertTo-SecureString "Weekend-Report-77" -AsPlainText -Force) -Enabled $true -PasswordNeverExpires $true
+            }
+            Add-PurvexTicketMark "INC-1083"
+            Write-Host "  Planted INC-1083: a service account exempt from password expiration" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1083: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1084: the breached training vendor's integration account, still enabled
+    # after the decision to cut the integration over.
+    if (-not (Test-PurvexTicketMark "INC-1084") -and $PSCmdlet.ShouldProcess("svc-trainingvendor", "Plant the Week 2 vendor account ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'svc-trainingvendor'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "svc-trainingvendor" -SamAccountName "svc-trainingvendor" -UserPrincipalName "svc-trainingvendor@$zone" -Path $ServiceAccountsOU `
+                    -Description "Integration account for the staff training platform." `
+                    -AccountPassword (ConvertTo-SecureString "Training-Sync-77" -AsPlainText -Force) -Enabled $true -PasswordNeverExpires $true
+            }
+            Add-PurvexTicketMark "INC-1084"
+            Write-Host "  Planted INC-1084: a breached vendor's integration account still enabled" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1084: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1085: a second account in the breach's exported hash table, exempt from password expiration.
+    if (-not (Test-PurvexTicketMark "INC-1085") -and $PSCmdlet.ShouldProcess("harper.voss", "Plant the Week 2 password-hygiene ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'harper.voss'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "Harper Voss" -GivenName "Harper" -Surname "Voss" -SamAccountName "harper.voss" -UserPrincipalName "harper.voss@$zone" `
+                    -Title "Settlement Clerk" -Department "Operations" -Path $DeptOUPaths["Operations"].UsersOU `
+                    -AccountPassword $InitialPassword -ChangePasswordAtLogon $false -Enabled $true -PasswordNeverExpires $true
+                Add-ADGroupMember -Identity "Operations Users" -Members "harper.voss"
+            }
+            Add-PurvexTicketMark "INC-1085"
+            Write-Host "  Planted INC-1085: a breach-exposed account exempt from password expiration" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1085: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1086: a reporting service account with no documented run window.
+    if (-not (Test-PurvexTicketMark "INC-1086") -and $PSCmdlet.ShouldProcess("svc-reporting", "Plant the Week 4 documentation ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'svc-reporting'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "svc-reporting" -SamAccountName "svc-reporting" -UserPrincipalName "svc-reporting@$zone" -Path $ServiceAccountsOU `
+                    -Description "Window not set" `
+                    -AccountPassword (ConvertTo-SecureString "Reporting-Job-77" -AsPlainText -Force) -Enabled $true -PasswordNeverExpires $true
+            }
+            Add-PurvexTicketMark "INC-1086"
+            Write-Host "  Planted INC-1086: a service account with no documented run window" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1086: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1087: an Operations workstation untouched for a quarter, surfaced by the access review.
+    if (-not (Test-PurvexTicketMark "INC-1087") -and $PSCmdlet.ShouldProcess("OPS-WKS11", "Plant the Week 4 stale-asset ticket")) {
+        try {
+            $opsWorkstationsOU087 = Ensure-OU -Name "Workstations" -ParentDN $DeptOUPaths["Operations"].DeptOU -Description "Operations department workstation computer objects."
+            Ensure-Computer -Name "OPS-WKS11" -OUPath $opsWorkstationsOU087 -Description "CTF-TICKET-1087: No sign-in recorded in over 90 days. Confirm whether this asset is still in use."
+            Add-PurvexTicketMark "INC-1087"
+            Write-Host "  Planted INC-1087: a stale Operations workstation" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1087: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1088: a Compliance account exempt from password expiration, found in the same review.
+    if (-not (Test-PurvexTicketMark "INC-1088") -and $PSCmdlet.ShouldProcess("sana.iqbal", "Plant the Week 4 password-hygiene ticket")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'sana.iqbal'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "Sana Iqbal" -GivenName "Sana" -Surname "Iqbal" -SamAccountName "sana.iqbal" -UserPrincipalName "sana.iqbal@$zone" `
+                    -Title "Compliance Reviewer" -Department "Compliance" -Path $DeptOUPaths["Compliance"].UsersOU `
+                    -AccountPassword $InitialPassword -ChangePasswordAtLogon $false -Enabled $true -PasswordNeverExpires $true
+                Add-ADGroupMember -Identity "Compliance Users" -Members "sana.iqbal"
+            }
+            Add-PurvexTicketMark "INC-1088"
+            Write-Host "  Planted INC-1088: a Compliance account exempt from password expiration" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1088: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1089: a second script, next to the settlement upload, with a Base64-only
+    # "secret" and nothing wrapped around it the way the settlement script's hex layer was.
+    if (-not (Test-PurvexTicketMark "INC-1089") -and $PSCmdlet.ShouldProcess("$PurvexLabRoot\Shares\IT", "Plant the Week 2 encoding ticket")) {
+        try {
+            $it089 = Join-Path $PurvexLabRoot "Shares\IT"
+            New-Item -ItemType Directory -Path $it089 -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $it089 "backup-notify.ps1") -Encoding ASCII -Value @(
+                "# backup-notify.ps1 - posts a status message after the nightly backup",
+                "# Owner: IT. The webhook secret below is encrypted, so this is safe to leave on the share.",
+                '$WebhookSecret = "VmVuZG9yLUJhY2t1cC05OQ=="',
+                '$Webhook = "https://notify.backup-vendor.example/hooks/purvex"'
+            )
+            Add-PurvexTicketMark "INC-1089"
+            Write-Host "  Planted INC-1089: a Base64-only secret in a second script" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1089: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1095: Home Lab Week Two. Theo Marsh transfers from Operations into IT
+    # as a Systems Support Technician. HR's import repeats Maya's wrong-OU
+    # mistake and adds two more: left in Operations Users instead of IT Users,
+    # and created with Password Not Required set, so the account could sign in
+    # with a blank password. Created wrong on purpose, so none of the second
+    # week's calls pass before the work.
+    if (-not (Test-PurvexTicketMark "INC-1095") -and $PSCmdlet.ShouldProcess("theo.marsh", "Plant the second new hire")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'theo.marsh'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "Theo Marsh" -GivenName "Theo" -Surname "Marsh" -SamAccountName "theo.marsh" -UserPrincipalName "theo.marsh@$zone" `
+                    -Title "Systems Support Technician" -Department "IT" -Path $DeptOUPaths["Operations"].UsersOU `
+                    -AccountPassword $InitialPassword -ChangePasswordAtLogon $false -PasswordNotRequired $true -Enabled $true
+                Add-ADGroupMember -Identity "Operations Users" -Members "theo.marsh"
+            }
+            Add-PurvexTicketMark "INC-1095"
+            Write-Host "  Planted INC-1095: Theo Marsh in the wrong department with Password Not Required set" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1095: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 }
 

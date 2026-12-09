@@ -13,7 +13,7 @@
 
 <div class="ad-progress">
 <div class="ad-progress__track"><div id="ad-progress-bar" class="ad-progress__bar"></div></div>
-<span id="ad-progress-label" class="ad-progress__label">0 / 8 solved</span>
+<span id="ad-progress-label" class="ad-progress__label">0 / 10 solved</span>
 </div>
 
 <div class="ad-mission" data-id="w3-06" data-attempts="0">
@@ -327,6 +327,73 @@
 <div>
 <span>What to do</span>
 <p>When Operations rebuilds the job, point it at port 636 with LDAPS from the start, and check any other script still binding on 389 before it finds its own INC-1057.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w3-09" data-attempts="0">
+<span class="ad-mission__num">Ticket 09 · Recover · Least Privilege · High · sudoers · INC-1057</span>
+<h4>Confirm the Access Is Really Gone</h4>
+<p><strong>Priya Shah · Operations · 10:50 AM</strong><br>Before I sign off on this, prove it to me rather than tell me<br>The cron job and the sudo rule should both be gone<br>Try to run it the same way it used to run, and tell me what actually happens now.</p>
+<p><strong>Task:</strong> On web01, try to trigger the script the same way as before, now that its cron job and sudoers entry are removed.<br>Report the exact phrase sudo prints.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Confirm the Access Is Really Gone" placeholder="a phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{a password is required}" data-accept="password is required">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>The sudoers entry was what let this run as root with nobody typing a password. Taking it away doesn't block the command outright; it just puts an authentication step back in front of it.</p>
+<ul>
+<li>In a terminal on web01, run <code>sudo /usr/local/bin/settlement-push.sh</code> again.</li>
+<li>Read exactly what sudo prints before it asks for anything.</li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="command not found|no such file">The script itself is still there; only the standing permission to run it unprompted was removed. Try running it and read what sudo says.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{a password is required}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>The sudoers entry was standing root access with no authentication at all, which is exactly what let the job run every three minutes with nobody watching. Taking it away doesn't delete the script, it puts a real password prompt back in front of root, which is the whole point of removing it.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Report this back as proof the access is gone, not just a claim that it is. The same check works for any sudoers entry you're asked to remove.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission ad-mission--capstone" data-id="w3-10" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">Ticket 10 · Stretch · Root Cause · Report to the IT Lead · INC-1057</span>
+<h4>Name the Real Root Cause</h4>
+<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>Writing up today's incident report<br>What was the actual root cause here?<br><strong>A</strong> A forgotten cron job, by itself<br><strong>B</strong> The plaintext LDAP bind, by itself<br><strong>C</strong> Two separate exposures, the plaintext bind and the unencrypted file pull in the same run, where fixing only one would have left the other open</p>
+<p><strong>Task:</strong> Select the root cause and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Name the Real Root Cause" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Ticket 07 found the password crossing the wire in the clear. The same ticket's own "why it matters" pointed at a second thing crossing in the same run. Name both.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">The job being forgotten is how it survived, but forgetting it isn't what exposed anything. Name what the job actually exposed each time it ran.</div>
+<div class="ad-miss" data-guess="b">The bind exposed the password, but it wasn't the only thing the job exposed in the clear. Look for what else crossed the wire in the same run.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Encrypting the bind alone would have stopped the password leak and left the settlement file itself still crossing the wire unencrypted over plain SMB. A fix that addresses only the part you found first and stops looking is how half a root cause survives a full incident report.</p>
 </div>
 </div>
 </div>

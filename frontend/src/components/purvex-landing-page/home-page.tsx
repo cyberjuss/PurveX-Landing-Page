@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Bell, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
-  LifeBuoy, Radar, Star, UserX, Zap,
+  LifeBuoy, Radar, Search, ShieldCheck, Star, UserX, Wrench, Zap,
 } from "lucide-react";
-import { IconGraduate, IconValidate } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
 import { LeadMagnet } from "./lead-magnet";
@@ -219,9 +218,9 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab" },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk" },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record" },
+  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab", Icon: Bell },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk", Icon: Search },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record", Icon: ShieldCheck },
 ];
 
 const PROOF = [
@@ -238,7 +237,6 @@ const OFFERS = [
     who: "For students, schools, and employers",
     cta: "Explore training",
     href: "/cybersecurity-training",
-    Icon: IconGraduate,
   },
   {
     label: "Consulting",
@@ -247,9 +245,64 @@ const OFFERS = [
     who: "Book 30 minutes",
     cta: "Book a call",
     href: "/about/founder#consulting",
-    Icon: IconValidate,
   },
 ];
+
+// Small custom illustrations for the offer cards -- a domain tree being
+// investigated (Training) and noise tuning down to the one real alert
+// (Consulting) -- in place of a generic icon-in-a-box.
+function OfferArtTraining() {
+  return (
+    <svg className="pz-offer__art" viewBox="0 0 180 110" fill="none" aria-hidden>
+      <path className="pz-art__line" d="M90 26 V46 M90 46 L34 72 M90 46 L90 72 M90 46 L146 72" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <rect x="78" y="10" width="24" height="16" rx="2" className="pz-art__node pz-art__node--root" />
+      <rect x="22" y="72" width="24" height="16" rx="2" className="pz-art__node" />
+      <rect x="74" y="68" width="32" height="24" rx="3" className="pz-art__ring" />
+      <rect x="78" y="72" width="24" height="16" rx="2" className="pz-art__node pz-art__node--live" />
+      <rect x="134" y="72" width="24" height="16" rx="2" className="pz-art__node pz-art__node--done" />
+      <path d="M139 80 l4 4 l8 -8" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+// A faint animated node-network, standing in for "the directory" behind the
+// hero text -- replaces a plain gradient glow with something with a shape.
+function HeroBackdrop() {
+  return (
+    <svg className="pz-hero__bg" viewBox="0 0 800 300" fill="none" aria-hidden>
+      <g className="pz-bg__line" stroke="currentColor" strokeWidth="1.5">
+        <path d="M80 220 L220 140 L360 200 L520 110 L650 170 L760 90" />
+        <path d="M220 140 L220 40" />
+        <path d="M360 200 L420 260" />
+        <path d="M520 110 L480 30" />
+        <path d="M650 170 L700 240" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="80" cy="220" r="5" />
+        <circle cx="220" cy="140" r="6" />
+        <circle cx="220" cy="40" r="4" />
+        <circle cx="360" cy="200" r="5" />
+        <circle cx="420" cy="260" r="4" />
+        <circle cx="520" cy="110" r="6" />
+        <circle cx="480" cy="30" r="4" />
+        <circle cx="650" cy="170" r="5" />
+        <circle cx="700" cy="240" r="4" />
+        <circle cx="760" cy="90" r="5" />
+      </g>
+    </svg>
+  );
+}
+function OfferArtConsulting() {
+  return (
+    <svg className="pz-offer__art" viewBox="0 0 180 110" fill="none" aria-hidden>
+      <line x1="10" y1="86" x2="170" y2="86" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" />
+      <path d="M10 86 l10 -6 l8 10 l10 -14 l9 9 l10 -5 l8 8 l9 -11" stroke="rgba(255,255,255,.35)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M108 86 L128 30 L148 86" stroke="#9a8cff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect className="pz-art__sweep" x="0" y="14" width="22" height="78" />
+      <circle cx="128" cy="30" r="9" className="pz-art__ring pz-art__ring--dot" />
+      <circle cx="128" cy="30" r="4" fill="#9a8cff" />
+    </svg>
+  );
+}
 
 const REVIEWS = [
   {
@@ -286,10 +339,11 @@ export default function HomePage() {
     <SiteChrome active="home">
       {/* ── Hero ── */}
       <section className="pz-hero">
+        <HeroBackdrop />
         <h1>Break in by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
-          evidence employers can verify — the actual desk you train on
+          evidence employers can verify. This is the actual desk you train on.
         </p>
         <div className="pz-hero__cta">
           <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
@@ -315,6 +369,22 @@ export default function HomePage() {
           Most teams just hope their defenses hold. PurveX makes them prove it — then trains the analysts
           who run them on the exact same work.
         </p>
+        <div className="pz-loop">
+          <Link href="/platform" className="pz-loop__step">
+            <span className="pz-loop__ic"><Radar size={20} aria-hidden /></span>
+            <span>01</span>Test it
+          </Link>
+          <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
+          <Link href="/about/founder#consulting" className="pz-loop__step">
+            <span className="pz-loop__ic"><Wrench size={20} aria-hidden /></span>
+            <span>02</span>Fix it
+          </Link>
+          <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
+          <Link href="/cybersecurity-training" className="pz-loop__step">
+            <span className="pz-loop__ic"><GraduationCap size={20} aria-hidden /></span>
+            <span>03</span>Teach it
+          </Link>
+        </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
@@ -325,7 +395,10 @@ export default function HomePage() {
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
-              <span className="pz-step__n">{s.n}</span>
+              <div className="pz-step__top">
+                <span className={`pz-step__icon${s.n === "01" ? " pz-step__icon--live" : ""}`}><s.Icon size={30} aria-hidden /></span>
+                <span className="pz-step__n">{s.n}</span>
+              </div>
               <strong>{s.t}</strong>
               <p>{s.d}</p>
               <span className="pz-step__tag"><i />{s.tag}</span>
@@ -342,7 +415,7 @@ export default function HomePage() {
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
               <span className="pz-offer__n">{o.label === "Training" ? "01" : "02"} — {o.label}</span>
-              <span className="pz-offer__icon"><o.Icon size={24} /></span>
+              {o.label === "Training" ? <OfferArtTraining /> : <OfferArtConsulting />}
               <strong>{o.title}</strong>
               <p>{o.body}</p>
               <small>{o.who}</small>
@@ -448,7 +521,11 @@ const HP_CSS = `
 /* hero */
 .pz-hero { position: relative; text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
 .pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 460px; background: radial-gradient(46% 50% at 50% 42%, rgba(106,92,255,.12), transparent 72%); z-index: -1; pointer-events: none }
-.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.8vw, 4.9rem); line-height: .98; letter-spacing: -.045em; color: var(--ink) }
+/* A faint node-network standing in for "the directory", instead of a plain
+   gradient glow. Low opacity so it never fights the headline for attention. */
+.pz-hero__bg { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1100px, 150%); height: 360px; z-index: -1; opacity: .07; color: var(--accent-deep); pointer-events: none }
+.pz-bg__line { stroke-dasharray: 5 7; animation: pz-art-flow 7s linear infinite }
+.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 4.6vw, 3.8rem); line-height: 1.02; letter-spacing: -.04em; color: var(--ink) }
 .pz-hero h1 em { font-style: normal; color: var(--accent-deep) }
 .pz-hero__sub { margin: 24px auto 0; max-width: 600px; color: var(--ink-soft); font-size: 1.16rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
@@ -588,7 +665,21 @@ const HP_CSS = `
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
 .pz-step { position: relative; display: flex; flex-direction: column; min-height: 288px; padding: 32px 28px 26px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
 .pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
-.pz-step__n { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%) }
+.pz-step__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px }
+.pz-step__n { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-top: 4px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .96rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
+.pz-step__icon {
+  display: grid; place-items: center; width: 64px; height: 64px; flex: none;
+  background: var(--accent-soft); border: 1px solid rgba(106,92,255,.3); color: var(--accent-deep);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition: transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease);
+  animation: pz-icon-float 3.6s ease-in-out infinite;
+}
+.pz-step:nth-child(2) .pz-step__icon { animation-delay: .4s }
+.pz-step:nth-child(3) .pz-step__icon { animation-delay: .8s }
+.pz-step:hover .pz-step__icon { transform: scale(1.12) rotate(-6deg); background: var(--accent); color: #fff; animation-play-state: paused }
+.pz-step__icon--live { animation: pz-icon-float 3.6s ease-in-out infinite, pz-icon-pulse 2.4s ease-in-out infinite }
+@keyframes pz-icon-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+@keyframes pz-icon-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(106,92,255,.35) } 50% { box-shadow: 0 0 0 9px rgba(106,92,255,0) } }
 .pz-step strong { display: block; margin-top: 20px; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-step strong::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 12px; background: var(--accent); transition: width .35s var(--ease) }
 .pz-step:hover strong::after { width: 48px }
@@ -604,8 +695,22 @@ const HP_CSS = `
 .pz-offer--dark::after { background: #9a8cff }
 .pz-offer__n { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
 .pz-offer--dark .pz-offer__n { color: #b9aeff }
-.pz-offer__icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 18px 0 0; border: 1px solid rgba(106,92,255,.3); background: var(--accent-soft); color: var(--accent-deep) }
-.pz-offer--dark .pz-offer__icon { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff }
+/* Offer illustrations: a domain tree being investigated (Training), noise
+   tuning down to the one real alert (Consulting). Small, custom, animated
+   -- not a generic icon in a box. */
+.pz-offer__art { display: block; width: 100%; height: 84px; margin: 18px 0 0; overflow: visible; transition: transform .4s var(--ease) }
+.pz-offer:hover .pz-offer__art { transform: translateY(-3px) }
+.pz-art__line { color: rgba(106,92,255,.4); stroke-dasharray: 4 5; animation: pz-art-flow 2.4s linear infinite }
+.pz-art__node { fill: var(--accent-soft); stroke: rgba(106,92,255,.45); stroke-width: 1.2 }
+.pz-art__node--root { fill: var(--accent-soft); stroke: rgba(106,92,255,.55) }
+.pz-art__node--live { fill: var(--accent, #6a5cff); stroke: var(--accent, #6a5cff) }
+.pz-art__node--done { fill: #16a34a; stroke: #16a34a }
+.pz-art__ring { fill: none; stroke: var(--accent, #6a5cff); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pz-art-ring 2.6s ease-out infinite }
+.pz-art__ring--dot { stroke: #9a8cff }
+.pz-art__sweep { fill: rgba(255,255,255,.07); transform-box: fill-box; animation: pz-art-sweep 3.4s ease-in-out infinite }
+@keyframes pz-art-flow { to { stroke-dashoffset: -36 } }
+@keyframes pz-art-ring { 0% { opacity: .55; transform: scale(.75) } 70% { opacity: 0; transform: scale(1.15) } 100% { opacity: 0; transform: scale(1.15) } }
+@keyframes pz-art-sweep { 0%, 100% { transform: translateX(0) } 50% { transform: translateX(148px) } }
 .pz-offer strong { display: block; margin-top: 18px; max-width: 15ch; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1; letter-spacing: -.035em; color: inherit }
 .pz-offer p { margin: 14px 0 0; max-width: 40ch; font-size: .98rem; line-height: 1.55; color: var(--ink-soft) }
 .pz-offer--dark p { color: rgba(255,255,255,.78) }
@@ -615,11 +720,37 @@ const HP_CSS = `
 .pz-offer--dark em { color: #fff }
 
 /* mission glimpse */
-.pz-mission { text-align: center }
+.pz-mission { position: relative; text-align: center; padding-top: 72px; padding-bottom: 72px }
+.pz-mission::before, .pz-mission::after { content: ""; position: absolute; left: 50%; width: min(1100px, 92vw); height: 1px; transform: translateX(-50%); background: var(--border) }
+.pz-mission::before { top: 0 }
+.pz-mission::after { bottom: 0 }
 .pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
-.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
+.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
 .pz-mission__link:hover { gap: 11px }
+
+.pz-loop { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 32px auto 0; flex-wrap: wrap }
+.pz-loop__step {
+  display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; background: #fff;
+  border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .96rem;
+  color: var(--ink); text-decoration: none; transition: transform .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+}
+.pz-loop__step span { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; color: var(--accent-deep) }
+.pz-loop__ic {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; flex: none;
+  background: var(--accent-soft); color: var(--accent-deep);
+  animation: pz-icon-float 3.6s ease-in-out infinite;
+  transition: transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease);
+}
+.pz-loop__step:nth-of-type(2) .pz-loop__ic { animation-delay: .4s }
+.pz-loop__step:nth-of-type(3) .pz-loop__ic { animation-delay: .8s }
+.pz-loop__step:hover { transform: translateY(-2px); border-color: rgba(106,92,255,.5); color: var(--accent-deep) }
+.pz-loop__step:hover .pz-loop__ic { transform: scale(1.18) rotate(-8deg); background: var(--accent); color: #fff; animation-play-state: paused }
+.pz-loop__arrow { color: var(--muted); flex: none }
+@media (max-width: 560px) {
+  .pz-loop { gap: 8px }
+  .pz-loop__arrow { transform: rotate(90deg) }
+}
 
 /* proof band — a dark SOC strip that echoes the console */
 .pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
@@ -664,7 +795,7 @@ const HP_CSS = `
 
 /* ── Motion ── */
 @keyframes pz-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
-.pz-hero > * { opacity: 0; animation: pz-in .85s var(--ease) both }
+.pz-hero > *:not(.pz-hero__bg) { opacity: 0; animation: pz-in .85s var(--ease) both }
 .pz-hero h1 { animation-delay: .08s }
 .pz-hero__sub { animation-delay: .26s }
 .pz-hero__cta { animation-delay: .38s }
@@ -710,7 +841,7 @@ const HP_CSS = `
 @keyframes sb-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(85,70,224,0) } 50% { box-shadow: 0 0 26px -6px rgba(85,70,224,.45) } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pz-hero > *, .pz-stage,
+  .pz-hero > *:not(.pz-hero__bg), .pz-stage,
   .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2,
   .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review,
   .pz-proof[data-r], .pz-close[data-r] {
@@ -719,5 +850,8 @@ const HP_CSS = `
   .sb-li--arrive1, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
   .sb::after { display: none }
   .pz-step:hover { transform: none }
+  .pz-step__icon, .pz-step__icon--live, .pz-loop__ic { animation: none }
+  .pz-art__line, .pz-art__sweep, .pz-bg__line { animation: none }
+  .pz-art__ring { animation: none; opacity: 0 }
 }
 `;

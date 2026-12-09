@@ -204,6 +204,8 @@ alter table public.academy_public_profiles add column if not exists headline tex
 alter table public.academy_public_profiles add column if not exists location text;
 alter table public.academy_public_profiles add column if not exists availability text;
 alter table public.academy_public_profiles add column if not exists extra_certs jsonb not null default '[]'::jsonb;
+-- Up to a few job ids the student stars as their top picks; shown first on the public page.
+alter table public.academy_public_profiles add column if not exists shots_featured text[] not null default '{}';
 
 alter table public.academy_public_profiles enable row level security;
 

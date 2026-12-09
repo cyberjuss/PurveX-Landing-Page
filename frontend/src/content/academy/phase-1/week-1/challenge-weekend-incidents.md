@@ -13,7 +13,7 @@
 
 <div class="ad-progress">
 <div class="ad-progress__track"><div id="ad-progress-bar" class="ad-progress__bar"></div></div>
-<span id="ad-progress-label" class="ad-progress__label">0 / 5 solved</span>
+<span id="ad-progress-label" class="ad-progress__label">0 / 10 solved</span>
 </div>
 
 <div class="ad-mission" data-id="w1-01" data-attempts="0">
@@ -206,6 +206,191 @@
 <div>
 <span>Why it matters</span>
 <p>The altered wire carried the most certain, soonest and hardest-to-reverse harm of the three. Escalate it to Finance leadership first and work the rest alongside it.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w1-06" data-attempts="0">
+<span class="ad-mission__num">Ticket 06 · Apply it · Account Lifecycle · High · INC-1081</span>
+<h4>The Contractor Who Should Already Be Gone</h4>
+<p><strong>Alex Rivera · IT · 11:10 AM</strong><br>HR's offboarding list from Friday has Dana Ruiz on it, a contractor whose engagement ended that afternoon<br>Nobody checked it off over the weekend, so the account's still live<br>Can you confirm and close it?</p>
+<p><strong>Task:</strong> Find <code>dana.ruiz</code> in the Operations users folder and disable the account.<br>Report the department the account belongs to.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Contractor Who Should Already Be Gone" placeholder="a department" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{operations}" data-accept="ou=operations">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>The account's own Description names the ticket and the reason it's still open. Disabling it, not deleting it, keeps the record for anyone who needs to check what Dana touched.</p>
+<ul>
+<li>Use Find to open <code>dana.ruiz</code> and read the Description.</li>
+<li>Right-click the account and choose Disable Account.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Get-ADUser dana.ruiz -Properties Department | Select-Object Department</code></li>
+<li><code>Disable-ADAccount dana.ruiz</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="it|wealth-management|finance">That's not the department on this account. Read Dana's own Department field.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{Operations}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A contractor account is a sign-in like any other, and nothing about it expired when the contract did. Two days of live access after the reason for it ended is two days an attacker or a disgruntled former contractor could have used it, and nobody would have had cause to look.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Disable the account the moment HR marks an engagement ended, not the next time someone happens to check the list. A contractor's offboarding step belongs in the same checklist as an employee's.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w1-07" data-attempts="0">
+<span class="ad-mission__num">Ticket 07 · Apply it · Account Management · Medium · INC-1082</span>
+<h4>Not Actually Locked Out</h4>
+<p><strong>Casey Fallon · Wealth Management · 11:20 AM</strong><br>I can't sign in this morning and the error says my account is disabled, not locked<br>I didn't do anything wrong this weekend, I wasn't even online<br>Can you check?</p>
+<p><strong>Task:</strong> Check <code>casey.fallon</code>'s account state before acting.<br>Confirm it's enabled and able to sign in again.<br>Report what the account's state actually was.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Not Actually Locked Out" placeholder="a word" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{disabled}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Casey said disabled, not locked, and those are two different states with two different fixes. Confirm which one it actually is before you act, the same as any sign-in call.</p>
+<ul>
+<li>Use Find to open <code>casey.fallon</code> and check the Account tab.</li>
+<li>If the account is disabled, right-click it and choose Enable Account.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Get-ADUser casey.fallon -Properties Enabled, LockedOut | Select-Object Enabled, LockedOut</code></li>
+<li><code>Enable-ADAccount casey.fallon</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="locked|lockedout">Casey said disabled, and the account's own state agrees. Report what it actually was, not what a lockout would have looked like.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{disabled}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Friday's offboarding run disabled Casey's account by mistake, most likely matched against the wrong record in the same batch that correctly caught Dana's. An active employee locked out of a real job over a clerical mix-up is exactly the kind of error that erodes trust in IT fast.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Enable the account, confirm Casey can sign in, and flag the batch process that disabled it so whoever runs the next one double-checks its list against current staff before anything is disabled.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w1-08" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">Ticket 08 · Warm-up · CIA Triad · INC-1081</span>
+<h4>How Slow Is Too Slow?</h4>
+<p><strong>Priya Nair · IT · 11:35 AM</strong><br>While you were on the contractor ticket, Monitoring flagged something else<br>The client portal was slow most of Saturday, taking up to a minute to load a page that's usually instant<br>Every request did eventually finish and no data was wrong<br><strong>A</strong> Confidentiality, because a slow page might have been read by the wrong person<br><strong>B</strong> Integrity, because a slow response could have been altered in transit<br><strong>C</strong> Availability, because the service was there but not usably so for most of a day</p>
+<p><strong>Task:</strong> Select which part of the CIA triad this stresses and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for How Slow Is Too Slow?" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Availability isn't only "up or down." A system clients can't use in practice, even while it's technically still running, has already failed them.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">Nothing says the page was seen by someone it shouldn't have been. Ask what being unusably slow all day actually took away from clients.</div>
+<div class="ad-miss" data-guess="b">Every request finished correctly and no data changed. Slowness alone isn't a sign anything was altered.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A client who gives up after waiting a minute for a page has, for practical purposes, lost access, even though the portal never actually went down. Degraded performance is still an availability finding, and it deserves the same kind of investigation as an outage.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="w1-09" data-attempts="0">
+<span class="ad-mission__num">Ticket 09 · Apply it · Password Policy · Medium · INC-1083</span>
+<h4>The Weekend Report's Forgotten Password</h4>
+<p><strong>Priya Nair · IT · 12:10 PM</strong><br>While we're reviewing the weekend, I pulled up every account that ran a job overnight<br>One of them, <code>svc-weekend-report</code>, is set to never expire its password<br>Nobody remembers when that password was last changed</p>
+<p><strong>Task:</strong> Open <code>svc-weekend-report</code> and remove the password-never-expires exemption.<br>Report the setting's name on the Account tab.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Weekend Report's Forgotten Password" placeholder="a setting name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{password never expires}" data-accept="password-never-expires">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>This is the same exemption behind any account whose password has run for months or years without anyone noticing.</p>
+<ul>
+<li>Use Find to open <code>svc-weekend-report</code> and go to the Account tab.</li>
+<li>Under Account options, clear Password never expires.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Set-ADUser svc-weekend-report -PasswordNeverExpires $false</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="change password at next logon">That's a different option on the same tab. Report the one that exempts this account from ever expiring.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{Password never expires}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A password nobody is forced to change is a password that, once leaked once, stays useful to an attacker indefinitely. Every account carrying this exemption is a standing risk that gets easier to forget about with every month it runs unchanged.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Clear the exemption, rotate the password now, and check whether any other service account on the weekend's job list shares the same setting.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission ad-mission--capstone" data-id="w1-10" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">Ticket 10 · Stretch · Risk · Report to the CISO · INC-1081 · INC-1083</span>
+<h4>Pick the Pattern, Not the Mistake</h4>
+<p><strong>CISO · 1:00 PM</strong><br>Looking at everything found since Monday<br>Which one points to a missing process that will happen again, rather than a one-off mistake?<br><strong>A</strong> The altered wire, a single attempt to redirect one payment<br><strong>B</strong> The contractor account left enabled after the engagement ended, because nothing stops the next contractor's offboarding from being missed too<br><strong>C</strong> The blocked file share, a maintenance rule nobody remembered to remove</p>
+<p><strong>Task:</strong> Select the finding that is a process gap, not a one-off, and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Pick the Pattern, Not the Mistake" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Ask which finding is still a risk tomorrow, for a completely different account, if nothing about how the firm works changes.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">A single altered file is a real incident, but fixing this one wire approval doesn't leave the same gap open for the next one. Ask which finding will recur on its own.</div>
+<div class="ad-miss" data-guess="c">A forgotten maintenance rule is a real mistake, but it's tied to one specific change window, not a standing gap in a repeated process.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{b}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>The wire and the firewall rule were each fixed the moment they were found. The missing offboarding step wasn't: it will leave the next contractor's account live too, unless the checklist itself changes. That's the one worth escalating as a process finding, not just a closed ticket.</p>
 </div>
 </div>
 </div>

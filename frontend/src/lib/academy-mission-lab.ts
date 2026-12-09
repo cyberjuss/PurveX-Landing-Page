@@ -252,6 +252,16 @@ const MISSION_LAB = {
     { c: { t: "present", sam: "frontdesk.shared" }, label: "The access review is in this lab" },
     { c: { t: "member", sam: "priya.nair", group: "Domain Admins", want: false }, label: "priya.nair is not in Domain Admins" },
   ], { tickets: ["INC-1093"] }),
+  // Weeks 1, 2 and 4 expanded to ten findings each. See Build-Environment.ps1's
+  // Ensure-PhaseOneChallengeTickets for INC-1081 through INC-1088.
+  "w1-06": G([{ c: { t: "enabled", sam: "dana.ruiz", want: false }, label: "dana.ruiz is disabled" }], { users: ["dana.ruiz"], tickets: ["INC-1081"] }),
+  "w1-07": G([{ c: { t: "enabled", sam: "casey.fallon", want: true }, label: "casey.fallon is enabled" }], { users: ["casey.fallon"], tickets: ["INC-1082"] }),
+  "w1-09": G([{ c: { t: "noexpire", sam: "svc-weekend-report", want: false }, label: "svc-weekend-report's password can expire again" }], { users: ["svc-weekend-report"], tickets: ["INC-1083"] }),
+  "w2-07": G([{ c: { t: "enabled", sam: "svc-trainingvendor", want: false }, label: "svc-trainingvendor is disabled" }], { users: ["svc-trainingvendor"], tickets: ["INC-1084"] }),
+  "w2-08": G([{ c: { t: "noexpire", sam: "harper.voss", want: false }, label: "harper.voss's password can expire again" }], { users: ["harper.voss"], tickets: ["INC-1085"] }),
+  "w4-07": G([{ c: { t: "desc", sam: "svc-reporting", text: "02:00-04:00" }, label: "svc-reporting's Description records its approved run window" }], { users: ["svc-reporting"], tickets: ["INC-1086"] }),
+  "w4-08": G([{ c: { t: "computer", name: "OPS-WKS11", enabled: false }, label: "OPS-WKS11 is disabled" }], { computers: ["OPS-WKS11"], tickets: ["INC-1087"] }),
+  "w4-09": G([{ c: { t: "noexpire", sam: "sana.iqbal", want: false }, label: "sana.iqbal's password can expire again" }], { users: ["sana.iqbal"], tickets: ["INC-1088"] }),
   // Home Lab: A New Hire's First Week. The build plants maya.okafor (INC-1094)
   // in the wrong department on purpose, with a password that is not due a
   // change, so none of these checks pass before the work.
@@ -272,6 +282,57 @@ const MISSION_LAB = {
       { c: { t: "member", sam: "maya.okafor", group: "Operations Users", want: false }, label: "maya.okafor is out of Operations Users" },
       { c: { t: "enabled", sam: "maya.okafor", want: true }, label: "maya.okafor is enabled" },
     ], { tickets: ["INC-1094"] }),
+  // Home Lab Week Two: Theo Marsh, transferring from Operations into IT, with
+  // the same wrong-OU mistake as Maya plus two new ones: left in Operations
+  // Users instead of IT Users, and imported with Password Not Required set.
+  "dk-11": G(
+    [{ c: { t: "container", sam: "theo.marsh", ou: "OU=Users,OU=IT,OU=Departments" }, label: "theo.marsh is in the IT Users folder" }],
+    { users: ["theo.marsh"], tickets: ["INC-1095"] }
+  ),
+  "dk-12": G(
+    [
+      { c: { t: "member", sam: "theo.marsh", group: "IT Users", want: true }, label: "theo.marsh is in IT Users" },
+      { c: { t: "member", sam: "theo.marsh", group: "Operations Users", want: false }, label: "theo.marsh is no longer in Operations Users" },
+      { c: { t: "member", sam: "theo.marsh", group: "IT Admins", want: false }, label: "theo.marsh was not also added to IT Admins" },
+    ],
+    { users: ["theo.marsh"], tickets: ["INC-1095"] }
+  ),
+  "dk-13": G(
+    [{ c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer allows a blank password" }],
+    { users: ["theo.marsh"], tickets: ["INC-1095"] }
+  ),
+  "dk-14": G(
+    [
+      { c: { t: "container", sam: "theo.marsh", ou: "OU=Users,OU=IT,OU=Departments" }, label: "theo.marsh is in the IT Users folder" },
+      { c: { t: "member", sam: "theo.marsh", group: "IT Users", want: true }, label: "theo.marsh is in IT Users" },
+      { c: { t: "member", sam: "theo.marsh", group: "Operations Users", want: false }, label: "theo.marsh is out of Operations Users" },
+      { c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer allows a blank password" },
+    ],
+    { users: ["theo.marsh"], tickets: ["INC-1095"] }
+  ),
+  "dk-15": G(
+    [{ c: { t: "flag", sam: "theo.marsh", flag: "passwordExpired", want: true }, label: "theo.marsh must change the password at next logon" }],
+    { users: ["theo.marsh"], tickets: ["INC-1095"] }
+  ),
+  "dk-19": G(
+    [
+      { c: { t: "container", sam: "maya.okafor", ou: "OU=Users,OU=WealthManagement,OU=Departments" }, label: "maya.okafor still lives in the Wealth Management Users folder" },
+      { c: { t: "member", sam: "maya.okafor", group: "Wealth Management Users", want: true }, label: "maya.okafor is still in Wealth Management Users" },
+      { c: { t: "member", sam: "maya.okafor", group: "Operations Users", want: false }, label: "maya.okafor is still out of Operations Users" },
+      { c: { t: "enabled", sam: "maya.okafor", want: true }, label: "maya.okafor is still enabled" },
+    ],
+    { tickets: ["INC-1094"] }
+  ),
+  "dk-20": G(
+    [
+      { c: { t: "container", sam: "theo.marsh", ou: "OU=Users,OU=IT,OU=Departments" }, label: "theo.marsh lives in the IT Users folder" },
+      { c: { t: "member", sam: "theo.marsh", group: "IT Users", want: true }, label: "theo.marsh is in IT Users" },
+      { c: { t: "member", sam: "theo.marsh", group: "Operations Users", want: false }, label: "theo.marsh is out of Operations Users" },
+      { c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer allows a blank password" },
+      { c: { t: "flag", sam: "theo.marsh", flag: "passwordExpired", want: true }, label: "theo.marsh must change the password at next logon" },
+    ],
+    { users: ["theo.marsh"], tickets: ["INC-1095"] }
+  ),
 } as const;
 
 type Gate = { checks: { c: Check; label: string }[]; needs?: Needs };
@@ -329,6 +390,16 @@ export const PLANTED_TICKETS = [
   "INC-1092",
   "INC-1093",
   "INC-1094",
+  "INC-1081",
+  "INC-1082",
+  "INC-1083",
+  "INC-1084",
+  "INC-1085",
+  "INC-1086",
+  "INC-1087",
+  "INC-1088",
+  "INC-1089",
+  "INC-1095",
 ] as const;
 
 /** Which of these tickets the lab has not planted yet. */

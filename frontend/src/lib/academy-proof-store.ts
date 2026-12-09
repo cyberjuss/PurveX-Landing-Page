@@ -13,6 +13,8 @@ export type ProofSettings = {
   showSkills: boolean;
   /** Lab work items (job ids) with screenshots switched on. */
   shotsOn: string[];
+  /** Up to SHOTS_FEATURED_MAX of those job ids, marked as the student's top picks. Shown first on the public page. */
+  shotsFeatured: string[];
   /** Storage path of the student's profile photo, if they added one. */
   avatarPath?: string | null;
   /** Storage path of the student's resume PDF. */
@@ -52,6 +54,7 @@ function fromRow(r: Record<string, unknown>): ProofSettings {
     published: r.published === true,
     showSkills: r.show_skills !== false,
     shotsOn: Array.isArray(r.shots_on) ? r.shots_on.filter((x): x is string => typeof x === "string") : [],
+    shotsFeatured: Array.isArray(r.shots_featured) ? r.shots_featured.filter((x): x is string => typeof x === "string") : [],
     avatarPath: typeof r.avatar_path === "string" ? r.avatar_path : null,
     resumePath: typeof r.resume_path === "string" ? r.resume_path : null,
     contactEmail: typeof r.contact_email === "string" ? r.contact_email : null,
@@ -104,6 +107,7 @@ export async function saveProofSettings(userId: string, s: ProofSettings): Promi
       published: s.published,
       show_skills: s.showSkills,
       shots_on: s.shotsOn,
+      shots_featured: s.shotsFeatured,
       avatar_path: s.avatarPath ?? null,
       resume_path: s.resumePath ?? null,
       contact_email: s.contactEmail ?? null,
@@ -124,6 +128,11 @@ export async function saveProofSettings(userId: string, s: ProofSettings): Promi
     if (error && /work_auth|clearance/.test(error.message)) {
       delete row.work_auth;
       delete row.clearance;
+      ({ error } = await supabaseAdmin.from("academy_public_profiles").upsert(row));
+    }
+    // Until academy.sql adds shots_featured, save everything else.
+    if (error && /shots_featured/.test(error.message)) {
+      delete row.shots_featured;
       ({ error } = await supabaseAdmin.from("academy_public_profiles").upsert(row));
     }
     if (!error) return "ok";

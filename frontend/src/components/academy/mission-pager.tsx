@@ -99,7 +99,8 @@ export function MissionPager({
           num.textContent = "";
           parts.forEach((p, i) => {
             const span = document.createElement("span");
-            span.className = "ad-tag" + (i === 0 ? " ad-tag--n" : /^(INC|TICKET|CASE)[-\s]/i.test(p) ? " ad-tag--id" : "");
+            const sev = /^(low|medium|high|critical)$/i.test(p) ? ` ad-tag--sev-${p.toLowerCase()}` : "";
+            span.className = "ad-tag" + (i === 0 ? " ad-tag--n" : /^(INC|TICKET|CASE)[-\s]/i.test(p) ? " ad-tag--id" : sev);
             span.textContent = p;
             num.appendChild(span);
           });
