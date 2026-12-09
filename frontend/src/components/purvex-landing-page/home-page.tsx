@@ -440,39 +440,6 @@ export default function HomePage() {
           Certifications test what you can memorize. Attackers don&apos;t. PurveX puts you on live systems — the
           exact work a SOC analyst does — so skill is something you prove, not just claim.
         </p>
-        <div className="pz-why">
-          <div className="pz-why__card pz-why__card--quiz">
-            <div className="pz-why__bar">
-              <span className="pz-why__tag">The certificate exam</span>
-              <span className="pz-why__meta">Q14 / 60</span>
-            </div>
-            <div className="pz-why__pad">
-              <p className="pz-why__q">Which event ID is a failed sign-in?</p>
-              <ul className="pz-why__quiz">
-                <li><i />A &nbsp;4624</li>
-                <li className="is-pick"><i />B &nbsp;4625</li>
-                <li><i />C &nbsp;4648</li>
-                <li><i />D &nbsp;4672</li>
-              </ul>
-              <p className="pz-why__foot">Memorized for the exam. Gone by Monday.</p>
-            </div>
-          </div>
-          <span className="pz-why__vs" aria-hidden>vs</span>
-          <div className="pz-why__card pz-why__card--live">
-            <div className="pz-why__bar pz-why__bar--term">
-              <span className="pz-why__dots" aria-hidden><i /><i /><i /></span>
-              <span className="pz-why__tag pz-why__tag--accent"><b className="pz-why__live" aria-hidden />the desk — live</span>
-            </div>
-            <div className="pz-why__pad">
-              <div className="pz-why__term">
-                <code><span className="pz-why__p">›</span>INC-2104 — account added to Domain Admins</code>
-                <code><span className="pz-why__p">›</span>contain it, then write the rule that catches it<span className="pz-why__cursor" aria-hidden /></code>
-              </div>
-              <span className="pz-why__pass"><Check size={13} aria-hidden /> Passed — checked on your live domain</span>
-              <p className="pz-why__foot">Done for real. Proof you keep.</p>
-            </div>
-          </div>
-        </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
@@ -837,44 +804,6 @@ const HP_CSS = `
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
 .pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
 .pz-mission__link:hover { gap: 11px }
-
-/* the "why": a certificate exam vs. the real console, side by side */
-.pz-why { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 16px; max-width: 780px; margin: 42px auto 0; text-align: left }
-.pz-why__card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border-strong); background: #fff; overflow: hidden; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%) }
-.pz-why__card--quiz { background: var(--surface-alt); opacity: .9 }
-.pz-why__card--live { border-color: rgba(106,92,255,.45); box-shadow: 0 26px 50px -30px rgba(85,70,224,.45) }
-.pz-why__card--live::after { content: ""; position: absolute; top: 0; right: 0; width: 15px; height: 15px; background: var(--accent); z-index: 2 }
-/* header bar */
-.pz-why__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--border-strong) }
-.pz-why__bar--term { background: linear-gradient(180deg, #f4f2ff, #efedfb); border-bottom-color: rgba(106,92,255,.22) }
-.pz-why__dots { display: inline-flex; gap: 5px }
-.pz-why__dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong) }
-.pz-why__dots i:nth-child(1) { background: #e5a3a3 } .pz-why__dots i:nth-child(2) { background: #e6cf9b } .pz-why__dots i:nth-child(3) { background: #9fd3a8 }
-.pz-why__tag { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted) }
-.pz-why__tag--accent { color: var(--accent-deep) }
-.pz-why__live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(106,92,255,.16); animation: pz-why-blink 1.8s steps(1, end) infinite }
-.pz-why__meta { font-family: var(--font-mono); font-size: .64rem; font-weight: 600; letter-spacing: .06em; color: var(--muted-dim) }
-.pz-why__pad { display: flex; flex-direction: column; flex: 1; padding: 18px 18px 18px }
-.pz-why__q { margin: 0 0 14px; font-size: .92rem; font-weight: 650; line-height: 1.4; color: var(--ink-soft) }
-.pz-why__quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px }
-.pz-why__quiz li { display: flex; align-items: center; gap: 11px; font-family: var(--font-mono); font-size: .85rem; color: var(--muted) }
-.pz-why__quiz i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #fff }
-.pz-why__quiz .is-pick { color: var(--ink-soft) }
-.pz-why__quiz .is-pick i { border-color: var(--muted); background: radial-gradient(circle, var(--muted) 42%, #fff 46%) }
-.pz-why__term { display: flex; flex-direction: column; gap: 10px }
-.pz-why__term code { display: block; font-family: var(--font-mono); font-size: .79rem; line-height: 1.4; color: var(--ink-soft) }
-.pz-why__p { color: var(--accent); font-weight: 700; margin-right: 8px }
-.pz-why__cursor { display: inline-block; width: 7px; height: 13px; margin-left: 3px; vertical-align: -2px; background: var(--accent); animation: pz-why-blink 1.1s steps(1, end) infinite }
-.pz-why__pass { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-top: 16px; padding: 5px 11px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--green); background: rgba(22,163,74,.1); border: 1px solid rgba(22,163,74,.3) }
-.pz-why__foot { margin: auto 0 0; padding-top: 16px; font-size: .84rem; line-height: 1.45; color: var(--muted) }
-.pz-why__card--live .pz-why__foot { color: var(--ink-soft) }
-.pz-why__vs { align-self: center; font-family: var(--font-display); font-weight: 700; font-size: .82rem; font-style: italic; color: var(--muted-dim); text-transform: uppercase; letter-spacing: .08em }
-@keyframes pz-why-blink { 50% { opacity: .25 } }
-@media (prefers-reduced-motion: reduce) { .pz-why__live, .pz-why__cursor { animation: none } }
-@media (max-width: 640px) {
-  .pz-why { grid-template-columns: 1fr; gap: 12px; max-width: 430px }
-  .pz-why__vs { padding: 2px 0 }
-}
 
 /* the loop — a continuous cycle rail (test → fix → teach → repeat) */
 .pz-cycle { position: relative; max-width: 820px; margin: 48px auto 0 }
