@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Bell, Check, Clock, Compass, Crown, GraduationCap, Hash, Inbox, Linkedin,
-  LifeBuoy, MessageSquare, Radar, Rocket, Search, ShieldCheck, Sparkles, Star, UserX, Zap,
+  ArrowRight, ArrowUpRight, Bell, Check, Clock, Crown, GraduationCap, Hash, Inbox, Linkedin,
+  LifeBuoy, Radar, Star, UserX, Zap,
 } from "lucide-react";
 import { IconGraduate, IconValidate } from "./brand-icons";
 import { BOOKING_URL, SiteChrome } from "./chrome";
@@ -26,23 +26,71 @@ const QUEUE = [
 
 const LIFECYCLE = ["New", "Investigating", "Submitted", "Closed"] as const;
 const RESP_STEPS = [
-  { t: "Investigate", d: "Read what your lab shows before you change anything.", done: true },
-  { t: "Fix it in your lab", d: "The check reads your live lab, so the change has to be real.", done: false },
-  { t: "Answer", d: "Which account was escalated, and who added it?", done: false },
-  { t: "Closing note", d: "What happened and what you changed.", done: false },
+  { t: "Investigate", d: "Read what your lab shows before you change anything." },
+  { t: "Fix it in your lab", d: "The check reads your live lab, so the change has to be real." },
+  { t: "Answer", d: "Which account was escalated, and who added it?" },
+  { t: "Closing note", d: "What happened and what you changed." },
 ] as const;
+
+const INCIDENTS = {
+  "INC-2104": {
+    sev: "Critical", pr: "is-p1", KindIcon: Crown, arrived: "20s ago",
+    title: "Account added to Domain Admins",
+    body: (<>A help desk account added <b>j.patel</b> to Domain Admins on DC01. No change ticket is on file.</>),
+    why: ["Domain Admins can reach every system in the forest", "The change has no approval behind it"],
+    attack: ["T1098", "Account Manipulation"],
+    answer: "Which account was escalated, and who added it?",
+  },
+  "INC-2103": {
+    sev: "High", pr: "is-p2", KindIcon: UserX, arrived: "2m ago",
+    title: "Disabled account used",
+    body: (<>A sign-in succeeded on <b>svc-backup</b> — an account disabled three weeks ago. The source host is DC02.</>),
+    why: ["A disabled account should never authenticate", "Re-enabled with no ticket points to misuse"],
+    attack: ["T1078", "Valid Accounts"],
+    answer: "Which disabled account signed in, and from where?",
+  },
+} as const;
+
+type IncKey = keyof typeof INCIDENTS;
 
 function ShiftShowcase() {
   const [left, setLeft] = useState(24 * 60 + 18);
+  const [sel, setSel] = useState<IncKey>("INC-2104"); // which incident is open
+  const [step, setStep] = useState(1); // response steps worked
+  const [auto, setAuto] = useState(true); // auto-play until the visitor takes over
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : s)), 1000);
     return () => window.clearInterval(t);
   }, []);
+  useEffect(() => {
+    if (!auto) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let alive = true;
+    let i = 1;
+    let timer = 0;
+    const tick = () => {
+      if (!alive) return;
+      setStep(i);
+      const end = i >= RESP_STEPS.length;
+      i = end ? 1 : i + 1;
+      timer = window.setTimeout(tick, end ? 2800 : 1500);
+    };
+    timer = window.setTimeout(tick, 1800);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [auto, sel]);
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const lcNow = step >= RESP_STEPS.length ? 2 : 1; // Submitted when the case is done, else Investigating
+  const inc = INCIDENTS[sel];
+  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); };
+  const workTo = (i: number) => { setStep(i + 1); setAuto(false); };
+  const submit = () => { setStep(RESP_STEPS.length); setAuto(false); };
 
   return (
-    <div className="sb" aria-hidden="true">
+    <div className="sb" role="group" aria-label="Interactive PurveX shift desk demo">
       {/* top bar */}
       <header className="sb-bar">
         <div className="sb-bar__id">
@@ -72,16 +120,18 @@ function ShiftShowcase() {
           <div className="sb-tabs"><span className="is-on"><Inbox size={14} /> Queue <b>2</b></span><span>Inbox</span></div>
           <p className="sb-group">Open <b>2</b></p>
           <ul className="sb-list">
-            {QUEUE.filter((q) => q.state !== "solved").map((q) => (
-              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${q.no === "INC-2104" ? " is-on" : ""}`}>
-                <span className="sb-li__top">
-                  <span className="sb-li__sev">{q.sev}</span>
-                  <q.Icon size={13} />
-                  <span className="sb-li__no">{q.no}</span>
-                  <span className="sb-li__state">{q.state === "new" ? <><i /> New · {q.age}</> : q.age}</span>
-                </span>
-                <span className="sb-li__title">{q.title}</span>
-                <span className="sb-li__from">{q.from}</span>
+            {QUEUE.filter((q) => q.state !== "solved").map((q, idx) => (
+              <li key={q.no} className={`sb-li is-${q.sev.toLowerCase()}${sel === q.no ? " is-sel" : ""} ${idx === 0 ? "sb-li--arrive1" : "sb-li--arrive2"}`}>
+                <button type="button" className="sb-li__hit" aria-pressed={sel === q.no} aria-label={`Open ${q.no}: ${q.title}`} onClick={() => pickIncident(q.no as IncKey)}>
+                  <span className="sb-li__top">
+                    <span className="sb-li__sev">{q.sev}</span>
+                    <q.Icon size={13} />
+                    <span className="sb-li__no">{q.no}</span>
+                    <span className="sb-li__state">{q.state === "new" ? <><i /> New · {q.age}</> : q.age}</span>
+                  </span>
+                  <span className="sb-li__title">{q.title}</span>
+                  <span className="sb-li__from">{q.from}</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -104,17 +154,17 @@ function ShiftShowcase() {
         {/* incident detail */}
         <main className="sb-main">
           <div className="sb-meta">
-            <span className="sb-pri is-p1">Critical</span>
-            <span className="sb-chip"><Crown size={13} /> Alert</span>
-            <span className="sb-chip sb-chip--mono"><Hash size={12} /> INC-2104</span>
-            <span className="sb-chip"><Clock size={13} /> Arrived 20s ago</span>
+            <span className={`sb-pri ${inc.pr}`}>{inc.sev}</span>
+            <span className="sb-chip"><inc.KindIcon size={13} /> Alert</span>
+            <span className="sb-chip sb-chip--mono"><Hash size={12} /> {sel}</span>
+            <span className="sb-chip"><Clock size={13} /> Arrived {inc.arrived}</span>
             <span className="sb-chip"><GraduationCap size={13} /> Security</span>
           </div>
-          <h3 className="sb-title">Account added to Domain Admins</h3>
+          <h3 className="sb-title">{inc.title}</h3>
           <ol className="sb-life">
             {LIFECYCLE.map((l, i) => (
-              <li key={l} className={i < 1 ? "is-done" : i === 1 ? "is-now" : ""}>
-                <i>{i < 1 ? <Check size={11} /> : null}</i>{l}
+              <li key={l} className={i < lcNow ? "is-done" : i === lcNow ? "is-now" : ""}>
+                <i>{i < lcNow ? <Check size={11} /> : null}</i>{l}
               </li>
             ))}
           </ol>
@@ -124,17 +174,17 @@ function ShiftShowcase() {
               <span className="sb-who"><strong>Automated detection</strong><span>Monitoring</span></span>
               <span className="sb-k">Alert</span>
             </header>
-            <p>A help desk account added <b>j.patel</b> to Domain Admins on DC01. No change ticket is on file.</p>
+            <p>{inc.body}</p>
           </section>
           <div className="sb-pair">
             <section className="sb-panel sb-panel--why">
               <span className="sb-k">Why it matters</span>
-              <ul><li>Domain Admins can reach every system in the forest</li><li>The change has no approval behind it</li></ul>
+              <ul className="sb-why">{inc.why.map((w) => <li key={w}>{w}</li>)}</ul>
             </section>
             <span className="sb-attack">
               <span className="sb-k">MITRE ATT&amp;CK</span>
-              <strong>T1098</strong>
-              <span>Account Manipulation</span>
+              <strong>{inc.attack[0]}</strong>
+              <span>{inc.attack[1]}</span>
               <ArrowUpRight size={14} className="sb-attack__out" />
             </span>
           </div>
@@ -144,17 +194,24 @@ function ShiftShowcase() {
         <aside className="sb-resp">
           <p className="sb-k">Your response</p>
           <ol className="sb-steps">
-            {RESP_STEPS.map((s, i) => (
-              <li key={s.t} className={s.done ? "is-done" : ""}>
-                <span className="sb-step__n">{s.done ? <Check size={13} /> : i + 1}</span>
-                <span className="sb-step__body"><strong>{s.t}</strong><span>{s.d}</span></span>
-              </li>
-            ))}
+            {RESP_STEPS.map((s, i) => {
+              const done = i < step;
+              const now = i === step && step < RESP_STEPS.length;
+              const d = i === 2 ? inc.answer : s.d;
+              return (
+                <li key={s.t} className={`${done ? "is-done" : ""}${now ? " is-now" : ""}`}>
+                  <button type="button" className="sb-step__hit" aria-pressed={done} onClick={() => workTo(i)}>
+                    <span className="sb-step__n">{done ? <Check size={13} /> : i + 1}</span>
+                    <span className="sb-step__body"><strong>{s.t}</strong><span>{d}</span></span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
           <div className="sb-tools">
             <span className="sb-tool"><LifeBuoy size={13} /> Think it through</span>
           </div>
-          <span className="sb-submit"><Check size={15} /> Submit and check</span>
+          <button type="button" className={`sb-submit${step >= RESP_STEPS.length ? " is-ready" : ""}`} onClick={submit}><Check size={15} /> Submit and check</button>
         </aside>
       </div>
     </div>
@@ -162,18 +219,22 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab. The clock starts, exactly like a live SOC.", Icon: Radar },
-  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would. It never hands you the answer.", Icon: Search },
-  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab: a verifiable record employers can actually check.", Icon: ShieldCheck },
+  { n: "01", t: "An alert fires", d: "A real detection trips in your own Active Directory lab — the clock starts, exactly like a live SOC", tag: "Your live AD lab" },
+  { n: "02", t: "You investigate", d: "Pivot through the telemetry with an AI coach that asks the questions a senior analyst would, and never hands you the answer", tag: "AI coach on the desk" },
+  { n: "03", t: "You prove it", d: "Close the case with evidence read from your live lab — a verifiable record employers can actually check", tag: "Verifiable record" },
 ];
 
-const PROOF = ["Real Active Directory labs", "An AI coach on every lab", "Proof employers can verify"];
+const PROOF = [
+  { t: "Real Active Directory labs", d: "Your own live domain, not a screenshot or a quiz" },
+  { t: "An AI coach on every lab", d: "Senior-analyst questions, never the answer" },
+  { t: "Proof employers can verify", d: "A record tied to work you actually did" },
+];
 
 const OFFERS = [
   {
     label: "Training",
     title: "Get job-ready, and prove it",
-    body: "Practice in your own Active Directory lab with an AI coach, and walk away with proof of skill employers can verify.",
+    body: "Practice in your own Active Directory lab with an AI coach, and walk away with proof of skill employers can verify",
     who: "For students, schools, and employers",
     cta: "Explore training",
     href: "/cybersecurity-training",
@@ -182,7 +243,7 @@ const OFFERS = [
   {
     label: "Consulting",
     title: "Make your alerts actually fire",
-    body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks.",
+    body: "The founder works with your team to write, test, and tune the detections in your SIEM until they catch real attacks",
     who: "Book 30 minutes",
     cta: "Book a call",
     href: "/about/founder#consulting",
@@ -225,11 +286,10 @@ export default function HomePage() {
     <SiteChrome active="home">
       {/* ── Hero ── */}
       <section className="pz-hero">
-        <span className="pz-badge"><i /> AI-coached SOC labs</span>
         <h1>Break into cybersecurity<br />by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
-          Investigate real incidents in your own Active Directory lab, prove every fix, and walk
-          away with evidence employers can verify.
+          Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
+          evidence employers can verify. This is the actual desk you train on.
         </p>
         <div className="pz-hero__cta">
           <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
@@ -243,38 +303,43 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="pz-stage pz-reveal" data-r aria-label="The PurveX shift desk">
+      <section className="pz-stage" aria-label="The PurveX shift desk">
         <ShiftShowcase />
-        <p className="pz-stage__cap">The PurveX shift desk: a live SOC console where real alerts hit your own lab.</p>
+        <p className="pz-stage__cap">The real PurveX shift desk — click a queue card or a step to try it</p>
+      </section>
+
+      {/* ── Mission glimpse ── */}
+      <section className="pz-sec pz-mission" data-r>
+        <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
+        <h2 className="pz-h2 pz-h2--center">No team should need to be enterprise-sized to be secure</h2>
+        <p className="pz-mission__lead">
+          PurveX helps security teams prove their defenses actually work — and trains the people who run
+          them. One loop: test it, fix it, teach it.
+        </p>
+        <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
       {/* ── How it works ── */}
-      <section className="pz-sec">
-        <div className="pz-reveal" data-r>
-          <p className="pz-kicker pz-kicker--center"><Compass size={13} /> How it works</p>
-          <h2 className="pz-h2 pz-h2--center">From alert to proof, the way a real SOC runs.</h2>
-        </div>
-        <div className="pz-steps pz-group" data-r>
+      <section className="pz-sec" data-r>
+        <p className="pz-kicker pz-kicker--center">How it works</p>
+        <h2 className="pz-h2 pz-h2--center">From alert to proof the way a real SOC runs</h2>
+        <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
-              <span className="pz-step__top">
-                <span className="pz-step__icon"><s.Icon size={20} /></span>
-                <span className="pz-step__n">{s.n}</span>
-              </span>
+              <span className="pz-step__n">{s.n}</span>
               <strong>{s.t}</strong>
               <p>{s.d}</p>
+              <span className="pz-step__tag"><i />{s.tag}</span>
             </div>
           ))}
         </div>
       </section>
 
       {/* ── Offers ── */}
-      <section className="pz-sec" id="what-we-offer">
-        <div className="pz-reveal" data-r>
-          <p className="pz-kicker"><Sparkles size={13} /> What we offer</p>
-          <h2 className="pz-h2">Two ways PurveX makes security real.</h2>
-        </div>
-        <div className="pz-offers pz-group" data-r>
+      <section className="pz-sec" id="what-we-offer" data-r>
+        <p className="pz-kicker">What we offer</p>
+        <h2 className="pz-h2">Two ways PurveX makes security real</h2>
+        <div className="pz-offers">
           {OFFERS.map((o) => (
             <Link key={o.href} href={o.href} className={`pz-offer${o.label === "Consulting" ? " pz-offer--dark" : ""}`}>
               <span className="pz-offer__n">{o.label === "Training" ? "01" : "02"} — {o.label}</span>
@@ -289,14 +354,22 @@ export default function HomePage() {
       </section>
 
       {/* ── Proof band ── */}
-      <section className="pz-proof pz-group" data-r aria-label="What makes PurveX real">
-        {PROOF.map((p) => (<div key={p} className="pz-proof__item"><Check size={16} /> {p}</div>))}
+      <section className="pz-sec pz-provenance" aria-label="What makes PurveX real" data-r>
+        <p className="pz-kicker pz-kicker--center">What makes it real</p>
+        <div className="pz-proof">
+          {PROOF.map((p) => (
+            <div key={p.t} className="pz-proof__item">
+              <span className="pz-proof__ic"><Check size={16} /></span>
+              <span className="pz-proof__tx"><strong>{p.t}</strong><span>{p.d}</span></span>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ── Reviews ── */}
-      <section className="pz-sec" id="reviews">
-        <p className="pz-kicker pz-kicker--center pz-reveal" data-r><MessageSquare size={13} /> Reviews</p>
-        <ol className="pz-reviews pz-group" data-r>
+      <section className="pz-sec" id="reviews" data-r>
+        <p className="pz-kicker pz-kicker--center">Reviews</p>
+        <ol className="pz-reviews">
           {REVIEWS.map((r) => (
             <li key={r.name} className="pz-review">
               <div className="pz-review__photo">
@@ -341,11 +414,11 @@ export default function HomePage() {
       <LeadMagnet />
 
       {/* ── Close ── */}
-      <section className="pz-close">
-        <div className="pz-close__copy pz-reveal" data-r>
-          <p className="pz-kicker"><Rocket size={13} /> Get started</p>
-          <h2 className="pz-h2">Bring one problem.</h2>
-          <p className="pz-close__sub">Thirty minutes. A detection, a cohort, or a look at the platform.</p>
+      <section className="pz-close" data-r>
+        <div className="pz-close__copy">
+          <p className="pz-kicker">Get started</p>
+          <h2 className="pz-h2">Bring one problem</h2>
+          <p className="pz-close__sub">Thirty minutes — a detection, a cohort, or a look at the platform</p>
           <div className="pz-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">Book 30 minutes</a>
             <Link href="/about" className="sp-btn sp-btn--ghost sp-btn--lg">About PurveX</Link>
@@ -361,76 +434,36 @@ export default function HomePage() {
 
 const HP_CSS = `
 /* ═══ Concept B — product-showcase homepage (light, hard-cut) ═══ */
-.pz-badge {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
-  background: #fff; border: 1px solid var(--border-strong); border-radius: 999px;
-  font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--accent-deep);
-}
-.pz-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
 .pz-stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
-.pz-kicker { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
-.pz-kicker svg { flex-shrink: 0 }
-.pz-kicker--center { justify-content: center }
+.pz-kicker { display: inline-flex; align-items: center; gap: 11px; margin: 0 0 14px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-kicker::before { content: ""; width: 22px; height: 2px; background: currentColor }
+.pz-kicker--center { display: flex; justify-content: center }
+.pz-kicker--center::before { display: none }
 .pz-h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 3.6vw, 2.9rem); letter-spacing: -.035em; line-height: 1.05; color: var(--ink); max-width: 20ch }
 .pz-h2--center { text-align: center; margin: 0 auto }
 
 /* hero */
-.pz-hero { text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
-.pz-hero h1 { margin: 24px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.6vw, 4.6rem); line-height: 1; letter-spacing: -.045em; color: var(--ink) }
+.pz-hero { position: relative; text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
+.pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 460px; background: radial-gradient(46% 50% at 50% 42%, rgba(106,92,255,.12), transparent 72%); z-index: -1; pointer-events: none }
+.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.8vw, 4.9rem); line-height: .98; letter-spacing: -.045em; color: var(--ink) }
 .pz-hero h1 em { font-style: normal; color: var(--accent-deep) }
 .pz-hero__sub { margin: 24px auto 0; max-width: 600px; color: var(--ink-soft); font-size: 1.16rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
 .pz-hero__trust { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 28px 0 0; flex-wrap: wrap }
 .pz-hero__trust > span:last-child { font-size: .84rem; color: var(--muted) }
 
-/* Hero load-in -- above the fold, so this plays on paint rather than waiting
-   on the scroll-triggered [data-r] system below. Same technique as the
-   shared .sp-hero in chrome.tsx, scoped to this page's own hero markup. */
-.pz-hero .pz-badge, .pz-hero h1, .pz-hero__sub, .pz-hero__cta, .pz-hero__trust {
-  opacity: 0; animation: pz-hero-in .85s var(--ease) both;
-}
-.pz-hero .pz-badge { animation-delay: .04s }
-.pz-hero h1 { animation-delay: .12s }
-.pz-hero__sub { animation-delay: .24s }
-.pz-hero__cta { animation-delay: .36s }
-.pz-hero__trust { animation-delay: .46s }
-@keyframes pz-hero-in { from { opacity: 0; transform: translateY(16px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
-@media (prefers-reduced-motion: reduce) {
-  .pz-hero .pz-badge, .pz-hero h1, .pz-hero__sub, .pz-hero__cta, .pz-hero__trust { animation: none; opacity: 1 }
-}
-
 /* stage */
 .pz-stage { margin: 56px 0 0; position: relative }
-.pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0; animation: pz-glow 7s ease-in-out infinite }
+.pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0 }
 .pz-stage__cap { position: relative; z-index: 1; margin: 20px 0 0; text-align: center; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; color: var(--muted) }
-@keyframes pz-glow { 0%, 100% { opacity: .7 } 50% { opacity: 1 } }
 
-/* Scroll reveal (home-page local) -- reuses the [data-r]/IntersectionObserver
-   hook SiteChrome already wires up in chrome.tsx. .pz-reveal fades one
-   element in; .pz-group fades its own children in a short stagger, same
-   recipe chrome.tsx uses for .sp-cards etc. */
-.pz-reveal[data-r] { opacity: 0; transform: translateY(22px); filter: blur(5px); transition: opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease) }
-.pz-reveal[data-r].in { opacity: 1; transform: none; filter: blur(0) }
-.pz-group[data-r] { opacity: 1; transform: none; filter: none; transition: none }
-.pz-group[data-r] > * { opacity: 0; transform: translateY(24px); filter: blur(4px); transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s var(--ease) }
-.pz-group[data-r].in > * { opacity: 1; transform: none; filter: blur(0) }
-.pz-group[data-r] > *:nth-child(1) { transition-delay: .03s }
-.pz-group[data-r] > *:nth-child(2) { transition-delay: .1s }
-.pz-group[data-r] > *:nth-child(3) { transition-delay: .17s }
-.pz-group[data-r] > *:nth-child(4) { transition-delay: .24s }
-@media (prefers-reduced-motion: reduce) {
-  .pz-stage::before { animation: none }
-  .pz-reveal[data-r], .pz-group[data-r], .pz-group[data-r] > * { opacity: 1; transform: none; filter: none; transition: none }
-}
-
-/* ── The shift desk replica (pure-black portal console) ── */
+/* ── The shift desk replica (light portal console) ── */
 .sb {
-  --i: #e8eef8; --i2: #9aa8bc; --i3: #6b768a; --ln: rgba(255,255,255,.1); --ln2: rgba(255,255,255,.05);
-  --ac: #9a8cff; --p1: #f87171; --p2: #fbbf24; --p3: #8b93b8; --ok: #34d399;
+  --i: #10192e; --i2: #4b5469; --i3: #79839a; --ln: rgba(16,25,46,.12); --ln2: rgba(16,25,46,.05);
+  --ac: #5546e0; --ac-soft: rgba(85,70,224,.09); --p1: #dc2626; --p2: #b45309; --p3: #64748b; --ok: #059669;
   position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto;
-  background: #000; border: 1px solid var(--ln); color: var(--i);
-  font-family: var(--font-body); box-shadow: 0 50px 120px -50px rgba(16,8,64,.7);
+  background: #fff; border: 1px solid var(--border-strong); color: var(--i);
+  font-family: var(--font-body); box-shadow: 0 46px 100px -56px rgba(16,8,64,.3);
   overflow: hidden;
 }
 .sb-bar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; padding: 13px 18px; border-bottom: 1px solid var(--ln) }
@@ -452,7 +485,7 @@ const HP_CSS = `
 .sb-sound { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--ln); color: var(--i2) }
 .sb-next { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--ln); font-size: .74rem; font-weight: 600; color: var(--i2) }
 .sb-next b { color: var(--p1); font-weight: 700 }
-.sb-timer { display: flex; flex-direction: column; align-items: flex-end; padding: 4px 12px; border: 1px solid rgba(154,140,255,.4) }
+.sb-timer { display: flex; flex-direction: column; align-items: flex-end; padding: 4px 12px; border: 1px solid rgba(85,70,224,.35) }
 .sb-timer small { font-family: var(--font-mono); font-size: .52rem; letter-spacing: .08em; text-transform: uppercase; color: var(--i3) }
 .sb-timer b { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: var(--ac) }
 .sb-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ln2) }
@@ -467,10 +500,13 @@ const HP_CSS = `
 .sb-group { margin: 0; padding: 10px 16px 8px; font-family: var(--font-mono); font-size: .56rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--i3) }
 .sb-group b { color: var(--i2) }
 .sb-list { list-style: none; margin: 0; padding: 0 10px }
-.sb-li { display: block; padding: 11px 12px; margin-bottom: 6px; border: 1px solid var(--ln); border-left: 3px solid var(--ln) }
+.sb-li { display: block; padding: 11px 12px; margin-bottom: 6px; border: 1px solid var(--ln); border-left: 3px solid var(--ln); transition: background .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease) }
 .sb-li.is-critical { border-left-color: var(--p1) } .sb-li.is-high { border-left-color: var(--p2) } .sb-li.is-routine { border-left-color: var(--p3) }
-.sb-li.is-on { background: rgba(154,140,255,.08); border-color: rgba(154,140,255,.45); border-left-color: var(--ac) }
+.sb-li.is-sel { background: var(--ac-soft); border-color: rgba(85,70,224,.5); border-left-color: var(--ac); box-shadow: 0 0 24px -10px rgba(85,70,224,.4) }
+.sb-li:not(.is-sel):not(.is-done):hover { border-color: rgba(85,70,224,.35); background: rgba(85,70,224,.04) }
 .sb-li.is-done { opacity: .5; border-left-color: var(--ok) }
+.sb-li__hit { display: block; width: 100%; margin: 0; padding: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer }
+.sb-li__hit:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px }
 .sb-li__top { display: flex; align-items: center; gap: 7px; color: var(--i3) }
 .sb-li__sev { font-family: var(--font-mono); font-size: .54rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--i2) }
 .sb-li.is-critical .sb-li__sev { color: var(--p1) } .sb-li.is-high .sb-li__sev { color: var(--p2) }
@@ -485,13 +521,14 @@ const HP_CSS = `
 .sb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px }
 .sb-pri { padding: 4px 9px; font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase }
 .sb-pri.is-p1 { background: rgba(248,113,113,.16); color: var(--p1) }
+.sb-pri.is-p2 { background: rgba(251,191,36,.16); color: var(--p2) }
 .sb-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--ln); font-size: .66rem; font-weight: 600; color: var(--i2) }
 .sb-chip--mono { font-family: var(--font-mono) }
-.sb-title { margin: 16px 0 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; color: #fff }
+.sb-title { margin: 16px 0 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; color: var(--i) }
 .sb-life { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 0; padding: 0; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .04em; text-transform: uppercase; color: var(--i3) }
 .sb-life li { display: inline-flex; align-items: center; gap: 6px }
 .sb-life i { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--ln); border-radius: 50%; color: var(--ac) }
-.sb-life .is-done { color: var(--i2) } .sb-life .is-done i { background: var(--ac); border-color: var(--ac); color: #000 }
+.sb-life .is-done { color: var(--i2) } .sb-life .is-done i { background: var(--ac); border-color: var(--ac); color: #fff }
 .sb-life .is-now { color: var(--ac) } .sb-life .is-now i { border-color: var(--ac) }
 .sb-panel { margin: 18px 0 0; padding: 16px; border: 1px solid var(--ln) }
 .sb-panel header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px }
@@ -517,14 +554,22 @@ const HP_CSS = `
 .sb-resp { padding: 20px 18px; display: flex; flex-direction: column; overflow: hidden }
 .sb-resp .sb-k { margin: 0 0 14px }
 .sb-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
-.sb-steps li { display: flex; gap: 11px }
-.sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2) }
-.sb-steps .is-done .sb-step__n { background: var(--ac); border-color: var(--ac); color: #000 }
-.sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i) }
+.sb-steps li { display: block; transition: opacity .4s var(--ease) }
+.sb-step__hit { display: flex; gap: 11px; width: 100%; margin: 0; padding: 4px; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 2px; transition: background .3s var(--ease) }
+.sb-step__hit:hover { background: rgba(16,25,46,.03) }
+.sb-step__hit:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
+.sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2); transition: background .45s var(--ease), border-color .45s var(--ease), color .45s var(--ease) }
+.sb-steps .is-done .sb-step__n { background: var(--ac); border-color: var(--ac); color: #fff }
+.sb-steps .is-now .sb-step__n { border-color: var(--ac); color: var(--ac); box-shadow: 0 0 0 3px rgba(85,70,224,.12) }
+.sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i); transition: color .45s var(--ease) }
+.sb-steps .is-now .sb-step__body strong { color: var(--ac) }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
 .sb-tools { margin: 16px 0 0 }
 .sb-tool { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--ln); font-size: .72rem; font-weight: 600; color: var(--i2) }
-.sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding: 12px; background: var(--ac); color: #000; font-weight: 700; font-size: .82rem }
+.sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: auto; padding: 12px; background: var(--ac); color: #fff; font-family: inherit; font-weight: 700; font-size: .82rem; border: 0; cursor: pointer; transition: transform .4s var(--ease), filter .4s var(--ease) }
+.sb-submit:hover { filter: brightness(1.06) }
+.sb-submit:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px }
+.sb-submit.is-ready { transform: translateY(-2px); filter: brightness(1.08) }
 
 @keyframes sb-blink { 50% { opacity: .35 } }
 @media (prefers-reduced-motion: reduce) { .sb-live i { animation: none } }
@@ -539,18 +584,22 @@ const HP_CSS = `
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
 .pz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px }
-.pz-step { padding: 30px 28px 30px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
-.pz-step:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
-.pz-step__top { display: flex; align-items: center; justify-content: space-between }
-.pz-step__icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid rgba(106,92,255,.3); background: var(--accent-soft); color: var(--accent-deep) }
-.pz-step__n { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: -.03em; color: var(--accent-deep) }
-.pz-step strong { display: block; margin-top: 14px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
-.pz-step p { margin: 10px 0 0; font-size: .94rem; line-height: 1.55; color: var(--muted) }
+.pz-step { position: relative; display: flex; flex-direction: column; min-height: 288px; padding: 32px 28px 26px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
+.pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
+.pz-step__n { display: inline-grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%) }
+.pz-step strong { display: block; margin-top: 20px; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pz-step strong::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 12px; background: var(--accent); transition: width .35s var(--ease) }
+.pz-step:hover strong::after { width: 48px }
+.pz-step p { margin: 12px 0 0; font-size: .94rem; line-height: 1.6; color: var(--muted) }
+.pz-step__tag { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-step__tag i { width: 6px; height: 6px; background: var(--accent); flex: none }
 
 .pz-offers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px }
 .pz-offer { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: 36px 32px 32px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease) }
+.pz-offer::after { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; background: var(--accent) }
 .pz-offer:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
 .pz-offer--dark { background: linear-gradient(155deg, #241d6b, #120d3b); border-color: transparent; color: #fff }
+.pz-offer--dark::after { background: #9a8cff }
 .pz-offer__n { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
 .pz-offer--dark .pz-offer__n { color: #b9aeff }
 .pz-offer__icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 18px 0 0; border: 1px solid rgba(106,92,255,.3); background: var(--accent-soft); color: var(--accent-deep) }
@@ -563,17 +612,27 @@ const HP_CSS = `
 .pz-offer em { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-style: normal; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep) }
 .pz-offer--dark em { color: #fff }
 
-/* proof band */
-.pz-proof { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 112px; border: 1px solid var(--border); background: #fff }
-.pz-proof__item { display: flex; align-items: center; gap: 11px; padding: 22px 28px; font-size: .92rem; font-weight: 600; color: var(--ink); transition: background .25s var(--ease) }
-.pz-proof__item:hover { background: var(--accent-soft) }
-.pz-proof__item + .pz-proof__item { border-left: 1px solid var(--border) }
-.pz-proof__item svg { color: var(--accent-deep); flex-shrink: 0 }
-@media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid var(--border) } }
+/* mission glimpse */
+.pz-mission { text-align: center }
+.pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
+.pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
+.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
+.pz-mission__link:hover { gap: 11px }
+
+/* proof band — a dark SOC strip that echoes the console */
+.pz-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; background: linear-gradient(135deg, #1b1542, #0d0924); border: 1px solid rgba(154,140,255,.22); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); box-shadow: 0 44px 100px -54px rgba(16,8,64,.65) }
+.pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent) }
+.pz-proof__item { display: flex; align-items: flex-start; gap: 15px; padding: 30px 30px }
+.pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
+.pz-proof__ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; background: rgba(154,140,255,.16); color: #c3b8ff; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
+.pz-proof__tx strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; color: #fff }
+.pz-proof__tx > span { display: block; margin-top: 5px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.62) }
+@media (max-width: 720px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid rgba(255,255,255,.09) } }
 
 /* reviews */
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
-.pz-review { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
+.pz-review { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
+.pz-review::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
 .pz-review__photo { width: 104px; height: 128px; overflow: hidden; background: var(--accent-soft); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%) }
 .pz-review__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 16% }
 .pz-review blockquote { margin: 0; font-size: 1.08rem; line-height: 1.55; color: var(--ink) }
@@ -594,8 +653,66 @@ const HP_CSS = `
 }
 @media (max-width: 680px) {
   .pz-hero { padding-top: 48px }
-  .pz-sec, .pz-proof, .pz-close { padding-top: 72px; margin-top: 72px }
-  .pz-proof { margin-top: 72px }
+  .pz-sec, .pz-close { padding-top: 72px }
   .pz-hero__cta .sp-btn { width: 100% }
+}
+
+/* ── Motion ── */
+@keyframes pz-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
+.pz-hero > * { opacity: 0; animation: pz-in .85s var(--ease) both }
+.pz-hero h1 { animation-delay: .08s }
+.pz-hero__sub { animation-delay: .26s }
+.pz-hero__cta { animation-delay: .38s }
+.pz-hero__trust { animation-delay: .48s }
+.pz-stage { opacity: 0; animation: pz-in 1s var(--ease) .52s both }
+
+/* Scroll reveal — chrome's IntersectionObserver adds .in to [data-r]. */
+.pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
+.pz-sec[data-r].in .pz-kicker { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .08s }
+.pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review {
+  opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
+.pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .26s }
+.pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
+.pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
+.pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease) }
+.pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
+
+/* Micro-interactions */
+.pz-step { transition: transform .35s var(--ease), border-color .35s var(--ease) }
+.pz-step:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5) }
+
+/* Console life */
+/* the two alerts "arrive" in sequence as the console boots */
+.sb-li--arrive1 { animation: sb-arrive .65s var(--ease) 1.4s both }
+.sb-li--arrive2 { animation: sb-arrive .65s var(--ease) 1.95s both }
+@keyframes sb-arrive { 0% { opacity: 0; transform: translateX(-18px) } 55% { opacity: 1 } 100% { transform: none } }
+/* critical counter pops when the alert lands */
+.sb-cell.is-p1 b { animation: sb-pop .7s var(--ease) 1.5s 1 }
+@keyframes sb-pop { 0%, 100% { transform: none } 40% { transform: scale(1.22) } }
+.sb-li__state i { animation: sb-dot 1.5s ease-out infinite }
+@keyframes sb-dot { 0% { box-shadow: 0 0 0 0 rgba(248,113,113,.6) } 70% { box-shadow: 0 0 0 5px rgba(248,113,113,0) } 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0) } }
+.sb-prog i { transform-origin: left; animation: sb-fill 1.1s var(--ease) .6s both }
+@keyframes sb-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+/* ambient screen sweep — a live console */
+.sb::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(85,70,224,.05) 50%, transparent 58%); transform: translateX(-120%); animation: sb-sweep 8s ease-in-out 2.4s infinite }
+@keyframes sb-sweep { 0% { transform: translateX(-120%) } 26%, 100% { transform: translateX(120%) } }
+/* submit button breathes */
+.sb-submit { animation: sb-breathe 3.2s ease-in-out 2s infinite }
+@keyframes sb-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(85,70,224,0) } 50% { box-shadow: 0 0 26px -6px rgba(85,70,224,.45) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-hero > *, .pz-stage,
+  .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2,
+  .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review,
+  .pz-proof[data-r], .pz-close[data-r] {
+    animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  .sb-li--arrive1, .sb-li--arrive2, .sb-li__state i, .sb-prog i, .sb-cell.is-p1 b, .sb-submit { animation: none }
+  .sb::after { display: none }
+  .pz-step:hover { transform: none }
 }
 `;
