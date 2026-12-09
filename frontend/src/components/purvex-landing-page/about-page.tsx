@@ -15,7 +15,7 @@ export default function AboutPage() {
     <SiteChrome active="about">
       <section className="ab-hero">
         <span className="sp-tag">About</span>
-        <h1>No team should need to be enterprise-sized to be secure.</h1>
+        <h1>Small teams deserve enterprise-grade security.</h1>
         <p>PurveX helps security teams prove their defenses work, and trains the people who run them.</p>
         <p>
           One loop: <Link href="/platform">Platform</Link> finds the gaps,{" "}

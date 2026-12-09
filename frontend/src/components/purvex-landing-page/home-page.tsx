@@ -311,7 +311,7 @@ export default function HomePage() {
       {/* ── Mission glimpse ── */}
       <section className="pz-sec pz-mission" data-r>
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
-        <h2 className="pz-h2 pz-h2--center">No team should need to be enterprise-sized to be secure</h2>
+        <h2 className="pz-h2 pz-h2--center">Small teams deserve enterprise-grade security</h2>
         <p className="pz-mission__lead">
           PurveX helps security teams prove their defenses actually work, and trains the people who run them.
         </p>
