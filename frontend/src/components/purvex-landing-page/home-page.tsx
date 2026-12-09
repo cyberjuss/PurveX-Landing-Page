@@ -437,8 +437,8 @@ export default function HomePage() {
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
         <h2 className="pz-h2 pz-h2--center">Prove the defense<br />Train the defender</h2>
         <p className="pz-mission__lead">
-          Certifications test what you can memorize. Attackers don&apos;t. PurveX puts you on live systems — the
-          exact work a SOC analyst does — so skill is something you prove, not just claim.
+          Certifications test what you memorized. Attackers don&apos;t. PurveX trains you on live systems — the
+          real work of a SOC — so your skill is proven, not just claimed.
         </p>
         <div className="pz-why">
           <div className="pz-why__card pz-why__card--quiz">
