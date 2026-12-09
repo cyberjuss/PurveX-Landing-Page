@@ -903,47 +903,38 @@ const HP_CSS = `
 }
 @keyframes pz-cycle-flow-v { 0% { transform: translateY(-100%) } 100% { transform: translateY(100%) } }
 
-/* proof band — a dark SOC/HUD strip that echoes the console */
-.pz-proof {
-  position: relative; display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 40px; overflow: hidden;
-  background:
-    radial-gradient(rgba(154,140,255,.13) 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(135deg, #1b1542, #0d0924);
-  border: 1px solid rgba(154,140,255,.22);
-  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
-  box-shadow: 0 44px 100px -54px rgba(16,8,64,.65);
+/* proof — four separated white cards, each a distinct motif */
+.pz-proof { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 40px }
+.pz-proof__item {
+  position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 24px; align-items: center;
+  padding: 30px 30px; background: #fff; border: 1px solid var(--border-strong);
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
 }
-.pz-proof::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: var(--accent); z-index: 3 }
-/* scanline sweep — a live console */
-.pz-proof::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(100deg, transparent 44%, rgba(124,108,255,.14) 50%, transparent 56%); transform: translateX(-130%); animation: pz-proof-scan 7s ease-in-out 1.5s infinite }
-@keyframes pz-proof-scan { 0% { transform: translateX(-130%) } 32%, 100% { transform: translateX(130%) } }
-.pz-proof__item { position: relative; z-index: 1; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 26px; align-items: center; padding: 34px 34px; transition: background .3s var(--ease) }
-.pz-proof__item:hover { background: rgba(124,108,255,.07) }
-.pz-proof__item:nth-child(even) { border-left: 1px solid rgba(255,255,255,.09) }
-.pz-proof__item:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.09) }
-/* per-card motif panel — a live HUD readout, distinct per card */
+.pz-proof__item::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
+.pz-proof__item:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); box-shadow: 0 26px 52px -32px rgba(85,70,224,.45) }
+/* per-card motif panel — a light tinted readout, distinct per card */
 .pz-proof__viz {
-  position: relative; height: 64px; overflow: hidden;
-  border: 1px solid rgba(154,140,255,.26);
-  background: radial-gradient(rgba(154,140,255,.13) 1px, transparent 1px) 0 0 / 11px 11px, rgba(9,5,28,.5);
-  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
-  transition: border-color .35s var(--ease), box-shadow .35s var(--ease);
+  position: relative; height: 92px; overflow: hidden;
+  border: 1px solid rgba(106,92,255,.22);
+  background: radial-gradient(rgba(106,92,255,.1) 1px, transparent 1px) 0 0 / 11px 11px, var(--accent-soft);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  transition: border-color .35s var(--ease);
 }
-.pz-proof__item:hover .pz-proof__viz { border-color: rgba(154,140,255,.5); box-shadow: inset 0 0 24px rgba(124,108,255,.2) }
-.pz-mviz { display: block; width: 100%; height: 100%; color: #b9aeff; filter: drop-shadow(0 0 4px rgba(154,140,255,.5)) }
+.pz-proof__item:hover .pz-proof__viz { border-color: rgba(106,92,255,.45) }
+.pz-mviz { display: block; width: 100%; height: 100%; color: var(--accent) }
 .pz-mviz path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
-.pz-mviz__ghost { opacity: .16 }
+.pz-mviz__ghost { opacity: .22 }
 .pz-proof__body { min-width: 0 }
-.pz-proof__head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
+.pz-proof__head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px }
 .pz-proof__ic {
-  display: grid; place-items: center; width: 30px; height: 30px; color: #d7cfff;
-  background: linear-gradient(150deg, rgba(124,108,255,.3), rgba(85,70,224,.1));
-  border: 1px solid rgba(154,140,255,.4);
+  display: grid; place-items: center; width: 30px; height: 30px; color: var(--accent-deep);
+  background: var(--accent-soft); border: 1px solid rgba(106,92,255,.3);
   clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
 }
-.pz-proof__ix { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .14em; color: rgba(195,184,255,.72) }
-.pz-proof__ix i { width: 6px; height: 6px; border-radius: 50%; background: #7c6cff; box-shadow: 0 0 9px 1px #7c6cff; animation: pz-proof-blink 1.9s steps(1, end) infinite }
-@keyframes pz-proof-blink { 50% { opacity: .25 } }
+.pz-proof__ix { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .12em; color: var(--accent-deep) }
+.pz-proof__ix i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px 1px rgba(106,92,255,.55); animation: pz-proof-blink 1.9s steps(1, end) infinite }
+@keyframes pz-proof-blink { 50% { opacity: .3 } }
 /* motif animation — a lit segment travels each trace */
 .pz-mviz--pulse .pz-mviz__trace { stroke-dasharray: 54 240; animation: pz-m-dash 2.6s linear infinite }
 .pz-mviz--climb .pz-mviz__trace { stroke-dasharray: 46 260; animation: pz-m-dash 2.9s linear infinite }
@@ -960,13 +951,9 @@ const HP_CSS = `
 @keyframes pz-m-dash { to { stroke-dashoffset: -300 } }
 @keyframes pz-m-blink { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
 @keyframes pz-m-orbit { to { transform: rotate(360deg) } }
-.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.18; color: #fff }
-.pz-proof__d { display: block; margin-top: 10px; font-size: .9rem; line-height: 1.55; color: rgba(255,255,255,.64) }
-@media (max-width: 760px) {
-  .pz-proof { grid-template-columns: 1fr }
-  .pz-proof__item:nth-child(even) { border-left: 0 }
-  .pz-proof__item:nth-child(n+2) { border-top: 1px solid rgba(255,255,255,.09) }
-}
+.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.18; color: var(--ink) }
+.pz-proof__d { display: block; margin-top: 10px; font-size: .9rem; line-height: 1.55; color: var(--ink-soft) }
+@media (max-width: 760px) { .pz-proof { grid-template-columns: 1fr } }
 @media (max-width: 440px) {
   .pz-proof__item { grid-template-columns: 1fr; gap: 16px; padding: 26px 24px }
   .pz-proof__viz { height: 72px }
