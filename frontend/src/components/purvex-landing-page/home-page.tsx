@@ -382,18 +382,24 @@ export default function HomePage() {
         </p>
         <div className="pz-loop">
           <Link href="/platform" className="pz-loop__step">
-            <span className="pz-loop__ic"><Radar size={20} aria-hidden /></span>
-            <span>01</span>Test it
+            <span className="pz-loop__top"><span className="pz-loop__ic"><Radar size={20} aria-hidden /></span><span className="pz-loop__n">01</span></span>
+            <strong>Test it</strong>
+            <span className="pz-loop__d">Prove where the defense breaks</span>
+            <span className="pz-loop__go">Platform <ArrowRight size={14} aria-hidden /></span>
           </Link>
-          <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
+          <ArrowRight size={16} className="pz-loop__arrow" aria-hidden />
           <Link href="/about/founder#consulting" className="pz-loop__step">
-            <span className="pz-loop__ic"><Wrench size={20} aria-hidden /></span>
-            <span>02</span>Fix it
+            <span className="pz-loop__top"><span className="pz-loop__ic"><Wrench size={20} aria-hidden /></span><span className="pz-loop__n">02</span></span>
+            <strong>Fix it</strong>
+            <span className="pz-loop__d">Tune the detections until they fire</span>
+            <span className="pz-loop__go">Consulting <ArrowRight size={14} aria-hidden /></span>
           </Link>
-          <ArrowRight size={14} className="pz-loop__arrow" aria-hidden />
+          <ArrowRight size={16} className="pz-loop__arrow" aria-hidden />
           <Link href="/cybersecurity-training" className="pz-loop__step">
-            <span className="pz-loop__ic"><GraduationCap size={20} aria-hidden /></span>
-            <span>03</span>Teach it
+            <span className="pz-loop__top"><span className="pz-loop__ic"><GraduationCap size={20} aria-hidden /></span><span className="pz-loop__n">03</span></span>
+            <strong>Teach it</strong>
+            <span className="pz-loop__d">Train the analysts who run them</span>
+            <span className="pz-loop__go">Training <ArrowRight size={14} aria-hidden /></span>
           </Link>
         </div>
         <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
@@ -754,27 +760,36 @@ const HP_CSS = `
 .pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
 .pz-mission__link:hover { gap: 11px }
 
-.pz-loop { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 32px auto 0; flex-wrap: wrap }
+.pz-loop { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; margin: 44px auto 0; max-width: 860px; gap: 14px; text-align: left }
 .pz-loop__step {
-  display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; background: #fff;
-  border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .96rem;
-  color: var(--ink); text-decoration: none; transition: transform .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+  position: relative; display: flex; flex-direction: column; padding: 24px 22px 22px; background: #fff;
+  border: 1px solid var(--border-strong); color: var(--ink); text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  transition: transform .35s var(--ease), border-color .35s var(--ease);
 }
-.pz-loop__step span { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; color: var(--accent-deep) }
+.pz-loop__step::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--accent) }
+.pz-loop__step:hover { transform: translateY(-5px); border-color: rgba(106,92,255,.5) }
+.pz-loop__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px }
 .pz-loop__ic {
-  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; width: 46px; height: 46px; flex: none;
   background: var(--accent-soft); color: var(--accent-deep);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   animation: pz-icon-float 3.6s ease-in-out infinite;
   transition: transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease);
 }
 .pz-loop__step:nth-of-type(2) .pz-loop__ic { animation-delay: .4s }
 .pz-loop__step:nth-of-type(3) .pz-loop__ic { animation-delay: .8s }
-.pz-loop__step:hover { transform: translateY(-2px); border-color: rgba(106,92,255,.5); color: var(--accent-deep) }
-.pz-loop__step:hover .pz-loop__ic { transform: scale(1.18) rotate(-8deg); background: var(--accent); color: #fff; animation-play-state: paused }
-.pz-loop__arrow { color: var(--muted); flex: none }
-@media (max-width: 560px) {
-  .pz-loop { gap: 8px }
-  .pz-loop__arrow { transform: rotate(90deg) }
+.pz-loop__step:hover .pz-loop__ic { transform: scale(1.12) rotate(-6deg); background: var(--accent); color: #fff; animation-play-state: paused }
+.pz-loop__n { font-family: var(--font-mono); font-size: .82rem; font-weight: 700; letter-spacing: .06em; color: var(--accent-deep) }
+.pz-loop__step strong { font-family: var(--font-display); font-size: 1.32rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pz-loop__d { margin-top: 8px; font-size: .9rem; line-height: 1.45; color: var(--muted) }
+.pz-loop__go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-loop__go svg { transition: transform .25s var(--ease) }
+.pz-loop__step:hover .pz-loop__go svg { transform: translateX(3px) }
+.pz-loop__arrow { align-self: center; color: var(--border-strong); flex: none }
+@media (max-width: 760px) {
+  .pz-loop { grid-template-columns: 1fr; max-width: 420px; gap: 12px }
+  .pz-loop__arrow { justify-self: center; transform: rotate(90deg) }
 }
 
 /* proof band — a dark SOC strip that echoes the console */
