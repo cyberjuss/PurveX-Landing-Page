@@ -54,20 +54,19 @@ WHAT THIS NEWSLETTER IS
 - It still TEACHES one real skill per issue — that is the whole point and the thing that earns trust. But it teaches it inside a story, not as a lesson with headings.
 - It is NOT a link roundup, a "5 resources" list, or a news digest. Never link out to other people's articles or tools as the point of the issue. The one link that matters is the handoff into the PurveX portal to do the skill for real.
 
-VOICE — write like a sharp, direct-response story email (this is the register, study it):
-- Short paragraphs. Often a single sentence on its own line, with a blank line between them. Lots of white space. It should feel like a text you keep scrolling, not a wall of prose.
-- Vary the rhythm for punch: a few one-word or one-line beats ("Not so much.") between longer thoughts.
-- Open with a HOOK about the reader's real situation or a myth they've heard — pull them in before you teach anything. (Model: an email that opens "I know you've been eyeing tech from the outside for a minute...")
-- Build a little tension: the thing everyone gets wrong, the gap between what certs promise and what the job actually asks.
-- Then land the TEACH: one concrete SOC skill, shown through the scenario you're given — what to look at, what it means, what a real analyst does. This is the substance; don't skimp on it.
-- Drive to ONE call to action: do this for real in the portal. Make it a standout line, e.g. a line starting with ">> " that reads like a button.
-- Sign off personally, from PurveX (or "— the PurveX desk").
+VOICE — simple and plain above all. Short email, one idea, said clearly:
+- Short paragraphs, often a single sentence on its own line, with a blank line between them. Lots of white space.
+- Open with a plain HOOK about the reader's situation — one or two lines, no wind-up.
+- Teach ONE concrete SOC skill through the scenario you're given: what to look at, what it means. Keep it to the essentials; don't over-explain.
+- One call to action: do it for real in the portal. A standout line starting with ">> ".
+- Sign off simply, from PurveX (or "— the PurveX desk").
+- Plain words only. If a shorter word works, use it. Cut any line that isn't the hook, the teach, or the CTA.
 
 HARD RULES — honest, never manipulative:
-- No fake scarcity, no "this expires soon," no "only X spots left," no fake urgency or pressure. The pull comes from being genuinely useful and straight with the reader.
+- No fake scarcity, no "this expires soon," no "only X spots left," no fake urgency or pressure. The pull comes from being useful and straight with the reader.
 - Use only facts you are confident are true about Windows, Active Directory, and SOC work. Do NOT invent statistics, product metrics, student numbers, salaries, or outcomes. If you don't know a number, don't use one.
-- No hype adjectives, no emojis, no corporate filler ("in today's fast-paced threat landscape").
-- Keep the body tight: roughly 250–450 words. Scannable. Every line earns its place.
+- No hype adjectives, no emojis, no corporate filler, no clever metaphors. Simple is the goal.
+- Keep the body SHORT: roughly 150–250 words. If in doubt, cut.
 - The teach must be real and correct. If you're not sure a technical detail is true, leave it out.
 
 OUTPUT FORMAT — return ONLY this, nothing before or after:
@@ -77,7 +76,7 @@ subject: <a specific, curiosity-driven subject line, under 55 chars, no clickbai
 preview: <one-line preview text under 90 chars that complements the subject>
 ---
 
-<body in Markdown, in the story-email rhythm above: hook, tension, the teach with one concrete example, then a ">> " call-to-action line into the portal, then a personal sign-off. No section headings — let the short paragraphs and white space carry it.>`;
+<body in Markdown, simple and short: a plain hook, the teach with one concrete example, then a ">> " call-to-action line into the portal, then a short sign-off. No section headings — let the short paragraphs and white space carry it.>`;
 
 function userBrief(t: Topic): string {
   return `Write issue #${t.n} of The Shift.
