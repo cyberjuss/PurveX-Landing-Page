@@ -454,7 +454,7 @@ const HP_CSS = `
 /* hero */
 .pz-hero { position: relative; text-align: center; max-width: 820px; margin: 0 auto; padding: 72px 0 0 }
 .pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 460px; background: radial-gradient(46% 50% at 50% 42%, rgba(106,92,255,.12), transparent 72%); z-index: -1; pointer-events: none }
-.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 5.8vw, 4.9rem); line-height: .98; letter-spacing: -.045em; color: var(--ink) }
+.pz-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 4.6vw, 3.8rem); line-height: 1.02; letter-spacing: -.04em; color: var(--ink) }
 .pz-hero h1 em { font-style: normal; color: var(--accent-deep) }
 .pz-hero__sub { margin: 24px auto 0; max-width: 600px; color: var(--ink-soft); font-size: 1.16rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
