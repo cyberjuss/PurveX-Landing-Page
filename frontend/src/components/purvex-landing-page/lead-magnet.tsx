@@ -3,18 +3,13 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
+import { CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
 
 const RESOURCE = "/resources/soc-starter-checklist";
 
-// A real teaser of the checklist — day-one Windows security event IDs.
-const PREVIEW: [string, string][] = [
-  ["4624", "Successful sign-in"],
-  ["4625", "Failed sign-in"],
-  ["4672", "Admin privileges used"],
-  ["4688", "New process created"],
-  ["4720", "User account created"],
-  ["4740", "Account locked out"],
-];
+// A teaser of the checklist — the first sections of the day-one Tier 1 playbook.
+const PREVIEW = CHECKLIST_SECTIONS.slice(0, 6).map((s) => s.title);
+const MORE = CHECKLIST_SECTIONS.length - PREVIEW.length;
 
 export function LeadMagnet() {
   const [email, setEmail] = useState("");
@@ -59,8 +54,8 @@ export function LeadMagnet() {
           <p className="lm__kicker">Free resource</p>
           <h2 className="lm__title">The SOC Analyst Starter Checklist</h2>
           <p className="lm__lead">
-            The 15 Windows event IDs every analyst should know on day one — what each one means and why it
-            matters.
+            Everything a Tier 1 SOC analyst needs on day one — the fundamentals, the tools, the attacks to
+            recognize, and how to actually work an alert.
           </p>
 
           {state === "ok" ? (
@@ -98,18 +93,18 @@ export function LeadMagnet() {
           <div className="lm__sheet">
             <div className="lm__sheet-bar">
               <span /><span /><span />
-              <em>soc-starter-checklist.pdf</em>
+              <em>soc-analyst-checklist.pdf</em>
             </div>
             <ul className="lm__rows">
-              {PREVIEW.map(([id, label]) => (
-                <li key={id}>
-                  <span className="lm__id">{id}</span>
-                  <span className="lm__label">{label}</span>
+              {PREVIEW.map((title, i) => (
+                <li key={title}>
+                  <span className="lm__id">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="lm__label">{title}</span>
                   <Check size={15} className="lm__tick" />
                 </li>
               ))}
             </ul>
-            <p className="lm__more">+ 9 more event IDs, each with what it means and why it matters</p>
+            <p className="lm__more">+ {MORE} more sections, from phishing to when to escalate</p>
           </div>
         </div>
       </div>

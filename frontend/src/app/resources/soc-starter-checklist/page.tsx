@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHECKLIST_EVENTS } from "@/lib/soc-checklist";
+import { CHECKLIST_LEAD, CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
 
-const title = "SOC Analyst Starter Checklist — 15 Windows Event IDs";
+const title = "The SOC Analyst Starter Checklist — everything a Tier 1 needs";
 const description =
-  "The 15 Windows Security event IDs every SOC analyst should know on day one — what each one means and why it matters. A free PurveX resource.";
+  "Everything a Tier 1 SOC analyst needs on day one — fundamentals, networking, Windows and AD, the SIEM, how to work an alert, attacks to recognize, and more. A free PurveX resource.";
 
 export const metadata: Metadata = {
   title,
@@ -14,33 +14,31 @@ export const metadata: Metadata = {
   twitter: { title, description },
 };
 
-const EVENTS = CHECKLIST_EVENTS;
-
 export default function SocStarterChecklist() {
   return (
     <main className="rz">
       <article className="rz__sheet">
         <p className="rz__kicker">PurveX · Free resource</p>
         <h1 className="rz__title">The SOC Analyst Starter Checklist</h1>
-        <p className="rz__lead">
-          The 15 Windows Security event IDs every analyst should recognize on day one — what each one means and why it
-          matters. Keep it next to your SIEM.
-        </p>
+        <p className="rz__lead">{CHECKLIST_LEAD} Keep it next to your SIEM.</p>
 
-        <ol className="rz__list">
-          {EVENTS.map((e) => (
-            <li key={e.id}>
-              <code className="rz__id">{e.id}</code>
-              <div>
-                <strong>{e.name}</strong>
-                <span>{e.why}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
+        {CHECKLIST_SECTIONS.map((section) => (
+          <section key={section.title} className="rz__section">
+            <h2 className="rz__h2">{section.title}</h2>
+            {section.blurb && <p className="rz__blurb">{section.blurb}</p>}
+            <ol className="rz__list">
+              {section.items.map((it) => (
+                <li key={it.term}>
+                  <strong>{it.term}</strong>
+                  <span>{it.note}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
 
         <div className="rz__cta">
-          <p>Want to practice spotting these in a real environment?</p>
+          <p>Want to practice all of this in a real environment?</p>
           <Link href="/get-purvex" className="rz__btn">Start training on the Range</Link>
         </div>
       </article>
@@ -54,14 +52,16 @@ const RZ_CSS = `
 .rz__sheet { border: 1px solid rgba(15,23,42,0.1); border-left: 3px solid #5546e0; padding: 36px 34px 40px; background: #fff; }
 .rz__kicker { margin: 0 0 10px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #5546e0; }
 .rz__title { margin: 0 0 12px; font-size: clamp(28px, 5vw, 40px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.08; }
-.rz__lead { margin: 0 0 28px; font-size: 16.5px; line-height: 1.6; color: #475569; }
-.rz__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.rz__list li { display: grid; grid-template-columns: minmax(84px, max-content) 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(15,23,42,0.09); }
+.rz__lead { margin: 0 0 8px; font-size: 16.5px; line-height: 1.6; color: #475569; }
+.rz__section { margin-top: 36px; }
+.rz__h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: #0f172a; }
+.rz__blurb { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; color: #64708a; }
+.rz__list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.rz__list li { padding: 13px 0; border-top: 1px solid rgba(15,23,42,0.09); }
 .rz__list li:first-child { border-top: 0; }
-.rz__id { align-self: start; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; color: #5546e0; background: color-mix(in srgb, #5546e0 7%, transparent); padding: 3px 8px; white-space: nowrap; }
-.rz__list strong { display: block; font-size: 16px; font-weight: 650; margin-bottom: 2px; }
-.rz__list span { font-size: 15px; line-height: 1.5; color: #475569; }
-.rz__cta { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(15,23,42,0.1); }
+.rz__list strong { display: block; font-size: 15.5px; font-weight: 650; color: #0f172a; margin-bottom: 3px; }
+.rz__list span { font-size: 14.5px; line-height: 1.55; color: #475569; }
+.rz__cta { margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(15,23,42,0.1); }
 .rz__cta p { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
 .rz__btn { display: inline-block; padding: 12px 22px; background: #5546e0; color: #fff; font-weight: 650; font-size: 15px; text-decoration: none; }
 .rz__btn:hover { background: #4433c7; }

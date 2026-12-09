@@ -1,5 +1,5 @@
 import "server-only";
-import { CHECKLIST_EVENTS, CHECKLIST_LEAD } from "@/lib/soc-checklist";
+import { CHECKLIST_LEAD, CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
 
 // The welcome email for the SOC Analyst Starter Checklist lead magnet. Returns
 // { subject, html }; the html is inner content that sendEmail wraps in the
@@ -12,30 +12,39 @@ const INK2 = "#334155";
 const MUTED = "#8a94a6";
 const LINE = "#edeff3";
 const ACCENT = "#6a5cff";
-const ACCENT_SOFT = "#eef0ff";
 
 const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c] ?? c);
 
-function row(id: string, name: string, why: string): string {
+function item(term: string, note: string): string {
   return (
-    `<tr><td style="padding:12px 0;border-bottom:1px solid ${LINE};">` +
-    `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:${ACCENT};background:${ACCENT_SOFT};padding:2px 7px;margin-right:9px;">${esc(id)}</span>` +
-    `<strong style="font-size:14.5px;color:${INK};">${esc(name)}</strong>` +
-    `<span style="display:block;margin-top:5px;font-size:13.5px;line-height:1.5;color:${INK2};">${esc(why)}</span>` +
+    `<tr><td style="padding:10px 0;border-bottom:1px solid ${LINE};">` +
+    `<strong style="font-size:14.5px;color:${INK};">${esc(term)}</strong>` +
+    `<span style="display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:${INK2};">${esc(note)}</span>` +
     `</td></tr>`
   );
 }
 
+function section(title: string, blurb: string | undefined, rows: string): string {
+  return (
+    `<tr><td style="padding:24px 0 6px;">` +
+    `<div style="font-size:17px;font-weight:700;color:${INK};letter-spacing:-0.01em;">${esc(title)}</div>` +
+    (blurb ? `<div style="margin-top:3px;font-size:13px;line-height:1.5;color:${MUTED};">${esc(blurb)}</div>` : "") +
+    `</td></tr>${rows}`
+  );
+}
+
 export function checklistEmail(): { subject: string; html: string } {
-  const rows = CHECKLIST_EVENTS.map((e) => row(e.id, e.name, e.why)).join("");
+  const body = CHECKLIST_SECTIONS.map((s) =>
+    section(s.title, s.blurb, s.items.map((it) => item(it.term, it.note)).join("")),
+  ).join("");
   const url = `${SITE}/resources/soc-starter-checklist`;
 
   const html =
     // hidden preheader (inbox preview text)
     `<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(CHECKLIST_LEAD)}</span>` +
     `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:${INK};font-weight:700;letter-spacing:-0.02em;">Your SOC Analyst Starter Checklist</h1>` +
-    `<p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:${INK2};">You asked for it, so here it is. These are the 15 Windows Security event IDs to recognize on day one, with what each one means and why it matters. Keep this next to your SIEM.</p>` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rows}</table>` +
+    `<p style="margin:0 0 8px;font-size:15px;line-height:1.65;color:${INK2};">You asked for it, so here it is — everything a Tier 1 SOC analyst needs on day one. Keep it next to your SIEM.</p>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${body}</table>` +
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 6px;"><tr><td style="border-radius:11px;background:${ACCENT};box-shadow:0 2px 8px rgba(106,92,255,0.32);">` +
     `<a href="${url}" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Open the web version</a>` +
     `</td></tr></table>` +
