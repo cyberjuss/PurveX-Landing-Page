@@ -9,11 +9,12 @@
 <li>What the raw attributes say about it</li>
 </ul>
 <p>Maya's account sits in Wealth Management with the right access.</p>
+<p>Week Two brings a second new hire, Theo Marsh, and the same HR import makes a harder mess.</p>
 </div>
 
 <div class="ad-progress">
 <div class="ad-progress__track"><div id="ad-progress-bar" class="ad-progress__bar"></div></div>
-<span id="ad-progress-label" class="ad-progress__label">0 / 10 solved</span>
+<span id="ad-progress-label" class="ad-progress__label">0 / 20 solved</span>
 </div>
 
 <div class="ad-mission" data-id="dk-01" data-attempts="0">
@@ -402,6 +403,362 @@
 <div>
 <span>What to do</span>
 <p>Close a transfer only after reading both: the folders above the account and every group on Member Of. Record what you changed in the Description under the ticket number, as you did this week.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-11" data-attempts="0">
+<span class="ad-mission__num">Call 11 · Apply it · Move an Account · Monday · INC-1095</span>
+<h4>The Same Mistake Twice</h4>
+<p><strong>Priya Nair · IT · Monday · 9:15 AM</strong><br>We have a new hire starting today, Theo Marsh, transferring in from Operations to join us in IT as a Systems Support Technician<br>HR's import ran again this morning and after last week I don't trust it<br>Can you check where the account actually landed before Theo's first shift?</p>
+<p><strong>Task:</strong> Move <code>theo.marsh</code> into Departments › IT › Users.<br>Report the department OU the account was sitting in before you moved it.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Same Mistake Twice" placeholder="a department OU" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{operations}" data-accept="ou=operations|operations-users">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Read the folder above the account before you move it, the same way you did for Maya.</p>
+<ul>
+<li>Use Find to locate <code>theo.marsh</code> and note the folder shown in the In Folder column.</li>
+<li>Right-click the account, choose Move, and select Departments → IT → Users.</li>
+<li>Open that folder and confirm Theo is listed there.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Get-ADUser theo.marsh | Select-Object DistinguishedName</code></li>
+<li><code>Get-ADUser theo.marsh | Move-ADObject -TargetPath "OU=Users,OU=IT,OU=Departments,$((Get-ADDomain).DistinguishedName)"</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="it|it-users">That's where the account belongs now. Report the department it was sitting in before the move.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{Operations}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>The same import error that hit Maya last week just hit Theo too. Until the OU is fixed, a systems support account inherits Operations' policies instead of IT's, which is backwards for someone about to carry IT access.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Move the account and confirm it in the new folder. The group still has to follow, and this one is trickier: Theo's role needs IT Users, not IT Admins.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-12" data-attempts="0">
+<span class="ad-mission__num">Call 12 · Apply it · Move an Account · Monday · INC-1095</span>
+<h4>Right Group, Not Too Much Group</h4>
+<p><strong>Alex Rivera · IT · Monday · 10:30 AM</strong><br>Thanks for moving Theo<br>Now fix the access side: Theo needs IT Users for the department tools, nothing more<br>I've seen new IT hires get handed IT Admins out of habit and I don't want that happening here</p>
+<p><strong>Task:</strong> Add <code>theo.marsh</code> to IT Users and take the account out of Operations Users.<br>Report the admin-level group you correctly left untouched.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Right Group, Not Too Much Group" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{it-admins}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>IT Users and IT Admins are two different rows on the Groups tab. Theo's title is Systems Support Technician, not administrator, so only one of them belongs here.</p>
+<ul>
+<li>Open theo.marsh's Properties, go to Member Of, add IT Users, remove Operations Users.</li>
+<li>Check that IT Admins is not also listed.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Add-ADGroupMember -Identity "IT Users" -Members theo.marsh</code></li>
+<li><code>Remove-ADGroupMember -Identity "Operations Users" -Members theo.marsh -Confirm:$false</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="it-users">That's the group you just added. Report the admin-level group you deliberately left out.</div>
+<div class="ad-miss" data-guess="operations-users">That's the group you removed. Report the group with more access than Theo's role needs.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{IT Admins}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Handing out admin rights by habit is how a help desk account quietly becomes a domain-wide risk. Theo's job doesn't need IT Admins, so adding it anyway would hand over far more than this transfer calls for.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Add exactly the group the role needs and stop there. When you're not sure, check the job title against what a group actually grants before you add it.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-13" data-attempts="0">
+<span class="ad-mission__num">Call 13 · Hard call · Read the Account · Tuesday · INC-1095</span>
+<h4>The Flag Nobody Flagged</h4>
+<p><strong>Quinn Harper · IT · Tuesday · 9:05 AM</strong><br>Security's onboarding scan flagged theo.marsh overnight<br>The account can sign in with no password at all, and nobody set that on purpose<br>Can you find it and turn it off?</p>
+<p><strong>Task:</strong> Open the Account tab or the Attribute Editor for <code>theo.marsh</code> and clear the flag that lets the account sign in with a blank password.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Flag Nobody Flagged" placeholder="the flag's name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{password-not-required}" data-accept="pwdnotrequired|password not required">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Advanced Features still needs to be on. The flag sits with the other account options, not the Organization tab.</p>
+<ul>
+<li>Open theo.marsh's Account tab and clear Password not required under Account options.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Set-ADAccountControl -Identity theo.marsh -PasswordNotRequired $false</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="pwdlastset|neverexpires|password-never-expires">That's a different setting. Look for the one that lets an account have no password at all.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{Password Not Required}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>An account that can take a blank password is one guess away from being signed into by anyone, no cracking required. Left alone, this is a far bigger hole than a wrong OU or the wrong group.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Clear the flag the moment you see it, and treat any account that had it set as worth a second look at who else may have signed into it.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-14" data-attempts="0">
+<span class="ad-mission__num">Call 14 · Hard call · Close the Transfer · Tuesday · INC-1095</span>
+<h4>Three Checks Before Go-Live</h4>
+<p><strong>Alex Rivera · IT · Tuesday · 4:00 PM</strong><br>Theo starts tomorrow<br>Before I sign off, confirm the account three ways: the folder, the groups, and the flag from this morning<br>Then tell me which one of the three would have done the most damage left alone<br><strong>A</strong> The wrong department OU<br><strong>B</strong> Being left in Operations Users instead of IT Users<br><strong>C</strong> Password not required, still set</p>
+<p><strong>Task:</strong> Confirm theo.marsh's OU, group membership, and the password flag are all correct.<br>Then select the one that would have done the most damage and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Three Checks Before Go-Live" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Weigh what each mistake actually exposes, not just how many steps it took to fix.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">Wrong policies are a real problem, but they don't let anyone sign in who shouldn't.</div>
+<div class="ad-miss" data-guess="b">Being in the wrong access group is a real risk, but it still needs a working password behind it.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A wrong OU or a wrong group still needs a real password behind it to be used. Password not required removes that requirement entirely, so it's the one mistake here that puts the account at risk from anyone, not just someone with valid credentials.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>On every transfer, read the OU, read Member Of, and read the flags together. Any one of them wrong is a problem; this is what happens when more than one is wrong at once.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-15" data-attempts="0">
+<span class="ad-mission__num">Call 15 · Hard call · Unlock or Reset · Wednesday · INC-1095</span>
+<h4>Force It Without Touching It</h4>
+<p><strong>Priya Nair · IT · Wednesday · 8:30 AM</strong><br>Theo's account is clean now, but nobody has called about a forgotten password this time<br>Our checklist says every transferred account gets a forced change at next sign-in regardless, so new access never rides in on an old password<br>Can you set that without resetting anything Theo hasn't even used yet?</p>
+<p><strong>Task:</strong> Require <code>theo.marsh</code> to change the password at next sign-in, without resetting the password itself.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Force It Without Touching It" placeholder="what you ticked" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{change-password-at-next-logon}" data-accept="user-must-change-password-at-next-logon|changepasswordatlogon">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Reset Password and the "must change" box are two separate things. Theo's temporary password still works; only the requirement to change it is missing.</p>
+<ul>
+<li>Open theo.marsh's Account tab and tick User must change password at next logon, without resetting the password.</li>
+</ul>
+<p>In PowerShell:</p>
+<ul>
+<li><code>Set-ADUser theo.marsh -ChangePasswordAtLogon $true</code></li>
+</ul>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="reset-password|password-reset|reset">Resetting throws away a password Theo hasn't even used yet. The checklist only asks you to force a change, not pick a new one.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{Change password at next logon}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>A transferred account that keeps a password someone else chose is a password one more person still knows. Forcing a change, even with no complaint on file, closes that out before it becomes a ticket.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Tick the box and stop there. A reset is for a password that's forgotten or compromised, not a routine part of onboarding.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-16" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">Call 16 · Escalation · Judgment Call · Wednesday · INC-1095</span>
+<h4>Just In Case</h4>
+<p><strong>Priya Nair · IT · Wednesday · 2:00 PM</strong><br>Theo's manager asked a favor: leave the old Operations Users membership in place too, in case the transfer falls through this week<br>It's not hurting anything today, is it?<br><strong>A</strong> Leave Operations Users in place until the transfer is certain<br><strong>B</strong> Remove it now; add it back if the transfer actually falls through<br><strong>C</strong> Remove it, but only once Theo has signed in with the new access at least once</p>
+<p><strong>Task:</strong> Select the right call and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Just In Case" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Weigh what keeping an unneeded group costs against how hard it would be to add back later.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">"Just in case" is how access that's never used again stays on an account for years. Nobody audits a membership nobody remembers adding.</div>
+<div class="ad-miss" data-guess="c">Waiting for a sign-in adds a condition the checklist never asked for, and it leaves the extra access in place for no reason in the meantime.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{b}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Every "just in case" membership is access nobody is watching, on an account that may never need it. Removing it now costs nothing, and it's far easier to add a group back than to find one that's quietly been there for years.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-17" data-attempts="0">
+<span class="ad-mission__num">Call 17 · Escalation · Read the Account · Thursday · INC-1095</span>
+<h4>Does One Group Imply the Other</h4>
+<p><strong>Alex Rivera · IT · Thursday · 9:45 AM</strong><br>A ticket from the service desk claims that being in IT Users quietly carries whatever IT Admins can do, since they're both IT groups<br>Before I push back on it, check it against Theo's own account</p>
+<p><strong>Task:</strong> Check theo.marsh's Member Of tab and IT Admins' Members tab.<br>Report whether membership in IT Users carries IT Admins rights along with it.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Does One Group Imply the Other" placeholder="yes or no" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{no}" data-accept="false|not-automatically">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Groups don't inherit each other's rights because their names are related. Membership is only ever what the Members or Member Of tab actually lists.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="yes">Check the Members tab on IT Admins itself. If theo.marsh isn't listed there, IT Users granted nothing past what IT Users itself allows.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{No}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>If this ticket's claim were true, every department's base group would secretly double as its admin group, and least privilege would mean nothing. Access is only ever what a Member Of tab actually lists, never what a group's name implies.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-18" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">Call 18 · Escalation · Judgment Call · Thursday · INC-1095</span>
+<h4>Just For Today</h4>
+<p><strong>Quinn Harper · IT · Thursday · 3:40 PM</strong><br>Theo needs to install something on his own workstation and asked for local admin rights just for today, no ticket, he'll tell me when he's done so I can take it back<br><strong>A</strong> Grant it today, remove it when he says he's done<br><strong>B</strong> Decline until there's a ticket, and grant access through a group if it's approved<br><strong>C</strong> Grant it, and write yourself a note to remove it next week</p>
+<p><strong>Task:</strong> Select the right response and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Just For Today" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Think about what happens to this grant if Theo forgets to say he's done, or you forget the note.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">An access change that depends on someone remembering to ask for it back almost never gets taken back. That's how "just for today" becomes permanent.</div>
+<div class="ad-miss" data-guess="c">A note to yourself is not a record anyone else can audit, and it relies on you remembering it next week.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{b}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>Access granted outside a ticket has no record anyone else can check, and no one but you knows it exists. A request with no paper trail and no expiry is exactly how admin rights outlive the reason they were given.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission" data-id="dk-19" data-attempts="0">
+<span class="ad-mission__num">Call 19 · Escalation · Access Review · Friday · INC-1094</span>
+<h4>The Audit Comes Back to Maya</h4>
+<p><strong>Sam Whitfield · Wealth Management · Friday · 10:00 AM</strong><br>Compliance is running a surprise access review this week, and maya.okafor's account came up again since it's on file as a fix from last month<br>Can you confirm nothing drifted since you closed that ticket?</p>
+<p><strong>Task:</strong> Confirm maya.okafor is still in Wealth Management's Users folder and group, still out of Operations Users, and still enabled.<br>Report what you had to change to make that true today.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for The Audit Comes Back to Maya" placeholder="what changed" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{nothing}" data-accept="none|no-changes">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>A correctly closed transfer doesn't drift on its own. If everything from the original fix is still where you left it, there's nothing left to do here but confirm it.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="#">If you found something to fix, something else moved maya.okafor since last month, and that's worth a ticket of its own. A clean account needs no change at all.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{Nothing}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>An access review only earns trust when most accounts come back clean. Theo's account needed three fixes because it started wrong; Maya's needs none because it was closed out properly the first time. That difference is the entire point of doing the work right once.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Confirm it the same way you closed it: the folder, Member Of, and enabled. A review that checks only one of the three can still miss something.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="ad-mission ad-mission--capstone" data-id="dk-20" data-attempts="0">
+<span class="ad-mission__num">Call 20 · Stretch · Close the Week · Friday · INC-1095</span>
+<h4>Close the Second Transfer</h4>
+<p><strong>Alex Rivera · IT · Friday · 4:45 PM</strong><br>Theo's first week went fine<br>Before I close INC-1095, say what this transfer needed that Maya's didn't<br><strong>A</strong> The folder above the account and Member Of both matching the new department<br><strong>B</strong> A forced password change at next logon<br><strong>C</strong> The folder, every group, and any security flag the import might have set, all checked together</p>
+<p><strong>Task:</strong> Confirm theo.marsh sits in IT's Users folder and group, is out of Operations Users, has no password-not-required flag, and must change the password at next logon.<br>Then select what this transfer needed that Maya's didn't, and enter its letter.</p>
+<div class="ad-guess">
+<input type="text" class="ad-guess__input" aria-label="Answer for Close the Second Transfer" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-hint__btn">Hint</button>
+</div>
+<div class="ad-hint__text">
+<p>Maya's problem was only ever the folder and the group. Theo's import broke a third thing neither of those checks would ever catch.</p>
+</div>
+<p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="a">That's what closed Maya's ticket. Theo's account needed that and something neither the folder nor Member Of would ever show you.</div>
+<div class="ad-miss" data-guess="b">That fixed one call this week, but it's not what made this transfer harder to close than Maya's.</div>
+<div class="ad-flag">
+<div class="ad-break">
+<div>
+<span>Answer</span>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
+</div>
+<div>
+<span>Why it matters</span>
+<p>An import error isn't limited to where an account lives or what it belongs to. This one also touched a security flag that neither the folder nor Member Of would ever reveal, so closing it meant reading the account three different ways, not two.</p>
+</div>
+<div>
+<span>What to do</span>
+<p>Treat every transfer as more than a folder and a group. Read the account's flags too, especially on a new hire, since that's exactly the kind of mistake an OU check alone will never catch.</p>
 </div>
 </div>
 </div>

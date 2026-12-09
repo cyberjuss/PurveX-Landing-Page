@@ -92,6 +92,18 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "dk-08": "directory",
   "dk-09": "troubleshooting",
   "dk-10": "accounts",
+  // Home Lab Week Two: Theo Marsh's transfer, chaining OU, group and a raw
+  // security flag together, plus judgment calls and a return audit on Maya.
+  "dk-11": "accounts",
+  "dk-12": "accounts",
+  "dk-13": "troubleshooting",
+  "dk-14": "accounts",
+  "dk-15": "troubleshooting",
+  "dk-16": "troubleshooting",
+  "dk-17": "directory",
+  "dk-18": "troubleshooting",
+  "dk-19": "accounts",
+  "dk-20": "accounts",
   // CIA Triad in Practice: the same client-only "Check Yourself" pattern
   // Week 3's Wireshark labs used before they were converted to real
   // ad-mission tickets so they counted toward readiness. Converted here too.

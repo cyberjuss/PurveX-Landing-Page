@@ -431,6 +431,28 @@ const CATALOG: Record<string, Entry> = {
       sys: [["a", "Logged"], ["s", "a completed fix and its ticket number"], ["a", "on the account record for audit."]],
     },
   },
+  "close-no-password-flag": {
+    title: "Closed a blank-password security hole left by an HR import",
+    actions: ["Found a new hire's account flagged to allow sign-in with no password at all, set by mistake during the HR import", "Cleared the flag so the account required a real password like every other account", "Confirmed on the account's raw attributes that the flag was gone before the account went live"],
+    keywords: ["Account Security", "Attribute Editor"],
+    group: "Identity and Access Management (IAM)",
+    bullets: {
+      soc: [["a", "Closed"], ["s", "a blank-password security flaw"], ["t", "set on a new hire's account during an HR import,"], ["r", "confirmed gone before the account went live."]],
+      help: [["a", "Cleared"], ["s", "a misconfigured flag letting an account sign in with no password"], ["a", "before it went live."]],
+      sys: [["a", "Audited"], ["s", "a new account's security flags"], ["t", "against the HR import,"], ["a", "and cleared one that bypassed the password requirement."]],
+    },
+  },
+  "force-change-no-reset": {
+    title: "Required a password change at next sign-in without resetting a working password",
+    actions: ["Set a transferred account to require a password change at next sign-in as standing onboarding policy, with no complaint on file", "Left the account's current password untouched, since it was neither forgotten nor compromised"],
+    keywords: ["Account Management", "Troubleshooting"],
+    group: "Identity and Access Management (IAM)",
+    bullets: {
+      soc: [["a", "Enforced"], ["s", "a password change at next sign-in"], ["t", "on a transferred account, as routine onboarding policy,"], ["r", "without resetting a password that was still working."]],
+      help: [["a", "Required"], ["s", "a new password at next sign-in"], ["a", "on a transferred account, without needlessly resetting it."]],
+      sys: [["a", "Applied"], ["s", "a forced password change at next logon"], ["t", "to a transferred account,"], ["a", "leaving its current password in place."]],
+    },
+  },
 };
 
 /** Ticket Queue tickets whose change the lab confirms, and the job each proves. */
@@ -478,6 +500,12 @@ export const PROOF_TICKETS: Record<string, { job: string; label: string }> = {
   "dk-05": { job: "onboard-correct-department", label: "Service ticket INC-1094" },
   "dk-10": { job: "onboard-correct-department", label: "Service ticket INC-1094" },
   "dk-06": { job: "document-ticket", label: "Service ticket INC-1094" },
+  "dk-11": { job: "onboard-correct-department", label: "Service ticket INC-1095" },
+  "dk-12": { job: "onboard-correct-department", label: "Service ticket INC-1095" },
+  "dk-13": { job: "close-no-password-flag", label: "Service ticket INC-1095" },
+  "dk-14": { job: "onboard-correct-department", label: "Service ticket INC-1095" },
+  "dk-15": { job: "force-change-no-reset", label: "Service ticket INC-1095" },
+  "dk-20": { job: "onboard-correct-department", label: "Service ticket INC-1095" },
   "w1-06": { job: "offboard", label: "Service ticket INC-1081" },
   "w1-07": { job: "enable-account", label: "Service ticket INC-1082" },
   "w1-09": { job: "password-hygiene", label: "Service ticket INC-1083" },

@@ -104,7 +104,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 33
+$PurvexScriptVersion = 34
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -1244,6 +1244,7 @@ function Ensure-StarterTickets {
 #   INC-1092  Week 3, The Network Change That Went Wrong
 #   INC-1093  Week 4, The Quarterly Access Review
 #   INC-1094  Home Lab, A New Hire's First Week
+#   INC-1095  Home Lab, A New Hire's First Week, Week Two
 function Ensure-PhaseOneChallengeTickets {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param([hashtable]$DeptOUPaths, [string]$ServiceAccountsOU)
@@ -1590,6 +1591,26 @@ function Ensure-PhaseOneChallengeTickets {
             Write-Host "  Planted INC-1089: a Base64-only secret in a second script" -ForegroundColor Green
         }
         catch { Write-Host "  Could not plant INC-1089: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+
+    # INC-1095: Home Lab Week Two. Theo Marsh transfers from Operations into IT
+    # as a Systems Support Technician. HR's import repeats Maya's wrong-OU
+    # mistake and adds two more: left in Operations Users instead of IT Users,
+    # and created with Password Not Required set, so the account could sign in
+    # with a blank password. Created wrong on purpose, so none of the second
+    # week's calls pass before the work.
+    if (-not (Test-PurvexTicketMark "INC-1095") -and $PSCmdlet.ShouldProcess("theo.marsh", "Plant the second new hire")) {
+        try {
+            if (-not (Get-ADUser -Filter "SamAccountName -eq 'theo.marsh'" -ErrorAction SilentlyContinue)) {
+                New-ADUser -Name "Theo Marsh" -GivenName "Theo" -Surname "Marsh" -SamAccountName "theo.marsh" -UserPrincipalName "theo.marsh@$zone" `
+                    -Title "Systems Support Technician" -Department "IT" -Path $DeptOUPaths["Operations"].UsersOU `
+                    -AccountPassword $InitialPassword -ChangePasswordAtLogon $false -PasswordNotRequired $true -Enabled $true
+                Add-ADGroupMember -Identity "Operations Users" -Members "theo.marsh"
+            }
+            Add-PurvexTicketMark "INC-1095"
+            Write-Host "  Planted INC-1095: Theo Marsh in the wrong department with Password Not Required set" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not plant INC-1095: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 }
 
