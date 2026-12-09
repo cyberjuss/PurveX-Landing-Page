@@ -19,19 +19,20 @@
 <div class="ad-mission" data-id="w4-02" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 01 · Warm-up · Authentication · Executive Request · INC-1093</span>
 <h4>The MFA Exemption Request</h4>
-<p><strong>CFO · 8:45 AM</strong><br>The MFA prompts slow me down when I'm approving payments between meetings<br>Can IT turn MFA off for the executive team? We're careful with our passwords<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish</p>
+<p><strong>CFO · 8:45 AM</strong><br>The MFA prompts slow me down when I'm approving payments between meetings<br>Can IT turn MFA off for the executive team? We're careful with our passwords<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish<br><strong>D</strong> Keep MFA on at sign-in, but let a payment be approved from a reply-all confirmation email instead of a second prompt</p>
 <p><strong>Task:</strong> Select how IT should answer and enter its letter.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for The MFA Exemption Request" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" class="ad-guess__input" aria-label="Answer for The MFA Exemption Request" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>A password is one factor, something you know. Ask what an attacker needs once they've phished it, and who an attacker most wants to phish at a financial firm.</p>
+<p>A password is one factor, something you know. Ask what an attacker needs once they've phished it, and who an attacker most wants to phish at a financial firm. Then check that whatever approves the payment itself is protected the same way the sign-in is.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">A long password still falls to a convincing phishing page. MFA is what stops a stolen password from being enough on its own.</div>
 <div class="ad-miss" data-guess="b">Changing a password more often doesn't help once it's been phished, because the attacker uses it straight away. A second factor is what stops them.</div>
+<div class="ad-miss" data-guess="d">Email is exactly what a business email compromise attacker already controls once they've phished the inbox. Moving the second factor off the approval and onto a reply-all thread removes it from the one step that most needed it.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -65,7 +66,7 @@
 <p>In PowerShell:</p>
 <ul>
 <li><code>Get-ADGroupMember "Domain Admins" | Select-Object SamAccountName</code></li>
-<li><code>Remove-ADGroupMember -Identity "Domain Admins" -Members priya.nair -Confirm:$false</code></li>
+<li>Once you have the account's name: <code>Remove-ADGroupMember -Identity "Domain Admins" -Members &lt;SamAccountName&gt; -Confirm:$false</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -108,7 +109,7 @@
 <p>In PowerShell:</p>
 <ul>
 <li><code>Get-ADPrincipalGroupMembership noor.ahmadi | Select-Object Name</code></li>
-<li><code>Remove-ADGroupMember -Identity "Compliance Users" -Members noor.ahmadi -Confirm:$false</code></li>
+<li>Once you have the group's name: <code>Remove-ADGroupMember -Identity &lt;GroupName&gt; -Members noor.ahmadi -Confirm:$false</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -142,20 +143,20 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Windows records a failed sign-in as Event ID 4625 and a successful one as 4624. Filter the log down to failures, then find the ones for this account.</p>
+<p>Windows records a failed sign-in as Event ID 4625 and a successful one as 4624. Filter the log down to failures, then read each one closely: the log is not only this account's events, and a count that includes someone else's failed guesses is not the finding the auditors asked for.</p>
 <ul>
 <li>Open Event Viewer with Win+R and <code>eventvwr.msc</code>, then Windows Logs, Security.</li>
 <li>Choose Filter Current Log, type <code>4625</code> in the event IDs box, and click OK.</li>
-<li>Use Find to look for <code>frontdesk.shared</code>, or open each event and read Account Name under "Account For Which Logon Failed".</li>
+<li>Open each one and read Account Name under "Account For Which Logon Failed" rather than trusting Find's preview, which can land on the wrong field.</li>
 </ul>
-<p>In PowerShell:</p>
+<p>In PowerShell, list the raw events first and inspect them before you trust any count:</p>
 <ul>
-<li><code>(Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4625 } | Where-Object { $_.Properties[5].Value -like "frontdesk.shared*" }).Count</code></li>
+<li><code>Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4625 } | Select-Object TimeCreated, Message</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="4625|4624">That's the event ID. Count how many of those events name frontdesk.shared.</div>
-<div class="ad-miss" data-guess="#">Filter the Security log to Event ID 4625 and count only the events whose account is frontdesk.shared.</div>
+<div class="ad-miss" data-guess="4625|4624">That's the event ID, not the count. Read the account name on each failed sign-in and count only the ones that are actually this account.</div>
+<div class="ad-miss" data-guess="#">Some of the failed sign-ins in this log belong to a different account entirely. Check each one's "Account For Which Logon Failed" before you count it.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -194,7 +195,7 @@
 <p>In PowerShell:</p>
 <ul>
 <li><code>Get-ADUser -SearchBase "OU=Users,OU=Operations,OU=Departments,$((Get-ADDomain).DistinguishedName)" -Filter * -Properties Description | Select-Object SamAccountName, Description</code></li>
-<li><code>Disable-ADAccount frontdesk.shared</code></li>
+<li>Once you have the account's name: <code>Disable-ADAccount &lt;SamAccountName&gt;</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -220,19 +221,20 @@
 <div class="ad-mission ad-mission--capstone" data-id="w4-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 06 · Stretch · Broken Access Control · Client Portal · INC-1093</span>
 <h4>Change One Number in the URL</h4>
-<p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and viewed their statement at <code>/statements?client=1042</code><br>Out of curiosity they changed it to <code>1043</code> and saw another client's statement<br>What failed and what is the fix?<br><strong>A</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>B</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS</p>
+<p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and viewed their statement at <code>/statements?client=1042</code><br>Out of curiosity they changed it to <code>1043</code> and saw another client's statement<br>What failed and what is the fix?<br><strong>A</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>B</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS<br><strong>D</strong> The client number is guessable so the fix is to replace it with a long random ID instead of a sequential one</p>
 <p><strong>Task:</strong> Select the failure and the fix and enter its letter.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for Change One Number in the URL" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" class="ad-guess__input" aria-label="Answer for Change One Number in the URL" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The client really was who they said they were, and the connection was private. Ask what the server forgot to check after that.</p>
+<p>The client really was who they said they were, and the connection was private. Ask what the server forgot to check after that — and whether hiding the number would fix that missing check or just make it harder to find by accident.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="b">The client was correctly signed in as themselves. MFA proves identity, which wasn't the problem here.</div>
 <div class="ad-miss" data-guess="c">HTTPS keeps the page private between the client and the server. The server itself handed over a statement it should have refused.</div>
+<div class="ad-miss" data-guess="d">A random ID only makes the number harder to guess by accident; it does not make the server check who the statement belongs to. Anyone who got a real ID another way, including an old link or a leaked one, would still see it.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
