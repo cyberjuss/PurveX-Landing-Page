@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import { TOPICS, type Topic } from "./topics.ts";
+import { TOPICS, type Topic } from "./topics";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DRAFTS = join(HERE, "drafts");
