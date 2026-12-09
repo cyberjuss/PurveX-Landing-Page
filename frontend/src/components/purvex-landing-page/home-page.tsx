@@ -464,11 +464,14 @@ export default function HomePage() {
               <span className="pz-why__tag pz-why__tag--accent"><b className="pz-why__live" aria-hidden />the desk — live</span>
             </div>
             <div className="pz-why__pad">
-              <div className="pz-why__term">
-                <code><span className="pz-why__p">›</span>INC-2104 — account added to Domain Admins</code>
-                <code><span className="pz-why__p">›</span>contain it, then write the rule that catches it<span className="pz-why__cursor" aria-hidden /></code>
+              <div className="pz-why__screen">
+                <div className="pz-why__term">
+                  <code><span className="pz-why__p">›</span>open INC-2104<b className="pz-why__sev">critical</b></code>
+                  <code className="pz-why__dim">account added to Domain Admins</code>
+                  <code><span className="pz-why__p">›</span>contain it, then write the detection<span className="pz-why__cursor" aria-hidden /></code>
+                </div>
+                <span className="pz-why__pass"><Check size={13} aria-hidden /> Passed — checked on your live domain</span>
               </div>
-              <span className="pz-why__pass"><Check size={13} aria-hidden /> Passed — checked on your live domain</span>
               <p className="pz-why__foot">Done for real. Proof you keep.</p>
             </div>
           </div>
@@ -861,11 +864,15 @@ const HP_CSS = `
 .pz-why__quiz i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #fff }
 .pz-why__quiz .is-pick { color: var(--ink-soft) }
 .pz-why__quiz .is-pick i { border-color: var(--muted); background: radial-gradient(circle, var(--muted) 42%, #fff 46%) }
-.pz-why__term { display: flex; flex-direction: column; gap: 10px }
+/* the live card's body is a small console screen */
+.pz-why__screen { display: flex; flex-direction: column; gap: 14px; padding: 15px 15px 14px; background: linear-gradient(180deg, #faf9ff, #f3f1fe); border: 1px solid rgba(106,92,255,.16) }
+.pz-why__term { display: flex; flex-direction: column; gap: 8px }
 .pz-why__term code { display: block; font-family: var(--font-mono); font-size: .79rem; line-height: 1.4; color: var(--ink-soft) }
+.pz-why__dim { color: var(--muted) !important; padding-left: 15px; font-size: .75rem !important }
+.pz-why__sev { margin-left: 9px; padding: 1px 7px; font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--red); background: rgba(229,72,77,.1); border: 1px solid rgba(229,72,77,.32); vertical-align: 1px }
 .pz-why__p { color: var(--accent); font-weight: 700; margin-right: 8px }
 .pz-why__cursor { display: inline-block; width: 7px; height: 13px; margin-left: 3px; vertical-align: -2px; background: var(--accent); animation: pz-why-blink 1.1s steps(1, end) infinite }
-.pz-why__pass { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-top: 16px; padding: 5px 11px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--green); background: rgba(22,163,74,.1); border: 1px solid rgba(22,163,74,.3) }
+.pz-why__pass { display: flex; align-items: center; gap: 7px; padding: 8px 12px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--green); background: rgba(22,163,74,.1); border: 1px solid rgba(22,163,74,.3) }
 .pz-why__foot { margin: auto 0 0; padding-top: 16px; font-size: .84rem; line-height: 1.45; color: var(--muted) }
 .pz-why__card--live .pz-why__foot { color: var(--ink-soft) }
 .pz-why__vs { align-self: center; font-family: var(--font-display); font-weight: 700; font-size: .82rem; font-style: italic; color: var(--muted-dim); text-transform: uppercase; letter-spacing: .08em }
