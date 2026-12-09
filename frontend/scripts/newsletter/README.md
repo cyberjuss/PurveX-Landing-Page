@@ -1,9 +1,10 @@
 # The Shift — PurveX newsletter generator
 
-A monthly newsletter for people training to become SOC analysts. One skill per
-issue, taught in full in PurveX's voice, ending in a handoff to the portal where
-the reader does it for real. It's a course delivered by email, not a link
-roundup.
+A monthly newsletter for people training to become SOC analysts. One real skill
+per issue, taught inside a short personal story-email (think direct-response, not
+a lecture), ending in one handoff to the portal where the reader does it for
+real. It's a course delivered by email — honest and useful, never a link roundup
+and never fake-urgency marketing.
 
 ## What's here
 
