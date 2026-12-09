@@ -545,11 +545,15 @@ export default function HomePage() {
             <div key={p.t} className="pz-proof__item">
               <div className={`pz-proof__viz pz-proof__viz--${PROOF_MOTIF[i]}`}>
                 <ProofMotif i={i} />
-                <span className="pz-proof__ic" aria-hidden><p.Icon size={14} /></span>
-                <span className="pz-proof__ix"><i aria-hidden />0{i + 1}</span>
               </div>
-              <strong>{p.t}</strong>
-              <span className="pz-proof__d">{p.d}</span>
+              <div className="pz-proof__body">
+                <div className="pz-proof__head">
+                  <span className="pz-proof__ic" aria-hidden><p.Icon size={15} /></span>
+                  <span className="pz-proof__ix"><i aria-hidden />0{i + 1}</span>
+                </div>
+                <strong>{p.t}</strong>
+                <span className="pz-proof__d">{p.d}</span>
+              </div>
             </div>
           ))}
         </div>
@@ -901,7 +905,7 @@ const HP_CSS = `
 
 /* proof band — a dark SOC/HUD strip that echoes the console */
 .pz-proof {
-  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 40px; overflow: hidden;
+  position: relative; display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 40px; overflow: hidden;
   background:
     radial-gradient(rgba(154,140,255,.13) 1px, transparent 1px) 0 0 / 22px 22px,
     linear-gradient(135deg, #1b1542, #0d0924);
@@ -913,24 +917,32 @@ const HP_CSS = `
 /* scanline sweep — a live console */
 .pz-proof::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(100deg, transparent 44%, rgba(124,108,255,.14) 50%, transparent 56%); transform: translateX(-130%); animation: pz-proof-scan 7s ease-in-out 1.5s infinite }
 @keyframes pz-proof-scan { 0% { transform: translateX(-130%) } 32%, 100% { transform: translateX(130%) } }
-.pz-proof__item { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 26px 24px 28px; transition: background .3s var(--ease) }
+.pz-proof__item { position: relative; z-index: 1; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 26px; align-items: center; padding: 34px 34px; transition: background .3s var(--ease) }
 .pz-proof__item:hover { background: rgba(124,108,255,.07) }
-.pz-proof__item + .pz-proof__item { border-left: 1px solid rgba(255,255,255,.09) }
-/* per-card motif panel — a small live HUD readout, distinct per card */
+.pz-proof__item:nth-child(even) { border-left: 1px solid rgba(255,255,255,.09) }
+.pz-proof__item:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.09) }
+/* per-card motif panel — a live HUD readout, distinct per card */
 .pz-proof__viz {
-  position: relative; height: 58px; margin-bottom: 18px; overflow: hidden;
+  position: relative; height: 64px; overflow: hidden;
   border: 1px solid rgba(154,140,255,.26);
   background: radial-gradient(rgba(154,140,255,.13) 1px, transparent 1px) 0 0 / 11px 11px, rgba(9,5,28,.5);
-  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
   transition: border-color .35s var(--ease), box-shadow .35s var(--ease);
 }
 .pz-proof__item:hover .pz-proof__viz { border-color: rgba(154,140,255,.5); box-shadow: inset 0 0 24px rgba(124,108,255,.2) }
 .pz-mviz { display: block; width: 100%; height: 100%; color: #b9aeff; filter: drop-shadow(0 0 4px rgba(154,140,255,.5)) }
 .pz-mviz path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 .pz-mviz__ghost { opacity: .16 }
-.pz-proof__ic { position: absolute; left: 9px; bottom: 6px; display: grid; place-items: center; color: rgba(215,207,255,.62); z-index: 2 }
-.pz-proof__ix { position: absolute; top: 7px; right: 10px; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .12em; color: rgba(195,184,255,.78); z-index: 2 }
-.pz-proof__ix i { width: 5px; height: 5px; border-radius: 50%; background: #7c6cff; box-shadow: 0 0 8px 1px #7c6cff; animation: pz-proof-blink 1.9s steps(1, end) infinite }
+.pz-proof__body { min-width: 0 }
+.pz-proof__head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
+.pz-proof__ic {
+  display: grid; place-items: center; width: 30px; height: 30px; color: #d7cfff;
+  background: linear-gradient(150deg, rgba(124,108,255,.3), rgba(85,70,224,.1));
+  border: 1px solid rgba(154,140,255,.4);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+}
+.pz-proof__ix { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .14em; color: rgba(195,184,255,.72) }
+.pz-proof__ix i { width: 6px; height: 6px; border-radius: 50%; background: #7c6cff; box-shadow: 0 0 9px 1px #7c6cff; animation: pz-proof-blink 1.9s steps(1, end) infinite }
 @keyframes pz-proof-blink { 50% { opacity: .25 } }
 /* motif animation — a lit segment travels each trace */
 .pz-mviz--pulse .pz-mviz__trace { stroke-dasharray: 54 240; animation: pz-m-dash 2.6s linear infinite }
@@ -948,15 +960,17 @@ const HP_CSS = `
 @keyframes pz-m-dash { to { stroke-dashoffset: -300 } }
 @keyframes pz-m-blink { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
 @keyframes pz-m-orbit { to { transform: rotate(360deg) } }
-.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #fff }
-.pz-proof__d { display: block; margin-top: 9px; font-size: .86rem; line-height: 1.5; color: rgba(255,255,255,.64) }
-@media (max-width: 1000px) and (min-width: 621px) {
-  .pz-proof { grid-template-columns: repeat(2, 1fr) }
-  .pz-proof__item + .pz-proof__item { border-left: 0 }
-  .pz-proof__item:nth-child(even) { border-left: 1px solid rgba(255,255,255,.09) }
-  .pz-proof__item:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.09) }
+.pz-proof__item strong { display: block; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.18; color: #fff }
+.pz-proof__d { display: block; margin-top: 10px; font-size: .9rem; line-height: 1.55; color: rgba(255,255,255,.64) }
+@media (max-width: 760px) {
+  .pz-proof { grid-template-columns: 1fr }
+  .pz-proof__item:nth-child(even) { border-left: 0 }
+  .pz-proof__item:nth-child(n+2) { border-top: 1px solid rgba(255,255,255,.09) }
 }
-@media (max-width: 620px) { .pz-proof { grid-template-columns: 1fr } .pz-proof__item + .pz-proof__item { border-left: 0; border-top: 1px solid rgba(255,255,255,.09) } }
+@media (max-width: 440px) {
+  .pz-proof__item { grid-template-columns: 1fr; gap: 16px; padding: 26px 24px }
+  .pz-proof__viz { height: 72px }
+}
 
 /* reviews */
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
