@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
-import { sendHold } from "@/lib/holds";
 
 const RESOURCE = "/resources/soc-starter-checklist";
 
@@ -20,6 +19,7 @@ const PREVIEW: [string, string][] = [
 export function LeadMagnet() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ok" | "error">("idle");
+  const [emailed, setEmailed] = useState(false);
   const [msg, setMsg] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -33,7 +33,17 @@ export function LeadMagnet() {
     setState("loading");
     setMsg("");
     try {
-      await sendHold({ name: "Checklist", email: mail, need: "SOC Analyst Starter Checklist", source: "lead-magnet:soc-checklist" });
+      const res = await fetch("/api/checklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: mail }),
+      });
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(d.error || "We couldn't send that just now. Please try again in a moment.");
+      }
+      const d = (await res.json().catch(() => ({}))) as { emailed?: boolean };
+      setEmailed(Boolean(d.emailed));
       setState("ok");
       setEmail("");
     } catch (err) {
@@ -55,7 +65,10 @@ export function LeadMagnet() {
 
           {state === "ok" ? (
             <div className="lm__done">
-              <p><CheckCircle2 size={18} /> You&apos;re in. Here&apos;s your checklist:</p>
+              <p>
+                <CheckCircle2 size={18} />{" "}
+                {emailed ? "You're in — check your inbox for the checklist." : "You're in. Here's your checklist:"}
+              </p>
               <Link className="lm__btn" href={RESOURCE}>Open the checklist <ArrowRight size={15} /></Link>
             </div>
           ) : (
