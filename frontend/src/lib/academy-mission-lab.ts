@@ -252,6 +252,16 @@ const MISSION_LAB = {
     { c: { t: "present", sam: "frontdesk.shared" }, label: "The access review is in this lab" },
     { c: { t: "member", sam: "priya.nair", group: "Domain Admins", want: false }, label: "priya.nair is not in Domain Admins" },
   ], { tickets: ["INC-1093"] }),
+  // Weeks 1, 2 and 4 expanded to ten findings each. See Build-Environment.ps1's
+  // Ensure-PhaseOneChallengeTickets for INC-1081 through INC-1088.
+  "w1-06": G([{ c: { t: "enabled", sam: "dana.ruiz", want: false }, label: "dana.ruiz is disabled" }], { users: ["dana.ruiz"], tickets: ["INC-1081"] }),
+  "w1-07": G([{ c: { t: "enabled", sam: "casey.fallon", want: true }, label: "casey.fallon is enabled" }], { users: ["casey.fallon"], tickets: ["INC-1082"] }),
+  "w1-09": G([{ c: { t: "noexpire", sam: "svc-weekend-report", want: false }, label: "svc-weekend-report's password can expire again" }], { users: ["svc-weekend-report"], tickets: ["INC-1083"] }),
+  "w2-07": G([{ c: { t: "enabled", sam: "svc-trainingvendor", want: false }, label: "svc-trainingvendor is disabled" }], { users: ["svc-trainingvendor"], tickets: ["INC-1084"] }),
+  "w2-08": G([{ c: { t: "noexpire", sam: "harper.voss", want: false }, label: "harper.voss's password can expire again" }], { users: ["harper.voss"], tickets: ["INC-1085"] }),
+  "w4-07": G([{ c: { t: "desc", sam: "svc-reporting", text: "02:00-04:00" }, label: "svc-reporting's Description records its approved run window" }], { users: ["svc-reporting"], tickets: ["INC-1086"] }),
+  "w4-08": G([{ c: { t: "computer", name: "OPS-WKS11", enabled: false }, label: "OPS-WKS11 is disabled" }], { computers: ["OPS-WKS11"], tickets: ["INC-1087"] }),
+  "w4-09": G([{ c: { t: "noexpire", sam: "sana.iqbal", want: false }, label: "sana.iqbal's password can expire again" }], { users: ["sana.iqbal"], tickets: ["INC-1088"] }),
   // Home Lab: A New Hire's First Week. The build plants maya.okafor (INC-1094)
   // in the wrong department on purpose, with a password that is not due a
   // change, so none of these checks pass before the work.
@@ -329,6 +339,14 @@ export const PLANTED_TICKETS = [
   "INC-1092",
   "INC-1093",
   "INC-1094",
+  "INC-1081",
+  "INC-1082",
+  "INC-1083",
+  "INC-1084",
+  "INC-1085",
+  "INC-1086",
+  "INC-1087",
+  "INC-1088",
 ] as const;
 
 /** Which of these tickets the lab has not planted yet. */

@@ -65,6 +65,11 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "w1-03": "troubleshooting",
   "w1-04": "risk",
   "w1-05": "risk",
+  "w1-06": "accounts",
+  "w1-07": "accounts",
+  "w1-08": "risk",
+  "w1-09": "security",
+  "w1-10": "risk",
   // Home Lab: A New Hire's First Week, a reading sitting turned into a graded challenge.
   "dk-01": "directory",
   "dk-02": "troubleshooting",

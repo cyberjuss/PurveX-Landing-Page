@@ -409,6 +409,17 @@ const CATALOG: Record<string, Entry> = {
       sys: [["a", "Transferred"], ["s", "a new hire's Active Directory account"], ["t", "to its correct department OU and group,"], ["r", "and confirmed the account was enabled with no leftover access."]],
     },
   },
+  "decommission-vendor-account": {
+    title: "Decommissioned a breached vendor's integration account",
+    actions: ["Identified a third-party integration account still enabled after its vendor disclosed a breach", "Disabled the account rather than waiting for the integration's scheduled retirement", "Confirmed in the directory that it could no longer sign in"],
+    keywords: ["Incident Response", "Account Lifecycle Management"],
+    group: "Incident Response",
+    bullets: {
+      soc: [["a", "Decommissioned"], ["s", "a third-party integration account"], ["t", "after its vendor disclosed a breach,"], ["r", "closing the exposure instead of waiting for a scheduled retirement."]],
+      help: [["a", "Disabled"], ["s", "a vendor integration account"], ["a", "once that vendor reported a breach."]],
+      sys: [["a", "Audited"], ["s", "a third-party integration account"], ["t", "against an active vendor breach notice"], ["a", "and disabled it ahead of schedule."]],
+    },
+  },
   "document-ticket": {
     title: "Recorded a service-desk fix on the account for the audit trail",
     actions: ["Wrote the ticket number and the fix that was made into the account's Description field", "Verified the account's job title was accurate while already in its record"],
@@ -467,6 +478,14 @@ export const PROOF_TICKETS: Record<string, { job: string; label: string }> = {
   "dk-05": { job: "onboard-correct-department", label: "Service ticket INC-1094" },
   "dk-10": { job: "onboard-correct-department", label: "Service ticket INC-1094" },
   "dk-06": { job: "document-ticket", label: "Service ticket INC-1094" },
+  "w1-06": { job: "offboard", label: "Service ticket INC-1081" },
+  "w1-07": { job: "enable-account", label: "Service ticket INC-1082" },
+  "w1-09": { job: "password-hygiene", label: "Service ticket INC-1083" },
+  "w2-07": { job: "decommission-vendor-account", label: "Service ticket INC-1084" },
+  "w2-08": { job: "password-hygiene", label: "Service ticket INC-1085" },
+  "w4-07": { job: "service-account", label: "Service ticket INC-1086" },
+  "w4-08": { job: "stale-objects", label: "Service ticket INC-1087" },
+  "w4-09": { job: "password-hygiene", label: "Service ticket INC-1088" },
 };
 
 /** Portfolio jobs a live Shift can prove, mapped from the incident that proves each.
