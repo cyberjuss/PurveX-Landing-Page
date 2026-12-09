@@ -224,9 +224,9 @@ const STEPS = [
 ];
 
 const PROOF = [
-  { t: "Real Active Directory labs", d: "Your own live domain, not a screenshot or a quiz" },
-  { t: "An AI coach on every lab", d: "Senior-analyst questions, never the answer" },
-  { t: "Proof employers can verify", d: "A record tied to work you actually did" },
+  { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot" },
+  { t: "A real shift, not a quiz", d: "The Desk deals a fresh case from your lab daily, and Live shift puts you on-call while alerts land" },
+  { t: "A résumé made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed" },
 ];
 
 const OFFERS = [
