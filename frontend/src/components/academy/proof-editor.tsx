@@ -833,18 +833,20 @@ export function ProofEditor() {
               </div>
               <p>Keywords hiring systems scan for from your Range work</p>
               <div className="pf-ats">
-                <p>
+                <dl className="pf-ats__list">
                   {data.skills.map((g) => {
                     const GroupIcon = groupIcon(g.group);
                     return (
-                      <span key={g.group} className="pf-ats__row">
-                        <GroupIcon className="h-3.5 w-3.5 pf-ats__icon" aria-hidden />
-                        <b>{g.group}:</b> {g.items.join(", ")}
-                      </span>
+                      <div key={g.group} className="pf-ats__row">
+                        <dt><GroupIcon className="h-3.5 w-3.5 pf-ats__icon" aria-hidden />{g.group}</dt>
+                        <dd>{g.items.join(", ")}</dd>
+                      </div>
                     );
                   })}
-                </p>
-                <CopyBtn text={skillsText} onDone={(ok) => say(ok ? "Skills copied" : "Select the text and copy it")} />
+                </dl>
+                <div className="pf-ats__foot">
+                  <CopyBtn text={skillsText} onDone={(ok) => say(ok ? "Skills copied" : "Select the text and copy it")} />
+                </div>
               </div>
             </section>
           )}

@@ -77,10 +77,16 @@
 .pf-bullets .pf-s--a:first-child { font-weight: 650; }
 
 .pf-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-2); cursor: pointer; }
-.pf-ats { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 14px; border: 1px solid var(--rd-line); background: var(--rd-line-2); }
-.pf-ats p { margin: 0; display: grid; gap: 7px; font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink); }
-.pf-ats__row { display: flex; align-items: baseline; gap: 7px; }
-.pf-ats__icon { flex: none; align-self: center; color: var(--rd-ink-3); }
+.pf-ats { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--rd-line); background: var(--rd-line-2); }
+/* A real label/value grid instead of inline-wrapping spans -- a long label
+   like "Identity and Access Management (IAM):" used to wrap onto a second
+   line and drag the value with it, breaking the row alignment. */
+.pf-ats__list { margin: 0; display: grid; grid-template-columns: minmax(150px, 200px) 1fr; row-gap: 10px; column-gap: 18px; }
+.pf-ats__row { display: contents; }
+.pf-ats__list dt { margin: 0; display: flex; align-items: flex-start; gap: 7px; font-weight: 650; font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink); }
+.pf-ats__list dd { margin: 0; font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink-2); }
+.pf-ats__icon { flex: none; margin-top: 0.2em; color: var(--rd-accent); }
+.pf-ats__foot { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--rd-line); }
 
 .pf-todo-sec > summary { list-style: none; cursor: pointer; }
 .pf-todo-sec > summary::-webkit-details-marker { display: none; }
@@ -121,8 +127,10 @@
 
 @media (max-width: 640px) {
   .pf-fields { grid-template-columns: 1fr; }
-  .pf-bullets li, .pf-ats { grid-template-columns: 1fr; }
-  .pf-bullets .pf-btn, .pf-ats .pf-btn { justify-self: start; }
+  .pf-bullets li { grid-template-columns: 1fr; }
+  .pf-bullets .pf-btn { justify-self: start; }
+  .pf-ats__list { grid-template-columns: 1fr; row-gap: 14px; }
+  .pf-ats__list dd { padding-left: 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .pf-switch::after { transition: none; } }
 

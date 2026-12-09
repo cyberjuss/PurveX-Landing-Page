@@ -3816,22 +3816,39 @@ p.ad-cmd, li.ad-cmd { position: relative; }
   box-shadow: none !important;
 }
 .academy-prose .ad-guess__input:disabled { background: var(--pvrx-surface-alt-light) !important; color: var(--pvrx-text-secondary-light) !important; }
+/* Submit is the primary action and Hint is secondary -- they used to be two
+   identical ghost-outline buttons with no hierarchy between them. */
 .academy-prose .ad-guess__submit,
 .academy-prose .ad-guess .ad-hint__btn {
   flex-shrink: 0; align-self: stretch; height: 40px; margin-left: 0; appearance: none; -webkit-appearance: none;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 0.8125rem; font-weight: 650; color: #334155;
-  background: none !important;
-  border: 1px solid rgba(138, 148, 168, 0.55);
-  border-radius: 0;
-  padding: 0 14px; cursor: pointer; white-space: nowrap;
+  font-size: 0.8125rem; font-weight: 650;
+  border-radius: 8px;
+  padding: 0 16px; cursor: pointer; white-space: nowrap;
+  transition: filter 0.2s, opacity 0.2s, color 0.2s;
 }
-.academy-prose .ad-guess__submit:hover,
-.academy-prose .ad-guess .ad-hint__btn:hover { background: none; opacity: 0.75; }
+.academy-prose .ad-guess__submit {
+  color: #fff; font-weight: 700;
+  background: var(--rd-accent, #5546e0) !important;
+  border: 1px solid var(--rd-accent, #5546e0);
+}
+.academy-prose .ad-guess__submit:hover { filter: brightness(1.08); }
+.academy-prose .ad-guess .ad-hint__btn {
+  color: var(--rd-ink-3, #74747e);
+  background: none !important;
+  border: 1px solid transparent;
+  padding: 0 12px;
+}
+.academy-prose .ad-guess .ad-hint__btn:hover { background: none; color: var(--rd-accent, #5546e0); }
 @media (max-width: 640px) {
   .academy-prose .ad-guess__input { flex-basis: 100%; max-width: 100%; }
 }
-.academy-prose .ad-guess__submit:disabled { background: none; color: var(--rd-ink-3, #8a94a8); cursor: default; }
+.academy-prose .ad-guess__submit:disabled {
+  background: var(--rd-line, #cbd5e1) !important;
+  border-color: var(--rd-line, #cbd5e1);
+  color: var(--rd-ink-3, #8a94a8);
+  cursor: default;
+}
 /* Checking a lab can take the best part of a minute: the answer goes to the
    server, the pod is asked for a fresh snapshot, and the change has to show
    up in it. All the button did was grey out, which is what a button does
@@ -3839,8 +3856,9 @@ p.ad-cmd, li.ad-cmd { position: relative; }
    which. --busy wins over :disabled, since it is disabled the whole time. */
 .academy-prose .ad-guess__submit--busy,
 .academy-prose .ad-guess__submit--busy:disabled {
-  color: var(--rd-accent, #6a5cff);
-  border-color: color-mix(in srgb, var(--rd-accent, #6a5cff) 45%, transparent);
+  background: var(--rd-accent, #6a5cff) !important;
+  color: #fff;
+  border-color: var(--rd-accent, #6a5cff);
   cursor: progress; gap: 7px;
 }
 .academy-prose .ad-guess__submit--busy::before {
@@ -4297,14 +4315,29 @@ html:active-view-transition .ax-page { animation: none }
   background: #050508 !important;
   border-color: #9a8cff !important;
 }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit,
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit {
+  background: #9a8cff !important;
+  color: #0b0b12;
+  border-color: #9a8cff;
+}
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:hover { filter: brightness(1.08); }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:disabled {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit--busy,
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit--busy:disabled {
+  background: #9a8cff !important;
+  color: #0b0b12;
+  border-color: #9a8cff;
+}
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn {
   background: none;
   color: #c5d0ff;
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: transparent;
 }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:hover,
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn:hover { background: none; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn:hover { background: none; color: #9a8cff; }
 
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission { box-shadow: none; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission::before,
@@ -6998,17 +7031,24 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 2px 8px;
-  border: 1px solid var(--rd-line);
   color: var(--rd-ink-3, #74747e);
   white-space: nowrap;
+}
+/* Only the badges that carry real triage signal get boxed: the task number,
+   the ticket id, and severity. Tier and subject stay plain text so the strip
+   reads as one scannable line, not four identical grey boxes. */
+.academy-prose .ad-tag--n,
+.academy-prose .ad-tag--id,
+.academy-prose .ad-tag[class*="ad-tag--sev-"] {
+  padding: 2px 8px;
+  border: 1px solid var(--rd-line);
 }
 .academy-prose .ad-tag--n {
   color: var(--rd-accent, #5546e0);
   border-color: color-mix(in srgb, var(--rd-accent) 42%, var(--rd-line));
   background: color-mix(in srgb, var(--rd-accent) 10%, transparent);
 }
-.academy-prose .ad-tag--id { margin-left: auto; color: var(--rd-ink-2, #a5a5ae); }
+.academy-prose .ad-tag--id { margin-left: auto; color: var(--rd-ink-2, #a5a5ae); border-color: var(--rd-line); }
 .academy-prose .ad-mission--capstone .ad-tag--n {
   color: var(--rd-bad, #d93a3f);
   border-color: color-mix(in srgb, var(--rd-bad) 42%, var(--rd-line));
@@ -7018,6 +7058,23 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   color: var(--rd-good, #0f9f6e);
   border-color: color-mix(in srgb, var(--rd-good) 42%, var(--rd-line));
   background: color-mix(in srgb, var(--rd-good) 10%, transparent);
+}
+/* Severity reads at a glance, the way a real ticket queue colour-codes it. */
+.academy-prose .ad-tag--sev-low {
+  color: var(--rd-good, #0f9f6e);
+  border-color: color-mix(in srgb, var(--rd-good) 42%, var(--rd-line));
+  background: color-mix(in srgb, var(--rd-good) 10%, transparent);
+}
+.academy-prose .ad-tag--sev-medium {
+  color: var(--rd-warn, #c4820e);
+  border-color: color-mix(in srgb, var(--rd-warn) 42%, var(--rd-line));
+  background: color-mix(in srgb, var(--rd-warn) 10%, transparent);
+}
+.academy-prose .ad-tag--sev-high,
+.academy-prose .ad-tag--sev-critical {
+  color: var(--rd-bad, #d93a3f);
+  border-color: color-mix(in srgb, var(--rd-bad) 42%, var(--rd-line));
+  background: color-mix(in srgb, var(--rd-bad) 10%, transparent);
 }
 
 /* The reported message: a from-line over a left-accented panel. */
@@ -7030,11 +7087,14 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   max-width: none;
 }
 
-/* The task: an unmistakable accent callout, "Task" set as its label. */
+/* The task: an unmistakable accent callout, "Task" set as its label. Same
+   left-bar language as the scene panel, but in accent colour, so the two
+   read as distinct panels rather than two copies of the same grey box. */
 .academy-prose .ad-mission__task {
   margin: 0 0 1rem;
-  padding: 0.8rem 1rem;
+  padding: 0.8rem 1rem 0.8rem 1.05rem;
   border: 1px solid color-mix(in srgb, var(--rd-accent) 32%, var(--rd-line));
+  border-left: 3px solid var(--rd-accent, #5546e0);
   background: color-mix(in srgb, var(--rd-accent) 7%, transparent);
   max-width: none;
   color: var(--rd-ink, #0f172a);
@@ -7067,6 +7127,23 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   padding: 0.7rem 0.9rem;
   margin: 0 0 0.7rem;
 }
+
+/* Dark theme: neither panel had an override before, so both fell back to the
+   same near-invisible tint over a near-black page and read as one flat box.
+   Give the scene a plain neutral panel and the task a clearly accent-tinted
+   one, each with enough contrast to actually separate from the page. */
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission__scene {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--rd-line-dark, #223047);
+  border-left-color: color-mix(in srgb, #8a94a8 55%, transparent);
+}
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission__task {
+  background: color-mix(in srgb, #9a8cff 14%, transparent);
+  border-color: color-mix(in srgb, #9a8cff 40%, var(--rd-line-dark, #223047));
+  border-left-color: #9a8cff;
+  color: #e8eef8;
+}
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission__task > strong:first-child { color: #9a8cff; }
 
 /* ==== Ask-AI chooser ====
    "Ask AI to explain" opens this instead of firing one fixed prompt: a short
