@@ -1,5 +1,5 @@
 import "server-only";
-import { CHECKLIST_LEAD, CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
+import { CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
 
 // The welcome email for the SOC Analyst Starter Checklist lead magnet. Returns
 // { subject, html }; the html is inner content that sendEmail wraps in the
@@ -41,16 +41,17 @@ export function checklistEmail(): { subject: string; html: string } {
 
   const html =
     // hidden preheader (inbox preview text)
-    `<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(CHECKLIST_LEAD)}</span>` +
-    `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:${INK};font-weight:700;letter-spacing:-0.02em;">Your SOC Analyst Starter Checklist</h1>` +
-    `<p style="margin:0 0 8px;font-size:15px;line-height:1.65;color:${INK2};">You asked for it, so here it is — everything a Tier 1 SOC analyst needs on day one. Keep it next to your SIEM.</p>` +
+    `<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc("Everything I wish someone had handed me before my first SOC shift.")}</span>` +
+    `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK2};">My first day on a SOC team, nobody handed me a map. I pieced it together alert by alert.</p>` +
+    `<p style="margin:0 0 8px;font-size:15px;line-height:1.65;color:${INK2};">So here's the one I wish I'd had — the things a Tier 1 analyst needs on day one. Keep it next to your SIEM.</p>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${body}</table>` +
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 6px;"><tr><td style="border-radius:11px;background:${ACCENT};box-shadow:0 2px 8px rgba(106,92,255,0.32);">` +
     `<a href="${url}" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Open the web version</a>` +
     `</td></tr></table>` +
-    `<p style="margin:22px 0 0;padding-top:20px;border-top:1px solid ${LINE};font-size:14.5px;line-height:1.65;color:${INK2};">Reading these on a slide is one thing. Spotting them in a live network under time pressure is the job. That is what PurveX trains you to do, on your own Active Directory lab with real cases.</p>` +
+    `<p style="margin:22px 0 0;padding-top:20px;border-top:1px solid ${LINE};font-size:14.5px;line-height:1.65;color:${INK2};">Reading this is one thing. Doing it in a live network under time pressure is another. That's exactly what we train you to do at PurveX — on your own Active Directory lab, with real cases.</p>` +
     `<p style="margin:12px 0 0;font-size:14px;"><a href="${SITE}/cybersecurity-training" style="color:${ACCENT};text-decoration:none;font-weight:650;">See how the training works &rarr;</a></p>` +
-    `<p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:${MUTED};">You are getting this because you requested the checklist at purvex.io. Not what you wanted? Just ignore this email and you will not hear from us again.</p>`;
+    `<p style="margin:26px 0 0;font-size:14.5px;line-height:1.6;color:${INK2};">— Justin<br><span style="color:${MUTED};">Founder, PurveX</span></p>` +
+    `<p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:${MUTED};">You're getting this because you asked for the checklist at purvex.io. Not what you wanted? Just ignore this email and you won't hear from us again.</p>`;
 
-  return { subject: "Your SOC Analyst Starter Checklist", html };
+  return { subject: "The checklist I wish I had on day one", html };
 }
