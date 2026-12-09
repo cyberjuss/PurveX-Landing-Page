@@ -236,7 +236,7 @@ const OFFERS = [
   {
     label: "Training",
     title: "Get job-ready, and prove it",
-    body: "Practice in your own Active Directory lab with an AI coach, and walk away with proof of skill employers can verify",
+    body: "See the full curriculum and formats — from a single self-paced track to a guided cohort for your whole class.",
     who: "For students, schools, and employers",
     cta: "Explore training",
     href: "/cybersecurity-training",
@@ -422,8 +422,8 @@ export default function HomePage() {
         </div>
         <ul className="pz-hero__feats" aria-label="What you get">
           <li><Radar size={15} aria-hidden /> Your own live AD lab</li>
-          <li><Search size={15} aria-hidden /> AI coach on every case</li>
-          <li><ShieldCheck size={15} aria-hidden /> Proof employers verify</li>
+          <li><Clock size={15} aria-hidden /> A new case every day</li>
+          <li><ShieldCheck size={15} aria-hidden /> Built for the real SOC job</li>
         </ul>
       </section>
 
