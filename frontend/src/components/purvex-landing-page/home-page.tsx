@@ -226,8 +226,8 @@ const STEPS = [
 
 const PROOF = [
   { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot" },
+  { t: "The real Windows configs", d: "Group Policy, access control, and account hardening — the actual settings a SOC runs on, built by hand" },
   { t: "An AI coach, not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over" },
-  { t: "A real shift, not a quiz", d: "The Desk deals a fresh case from your lab daily, and Live shift puts you on-call while alerts land" },
   { t: "A résumé made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed" },
 ];
 
