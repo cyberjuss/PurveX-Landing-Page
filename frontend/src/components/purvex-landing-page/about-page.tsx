@@ -1,39 +1,25 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Camera, Linkedin, Server, Sparkles, Wrench } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 
-/* About. One idea: PurveX closes the gap between studying security and doing it.
-   A picture on the left, the gap-closers on the right. Simple. The full founder
-   story lives on /about/founder. */
+/* About — our mission. The deep why: the path into tech is broken, the work has
+   changed, skill should be provable, and the future we're building for learners.
+   No feature list; the founder's story lives on /about/founder. */
 
-const PILLARS = [
+const BELIEFS = [
   {
-    Icon: Server,
-    title: "A real lab environment",
-    body: "Your own live Active Directory domain to defend — not slides, and not a sandbox you can't really touch.",
+    title: "The way in is broken",
+    body: "For years, the path into tech has meant certifications and courses that reward memorizing terms over doing the work. People finish them able to name the tools but not use them. Employers can't tell who actually studied from who can do the job.",
   },
   {
-    Icon: BookOpen,
-    title: "The fundamentals first",
-    body: "Start with the basics done right, so every step after it has something solid to stand on.",
+    title: "The work changed; the training didn't",
+    body: "AI now writes the query, summarizes the alert, and generates the boilerplate. The rote parts of the job are being automated away. What's left, and what's becoming the whole job, is judgment: reading what a system is telling you, knowing when to trust it, and knowing when to push back. You only learn that by doing it.",
   },
   {
-    Icon: Wrench,
-    title: "Beyond capture-the-flag",
-    body: "You make real changes a check reads on your live domain — hardening and fixes, not just finding a flag.",
-  },
-  {
-    Icon: Sparkles,
-    title: "An AI coach on every case",
-    body: "Guidance when you're stuck that asks the questions a senior analyst would, instead of handing you the answer.",
-  },
-  {
-    Icon: Camera,
-    title: "A portfolio to show",
-    body: "Capture the work into proof of skill an employer can actually watch you do.",
+    title: "Skill should be something you can prove",
+    body: "A résumé is a claim. A certificate is a claim. When anyone can generate a polished answer in seconds, claims are worth less and less. What holds up is evidence: real work someone can watch you do, on real systems, under real conditions.",
   },
 ];
 
@@ -41,48 +27,48 @@ export default function AboutPage() {
   return (
     <SiteChrome active="about">
       <section className="ab-hero">
-        <span className="sp-tag">About</span>
-        <h1>We&apos;re here to help you break into cybersecurity.</h1>
+        <span className="sp-tag">Our mission</span>
+        <h1>A better way into tech, built on doing.</h1>
         <p className="ab-hero__lead">
-          Breaking in is harder than it should be — certs that don&apos;t match the job, and no real way to prove you
-          can do the work. PurveX fixes that by putting you in a real environment, doing the actual work of a SOC
-          analyst. Helping you get hired is genuinely the goal.
+          PurveX exists for one reason: to close the distance between learning a field and actually working in
+          it. Here&apos;s why that matters more now than ever.
         </p>
       </section>
 
-      <section className="ab-split">
-        <div className="ab-split__media">
-          <Image className="ab-split__photo" src="/Justin.jpg" alt="Justin Duru, founder of PurveX" width={520} height={640} />
-          <div className="ab-split__cap">
-            <strong>Justin Duru</strong>
-            <span>Founder — SOC analyst, instructor, consultant</span>
-            <div className="ab-split__links">
-              <Link href="/about/founder">His story <ArrowRight size={13} /></Link>
-              <a href="https://www.linkedin.com/in/justin-duru-97159a250/" target="_blank" rel="noreferrer">
-                <Linkedin size={13} /> LinkedIn
-              </a>
-            </div>
+      <section className="ab-why">
+        {BELIEFS.map((b) => (
+          <div key={b.title} className="ab-why__block">
+            <h2>{b.title}</h2>
+            <p>{b.body}</p>
           </div>
-        </div>
+        ))}
 
-        <ul className="ab-pillars">
-          {PILLARS.map((p) => (
-            <li key={p.title}>
-              <span className="ab-pillars__ic"><p.Icon size={19} aria-hidden /></span>
-              <div>
-                <strong>{p.title}</strong>
-                <p>{p.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <blockquote className="ab-vision">
+          We&apos;re building for a future where breaking into tech doesn&apos;t depend on who you know or what you can
+          afford, only on whether you can do the work.
+        </blockquote>
+
+        <div className="ab-why__block">
+          <h2>The future we&apos;re building for</h2>
+          <p>
+            A future where learning means standing up a real environment and defending it, not watching a video.
+            Where an employer can press play and see exactly what you&apos;re capable of. That is better for
+            learners, better for the teams that hire them, and better for the whole field. PurveX is how we help
+            get there.
+          </p>
+        </div>
       </section>
 
-      <section className="ab-cta">
-        <p>Wherever you&apos;re starting from, we&apos;d love to help you get there. Come see if it&apos;s a fit.</p>
-        <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
-          Book 30 minutes <ArrowRight size={15} />
-        </a>
+      <section className="ab-close">
+        <p className="ab-close__line">If that&apos;s the future you want to be part of, come build it with us.</p>
+        <div className="ab-close__row">
+          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
+            Book 30 minutes <ArrowRight size={15} />
+          </a>
+          <Link href="/about/founder" className="ab-close__more">
+            The founder&apos;s story <ArrowRight size={14} />
+          </Link>
+        </div>
       </section>
 
       <style>{AB_CSS}</style>
@@ -91,49 +77,33 @@ export default function AboutPage() {
 }
 
 const AB_CSS = `
-.ab-hero { max-width: 720px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) 0 0 }
+.ab-hero { max-width: 760px; margin: 0 auto; padding: clamp(56px, 8vw, 100px) 0 0 }
 .ab-hero h1 {
   margin: 18px 0 0; font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.16; letter-spacing: -.035em; color: var(--ink); text-wrap: balance;
+  font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1.1; letter-spacing: -.04em; color: var(--ink); text-wrap: balance;
 }
-.ab-hero__lead { margin: 18px 0 0; max-width: 56ch; font-size: 1.12rem; line-height: 1.65; color: var(--ink-soft) }
+.ab-hero__lead { margin: 20px 0 0; max-width: 58ch; font-size: 1.18rem; line-height: 1.6; color: var(--ink-soft) }
 
-.ab-split {
-  display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 48px; align-items: start;
-  max-width: 1000px; margin: clamp(48px, 7vw, 80px) auto 0;
+.ab-why { max-width: 720px; margin: clamp(44px, 6vw, 72px) auto 0 }
+.ab-why__block { margin-top: clamp(32px, 4.5vw, 48px) }
+.ab-why__block:first-child { margin-top: 0 }
+.ab-why__block h2 {
+  margin: 0; font-family: var(--font-display); font-weight: 650; letter-spacing: -.025em; line-height: 1.15;
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem); color: var(--ink);
 }
-.ab-split__media { position: relative }
-.ab-split__photo {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%;
-  border: 1px solid var(--border);
-  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
-}
-.ab-split__cap { margin-top: 16px }
-.ab-split__cap strong { display: block; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
-.ab-split__cap span { display: block; margin-top: 2px; font-size: .86rem; color: var(--muted) }
-.ab-split__links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px }
-.ab-split__links a { display: inline-flex; align-items: center; gap: 5px; font-size: .85rem; font-weight: 650; color: var(--accent-deep); text-decoration: none }
-.ab-split__links a:hover { text-decoration: underline; text-underline-offset: 3px }
+.ab-why__block p { margin: 12px 0 0; max-width: 66ch; font-size: 1.1rem; line-height: 1.75; color: var(--ink-soft); text-wrap: pretty }
 
-.ab-pillars { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px }
-.ab-pillars li { display: flex; gap: 16px; align-items: flex-start }
-.ab-pillars__ic {
-  flex: none; display: grid; place-items: center; width: 42px; height: 42px;
-  background: var(--accent-soft); border: 1px solid rgba(106,92,255,.2); color: var(--accent-deep);
-  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+.ab-vision {
+  margin: clamp(44px, 6vw, 72px) 0; padding-left: 24px; border-left: 3px solid var(--accent);
+  font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; line-height: 1.3;
+  font-size: clamp(1.5rem, 3vw, 2.1rem); color: var(--ink); text-wrap: balance;
 }
-.ab-pillars strong { display: block; font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -.015em; color: var(--ink) }
-.ab-pillars p { margin: 5px 0 0; max-width: 46ch; font-size: .95rem; line-height: 1.55; color: var(--ink-soft) }
 
-.ab-cta {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-  max-width: 1000px; margin: clamp(48px, 7vw, 80px) auto 72px; padding-top: 32px; border-top: 1px solid var(--border);
+.ab-close {
+  max-width: 720px; margin: clamp(44px, 6vw, 72px) auto 72px; padding-top: 36px; border-top: 1px solid var(--border);
 }
-.ab-cta p { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--ink) }
-
-@media (max-width: 760px) {
-  .ab-split { grid-template-columns: 1fr; gap: 28px }
-  .ab-split__media { max-width: 340px }
-  .ab-cta { flex-direction: column; align-items: flex-start }
-}
+.ab-close__line { margin: 0; max-width: 54ch; font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.35; color: var(--ink) }
+.ab-close__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 24px }
+.ab-close__more { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; font-weight: 650; color: var(--accent-deep); text-decoration: none; transition: gap .25s var(--ease) }
+.ab-close__more:hover { gap: 10px }
 `;
