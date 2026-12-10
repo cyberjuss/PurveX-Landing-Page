@@ -19,12 +19,12 @@ const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   {
     kind: "shift",
     title: "The work has changed, but the training has not",
-    body: "Artificial intelligence now writes the queries, summarizes the alerts, and generates the boilerplate. The routine parts of the role are being automated. What remains, and what is becoming the core of the work, is judgment: interpreting what a system is reporting, recognizing when to trust it, and knowing when to challenge it. That judgment is developed only through practice.",
+    body: "Artificial intelligence now writes the queries, summarizes the alerts, and generates the boilerplate, so the routine parts of the role are quickly being automated. What remains is judgment, and judgment is becoming the core of the work. Interpreting what a system is reporting, recognizing when to trust it, and knowing when to challenge it are skills that can only be developed through practice.",
   },
   {
     kind: "proof",
     title: "Skill should be demonstrable",
-    body: "A résumé is a claim. A certificate is a claim. When a polished answer can be produced in seconds, claims carry less and less weight. What endures is evidence: real work, performed on real systems under real conditions, that others can see for themselves.",
+    body: "A résumé is a claim, and so is a certificate, and in a world where a convincing answer can be produced in seconds, claims carry less and less weight. What endures is evidence, real work performed on real systems under real conditions that others can see for themselves.",
   },
 ];
 
@@ -99,8 +99,8 @@ export default function AboutPage() {
         <span className="sp-tag">Our mission</span>
         <h1>Closing the gap between learning technology and doing it</h1>
         <p className="ab-hero__lead">
-          PurveX exists to close the distance between studying a field and being able to work in it. That
-          distance has never mattered more.
+          PurveX exists to close the distance between studying a field and being able to work in it, a distance
+          that has never mattered more than it does now.
         </p>
       </section>
 
