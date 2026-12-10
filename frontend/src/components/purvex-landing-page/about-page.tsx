@@ -18,7 +18,7 @@ const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   },
   {
     kind: "shift",
-    title: "The work has changed; the training has not",
+    title: "The work has changed, but the training has not",
     body: "Artificial intelligence now writes the queries, summarizes the alerts, and generates the boilerplate. The routine parts of the role are being automated. What remains, and what is becoming the core of the work, is judgment: interpreting what a system is reporting, recognizing when to trust it, and knowing when to challenge it. That judgment is developed only through practice.",
   },
   {
