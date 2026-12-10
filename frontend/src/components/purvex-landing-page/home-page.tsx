@@ -287,7 +287,7 @@ const PROOF = [
   { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot", Icon: Activity },
   { t: "The real Windows configs", d: "Group Policy, access control, and account hardening — the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
   { t: "An AI coach — not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over", Icon: Sparkles },
-  { t: "A résumé made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed", Icon: Award },
+  { t: "A resume made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed", Icon: Award },
 ];
 
 const OFFERS = [

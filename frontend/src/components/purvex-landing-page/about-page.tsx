@@ -24,7 +24,7 @@ const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   {
     kind: "proof",
     title: "Skill should be demonstrable",
-    body: "A résumé is a claim, and so is a certificate, and in a world where a convincing answer can be produced in seconds, claims carry less and less weight. What endures is evidence, real work performed on real systems under real conditions that others can see for themselves.",
+    body: "A resume is a claim, and so is a certificate, and in a world where a convincing answer can be produced in seconds, claims carry less and less weight. What endures is evidence, real work performed on real systems under real conditions that others can see for themselves.",
   },
 ];
 
