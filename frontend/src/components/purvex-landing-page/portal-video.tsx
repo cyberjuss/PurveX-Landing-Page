@@ -55,7 +55,7 @@ export function PortalVideo() {
 }
 
 const PV_CSS = `
-.pv { position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto; aspect-ratio: 16 / 9; background: #0c1020; border: 1px solid var(--border-strong); overflow: hidden; box-shadow: 0 46px 100px -56px rgba(16,8,64,.3) }
+.pv { position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto; aspect-ratio: 1280 / 592; background: #0c1020; border: 1px solid var(--border-strong); overflow: hidden; box-shadow: 0 46px 100px -56px rgba(16,8,64,.3) }
 .pv__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease) }
 .pv.is-ready .pv__video { opacity: 1 }
 .pv__placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 24px; background: radial-gradient(120% 120% at 50% 0, rgba(106,92,255,.18), transparent 60%), var(--accent-soft) }
