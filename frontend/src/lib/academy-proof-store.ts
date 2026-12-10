@@ -2,6 +2,14 @@ import "server-only";
 import { randomBytes, randomUUID } from "crypto";
 import type { ExtraCert } from "@/lib/academy-proof";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { logError } from "@/lib/error-log";
+
+// Capture a proof-store failure durably (error_log), not just in the platform
+// logs that roll off after an hour -- these 500s ("Unable to save your resume")
+// were otherwise invisible after the fact.
+function note(where: string, message: string, context?: Record<string, unknown>) {
+  void logError({ source: "server", message: `proof-store: ${where}: ${message}`, url: "academy/proof", context });
+}
 
 // Proof Profile storage. Supabase when the service role is configured;
 // per-process memory otherwise, so local dev works before academy.sql runs.
@@ -138,6 +146,7 @@ export async function saveProofSettings(userId: string, s: ProofSettings): Promi
     if (!error) return "ok";
     if (error.code === "23505") return "taken";
     console.error("academy_public_profiles upsert failed", error.message);
+    note("saveProofSettings upsert", error.message, { userId, code: error.code });
     return "error";
   }
   for (const [id, other] of memorySettings) if (id !== userId && other.slug === s.slug) return "taken";
@@ -196,6 +205,7 @@ export async function addShot(userId: string, job: string, bytes: Buffer, conten
     const up = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType, upsert: false });
     if (up.error) {
       console.error("proof screenshot upload failed", up.error.message);
+      note("addShot upload", up.error.message, { userId, contentType, bytes: bytes.length });
       return null;
     }
     const { error } = await supabaseAdmin.from("academy_profile_screenshots").insert({
@@ -253,6 +263,7 @@ export async function putFile(userId: string, kind: "avatar" | "resume", bytes: 
     const up = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType, upsert: false });
     if (up.error) {
       console.error(`proof ${kind} upload failed`, up.error.message);
+      note(`putFile ${kind} upload`, up.error.message, { userId, contentType, bytes: bytes.length });
       return null;
     }
     return path;
