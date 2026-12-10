@@ -792,7 +792,7 @@ const HP_CSS = `
 .sb-why li { position: relative; padding: 4px 0 4px 14px; font-size: .78rem; color: var(--i2); line-height: 1.4 }
 .sb-why li::before { content: ""; position: absolute; left: 0; top: .72em; width: 5px; height: 5px; background: var(--ac) }
 .sb-attack { display: flex; flex-direction: column; justify-content: center; position: relative; padding: 16px; border: 1px solid var(--ln) }
-.sb-attack .sb-k { position: static; margin-bottom: 8px }
+.sb-attack .sb-k { position: static; margin-bottom: 8px; padding-right: 22px }
 .sb-attack strong { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ac) }
 .sb-attack > span:last-of-type { font-size: .72rem; color: var(--i2); margin-top: 2px }
 .sb-attack__out { position: absolute; top: 14px; right: 14px; color: var(--i3) }

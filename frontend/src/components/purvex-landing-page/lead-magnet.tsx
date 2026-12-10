@@ -1,11 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
 import { CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
-
-const RESOURCE = "/resources/soc-starter-checklist";
 
 // A teaser of the checklist — the first sections of the day-one Tier 1 playbook.
 const PREVIEW = CHECKLIST_SECTIONS.slice(0, 6).map((s) => s.title);
@@ -14,7 +11,6 @@ const MORE = CHECKLIST_SECTIONS.length - PREVIEW.length;
 export function LeadMagnet() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ok" | "error">("idle");
-  const [emailed, setEmailed] = useState(false);
   const [msg, setMsg] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -37,8 +33,6 @@ export function LeadMagnet() {
         const d = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(d.error || "We couldn't send that just now. Please try again in a moment.");
       }
-      const d = (await res.json().catch(() => ({}))) as { emailed?: boolean };
-      setEmailed(Boolean(d.emailed));
       setState("ok");
       setEmail("");
     } catch (err) {
@@ -61,10 +55,9 @@ export function LeadMagnet() {
           {state === "ok" ? (
             <div className="lm__done">
               <p>
-                <CheckCircle2 size={18} />{" "}
-                {emailed ? "You're in — check your inbox for the checklist." : "You're in. Here's your checklist:"}
+                <CheckCircle2 size={18} /> You&apos;re in. The checklist is on its way to your inbox — check your
+                email in a minute.
               </p>
-              <Link className="lm__btn" href={RESOURCE}>Open the checklist <ArrowRight size={15} /></Link>
             </div>
           ) : (
             <form className="lm__form" onSubmit={onSubmit}>
