@@ -94,7 +94,6 @@ export default function FounderPage() {
         <div className="fd-story" data-r>
           <span className="fd-label">My story</span>
           <div className="fd-story__body">
-            <blockquote className="fd-quote">I lead by serving the work, not standing above it.</blockquote>
             {story.map((s) => (
               <div key={s.title} className="fd-story__block">
                 <h2>{s.title}</h2>
@@ -183,6 +182,7 @@ const FD_CSS = `
   font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 500; line-height: 1.3; letter-spacing: -.02em; color: var(--ink);
 }
 .fd-story__block { margin-top: clamp(28px, 4vw, 40px) }
+.fd-story__body > .fd-story__block:first-child { margin-top: 0 }
 .fd-story__block h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 2.2vw, 1.6rem); font-weight: 650; letter-spacing: -.02em; color: var(--ink) }
 .fd-story__block p { margin: 12px 0 0; max-width: 66ch; font-size: 1.08rem; line-height: 1.75; color: var(--ink-soft); text-wrap: pretty }
 
