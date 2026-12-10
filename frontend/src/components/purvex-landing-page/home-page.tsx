@@ -493,12 +493,6 @@ export default function HomePage() {
       {/* ── Hero ── */}
       <section className="pz-hero">
         <HeroBackdrop />
-        <span className="pz-hero__eyebrow">
-          <span className="pz-stars" aria-label="Rated 5 out of 5">
-            {Array.from({ length: 5 }).map((_, i) => (<Star key={i} size={12} fill="currentColor" strokeWidth={0} />))}
-          </span>
-          <span>Trusted by Ellington Cyber Academy</span>
-        </span>
         <h1>Break in by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
