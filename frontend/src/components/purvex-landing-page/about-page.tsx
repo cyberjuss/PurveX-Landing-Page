@@ -97,7 +97,7 @@ export default function AboutPage() {
     <SiteChrome active="about">
       <section className="ab-hero">
         <span className="sp-tag">Our mission</span>
-        <h1>Closing the gap between learning technology and doing it</h1>
+        <h1>Closing the gap between learning and doing</h1>
         <p className="ab-hero__lead">
           PurveX exists to close the distance between studying a field and being able to work in it, a distance
           that has never mattered more than it does now.
