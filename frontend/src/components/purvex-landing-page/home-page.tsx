@@ -445,30 +445,30 @@ const REVIEWS = [
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Do I need experience to start?",
-    a: "No. You start from the ground up. You stand up your own Active Directory lab, learn the systems you are defending, then work real cases that get harder as you go. The whole track is built for people breaking into the field, not for people already working in it.",
+    a: "None is required. You begin by standing up your own Active Directory environment, learning the systems you will defend, and then working real cases that increase in difficulty as you progress. The curriculum is designed for people entering the field, not for those already working in it.",
   },
   {
     q: "What do employers actually see?",
-    a: "A Proof Profile they can actually watch. It holds screen recordings and screenshots of the investigations you closed on a live domain, the six Tier 1 job skills you have proven, and a rank that only climbs. It shows what you can do, instead of a certificate that only says you took a course.",
+    a: "A Proof Profile they can review directly. It includes screen recordings and screenshots of the investigations you resolved on a live domain, the six Tier 1 skills you have demonstrated, and a rank that reflects your progress. It shows what you can do, rather than certifying that you sat through a course.",
   },
   {
     q: "How is my work graded?",
-    a: "Automatically, against your real lab. When you close a ticket, a check reads your live domain and confirms the fix actually landed, that the account is really disabled and the policy really set. Nothing passes on a screenshot or a lucky guess, which is what makes the proof mean something.",
+    a: "Automatically, against your own environment. When you close a ticket, a check inspects your live domain and confirms the change was genuinely made, with the account disabled and the policy applied. Nothing passes on a screenshot or a guess, which is precisely what gives the proof its value.",
   },
   {
     q: "How much does it cost?",
     a: (
       <>
-        There is a free track you can use for as long as you want. The paid plan is $49 a month and adds a
-        cloud lab in your browser, a live shift every week, and an AI coach that reads your work. Schools and
-        teams can run a guided cohort.{" "}
+        A free track is available for as long as you need it. The paid plan is $49 per month and adds a cloud
+        lab in your browser, a live shift each week, and an AI coach that reviews your work. Schools and teams
+        can arrange a guided cohort.{" "}
         <Link href="/cybersecurity-training#pricing">See full pricing</Link>.
       </>
     ),
   },
   {
     q: "Is there always something new to work on?",
-    a: "Yes. A new case lands at The Desk every day, and a harder investigation pulled from your own Security log opens every week. Live shifts run on top of that, so you never run out of real work to practice on.",
+    a: "Yes. A new case arrives at The Desk each day, and a more advanced investigation drawn from your own Security log opens each week, with live shifts running alongside. There is always real work to practice on.",
   },
 ];
 
