@@ -6766,6 +6766,34 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .dk-state--missed { color: var(--rd-bad); }
 .dk-act { justify-self: end; }
 
+/* Header status: a live lab turns the dot and label green. */
+.dk-status--live { color: var(--rd-good); border-color: color-mix(in srgb, var(--rd-good) 40%, var(--rd-line)); }
+.dk-status--live i { background: var(--rd-good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-good) 20%, transparent); animation: dk-pulse 2s ease-out infinite; }
+@keyframes dk-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd-good) 45%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* The top open ticket: a quiet accent wash plus a "Next up" tag, so the one
+   thing to do next is unmistakable without shouting over the queue. */
+.dk-queue li.dk-row.is-next { background: color-mix(in srgb, var(--rd-accent) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-accent) 22%, transparent); }
+.dk-queue li.dk-row.is-next:hover { background: color-mix(in srgb, var(--rd-accent) 8%, transparent); }
+.dk-ticket__next { display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 7px; font-style: normal; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.625rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--rd-accent); border-radius: 2px; vertical-align: middle; }
+
+/* Desk loading skeleton: the shape of the desk, shimmering, instead of a line of text. */
+.dk-skel { display: grid; gap: 16px; }
+.sk { position: relative; overflow: hidden; display: block; background: var(--rd-line-2); border-radius: 4px; }
+.sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rd-ink-3) 12%, transparent), transparent); animation: sk-shimmer 1.4s ease-in-out infinite; }
+@keyframes sk-shimmer { 100% { transform: translateX(100%); } }
+.dk-skel__head { display: flex; align-items: center; gap: 14px; }
+.dk-skel__mark { width: 44px; height: 44px; border-radius: 8px; }
+.dk-skel__lines { display: grid; gap: 8px; }
+.dk-skel__lines i { display: block; height: 14px; }
+.dk-skel__band { height: 92px; }
+.dk-skel__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dk-skel__kpis span { height: 76px; }
+.dk-skel__rows { display: grid; gap: 1px; }
+.dk-skel__rows span { height: 88px; }
+@media (prefers-reduced-motion: reduce) { .sk::after, .dk-status--live i { animation: none; } }
+@media (max-width: 720px) { .dk-skel__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 @media (max-width: 1080px) {
   .dk-row { grid-template-columns: 80px minmax(0, 1fr) 120px 140px; }
   .dk-row > .dk-cell[data-label="Requested by"], .dk-row--head > span:nth-child(3) { display: none; }

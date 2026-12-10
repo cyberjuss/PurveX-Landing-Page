@@ -1019,7 +1019,25 @@ export function DrillRunner() {
           {labLine(status.lab) && <p className="dr-lab">{labLine(status.lab)}</p>}
         </>
       ) : (
-        <p className="dr-note">Loading your drills…</p>
+        <div className="dk-skel" aria-label="Loading your desk" aria-busy="true">
+          <div className="dk-skel__head">
+            <span className="dk-skel__mark sk" />
+            <span className="dk-skel__lines">
+              <i className="sk" style={{ width: "140px" }} />
+              <i className="sk" style={{ width: "90px", height: "20px" }} />
+            </span>
+          </div>
+          <div className="dk-skel__band sk" />
+          <div className="dk-skel__kpis">
+            <span className="sk" />
+            <span className="sk" />
+            <span className="sk" />
+          </div>
+          <div className="dk-skel__rows">
+            <span className="sk" />
+            <span className="sk" />
+          </div>
+        </div>
       )}
     </div>
   );

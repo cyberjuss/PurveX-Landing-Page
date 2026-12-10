@@ -113,6 +113,8 @@ export function DeskQueue({
   const open = tickets.filter((t) => t.state.tone !== "done" && t.state.tone !== "missed");
   // Highest priority first, the way a queue is worked.
   const sorted = [...tickets].sort((a, b) => Number(a.state.tone === "done" || a.state.tone === "missed") - Number(b.state.tone === "done" || b.state.tone === "missed") || a.priority - b.priority);
+  // The top open ticket is the one thing to do next -- mark it so the eye lands there.
+  const nextKey = sorted.find((t) => t.state.tone !== "done" && t.state.tone !== "missed")?.key ?? null;
 
   return (
     <div className="dk">
@@ -127,9 +129,9 @@ export function DeskQueue({
           </div>
         </div>
         <div className="dk-head__live">
-          <span className="dk-status">
+          <span className={`dk-status${labOn ? " dk-status--live" : ""}`}>
             <i aria-hidden />
-            Off shift
+            {labOn ? "Lab live" : "Off shift"}
           </span>
           <LiveClock />
           {tools}
@@ -191,13 +193,14 @@ export function DeskQueue({
         </div>
         <ul>
           {sorted.map((t) => (
-            <li key={t.key} className={`dk-row dk-row--p${t.priority} is-${t.state.tone}`} data-tour={t.tour}>
+            <li key={t.key} className={`dk-row dk-row--p${t.priority} is-${t.state.tone}${t.key === nextKey ? " is-next" : ""}`} data-tour={t.tour}>
               <span className="dk-pri">
                 <b>{PRIORITY[t.priority]}</b>
               </span>
               <span className="dk-ticket">
                 <span className="dk-ticket__meta">
                   <code>{t.number}</code> · {t.type}
+                  {t.key === nextKey && <em className="dk-ticket__next">Next up</em>}
                 </span>
                 <strong>{t.title}</strong>
                 <span className="dk-ticket__sum">{t.summary}</span>
