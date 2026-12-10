@@ -14,7 +14,7 @@ const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   {
     kind: "broken",
     title: "The way in is broken",
-    body: "For years, the path into tech has meant certifications and courses that reward memorizing terms over doing the work. People finish them able to name the tools but not use them. Employers can't tell who actually studied from who can do the job.",
+    body: "For years, the path into tech has meant certifications and courses that reward memorizing terms over doing the work. People finish them able to name the tools but not use them, and employers can't tell the ones who studied from the ones who can actually do the job.",
   },
   {
     kind: "shift",
@@ -126,7 +126,7 @@ export default function AboutPage() {
             <p>
               A future where learning means standing up a real environment and defending it, not watching a video.
               Where an employer can press play and see exactly what you&apos;re capable of. That is better for
-              learners, better for the teams that hire them, and better for the whole field. PurveX is how we help
+              learners, better for the teams that hire them, and better for the whole field. PurveX is how we
               get there.
             </p>
           </div>
