@@ -4,24 +4,93 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 
-/* About — our mission. The deep why: the path into tech is broken, the work has
-   changed, skill should be provable, and the future we're building for learners.
-   No feature list; the founder's story lives on /about/founder. */
+/* About — our mission. The deep why, each belief paired with an on-brand visual
+   so the page reads as a crafted manifesto, not a wall of text. The founder's
+   story lives on /about/founder. */
 
-const BELIEFS = [
+type Kind = "broken" | "shift" | "proof" | "future";
+
+const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   {
+    kind: "broken",
     title: "The way in is broken",
     body: "For years, the path into tech has meant certifications and courses that reward memorizing terms over doing the work. People finish them able to name the tools but not use them. Employers can't tell who actually studied from who can do the job.",
   },
   {
+    kind: "shift",
     title: "The work changed; the training didn't",
     body: "AI now writes the query, summarizes the alert, and generates the boilerplate. The rote parts of the job are being automated away. What's left, and what's becoming the whole job, is judgment: reading what a system is telling you, knowing when to trust it, and knowing when to push back. You only learn that by doing it.",
   },
   {
+    kind: "proof",
     title: "Skill should be something you can prove",
     body: "A résumé is a claim. A certificate is a claim. When anyone can generate a polished answer in seconds, claims are worth less and less. What holds up is evidence: real work someone can watch you do, on real systems, under real conditions.",
   },
 ];
+
+function MissionArt({ kind }: { kind: Kind }) {
+  if (kind === "broken") {
+    // a path into tech that breaks before it arrives
+    return (
+      <svg className="ab-art__svg" viewBox="0 0 200 150" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+        <path className="ab-art__dim" d="M18 95 H86" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" />
+        <path className="ab-art__line" d="M18 95 H74" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" />
+        <circle className="ab-art__dot" cx="74" cy="95" r="7" fill="currentColor" />
+        {/* the gap */}
+        <path className="ab-art__break" d="M92 78 l-8 17 l8 17 M108 78 l8 17 l-8 17" stroke="#e5484d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="ab-art__dim" d="M116 95 H182" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" />
+        {/* a faded certificate, the thing that didn't get you across */}
+        <rect className="ab-art__ghost" x="60" y="34" width="80" height="34" rx="2" stroke="currentColor" strokeWidth="2" />
+        <path className="ab-art__ghost" d="M70 46 H118 M70 56 H104" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "shift") {
+    // rote tasks automate away; judgment stays
+    return (
+      <svg className="ab-art__svg" viewBox="0 0 200 150" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+        <g className="ab-art__ghost">
+          <rect x="22" y="34" width="86" height="16" rx="2" stroke="currentColor" strokeWidth="2" />
+          <rect x="22" y="60" width="86" height="16" rx="2" stroke="currentColor" strokeWidth="2" />
+          <rect x="22" y="86" width="86" height="16" rx="2" stroke="currentColor" strokeWidth="2" />
+          <path d="M30 42 l3 3 l6 -6 M30 68 l3 3 l6 -6 M30 94 l3 3 l6 -6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+        {/* judgment — the part that stays, in accent */}
+        <circle className="ab-art__line" cx="156" cy="68" r="26" stroke="currentColor" strokeWidth="3" />
+        <circle className="ab-art__dot" cx="156" cy="68" r="7" fill="currentColor" />
+        <path className="ab-art__line" d="M156 42 V30 M156 106 V94 M130 68 H118 M182 68 H194" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "proof") {
+    // work an employer can press play on
+    return (
+      <svg className="ab-art__svg" viewBox="0 0 200 150" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+        <rect className="ab-art__line" x="34" y="34" width="132" height="82" rx="4" stroke="currentColor" strokeWidth="3" />
+        <path className="ab-art__dim" d="M34 52 H166" stroke="currentColor" strokeWidth="2" />
+        <circle className="ab-art__dim" cx="44" cy="43" r="2.4" fill="currentColor" /><circle className="ab-art__dim" cx="52" cy="43" r="2.4" fill="currentColor" /><circle className="ab-art__dim" cx="60" cy="43" r="2.4" fill="currentColor" />
+        <path className="ab-art__line" d="M90 70 l26 15 l-26 15 Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        {/* a verified badge */}
+        <circle cx="154" cy="104" r="14" fill="#16a34a" />
+        <path d="M148 104 l4 4 l8 -8" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  // future — a path that climbs
+  return (
+    <svg className="ab-art__svg" viewBox="0 0 200 150" fill="none" aria-hidden preserveAspectRatio="xMidYMid meet">
+      <g className="ab-art__ghost">
+        <rect x="26" y="96" width="30" height="24" rx="2" stroke="currentColor" strokeWidth="2" />
+        <rect x="68" y="78" width="30" height="42" rx="2" stroke="currentColor" strokeWidth="2" />
+        <rect x="110" y="56" width="30" height="64" rx="2" stroke="currentColor" strokeWidth="2" />
+        <rect x="152" y="34" width="30" height="86" rx="2" stroke="currentColor" strokeWidth="2" />
+      </g>
+      <path className="ab-art__line" d="M34 92 L82 72 L124 50 L172 28" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="ab-art__line" d="M172 28 L158 30 M172 28 L170 42" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle className="ab-art__dot" cx="34" cy="92" r="6" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function AboutPage() {
   return (
@@ -36,10 +105,13 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-why">
-        {BELIEFS.map((b) => (
-          <div key={b.title} className="ab-why__block">
-            <h2>{b.title}</h2>
-            <p>{b.body}</p>
+        {BELIEFS.map((b, i) => (
+          <div key={b.kind} className={`ab-belief${i % 2 ? " ab-belief--flip" : ""}`} data-r>
+            <div className="ab-belief__text">
+              <h2>{b.title}</h2>
+              <p>{b.body}</p>
+            </div>
+            <div className="ab-art"><MissionArt kind={b.kind} /></div>
           </div>
         ))}
 
@@ -48,14 +120,17 @@ export default function AboutPage() {
           afford, only on whether you can do the work.
         </blockquote>
 
-        <div className="ab-why__block">
-          <h2>The future we&apos;re building for</h2>
-          <p>
-            A future where learning means standing up a real environment and defending it, not watching a video.
-            Where an employer can press play and see exactly what you&apos;re capable of. That is better for
-            learners, better for the teams that hire them, and better for the whole field. PurveX is how we help
-            get there.
-          </p>
+        <div className="ab-belief" data-r>
+          <div className="ab-belief__text">
+            <h2>The future we&apos;re building for</h2>
+            <p>
+              A future where learning means standing up a real environment and defending it, not watching a video.
+              Where an employer can press play and see exactly what you&apos;re capable of. That is better for
+              learners, better for the teams that hire them, and better for the whole field. PurveX is how we help
+              get there.
+            </p>
+          </div>
+          <div className="ab-art"><MissionArt kind="future" /></div>
         </div>
       </section>
 
@@ -84,26 +159,51 @@ const AB_CSS = `
 }
 .ab-hero__lead { margin: 20px 0 0; max-width: 58ch; font-size: 1.18rem; line-height: 1.6; color: var(--ink-soft) }
 
-.ab-why { max-width: 720px; margin: clamp(44px, 6vw, 72px) auto 0 }
-.ab-why__block { margin-top: clamp(32px, 4.5vw, 48px) }
-.ab-why__block:first-child { margin-top: 0 }
-.ab-why__block h2 {
+.ab-why { max-width: 1000px; margin: clamp(44px, 6vw, 72px) auto 0 }
+
+/* each belief: text + an on-brand visual, alternating sides */
+.ab-belief {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: 32px 56px; align-items: center;
+  margin-top: clamp(40px, 6vw, 64px);
+}
+.ab-belief:first-child { margin-top: 0 }
+.ab-belief--flip .ab-belief__text { order: 2 }
+.ab-belief__text h2 {
   margin: 0; font-family: var(--font-display); font-weight: 650; letter-spacing: -.025em; line-height: 1.15;
   font-size: clamp(1.4rem, 2.4vw, 1.75rem); color: var(--ink);
 }
-.ab-why__block p { margin: 12px 0 0; max-width: 66ch; font-size: 1.1rem; line-height: 1.75; color: var(--ink-soft); text-wrap: pretty }
+.ab-belief__text p { margin: 12px 0 0; max-width: 54ch; font-size: 1.08rem; line-height: 1.7; color: var(--ink-soft); text-wrap: pretty }
+
+.ab-art {
+  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 18px;
+  background: radial-gradient(rgba(106,92,255,.1) 1px, transparent 1px) 0 0 / 14px 14px, var(--accent-soft);
+  border: 1px solid rgba(106,92,255,.2);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+.ab-art::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--accent) }
+.ab-art__svg { display: block; width: 100%; height: 100%; color: var(--accent) }
+.ab-art__line { color: var(--accent) }
+.ab-art__ghost { color: var(--accent); opacity: .3 }
+.ab-art__dim { opacity: .35 }
+.ab-art__dot { color: var(--accent) }
 
 .ab-vision {
-  margin: clamp(44px, 6vw, 72px) 0; padding-left: 24px; border-left: 3px solid var(--accent);
+  max-width: 820px; margin: clamp(48px, 7vw, 84px) auto; padding-left: 24px; border-left: 3px solid var(--accent);
   font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; line-height: 1.3;
   font-size: clamp(1.5rem, 3vw, 2.1rem); color: var(--ink); text-wrap: balance;
 }
 
 .ab-close {
-  max-width: 720px; margin: clamp(44px, 6vw, 72px) auto 72px; padding-top: 36px; border-top: 1px solid var(--border);
+  max-width: 1000px; margin: clamp(44px, 6vw, 72px) auto 72px; padding-top: 36px; border-top: 1px solid var(--border);
 }
 .ab-close__line { margin: 0; max-width: 54ch; font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.35; color: var(--ink) }
 .ab-close__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 24px }
 .ab-close__more { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; font-weight: 650; color: var(--accent-deep); text-decoration: none; transition: gap .25s var(--ease) }
 .ab-close__more:hover { gap: 10px }
+
+@media (max-width: 760px) {
+  .ab-belief { grid-template-columns: 1fr; gap: 22px }
+  .ab-belief--flip .ab-belief__text { order: 0 }
+  .ab-art { aspect-ratio: 16 / 9; max-width: 440px }
+}
 `;
