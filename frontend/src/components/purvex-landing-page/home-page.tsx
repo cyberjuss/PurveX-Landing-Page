@@ -445,28 +445,30 @@ const REVIEWS = [
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Do I need experience to start?",
-    a: "No. You begin by standing up your own Active Directory lab and getting to know the environment you defend, then build from there. The track is made for people breaking into the field.",
+    a: "No. You start from the ground up. You stand up your own Active Directory lab, learn the systems you are defending, then work real cases that get harder as you go. The whole track is built for people breaking into the field, not for people already working in it.",
   },
   {
     q: "What do employers actually see?",
-    a: "Screenshots and screen recordings of the work you did — real investigations closed on a live domain, plus six tracked job skills and a rank. Proof they can watch, not a certificate to take on faith.",
+    a: "A Proof Profile they can actually watch. It holds screen recordings and screenshots of the investigations you closed on a live domain, the six Tier 1 job skills you have proven, and a rank that only climbs. It shows what you can do, instead of a certificate that only says you took a course.",
   },
   {
     q: "How is my work graded?",
-    a: "A check reads your real domain. Close a ticket and it verifies the fix on your live network — nothing passes on a guess or a screenshot.",
+    a: "Automatically, against your real lab. When you close a ticket, a check reads your live domain and confirms the fix actually landed, that the account is really disabled and the policy really set. Nothing passes on a screenshot or a lucky guess, which is what makes the proof mean something.",
   },
   {
     q: "How much does it cost?",
     a: (
       <>
-        Plans run from a single self-paced track to a guided cohort for a whole class.{" "}
-        <Link href="/cybersecurity-training#pricing">See current pricing</Link>.
+        There is a free track you can use for as long as you want. The paid plan is $49 a month and adds a
+        cloud lab in your browser, a live shift every week, and an AI coach that reads your work. Schools and
+        teams can run a guided cohort.{" "}
+        <Link href="/cybersecurity-training#pricing">See full pricing</Link>.
       </>
     ),
   },
   {
     q: "Is there always something new to work on?",
-    a: "Yes. A fresh alert pulled from your own Security log each week, and a new case at The Desk every day.",
+    a: "Yes. A new case lands at The Desk every day, and a harder investigation pulled from your own Security log opens every week. Live shifts run on top of that, so you never run out of real work to practice on.",
   },
 ];
 
