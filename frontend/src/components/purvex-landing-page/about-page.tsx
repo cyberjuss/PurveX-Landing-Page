@@ -136,7 +136,7 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-close">
-        <p className="ab-close__line">If this is a future you want to help build, we would be glad to talk.</p>
+        <p className="ab-close__line">If this resonates, let&apos;s talk.</p>
         <div className="ab-close__row">
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="ab-close__book">
             Book 30 minutes <ArrowRight size={16} />
