@@ -817,15 +817,15 @@ const HP_CSS = `
 .sb-steps .is-now .sb-step__body strong { color: var(--ac) }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
 /* guess → the check grades it — in the middle column, compact */
-.sb-decide { margin-top: 16px; padding: 15px 16px; border: 1px solid var(--ln); background: #fff; transition: border-color .3s var(--ease), box-shadow .3s var(--ease) }
+.sb-decide { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ln); background: #fff; transition: border-color .3s var(--ease), box-shadow .3s var(--ease) }
 .sb-decide .sb-k { display: block }
-.sb-decide__q { margin: 6px 0 12px; font-family: var(--font-display); font-size: .92rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; color: var(--i) }
-.sb-decide__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px }
-.sb-decide__foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap }
-.sb-decide .sb-submit { width: auto; margin-top: 0; padding: 9px 18px; font-size: .78rem }
+.sb-decide__q { margin: 4px 0 9px; font-family: var(--font-display); font-size: .82rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; color: var(--i) }
+.sb-decide__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px }
+.sb-decide__foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap }
+.sb-decide .sb-submit { width: auto; margin-top: 0; padding: 8px 15px; font-size: .74rem }
 .sb-decide .sb-answer__msg { margin: 0 }
 .sb-decide.is-nudge { border-color: rgba(85,70,224,.4); box-shadow: 0 0 0 3px rgba(85,70,224,.08) }
-.sb-opt { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 11px; text-align: left; background: #fff; border: 1px solid var(--ln); color: var(--i); font: inherit; font-size: .79rem; line-height: 1.35; cursor: pointer; transition: border-color .25s var(--ease), background .25s var(--ease) }
+.sb-opt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; text-align: left; background: #fff; border: 1px solid var(--ln); color: var(--i); font: inherit; font-size: .74rem; line-height: 1.3; cursor: pointer; transition: border-color .25s var(--ease), background .25s var(--ease) }
 .sb-opt:hover { border-color: rgba(85,70,224,.4) }
 .sb-opt:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
 .sb-opt__mark { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ln) }
