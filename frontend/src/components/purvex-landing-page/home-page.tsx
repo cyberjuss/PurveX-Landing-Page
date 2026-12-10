@@ -805,7 +805,7 @@ const HP_CSS = `
 .sb-step__hit:hover { background: rgba(16,25,46,.03) }
 .sb-step__hit:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
 .sb-step__n { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1px solid var(--ln); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--i2); transition: background .45s var(--ease), border-color .45s var(--ease), color .45s var(--ease) }
-.sb-steps .is-done .sb-step__n { background: var(--ac); border-color: var(--ac); color: #fff }
+.sb-steps .is-done .sb-step__n { background: rgba(85,70,224,.1); border-color: rgba(85,70,224,.35); color: var(--ac) }
 .sb-steps .is-now .sb-step__n { border-color: var(--ac); color: var(--ac); box-shadow: 0 0 0 3px rgba(85,70,224,.12) }
 /* "your turn" cue once the demo rests */
 .sb-nudge { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: .74rem; font-weight: 650; color: var(--ac) }
@@ -1162,8 +1162,6 @@ const HP_CSS = `
 .sb::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(85,70,224,.05) 50%, transparent 58%); transform: translateX(-120%); animation: sb-sweep 8s ease-in-out 2.4s infinite }
 @keyframes sb-sweep { 0% { transform: translateX(-120%) } 26%, 100% { transform: translateX(120%) } }
 /* submit button breathes */
-.sb-submit { animation: sb-breathe 3.2s ease-in-out 2s infinite }
-@keyframes sb-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(85,70,224,0) } 50% { box-shadow: 0 0 26px -6px rgba(85,70,224,.45) } }
 
 @media (prefers-reduced-motion: reduce) {
   .pz-hero > *:not(.pz-hero__bg), .pz-stage,
