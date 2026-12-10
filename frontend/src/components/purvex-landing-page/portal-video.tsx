@@ -55,8 +55,9 @@ export function PortalVideo() {
 }
 
 const PV_CSS = `
-.pv { position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto; aspect-ratio: 1280 / 592; background: #0c1020; border: 1px solid var(--border-strong); overflow: hidden; box-shadow: 0 46px 100px -56px rgba(16,8,64,.3) }
-.pv__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease) }
+.pv { position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto; aspect-ratio: 1280 / 592; background: #0c1020; border: 1px solid rgba(106,92,255,.3); overflow: hidden; box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 38px -12px rgba(106,92,255,.3); animation: pv-aura 5s ease-in-out infinite }
+@keyframes pv-aura { 0%, 100% { box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 38px -12px rgba(106,92,255,.3) } 50% { box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 78px -6px rgba(106,92,255,.55) } }
+.pv__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .5s var(--ease) }
 .pv.is-ready .pv__video { opacity: 1 }
 .pv__placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 24px; background: radial-gradient(120% 120% at 50% 0, rgba(106,92,255,.18), transparent 60%), var(--accent-soft) }
 .pv__play { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 14px; border-radius: 50%; background: var(--grad-accent, var(--accent-deep)); color: #fff; box-shadow: 0 16px 40px -14px rgba(85,70,224,.7) }
@@ -66,5 +67,5 @@ const PV_CSS = `
 .pv__toggle { position: absolute; left: 16px; bottom: 16px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(12,16,32,.55); color: #fff; cursor: pointer; opacity: 0; transition: opacity .25s var(--ease), background .2s }
 .pv:hover .pv__toggle { opacity: 1 }
 .pv__toggle:hover { background: rgba(12,16,32,.8) }
-@media (prefers-reduced-motion: reduce) { .pv__video { opacity: 1; transition: none } }
+@media (prefers-reduced-motion: reduce) { .pv__video { opacity: 1; transition: none } .pv { animation: none } }
 `;

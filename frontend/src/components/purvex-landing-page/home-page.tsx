@@ -516,7 +516,7 @@ export default function HomePage() {
       </section>
 
       <section className="pz-stage" aria-label="A look at the PurveX portal">
-        <span className="pz-stage__cue" aria-hidden><i /> The real portal — watch a live shift</span>
+        <span className="pz-stage__cue" aria-hidden><i /> Inside the real portal — a quick look</span>
         <PortalVideo />
       </section>
 
