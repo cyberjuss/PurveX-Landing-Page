@@ -1102,7 +1102,7 @@ const HP_CSS = `
 }
 
 /* ── Motion ── */
-@keyframes pz-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px) } to { opacity: 1; transform: none; filter: blur(0) } }
+@keyframes pz-in { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
 .pz-hero > *:not(.pz-hero__bg) { opacity: 0; animation: pz-in .85s var(--ease) both }
 .pz-hero__eyebrow { animation-delay: 0s }
 .pz-hero h1 { animation-delay: .12s }
