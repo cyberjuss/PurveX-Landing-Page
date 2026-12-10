@@ -910,7 +910,7 @@ const HP_CSS = `
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
 .pz-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 52px }
-.pz-step { position: relative; display: flex; flex-direction: column; min-height: 272px; padding: 26px 22px 22px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%) }
+.pz-step { position: relative; display: flex; flex-direction: column; min-height: 272px; padding: 26px 22px 22px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); filter: drop-shadow(0 6px 14px rgba(16,8,64,.07)) }
 .pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
 .pz-step__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px }
 .pz-step__n { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-top: 4px; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 700; font-size: .9rem; letter-spacing: -.03em; color: var(--accent-deep); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%) }
@@ -969,9 +969,9 @@ const HP_CSS = `
 .pz-offer--dark em { color: #fff }
 
 /* single-offer band — full width, art + copy side by side (not a lone card) */
-.pz-band { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0; margin-top: 44px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease) }
+.pz-band { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0; margin-top: 44px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); filter: drop-shadow(0 8px 18px rgba(16,8,64,.08)); transition: transform .35s var(--ease), border-color .35s var(--ease), filter .35s var(--ease) }
 .pz-band::after { content: ""; position: absolute; top: 0; right: 0; width: 24px; height: 24px; background: var(--accent) }
-.pz-band:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); box-shadow: 0 30px 60px -40px rgba(85,70,224,.5) }
+.pz-band:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); filter: drop-shadow(0 22px 36px rgba(85,70,224,.28)) }
 .pz-band__art { display: grid; place-items: center; padding: 40px; background: radial-gradient(rgba(106,92,255,.1) 1px, transparent 1px) 0 0 / 15px 15px, var(--accent-soft); border-right: 1px solid var(--border) }
 .pz-band__art .pz-offer__art { height: 150px; margin: 0; max-width: 300px }
 .pz-band__copy { display: flex; flex-direction: column; padding: 40px 40px 38px }
@@ -1002,7 +1002,7 @@ const HP_CSS = `
 .pz-why { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 16px; max-width: 780px; margin: 42px auto 0; text-align: left }
 .pz-why__card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border-strong); background: #fff; overflow: hidden; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%) }
 .pz-why__card--quiz { background: var(--surface-alt); opacity: .9 }
-.pz-why__card--live { border-color: rgba(106,92,255,.45); box-shadow: 0 26px 50px -30px rgba(85,70,224,.45) }
+.pz-why__card--live { border-color: rgba(106,92,255,.45); filter: drop-shadow(0 18px 34px rgba(85,70,224,.28)) }
 .pz-why__card--live::after { content: ""; position: absolute; top: 0; right: 0; width: 15px; height: 15px; background: var(--accent); z-index: 2 }
 /* header bar */
 .pz-why__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--border-strong) }
@@ -1087,10 +1087,11 @@ const HP_CSS = `
   position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 24px; align-items: center;
   padding: 30px 30px; background: #fff; border: 1px solid var(--border-strong);
   clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
-  transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+  filter: drop-shadow(0 6px 14px rgba(16,8,64,.07));
+  transition: transform .35s var(--ease), border-color .35s var(--ease), filter .35s var(--ease);
 }
 .pz-proof__item::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
-.pz-proof__item:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); box-shadow: 0 26px 52px -32px rgba(85,70,224,.45) }
+.pz-proof__item:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); filter: drop-shadow(0 18px 30px rgba(85,70,224,.25)) }
 /* per-card motif panel — a light tinted readout, distinct per card */
 .pz-proof__viz {
   position: relative; height: 92px; overflow: hidden;
@@ -1224,8 +1225,8 @@ const HP_CSS = `
 }
 
 /* Micro-interactions */
-.pz-step { transition: transform .35s var(--ease), border-color .35s var(--ease) }
-.pz-step:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5) }
+.pz-step { transition: transform .35s var(--ease), border-color .35s var(--ease), filter .35s var(--ease) }
+.pz-step:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); filter: drop-shadow(0 16px 26px rgba(85,70,224,.2)) }
 
 /* Console life */
 /* the two alerts "arrive" in sequence as the console boots */
