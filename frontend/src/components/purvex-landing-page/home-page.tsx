@@ -635,9 +635,10 @@ export default function HomePage() {
           </dl>
           <div className="pz-partners">
             <span className="pz-partners__label">Trusted by</span>
-            <span className="pz-partners__mark">Ellington Cyber Academy</span>
-            <span className="pz-partners__dot" aria-hidden />
-            <span className="pz-partners__mark">GovTech Academy</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pz-partners__logo" src="/ellington-logo.png" alt="Ellington Cyber Academy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="pz-partners__logo" src="/govtech-logo.png" alt="GovTech Academy" />
           </div>
         </div>
         <ol className="pz-reviews">
@@ -1163,8 +1164,7 @@ const HP_CSS = `
 .pz-stats dd { margin: 11px 0 0; font-size: .85rem; font-weight: 600; color: var(--ink-soft) }
 .pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 0; padding: 18px 20px; border-top: 1px solid var(--border); background: var(--surface, #fafbff) }
 .pz-partners__label { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
-.pz-partners__mark { font-family: var(--font-display); font-size: .98rem; font-weight: 650; letter-spacing: -.01em; color: var(--ink-soft) }
-.pz-partners__dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-strong) }
+.pz-partners__logo { height: 38px; width: auto; display: block; object-fit: contain }
 @media (max-width: 560px) {
   .pz-stats { grid-template-columns: 1fr; gap: 0; padding: 10px 12px }
   .pz-stats > div { padding: 18px 12px }
