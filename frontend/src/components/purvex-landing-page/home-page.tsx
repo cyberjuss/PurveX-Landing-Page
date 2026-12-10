@@ -460,7 +460,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Plans run from a single self-paced track to a guided cohort for a whole class.{" "}
-        <Link href="/pricing">See current pricing</Link>.
+        <Link href="/cybersecurity-training">See current pricing</Link>.
       </>
     ),
   },
@@ -502,7 +502,7 @@ export default function HomePage() {
           evidence employers can verify. This is the actual desk you train on.
         </p>
         <div className="pz-hero__cta">
-          <Link href="/pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
+          <Link href="/cybersecurity-training" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
         </div>
         <p className="pz-hero__rr"><ShieldCheck size={14} aria-hidden /> No experience needed — start today</p>
@@ -690,7 +690,7 @@ export default function HomePage() {
           <h2 className="pz-h2">Start your first case today</h2>
           <p className="pz-close__sub">Stand up your lab, work a real alert, and start building proof employers can watch.</p>
           <div className="pz-close__row">
-            <Link href="/pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
+            <Link href="/cybersecurity-training" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
           </div>
         </div>
