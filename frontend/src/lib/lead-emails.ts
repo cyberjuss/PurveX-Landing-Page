@@ -42,6 +42,8 @@ export function checklistEmail(): { subject: string; html: string } {
   const html =
     // hidden preheader (inbox preview text)
     `<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc("Everything I wish someone had handed me before my first SOC shift.")}</span>` +
+    `<h1 style="margin:0 0 22px;font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${INK};">Your SOC Analyst Starter Checklist</h1>` +
+    `<p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:${INK2};">Hi there,</p>` +
     `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:${INK2};">My first day on a SOC team, nobody handed me a map. I pieced it together alert by alert.</p>` +
     `<p style="margin:0 0 8px;font-size:15px;line-height:1.65;color:${INK2};">So here's the one I wish I'd had — the things a Tier 1 analyst needs on day one. Keep it next to your SIEM.</p>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${body}</table>` +
