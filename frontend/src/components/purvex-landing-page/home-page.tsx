@@ -630,8 +630,14 @@ export default function HomePage() {
         <dl className="pz-stats">
           <div><dt>50+</dt><dd>analysts trained</dd></div>
           <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
-          <div><dt>5.0<span aria-hidden>★</span></dt><dd>Ellington Cyber Academy</dd></div>
+          <div><dt>5.0<span aria-hidden>★</span></dt><dd>rated by our first cohort</dd></div>
         </dl>
+        <div className="pz-partners">
+          <span className="pz-partners__label">Trusted by</span>
+          <span className="pz-partners__mark">Ellington Cyber Academy</span>
+          <span className="pz-partners__dot" aria-hidden />
+          <span className="pz-partners__mark">GovTech Academy</span>
+        </div>
         <ol className="pz-reviews">
           {REVIEWS.map((r) => (
             <li key={r.name} className="pz-review">
@@ -1149,6 +1155,10 @@ const HP_CSS = `
 .pz-stats dt { font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--ink) }
 .pz-stats dt span { color: #f5b544 }
 .pz-stats dd { margin: 8px 0 0; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
+.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 26px auto 0 }
+.pz-partners__label { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
+.pz-partners__mark { font-family: var(--font-display); font-size: .98rem; font-weight: 650; letter-spacing: -.01em; color: var(--ink-soft) }
+.pz-partners__dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-strong) }
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
 .pz-review { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
 .pz-review::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
