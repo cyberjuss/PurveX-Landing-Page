@@ -47,8 +47,8 @@ export function SiteChrome({
 }) {
   const pageRef = useRef<HTMLDivElement>(null);
   const parallaxRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showDock, setShowDock] = useState(false);
 
@@ -60,7 +60,12 @@ export function SiteChrome({
       setScrolled(window.scrollY > 32);
       const doc = document.documentElement;
       const max = doc.scrollHeight - doc.clientHeight;
-      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      // Progress bar written straight to the DOM, not React state: it changes
+      // every scroll frame, and a per-frame setState would re-render the whole
+      // chrome on every scroll tick and make scrolling feel janky.
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      }
       // Phone-only contact dock: the nav's CTA is hidden on small screens,
       // so it slides up once the hero is out of view and tucks away again
       // near the footer, which carries its own CTA.
@@ -98,7 +103,9 @@ export function SiteChrome({
             io.unobserve(e.target);
           }
         }),
-      { threshold: 0.08, rootMargin: "0px 0px -4% 0px" },
+      // Trigger just before an element scrolls into view so it is already
+      // easing in by the time it's on screen, rather than fading in late.
+      { threshold: 0, rootMargin: "0px 0px 80px 0px" },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -138,7 +145,7 @@ export function SiteChrome({
 
   return (
     <div className="sp" ref={pageRef}>
-      <div className="sp-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden />
+      <div className="sp-progress" ref={progressRef} aria-hidden />
       <div className="sp-bg" aria-hidden>
         <div className="sp-bg__grad" />
         <div className="sp-bg__parallax" ref={parallaxRef}>

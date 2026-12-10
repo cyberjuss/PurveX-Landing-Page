@@ -1102,7 +1102,7 @@ const HP_CSS = `
 }
 
 /* ── Motion ── */
-@keyframes pz-in { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
+@keyframes pz-in { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
 .pz-hero > *:not(.pz-hero__bg) { opacity: 0; animation: pz-in .85s var(--ease) both }
 .pz-hero__eyebrow { animation-delay: 0s }
 .pz-hero h1 { animation-delay: .12s }
@@ -1112,11 +1112,11 @@ const HP_CSS = `
 .pz-stage { opacity: 0; animation: pz-in 1s var(--ease) .6s both }
 
 /* Scroll reveal — chrome's IntersectionObserver adds .in to [data-r]. */
-.pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
+.pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .5s var(--ease) }
 .pz-sec[data-r].in .pz-kicker { opacity: 1; transform: none }
-.pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .08s }
+.pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .06s }
 .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review {
-  opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease);
+  opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .5s var(--ease);
 }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review { opacity: 1; transform: none }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
