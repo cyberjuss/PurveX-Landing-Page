@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity, ArrowRight, ArrowUpRight, Award, Camera, Check, Clock, Crown, Hash,
@@ -25,12 +25,7 @@ const QUEUE = [
 ] as const;
 
 const LIFECYCLE = ["New", "Investigating", "Submitted", "Closed"] as const;
-const RESP_STEPS = [
-  { t: "Investigate", d: "Read what your lab shows before you change anything." },
-  { t: "Fix it in your lab", d: "The check reads your live lab, so the change has to be real." },
-  { t: "Answer", d: "Which account was escalated, and who added it?" },
-  { t: "Closing note", d: "What happened and what you changed." },
-] as const;
+const STEP_COUNT = 4; // each incident has four response steps
 
 const INCIDENTS = {
   "INC-2104": {
@@ -39,9 +34,15 @@ const INCIDENTS = {
     body: (<>A help desk account added <b>j.patel</b> to Domain Admins on DC01. No change ticket is on file.</>),
     why: ["Domain Admins can reach every system in the forest", "The change has no approval behind it"],
     attack: ["T1098", "Account Manipulation"],
-    answer: "Which account was escalated, and who added it?",
+    steps: [
+      { t: "Investigate", d: "Read what your lab shows before you touch anything." },
+      { t: "Pull the group membership", d: "Confirm j.patel really landed in Domain Admins on DC01." },
+      { t: "Answer", d: "Which account was escalated, and who added it?" },
+      { t: "Closing note", d: "Record who you pulled out of Domain Admins, and why." },
+    ],
     choices: ["j.patel — added by a help desk account", "DC01 — added by j.patel", "No one — it's a false positive"],
     correct: 0,
+    hint: "Re-read the alert — it names the account that was added and who added it.",
   },
   "INC-2103": {
     sev: "High", pr: "is-p2", KindIcon: UserX, arrived: "2m ago",
@@ -49,9 +50,15 @@ const INCIDENTS = {
     body: (<>A sign-in succeeded on <b>svc-backup</b> — an account disabled three weeks ago. The source host is DC02.</>),
     why: ["A disabled account should never authenticate", "Re-enabled with no ticket points to misuse"],
     attack: ["T1078", "Valid Accounts"],
-    answer: "Which disabled account signed in, and from where?",
+    steps: [
+      { t: "Investigate", d: "Read what your lab shows before you touch anything." },
+      { t: "Check the account status", d: "Confirm svc-backup was re-enabled, and find when it flipped." },
+      { t: "Answer", d: "Which disabled account signed in, and from where?" },
+      { t: "Closing note", d: "Record the account you re-disabled, and why." },
+    ],
     choices: ["svc-backup — from DC02", "j.patel — from a workstation", "No one — it's still disabled"],
     correct: 0,
+    hint: "Re-read the alert — it names the account and the source host it came from.",
   },
 } as const;
 
@@ -64,7 +71,9 @@ function ShiftShowcase() {
   const [auto, setAuto] = useState(true); // auto-play until the visitor takes over
   const [nudge, setNudge] = useState(false); // "your turn" cue once the demo rests
   const [pick, setPick] = useState<number | null>(null); // the visitor's guessed answer
+  const [checking, setChecking] = useState(false); // "reading your live lab" verify state
   const [result, setResult] = useState<"" | "pass" | "miss" | "pick">(""); // what the check returned
+  const checkTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : s)), 1000);
@@ -81,7 +90,7 @@ function ShiftShowcase() {
       setStep(i);
       // Walk through the response once, then rest at the start and hand the
       // desk to the visitor — no perpetual looping motion.
-      if (i >= RESP_STEPS.length) {
+      if (i >= STEP_COUNT) {
         // demo the check passing, then reset and hand the desk to the visitor
         setPick(INCIDENTS[sel].correct);
         setResult("pass");
@@ -100,17 +109,27 @@ function ShiftShowcase() {
     };
   }, [auto, sel]);
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-  const lcNow = step >= RESP_STEPS.length ? 2 : 1; // Submitted when the case is done, else Investigating
+  const lcNow = step >= STEP_COUNT ? 2 : 1; // Submitted when the case is done, else Investigating
   const inc = INCIDENTS[sel];
-  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); setNudge(false); setPick(null); setResult(""); };
-  const workTo = (i: number) => { setStep(i + 1); setAuto(false); setNudge(false); };
-  const choose = (i: number) => { setPick(i); setResult(""); setAuto(false); setNudge(false); };
+  const reset = () => { window.clearTimeout(checkTimer.current); setChecking(false); setNudge(false); };
+  const pickIncident = (no: IncKey) => { reset(); setSel(no); setStep(1); setAuto(true); setPick(null); setResult(""); };
+  const workTo = (i: number) => { reset(); setStep(i + 1); setAuto(false); };
+  const choose = (i: number) => { reset(); setPick(i); setResult(""); setAuto(false); };
   const submit = () => {
+    reset();
     setAuto(false);
-    setNudge(false);
     if (pick === null) { setResult("pick"); return; }
-    if (pick === inc.correct) { setResult("pass"); setStep(RESP_STEPS.length); }
-    else { setResult("miss"); }
+    // The check "reads your live lab" — show it verifying, then return the result.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const grade = () => {
+      setChecking(false);
+      if (pick === inc.correct) { setResult("pass"); setStep(STEP_COUNT); }
+      else { setResult("miss"); }
+    };
+    setResult("");
+    if (reduce) { grade(); return; }
+    setChecking(true);
+    checkTimer.current = window.setTimeout(grade, 1000);
   };
 
   return (
@@ -200,15 +219,14 @@ function ShiftShowcase() {
           <p className="sb-k">Your response</p>
           {nudge && <p className="sb-nudge"><LifeBuoy size={13} /> Your turn — work a step, or open the other alert</p>}
           <ol className="sb-steps">
-            {RESP_STEPS.map((s, i) => {
+            {inc.steps.map((s, i) => {
               const done = i < step;
-              const now = i === step && step < RESP_STEPS.length;
-              const d = i === 2 ? inc.answer : s.d;
+              const now = i === step && step < STEP_COUNT;
               return (
                 <li key={s.t} className={`${done ? "is-done" : ""}${now ? " is-now" : ""}`}>
                   <button type="button" className="sb-step__hit" aria-pressed={done} onClick={() => workTo(i)}>
                     <span className="sb-step__n">{done ? <Check size={13} /> : i + 1}</span>
-                    <span className="sb-step__body"><strong>{s.t}</strong><span>{d}</span></span>
+                    <span className="sb-step__body"><strong>{s.t}</strong><span>{s.d}</span></span>
                   </button>
                 </li>
               );
@@ -229,14 +247,17 @@ function ShiftShowcase() {
                 );
               })}
             </div>
-            {result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
-            {result === "miss" && <p className="sb-answer__msg is-no">Not quite — read the alert again</p>}
-            {result === "pick" && <p className="sb-answer__msg is-hint">Pick your answer, then submit</p>}
+            {checking && <p className="sb-answer__msg is-check"><span className="sb-spin" aria-hidden /> Checking your live lab…</p>}
+            {!checking && result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
+            {!checking && result === "miss" && <p className="sb-answer__msg is-no">Not quite. {inc.hint}</p>}
+            {!checking && result === "pick" && <p className="sb-answer__msg is-hint">Pick your answer, then submit</p>}
           </div>
           <div className="sb-tools">
             <span className="sb-tool"><LifeBuoy size={13} /> Think it through</span>
           </div>
-          <button type="button" className={`sb-submit${step >= RESP_STEPS.length ? " is-ready" : ""}`} onClick={submit}><Check size={15} /> Submit and check</button>
+          <button type="button" className={`sb-submit${step >= STEP_COUNT ? " is-ready" : ""}`} onClick={submit} disabled={checking}>
+            {checking ? <><span className="sb-spin sb-spin--light" aria-hidden /> Checking…</> : <><Check size={15} /> Submit and check</>}
+          </button>
         </aside>
       </div>
     </div>
@@ -798,10 +819,15 @@ const HP_CSS = `
 .sb-opt.is-right .sb-opt__mark { border-color: #16a34a; background: radial-gradient(circle, #16a34a 42%, #fff 46%) }
 .sb-opt.is-wrong { border-color: #e5484d; background: rgba(229,72,77,.06) }
 .sb-opt.is-wrong .sb-opt__mark { border-color: #e5484d; background: radial-gradient(circle, #e5484d 42%, #fff 46%) }
-.sb-answer__msg { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: .74rem; font-weight: 650 }
+.sb-answer__msg { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; font-size: .74rem; font-weight: 650; line-height: 1.45 }
+.sb-answer__msg svg, .sb-answer__msg .sb-spin { flex: none; margin-top: 1px }
 .sb-answer__msg.is-ok { color: #16a34a }
-.sb-answer__msg.is-no { color: #e5484d }
+.sb-answer__msg.is-no { color: #e5484d; font-weight: 600 }
 .sb-answer__msg.is-hint { color: var(--ac) }
+.sb-answer__msg.is-check { color: var(--i2) }
+.sb-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(85,70,224,.25); border-top-color: var(--ac); border-radius: 50%; animation: sb-spin .7s linear infinite }
+.sb-spin--light { border-color: rgba(255,255,255,.4); border-top-color: #fff }
+@keyframes sb-spin { to { transform: rotate(360deg) } }
 .sb-tools { margin: 16px 0 0 }
 .sb-tool { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--ln); font-size: .72rem; font-weight: 600; color: var(--i2) }
 .sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: auto; padding: 12px; background: var(--ac); color: #fff; font-family: inherit; font-weight: 700; font-size: .82rem; border: 0; cursor: pointer; transition: transform .4s var(--ease), filter .4s var(--ease) }
