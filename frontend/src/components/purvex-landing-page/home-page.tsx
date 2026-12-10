@@ -627,16 +627,18 @@ export default function HomePage() {
       {/* ── Proof ── */}
       <section className="pz-sec" id="reviews" data-r>
         <p className="pz-kicker pz-kicker--center">Proof</p>
-        <dl className="pz-stats">
-          <div><dt>50+</dt><dd>analysts trained</dd></div>
-          <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
-          <div><dt>5.0<span aria-hidden>★</span></dt><dd>rated by our first cohort</dd></div>
-        </dl>
-        <div className="pz-partners">
-          <span className="pz-partners__label">Trusted by</span>
-          <span className="pz-partners__mark">Ellington Cyber Academy</span>
-          <span className="pz-partners__dot" aria-hidden />
-          <span className="pz-partners__mark">GovTech Academy</span>
+        <div className="pz-proofbar">
+          <dl className="pz-stats">
+            <div><dt>50+</dt><dd>analysts trained</dd></div>
+            <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
+            <div><dt>5.0<span aria-hidden>★</span></dt><dd>rated by our first cohort</dd></div>
+          </dl>
+          <div className="pz-partners">
+            <span className="pz-partners__label">Trusted by</span>
+            <span className="pz-partners__mark">Ellington Cyber Academy</span>
+            <span className="pz-partners__dot" aria-hidden />
+            <span className="pz-partners__mark">GovTech Academy</span>
+          </div>
         </div>
         <ol className="pz-reviews">
           {REVIEWS.map((r) => (
@@ -1150,15 +1152,24 @@ const HP_CSS = `
 }
 
 /* reviews */
-.pz-stats { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 20px 56px; max-width: 760px; margin: 40px auto 0; padding: 0 }
-.pz-stats > div { display: flex; flex-direction: column; align-items: center; text-align: center }
-.pz-stats dt { display: flex; align-items: baseline; justify-content: center; height: clamp(2rem, 3.4vw, 2.6rem); font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--ink) }
-.pz-stats dt span { margin-left: 3px; font-size: .68em; color: #f5b544 }
-.pz-stats dd { margin: 10px 0 0; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
-.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 26px auto 0 }
+/* proof bar — a cohesive panel: stats with dividers + a partner footer strip */
+.pz-proofbar { position: relative; max-width: 860px; margin: 44px auto 0; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); filter: drop-shadow(0 10px 26px rgba(16,8,64,.08)) }
+.pz-proofbar::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
+.pz-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 34px 12px 30px }
+.pz-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 0 18px }
+.pz-stats > div + div { border-left: 1px solid var(--border) }
+.pz-stats dt { display: flex; align-items: baseline; justify-content: center; height: clamp(2.1rem, 3.6vw, 2.8rem); font-family: var(--font-display); font-size: clamp(2.1rem, 3.6vw, 2.8rem); font-weight: 700; letter-spacing: -.035em; line-height: 1; background: var(--grad-accent, var(--accent-deep)); -webkit-background-clip: text; background-clip: text; color: transparent }
+.pz-stats dt span { margin-left: 3px; font-size: .64em; color: #f5b544; -webkit-text-fill-color: #f5b544 }
+.pz-stats dd { margin: 11px 0 0; font-size: .85rem; font-weight: 600; color: var(--ink-soft) }
+.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 0; padding: 18px 20px; border-top: 1px solid var(--border); background: var(--surface, #fafbff) }
 .pz-partners__label { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
 .pz-partners__mark { font-family: var(--font-display); font-size: .98rem; font-weight: 650; letter-spacing: -.01em; color: var(--ink-soft) }
 .pz-partners__dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-strong) }
+@media (max-width: 560px) {
+  .pz-stats { grid-template-columns: 1fr; gap: 0; padding: 10px 12px }
+  .pz-stats > div { padding: 18px 12px }
+  .pz-stats > div + div { border-left: 0; border-top: 1px solid var(--border) }
+}
 .pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
 .pz-review { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
 .pz-review::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
