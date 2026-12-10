@@ -1162,8 +1162,8 @@ const HP_CSS = `
 .pz-stats dd { margin: 11px 0 0; font-size: .85rem; font-weight: 600; color: var(--ink-soft) }
 .pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 0; padding: 18px 20px; border-top: 1px solid var(--border); background: var(--surface, #fafbff) }
 .pz-partners__label { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
-.pz-partners__chip { display: grid; place-items: center; width: 100px; height: 56px; padding: 8px 12px; background: #fff; border: 1px solid var(--border); border-radius: 10px }
-.pz-partners__chip img { max-height: 100%; max-width: 100%; width: auto; object-fit: contain; display: block }
+.pz-partners__chip { display: grid; place-items: center; min-width: 108px; height: 56px; padding: 10px 16px; background: #fff; border: 1px solid var(--border); border-radius: 10px }
+.pz-partners__chip img { height: 30px; width: auto; max-width: 150px; object-fit: contain; display: block }
 @media (max-width: 560px) {
   .pz-stats { grid-template-columns: 1fr; gap: 0; padding: 10px 12px }
   .pz-stats > div { padding: 18px 12px }
