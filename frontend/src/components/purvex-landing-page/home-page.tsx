@@ -820,7 +820,7 @@ const HP_CSS = `
 .sb-decide { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ln); background: #fff; transition: border-color .3s var(--ease), box-shadow .3s var(--ease) }
 .sb-decide .sb-k { display: block }
 .sb-decide__q { margin: 4px 0 9px; font-family: var(--font-display); font-size: .82rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; color: var(--i) }
-.sb-decide__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px }
+.sb-decide__opts { display: grid; grid-template-columns: 1fr; gap: 6px }
 .sb-decide__foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap }
 .sb-decide .sb-submit { width: auto; margin-top: 0; padding: 8px 15px; font-size: .74rem }
 .sb-decide .sb-answer__msg { margin: 0 }
