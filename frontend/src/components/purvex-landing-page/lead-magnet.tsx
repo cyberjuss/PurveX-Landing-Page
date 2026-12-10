@@ -55,8 +55,7 @@ export function LeadMagnet() {
           {state === "ok" ? (
             <div className="lm__done">
               <p>
-                <CheckCircle2 size={18} /> You&apos;re in. The checklist is on its way to your inbox — check your
-                email in a minute.
+                <CheckCircle2 size={18} /> You&apos;re in. Check your inbox.
               </p>
             </div>
           ) : (
