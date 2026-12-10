@@ -5,7 +5,15 @@
 // build) so this can never false-positive and break the build.
 export async function register(): Promise<void> {
   const building = process.env.NEXT_PHASE === "phase-production-build";
-  if (!building && process.env.NEXT_RUNTIME === "nodejs" && process.env.NODE_ENV === "production") {
+  // Only hard-fail on REAL production. On Vercel, preview deployments also run
+  // with NODE_ENV=production but are throwaway and may lack the production-only
+  // service-role key -- there, falling back to in-memory is fine, and refusing
+  // to start would 500 the whole preview (and any preview promoted to a domain).
+  // Off Vercel (self-host), VERCEL_ENV is unset, so guard on NODE_ENV instead.
+  const isRealProduction = process.env.VERCEL_ENV
+    ? process.env.VERCEL_ENV === "production"
+    : process.env.NODE_ENV === "production";
+  if (!building && process.env.NEXT_RUNTIME === "nodejs" && isRealProduction) {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       throw new Error(
         "Supabase is not configured in production (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY). Refusing to start rather than silently losing writes to memory."
