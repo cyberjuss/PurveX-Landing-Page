@@ -628,7 +628,7 @@ export default function HomePage() {
       <section className="pz-sec" id="reviews" data-r>
         <p className="pz-kicker pz-kicker--center">Proof</p>
         <dl className="pz-stats">
-          <div><dt>25+</dt><dd>analysts training</dd></div>
+          <div><dt>50+</dt><dd>analysts trained</dd></div>
           <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
           <div><dt>5.0<span aria-hidden>★</span></dt><dd>Ellington Cyber Academy</dd></div>
         </dl>
