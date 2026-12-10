@@ -20,8 +20,10 @@ const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt
 const base = (o: string) => o.replace(/\/$/, "");
 const first = (name: string | null) => name?.trim().split(/\s+/)[0] || "there";
 
-const h = (text: string) => `<h1 style="margin:0 0 12px;font-size:23px;line-height:1.25;color:${INK};font-weight:700;letter-spacing:-0.02em;">${esc(text)}</h1>`;
+const h = (text: string) => `<h1 style="margin:0 0 20px;font-size:25px;line-height:1.25;color:${INK};font-weight:700;letter-spacing:-0.02em;">${esc(text)}</h1>`;
 const p = (html: string) => `<p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:${INK2};">${html}</p>`;
+/** The Robinhood-style opener: a short "Hi Name," line under the headline. */
+const greet = (name: string | null) => `<p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:${INK2};">Hi ${esc(first(name))},</p>`;
 const note = (html: string) => `<p style="margin:20px 0 0;font-size:13px;line-height:1.55;color:${MUTED};">${html}</p>`;
 const mono = (text: string) => `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:${INK2};word-break:break-all;">${esc(text)}</span>`;
 const pre = (text: string) => `<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(text)}</span>`;
@@ -75,7 +77,8 @@ export function studentWelcomeEmail(student: Named, cls: AcademyClass, o: string
   const html =
     pre("Your first lab is ready.") +
     h(`Welcome to ${cls.name}`) +
-    p(`Hi ${esc(first(student.name))}, welcome to ${esc(cls.name)}. The training is ready, with hands-on labs graded against a live environment, so you build the skills the job actually asks for rather than test-taking ones.`) +
+    greet(student.name) +
+    p(`Welcome to ${esc(cls.name)}. The training is ready, with hands-on labs graded against a live environment, so you build the skills the job actually asks for rather than test-taking ones.`) +
     button(`${url}/range`, "Start training") +
     note("You can sign in with this email any time and pick up where you left off.");
   return { subject: `Welcome to ${cls.name} on PurveX Range`, html };
@@ -88,7 +91,8 @@ export function rangeWelcomeEmail(student: Named, o: string): Built {
   const html =
     pre("Your first lessons and tickets are ready.") +
     h("Welcome to PurveX Range") +
-    p(`Hi ${esc(first(student.name))}, your answers are in and Coach knows where to start you. Your first lessons and tickets are ready.`) +
+    greet(student.name) +
+    p("Your answers are in and Coach knows where to start you. Your first lessons and tickets are ready.") +
     button(`${url}/range`, "Start training") +
     discordInvite() +
     note("You can sign in with this email any time and pick up where you left off.");
@@ -100,7 +104,8 @@ export function studentNudgeEmail(student: Named, o: string): Built {
   const url = base(o);
   const html =
     pre("The lab is where you left it.") +
-    h(`Pick up where you left off, ${first(student.name)}`) +
+    h("Pick up where you left off") +
+    greet(student.name) +
     p("It has been about a week since your last session, and your lab is exactly where you left it. Ten minutes is enough to get moving again and keep your momentum going.") +
     button(`${url}/range`, "Jump back in") +
     note("Even a single daily drill keeps your streak alive.");
@@ -114,12 +119,14 @@ export function dormantNudgeEmail(student: Named, started: boolean, o: string): 
   const url = base(o);
   const html = started
     ? pre("Your training is where you left it.") +
-      h(`Pick up where you left off, ${first(student.name)}`) +
+      h("Pick up where you left off") +
+      greet(student.name) +
       p("You have not signed in for about a week. Your progress and your lab are exactly where you left them, so a ten minute session is enough to get moving again.") +
       button(`${url}/range`, "Open the portal") +
       note("A single drill a day is enough to keep your streak alive.")
     : pre("Your first lesson takes about ten minutes.") +
-      h(`Ready when you are, ${first(student.name)}`) +
+      h("Ready when you are") +
+      greet(student.name) +
       p("You made a PurveX Range account about a week ago and have not started yet. The first lesson takes about ten minutes and ends in a hands-on task, so you finish it with something real to show.") +
       button(`${url}/range`, "Start training") +
       note("You can stop and pick up any time. Nothing you finish is lost.");
@@ -133,7 +140,8 @@ export function cohortEndingEmail(student: Named, ended: boolean, o: string): Bu
   const url = base(o);
   const html =
     pre(ended ? "Keep your lab, or stay on the free plan." : "Your cohort access ends in a week.") +
-    h(ended ? `Your cohort access has ended, ${first(student.name)}` : `Your cohort access ends soon, ${first(student.name)}`) +
+    h(ended ? "Your cohort access has ended" : "Your cohort access ends soon") +
+    greet(student.name) +
     p(
       ended
         ? "Your 12 weeks with the class are up, so your cloud lab, PurveX Coach and Proof Profile publishing are paused for now. You can turn them back on any time."
@@ -156,7 +164,8 @@ export function trialEndingEmail(student: Named, until: Date, o: string): Built 
   const when = until.toLocaleDateString(undefined, { dateStyle: "long" });
   const html =
     pre(`Your trial ends ${when}. $49 bills then unless you cancel.`) +
-    h(`Your Range Pro trial ends ${when}, ${first(student.name)}`) +
+    h(`Your Range Pro trial ends ${when}`) +
+    greet(student.name) +
     p(
       `Your free trial ends ${when}. After that, $49 bills to the card on file and you carry on with everything Pro: your own cloud lab, PurveX Coach, and a Proof Profile you can publish.`
     ) +
@@ -220,7 +229,8 @@ export function studentMilestoneEmail(student: Named, title: string, o: string):
   const url = base(o);
   const html =
     pre(`Nice work. You cleared ${title}.`) +
-    h(`Nice work, ${first(student.name)}`) +
+    h("Nice work") +
+    greet(student.name) +
     p(`You passed ${esc(title)}, which is real hands-on evidence of the skill rather than a quiz score.`) +
     button(`${url}/range`, "Keep going") +
     note("Every lab you clear adds to your proof profile.");
@@ -270,7 +280,8 @@ export function phaseInterestEmail(student: Named, phase: { label: string; title
   const html =
     pre(`We'll email you the day ${phase.label} opens.`) +
     h(`You're on the list for ${phase.label}`) +
-    p(`Thanks, ${esc(first(student.name))}. We'll email you when ${esc(phase.label)}, ${esc(phase.title)}, opens.`) +
+    greet(student.name) +
+    p(`Thanks. We'll email you when ${esc(phase.label)}, ${esc(phase.title)}, opens.`) +
     p(list) +
     button(`${url}/range`, "Keep going in Phase 1") +
     note("One more email when it opens. Nothing else.");
@@ -284,7 +295,8 @@ export function phaseOpenEmail(student: Named, phase: { slug: string; label: str
   const html =
     pre(`${phase.label} is open in your Range.`) +
     h(`${phase.label} is open`) +
-    p(`Hi ${esc(first(student.name))}, you asked us to let you know. ${esc(phase.label)}, ${esc(phase.title)}, is now open in your Range.`) +
+    greet(student.name) +
+    p(`You asked us to let you know. ${esc(phase.label)}, ${esc(phase.title)}, is now open in your Range.`) +
     p(list) +
     button(`${url}/range/${phase.slug}`, `Start ${phase.label}`) +
     fallback(`${url}/range/${phase.slug}`, "Or copy this link:") +
