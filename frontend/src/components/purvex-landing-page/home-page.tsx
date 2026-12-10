@@ -1150,11 +1150,11 @@ const HP_CSS = `
 }
 
 /* reviews */
-.pz-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 56px; max-width: 760px; margin: 40px auto 0; padding: 0 }
+.pz-stats { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 20px 56px; max-width: 760px; margin: 40px auto 0; padding: 0 }
 .pz-stats > div { display: flex; flex-direction: column; align-items: center; text-align: center }
-.pz-stats dt { font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--ink) }
-.pz-stats dt span { color: #f5b544 }
-.pz-stats dd { margin: 8px 0 0; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
+.pz-stats dt { display: flex; align-items: baseline; justify-content: center; height: clamp(2rem, 3.4vw, 2.6rem); font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--ink) }
+.pz-stats dt span { margin-left: 3px; font-size: .68em; color: #f5b544 }
+.pz-stats dd { margin: 10px 0 0; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
 .pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 26px auto 0 }
 .pz-partners__label { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
 .pz-partners__mark { font-family: var(--font-display); font-size: .98rem; font-weight: 650; letter-spacing: -.01em; color: var(--ink-soft) }
