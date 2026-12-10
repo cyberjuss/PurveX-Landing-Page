@@ -5683,9 +5683,10 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
    them instead. */
 /* A real tab strip: one baseline, the active mode carrying an accent underline,
    rather than four flat words where only colour said which was live. */
-.pc-modes { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--pc-line); }
+.pc-modes { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--pc-line); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.pc-modes::-webkit-scrollbar { display: none; }
 .pc-mode {
-  flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 34px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
   background: none; padding: 0 2px; white-space: nowrap;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700;

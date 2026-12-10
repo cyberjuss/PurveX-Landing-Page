@@ -474,7 +474,7 @@ export default function HomePage() {
           evidence employers can verify. This is the actual desk you train on.
         </p>
         <div className="pz-hero__cta">
-          <Link href="/get-purvex" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
+          <Link href="/pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
         </div>
         <ul className="pz-hero__feats" aria-label="What you get">
