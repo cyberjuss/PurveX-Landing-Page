@@ -625,7 +625,7 @@ export default function HomePage() {
           <dl className="pz-stats">
             <div><dt>50+</dt><dd>analysts trained</dd></div>
             <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
-            <div><dt>5.0<span aria-hidden>★</span></dt><dd>rated by our first cohort</dd></div>
+            <div><dt>5.0<span aria-hidden>★</span></dt><dd>student rating</dd></div>
           </dl>
           <div className="pz-partners">
             <span className="pz-partners__label">Trusted by</span>
