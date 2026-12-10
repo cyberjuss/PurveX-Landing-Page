@@ -97,7 +97,7 @@ export default function AboutPage() {
     <SiteChrome active="about">
       <section className="ab-hero">
         <span className="sp-tag">Our mission</span>
-        <h1>A better way into tech, built on doing.</h1>
+        <h1>A better way into tech, built on doing</h1>
         <p className="ab-hero__lead">
           PurveX exists for one reason: to close the distance between learning a field and actually working in
           it. Here&apos;s why that matters more now than ever.
