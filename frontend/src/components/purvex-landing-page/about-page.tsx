@@ -56,7 +56,7 @@ function MissionArt({ kind }: { kind: Kind }) {
           <path d="M30 42 l3 3 l6 -6 M30 68 l3 3 l6 -6 M30 94 l3 3 l6 -6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </g>
         {/* judgment — the part that stays, in accent */}
-        <circle className="ab-art__line" cx="156" cy="68" r="26" stroke="currentColor" strokeWidth="3" />
+        <circle className="ab-art__line ab-art__ring" cx="156" cy="68" r="26" stroke="currentColor" strokeWidth="3" />
         <circle className="ab-art__dot" cx="156" cy="68" r="7" fill="currentColor" />
         <path className="ab-art__line" d="M156 42 V30 M156 106 V94 M130 68 H118 M182 68 H194" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
@@ -69,7 +69,7 @@ function MissionArt({ kind }: { kind: Kind }) {
         <rect className="ab-art__line" x="34" y="34" width="132" height="82" rx="4" stroke="currentColor" strokeWidth="3" />
         <path className="ab-art__dim" d="M34 52 H166" stroke="currentColor" strokeWidth="2" />
         <circle className="ab-art__dim" cx="44" cy="43" r="2.4" fill="currentColor" /><circle className="ab-art__dim" cx="52" cy="43" r="2.4" fill="currentColor" /><circle className="ab-art__dim" cx="60" cy="43" r="2.4" fill="currentColor" />
-        <path className="ab-art__line" d="M90 70 l26 15 l-26 15 Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <path className="ab-art__line ab-art__play" d="M90 70 l26 15 l-26 15 Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         {/* a verified badge */}
         <circle cx="154" cy="104" r="14" fill="#16a34a" />
         <path d="M148 104 l4 4 l8 -8" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -85,7 +85,7 @@ function MissionArt({ kind }: { kind: Kind }) {
         <rect x="110" y="56" width="30" height="64" rx="2" stroke="currentColor" strokeWidth="2" />
         <rect x="152" y="34" width="30" height="86" rx="2" stroke="currentColor" strokeWidth="2" />
       </g>
-      <path className="ab-art__line" d="M34 92 L82 72 L124 50 L172 28" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="ab-art__line ab-art__climb" d="M34 92 L82 72 L124 50 L172 28" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <path className="ab-art__line" d="M172 28 L158 30 M172 28 L170 42" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <circle className="ab-art__dot" cx="34" cy="92" r="6" fill="currentColor" />
     </svg>
@@ -111,7 +111,7 @@ export default function AboutPage() {
               <h2>{b.title}</h2>
               <p>{b.body}</p>
             </div>
-            <div className="ab-art"><MissionArt kind={b.kind} /></div>
+            <div className={`ab-art ab-art--${b.kind}`}><MissionArt kind={b.kind} /></div>
           </div>
         ))}
 
@@ -130,7 +130,7 @@ export default function AboutPage() {
               get there.
             </p>
           </div>
-          <div className="ab-art"><MissionArt kind="future" /></div>
+          <div className="ab-art ab-art--future"><MissionArt kind="future" /></div>
         </div>
       </section>
 
@@ -186,6 +186,27 @@ const AB_CSS = `
 .ab-art__ghost { color: var(--accent); opacity: .3 }
 .ab-art__dim { opacity: .35 }
 .ab-art__dot { color: var(--accent) }
+
+/* ── motion: reveal on scroll, art comes alive ── */
+.ab-belief[data-r] { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease) }
+.ab-belief[data-r].in { opacity: 1; transform: none }
+.ab-art__dot { transform-box: fill-box; transform-origin: center; animation: ab-dot 2.4s ease-in-out infinite }
+@keyframes ab-dot { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.4); opacity: .6 } }
+/* the broken path's dots travel toward the gap */
+.ab-art--broken .ab-art__line, .ab-art--broken .ab-art__dim { animation: ab-flow 1.6s linear infinite }
+@keyframes ab-flow { to { stroke-dashoffset: -11 } }
+/* judgment ring and the play button breathe */
+.ab-art__ring, .ab-art__play { transform-box: fill-box; transform-origin: center; animation: ab-breathe 2.8s ease-in-out infinite }
+@keyframes ab-breathe { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.07); opacity: .82 } }
+/* the climbing line draws itself in as the block scrolls into view */
+.ab-art__climb { stroke-dasharray: 230; stroke-dashoffset: 230 }
+.ab-belief[data-r].in .ab-art__climb { animation: ab-draw 1.2s var(--ease) .15s forwards }
+@keyframes ab-draw { to { stroke-dashoffset: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .ab-belief[data-r] { opacity: 1; transform: none; transition: none }
+  .ab-art__dot, .ab-art--broken .ab-art__line, .ab-art--broken .ab-art__dim, .ab-art__ring, .ab-art__play { animation: none }
+  .ab-art__climb { stroke-dasharray: none; stroke-dashoffset: 0 }
+}
 
 .ab-vision {
   max-width: 820px; margin: clamp(48px, 7vw, 84px) auto; padding-left: 24px; border-left: 3px solid var(--accent);
