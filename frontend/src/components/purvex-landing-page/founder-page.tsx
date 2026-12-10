@@ -109,7 +109,6 @@ export default function FounderPage() {
           <span className="fd-label">Consulting</span>
           <h2>What I help teams with</h2>
           <p>If your alerts might miss a real attack, I find the gaps and fix them with you — hands on, in your own environment.</p>
-          <p className="fd-help__cred">Run personally by someone who tuned Microsoft Sentinel for a federal agency and automated response in Splunk SOAR — not handed to a junior.</p>
         </div>
         <div className="fd-help" data-r>
           {help.map((h) => (
