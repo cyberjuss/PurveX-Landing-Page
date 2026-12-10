@@ -1,5 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { randomBytes } from "crypto";
+
+// A base64 nonce from the Web Crypto API. The proxy runs on the Edge runtime,
+// where Node's crypto.randomBytes is not available -- using it throws on every
+// request (a 500 that freezes deploys). crypto.getRandomValues + btoa work on
+// both Edge and Node.
+function makeNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
 
 // Security middleware: applies hardened headers to all routes.
 
@@ -39,7 +50,7 @@ export default function proxy(request: NextRequest) {
     }
   }
 
-  const nonce = randomBytes(16).toString("base64");
+  const nonce = makeNonce();
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   const res = NextResponse.next({
