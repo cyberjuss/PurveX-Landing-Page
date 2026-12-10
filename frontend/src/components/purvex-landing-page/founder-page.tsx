@@ -93,13 +93,15 @@ export default function FounderPage() {
       <section className="pg-section" id="story">
         <div className="fd-story" data-r>
           <span className="fd-label">My story</span>
-          <blockquote className="fd-quote">I lead by serving the work, not standing above it.</blockquote>
-          {story.map((s) => (
-            <div key={s.title} className="fd-story__block">
-              <h2>{s.title}</h2>
-              <p>{s.body}</p>
-            </div>
-          ))}
+          <div className="fd-story__body">
+            <blockquote className="fd-quote">I lead by serving the work, not standing above it.</blockquote>
+            {story.map((s) => (
+              <div key={s.title} className="fd-story__block">
+                <h2>{s.title}</h2>
+                <p>{s.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -171,8 +173,10 @@ const FD_CSS = `
 .fd-facts span { display: block; font-size: .8rem; font-weight: 600; color: var(--muted) }
 .fd-facts strong { display: block; margin-top: 4px; font-size: 1rem; font-weight: 650; line-height: 1.35; color: var(--ink) }
 
-/* story — one flowing column, warm */
-.fd-story { max-width: 720px }
+/* story — editorial: section label in a left rail, content beside it */
+.fd-story { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 56px; max-width: 940px; align-items: start }
+.fd-story .fd-label { margin: 7px 0 0 }
+.fd-story__body { max-width: 680px }
 .fd-story[data-r] { opacity: 1; transform: none; filter: none }
 .fd-quote {
   margin: 0; padding-left: 20px; border-left: 3px solid var(--accent);
@@ -196,6 +200,10 @@ const FD_CSS = `
 .fd-help__card strong { display: block; margin-top: 16px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 650; letter-spacing: -.02em; color: var(--ink) }
 .fd-help__card p { margin: 8px 0 0; font-size: .98rem; line-height: 1.6; color: var(--ink-soft) }
 
+@media (max-width: 760px) {
+  .fd-story { grid-template-columns: 1fr; gap: 0 }
+  .fd-story .fd-label { margin: 0 0 14px }
+}
 @media (max-width: 900px) {
   .fd-hero { grid-template-columns: minmax(0, 1fr) }
   .fd-hero__photo { max-width: 320px; margin-right: 20px }

@@ -102,10 +102,8 @@ export default function AboutPage() {
           PurveX exists to close the distance between studying a field and being able to work in it, a distance
           that has never mattered more than it does now.
         </p>
-        <p className="ab-hero__by">
-          Built by practitioners who came up through the SOC and now train the next ones.{" "}
-          <Link href="/about/founder">Meet the founder <ArrowRight size={13} /></Link>
-        </p>
+        <p className="ab-hero__by">Built by practitioners who came up through the SOC and now train the next ones.</p>
+        <Link href="/about/founder" className="ab-hero__founder">Meet the founder <ArrowRight size={14} /></Link>
       </section>
 
       <section className="ab-why">
@@ -163,9 +161,11 @@ const AB_CSS = `
   font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1.1; letter-spacing: -.04em; color: var(--ink); text-wrap: balance;
 }
 .ab-hero__lead { margin: 20px 0 0; max-width: 58ch; font-size: 1.18rem; line-height: 1.6; color: var(--ink-soft) }
-.ab-hero__by { margin: 22px 0 0; font-size: .95rem; line-height: 1.5; color: var(--muted) }
-.ab-hero__by a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-deep); font-weight: 650; text-decoration: none; white-space: nowrap }
-.ab-hero__by a:hover { text-decoration: underline; text-underline-offset: 2px }
+.ab-hero__by { margin: 22px 0 0; max-width: 54ch; font-size: .95rem; line-height: 1.5; color: var(--muted) }
+.ab-hero__founder { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; padding: 11px 20px; background: #fff; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 650; font-size: .92rem; color: var(--accent-deep); text-decoration: none; transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease) }
+.ab-hero__founder:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba(85,70,224,.4) }
+.ab-hero__founder svg { transition: transform .2s var(--ease) }
+.ab-hero__founder:hover svg { transform: translateX(2px) }
 
 .ab-why { max-width: 1000px; margin: clamp(44px, 6vw, 72px) auto 0 }
 
