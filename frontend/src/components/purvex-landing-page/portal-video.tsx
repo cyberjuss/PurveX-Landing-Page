@@ -46,7 +46,7 @@ export function PortalVideo() {
         <div className="pv__placeholder" aria-hidden>
           <span className="pv__play"><Play size={24} /></span>
           <p>A walkthrough of the real portal</p>
-          <span className="pv__sub">Watch an analyst work a live shift, end to end</span>
+          <span className="pv__sub">The dashboard, The Desk, your lessons and your proof</span>
         </div>
       )}
       <style>{PV_CSS}</style>
