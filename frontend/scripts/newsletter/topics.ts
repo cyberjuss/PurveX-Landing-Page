@@ -103,4 +103,82 @@ export const TOPICS: Topic[] = [
     portalCta:
       "Capture screenshots and screen recordings of your work into a PurveX portfolio employers can press play on.",
   },
+  {
+    n: 7,
+    slug: "read-a-process-tree",
+    title: "Reading a process tree before you panic",
+    objective:
+      "Read a parent-and-child process chain and spot the one spawn that does not belong.",
+    scenario:
+      "Word opens, then launches PowerShell, which launches cmd running an encoded command. Each process looks normal on its own.",
+    pitfall:
+      "Flagging PowerShell itself as the threat instead of asking what launched it and why.",
+    portalCta:
+      "Work a process-tree case at The Desk, tracing the chain on real events recorded in your own lab.",
+  },
+  {
+    n: 8,
+    slug: "spot-lateral-movement",
+    title: "The sign of lateral movement most people miss",
+    objective:
+      "Spot an account moving machine to machine by reading network logon events across hosts.",
+    scenario:
+      "One service account signs in to six workstations in twenty minutes, all logon type 3, none of them its usual box.",
+    pitfall:
+      "Reading one machine's log in isolation and never seeing the account hop across the others.",
+    portalCta:
+      "Investigate across both machines in your live lab, where the same account's trail spans more than one host.",
+  },
+  {
+    n: 9,
+    slug: "find-persistence",
+    title: "Where attackers hide so they come back",
+    objective:
+      "Check the three places an attacker plants persistence: scheduled tasks, run keys, and new services.",
+    scenario:
+      "You contained an account, but a scheduled task you did not create runs every ten minutes and calls out.",
+    pitfall:
+      "Calling an incident closed after resetting the account, while the way back in still sits in a scheduled task.",
+    portalCta:
+      "Hunt and shut down persistence in your lab, with a check that confirms the task is really gone.",
+  },
+  {
+    n: 10,
+    slug: "disabled-account-that-logged-in",
+    title: "When a disabled account signs in",
+    objective:
+      "Work the alert for a disabled account that authenticated, and decide what it really means.",
+    scenario:
+      "An account that was disabled last month shows a successful logon this morning.",
+    pitfall:
+      "Assuming it was simply re-enabled, instead of checking who did it and whether it was approved.",
+    portalCta:
+      "Pick up this exact case at The Desk and grade your call against what your live domain actually shows.",
+  },
+  {
+    n: 11,
+    slug: "privileged-group-change",
+    title: "Why one group change outranks the whole queue",
+    objective:
+      "Judge the risk of a privileged group change and know when to escalate over everything else.",
+    scenario:
+      "A help desk account adds a user to Domain Admins with no change ticket on file.",
+    pitfall:
+      "Treating it as a routine access request because it came from the help desk, not an attacker's first move.",
+    portalCta:
+      "Work the Domain Admins case at The Desk and make the escalation call under a real clock.",
+  },
+  {
+    n: 12,
+    slug: "the-incident-note",
+    title: "The closing note that gets you hired",
+    objective:
+      "Write an incident note a teammate can pick up cold: what happened, what you did, and the evidence.",
+    scenario:
+      "You closed a case at 3am. The day shift has to understand it in sixty seconds without you there.",
+    pitfall:
+      "Writing 'investigated, closed' with no evidence, so nobody can trust or reuse your work.",
+    portalCta:
+      "Write the closing note on a real case at The Desk, the same step that feeds your Proof Profile.",
+  },
 ];
