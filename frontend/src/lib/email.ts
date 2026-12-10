@@ -14,7 +14,7 @@ export function brandEmail(content: string): string {
   <body style="margin:0;padding:0;background:#f4f5f8;-webkit-font-smoothing:antialiased;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f8;padding:40px 14px;">
     <tr><td align="center">
-      <table role="presentation" width="580" cellpadding="0" cellspacing="0" style="width:580px;max-width:100%;background:#ffffff;border:1px solid #e8eaf0;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,0.04),0 10px 28px -16px rgba(16,24,40,0.16);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+      <table role="presentation" width="680" cellpadding="0" cellspacing="0" style="width:680px;max-width:100%;background:#ffffff;border:1px solid #e8eaf0;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,0.04),0 10px 28px -16px rgba(16,24,40,0.16);overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
         <tr><td style="height:3px;line-height:3px;font-size:0;background:#6a5cff;">&nbsp;</td></tr>
         <tr><td align="center" style="background:#ffffff;padding:26px 34px 24px;border-bottom:1px solid #eef0f4;">
           <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr>
