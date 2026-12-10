@@ -13,18 +13,18 @@ type Kind = "broken" | "shift" | "proof" | "future";
 const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   {
     kind: "broken",
-    title: "The way in is broken",
-    body: "For years, the path into tech has meant certifications and courses that reward memorizing terms over doing the work. People finish them able to name the tools but not use them, and employers can't tell the ones who studied from the ones who can actually do the job.",
+    title: "The conventional path is broken",
+    body: "For years, the path into technology has rewarded memorizing terminology over performing the work. People complete these programs able to name the tools but not to use them, and employers are left unable to distinguish those who have studied from those who can genuinely do the job.",
   },
   {
     kind: "shift",
-    title: "The work changed; the training didn't",
-    body: "AI now writes the query, summarizes the alert, and generates the boilerplate. The rote parts of the job are being automated away. What's left, and what's becoming the whole job, is judgment: reading what a system is telling you, knowing when to trust it, and knowing when to push back. You only learn that by doing it.",
+    title: "The work has changed; the training has not",
+    body: "Artificial intelligence now writes the queries, summarizes the alerts, and generates the boilerplate. The routine parts of the role are being automated. What remains, and what is becoming the core of the work, is judgment: interpreting what a system is reporting, recognizing when to trust it, and knowing when to challenge it. That judgment is developed only through practice.",
   },
   {
     kind: "proof",
-    title: "Skill should be something you can prove",
-    body: "A résumé is a claim. A certificate is a claim. When anyone can generate a polished answer in seconds, claims are worth less and less. What holds up is evidence: real work someone can watch you do, on real systems, under real conditions.",
+    title: "Skill should be demonstrable",
+    body: "A résumé is a claim. A certificate is a claim. When a polished answer can be produced in seconds, claims carry less and less weight. What endures is evidence: real work, performed on real systems under real conditions, that others can see for themselves.",
   },
 ];
 
@@ -97,10 +97,10 @@ export default function AboutPage() {
     <SiteChrome active="about">
       <section className="ab-hero">
         <span className="sp-tag">Our mission</span>
-        <h1>A better way into tech, built on doing</h1>
+        <h1>Closing the gap between learning technology and doing it</h1>
         <p className="ab-hero__lead">
-          PurveX exists for one reason: to close the distance between learning a field and actually working in
-          it. Here&apos;s why that matters more now than ever.
+          PurveX exists to close the distance between studying a field and being able to work in it. That
+          distance has never mattered more.
         </p>
       </section>
 
@@ -116,18 +116,18 @@ export default function AboutPage() {
         ))}
 
         <blockquote className="ab-vision">
-          We&apos;re building for a future where breaking into tech doesn&apos;t depend on who you know or what you can
-          afford, only on whether you can do the work.
+          We are building toward a future in which entering technology depends not on whom you know or what you
+          can afford, but on whether you can do the work.
         </blockquote>
 
         <div className="ab-belief" data-r>
           <div className="ab-belief__text">
-            <h2>The future we&apos;re building for</h2>
+            <h2>The future we are building toward</h2>
             <p>
-              A future where learning means standing up a real environment and defending it, not watching a video.
-              Where an employer can press play and see exactly what you&apos;re capable of. That is better for
-              learners, better for the teams that hire them, and better for the whole field. PurveX is how we
-              get there.
+              A future in which learning means standing up a real environment and defending it, rather than
+              watching a lecture, and in which an employer can see precisely what a candidate is capable of. That
+              outcome serves learners, the teams that hire them, and the field as a whole. PurveX exists to help
+              bring it about.
             </p>
           </div>
           <div className="ab-art ab-art--future"><MissionArt kind="future" /></div>
@@ -135,7 +135,7 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-close">
-        <p className="ab-close__line">If that&apos;s the future you want to be part of, come build it with us.</p>
+        <p className="ab-close__line">If this is a future you want to help build, we would be glad to talk.</p>
         <div className="ab-close__row">
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
             Book 30 minutes <ArrowRight size={15} />
