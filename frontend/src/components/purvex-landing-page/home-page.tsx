@@ -762,13 +762,14 @@ const HP_CSS = `
 .sb-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px 1px var(--ac); animation: sb-blink 1.8s steps(1,end) infinite }
 .sb-bar__name strong { display: block; font-family: var(--font-display); font-size: .86rem; font-weight: 650; letter-spacing: -.01em; color: var(--i) }
 .sb-bar__name span { font-size: .72rem; color: var(--i3) }
-.sb-board { display: flex; gap: 8px }
-.sb-cell { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 5px 10px; border: 1px solid var(--ln); }
-.sb-cell b { font-family: var(--font-display); font-size: 1rem; font-weight: 700; line-height: 1 }
+.sb-board { display: flex; gap: 2px }
+.sb-cell { display: flex; flex-direction: column; align-items: center; min-width: 54px; padding: 2px 10px; }
+.sb-cell + .sb-cell { border-left: 1px solid var(--ln2) }
+.sb-cell b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1 }
 .sb-cell b em { font-style: normal; font-size: .7rem; color: var(--i3) }
 .sb-cell small { margin-top: 3px; font-family: var(--font-mono); font-size: .54rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--i3) }
-.sb-cell.is-p1 { border-color: rgba(248,113,113,.5) } .sb-cell.is-p1 b { color: var(--p1) }
-.sb-cell.is-p2 { border-color: rgba(251,191,36,.4) } .sb-cell.is-p2 b { color: var(--p2) }
+.sb-cell.is-p1 b { color: var(--p1) }
+.sb-cell.is-p2 b { color: var(--p2) }
 .sb-cell.is-p3 b { color: var(--i2) }
 .sb-cell.is-closed b { color: var(--ok) }
 .sb-bar__end { display: flex; align-items: center; justify-content: flex-end; gap: 10px }
@@ -807,7 +808,7 @@ const HP_CSS = `
 .sb-li__title { display: block; margin-top: 7px; font-family: var(--font-display); font-size: .86rem; font-weight: 650; letter-spacing: -.01em; color: var(--i) }
 .sb-li__from { display: block; margin-top: 3px; font-size: .7rem; color: var(--i3) }
 
-.sb-main { padding: 20px 22px; border-right: 1px solid var(--ln); overflow: hidden }
+.sb-main { padding: 22px 26px; border-right: 1px solid var(--ln); overflow: hidden }
 .sb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px }
 .sb-pri { padding: 4px 9px; font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase }
 .sb-pri.is-p1 { background: rgba(248,113,113,.16); color: var(--p1) }
@@ -829,13 +830,13 @@ const HP_CSS = `
 .sb-k { margin-left: auto; font-family: var(--font-mono); font-size: .56rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--i3) }
 .sb-panel p { margin: 0; font-size: .86rem; line-height: 1.55; color: var(--i2) }
 .sb-panel p b { color: var(--i); font-family: var(--font-mono); font-size: .82rem }
-.sb-pair { display: grid; grid-template-columns: 1fr 160px; gap: 12px; margin-top: 12px }
-.sb-panel--why { margin-top: 0 }
+.sb-pair { display: grid; grid-template-columns: 1fr 160px; gap: 12px; margin-top: 14px }
+.sb-panel--why { margin-top: 0; background: rgba(16,25,46,.025); border: 0 }
 .sb-panel--why .sb-k { margin: 0 0 10px; display: block }
 .sb-why { list-style: none; margin: 0; padding: 0 }
 .sb-why li { position: relative; padding: 4px 0 4px 14px; font-size: .78rem; color: var(--i2); line-height: 1.4 }
 .sb-why li::before { content: ""; position: absolute; left: 0; top: .72em; width: 5px; height: 5px; background: var(--ac) }
-.sb-attack { display: flex; flex-direction: column; justify-content: center; position: relative; padding: 16px; border: 1px solid var(--ln) }
+.sb-attack { display: flex; flex-direction: column; justify-content: center; position: relative; padding: 16px; background: rgba(16,25,46,.025) }
 .sb-attack .sb-k { position: static; margin-bottom: 8px; padding-right: 22px }
 .sb-attack strong { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ac) }
 .sb-attack > span:last-of-type { font-size: .72rem; color: var(--i2); margin-top: 2px }
@@ -861,7 +862,7 @@ const HP_CSS = `
 .sb-steps .is-now .sb-step__body strong { color: var(--ac) }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
 /* guess → the check grades it — in the middle column, compact */
-.sb-decide { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ln); background: #fff; transition: border-color .3s var(--ease), box-shadow .3s var(--ease) }
+.sb-decide { margin-top: 18px; padding: 15px 17px; border: 1px solid rgba(85,70,224,.22); background: linear-gradient(180deg, var(--ac-soft), #fff 70%); box-shadow: 0 1px 2px rgba(85,70,224,.05); transition: border-color .3s var(--ease), box-shadow .3s var(--ease) }
 .sb-decide .sb-k { display: block }
 .sb-decide__q { margin: 4px 0 9px; font-family: var(--font-display); font-size: .82rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; color: var(--i) }
 .sb-decide__opts { display: grid; grid-template-columns: 1fr; gap: 6px }
