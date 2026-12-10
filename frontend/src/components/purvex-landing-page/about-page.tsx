@@ -211,8 +211,8 @@ const AB_CSS = `
 
 .ab-vision {
   max-width: 900px; margin: clamp(56px, 8vw, 104px) auto; padding: 0; border: 0; text-align: center;
-  font-family: var(--font-display); font-weight: 600; letter-spacing: -.025em; line-height: 1.22;
-  font-size: clamp(1.7rem, 3.8vw, 2.7rem); color: var(--ink); text-wrap: balance;
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; line-height: 1.28;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem); color: var(--ink); text-wrap: balance;
 }
 .ab-vision__k { display: block; margin-bottom: 20px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
 .ab-vision em { font-style: normal; color: var(--accent-deep) }
