@@ -1109,23 +1109,38 @@ const HP_CSS = `
 .pz-hero__sub { animation-delay: .28s }
 .pz-hero__cta { animation-delay: .4s }
 .pz-hero__feats { animation-delay: .52s }
-.pz-stage { opacity: 0; animation: pz-in 1s var(--ease) .6s both }
+/* the console scales and rises into view — the cinematic centerpiece */
+@keyframes pz-stage-in { from { opacity: 0; transform: translateY(56px) scale(.94) } to { opacity: 1; transform: none } }
+.pz-stage { opacity: 0; transform-origin: center top; animation: pz-stage-in 1.1s cubic-bezier(.16, 1, .3, 1) .45s both }
 
-/* Scroll reveal — chrome's IntersectionObserver adds .in to [data-r]. */
-.pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .5s var(--ease) }
+/* Scroll reveal — chrome's IntersectionObserver adds .in to [data-r]. Headlines
+   and cards rise and settle with a touch of scale for a cinematic feel. */
+.pz-sec[data-r] .pz-kicker { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .5s var(--ease) }
+.pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(26px) scale(.985); transition: opacity .7s var(--ease), transform .7s var(--ease) }
 .pz-sec[data-r].in .pz-kicker { opacity: 1; transform: none }
-.pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .06s }
+.pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .08s }
 .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review {
-  opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .5s var(--ease);
+  opacity: 0; transform: translateY(28px) scale(.98); transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-review { opacity: 1; transform: none }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
-.pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .24s }
-.pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .32s }
-.pz-sec[data-r].in .pz-step:nth-child(4) { transition-delay: .4s }
+.pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .26s }
+.pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
+.pz-sec[data-r].in .pz-step:nth-child(4) { transition-delay: .46s }
 .pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
-.pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease) }
+.pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(32px) scale(.99); transition: opacity .8s var(--ease), transform .8s var(--ease) }
 .pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
+
+/* Cinematic scroll — parallax depth. Chromium scroll-driven animations only
+   (purely decorative), with a plain static layout everywhere else. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* backdrop drifts down (lagging the scroll) so it separates from the
+       content into its own depth layer */
+    @keyframes pz-par-bg { from { transform: translate(-50%, 0) } to { transform: translate(-50%, 100px) } }
+    .pz-hero__bg { animation: pz-par-bg linear both; animation-timeline: scroll(root); animation-range: 0 800px }
+  }
+}
 
 /* Micro-interactions */
 .pz-step { transition: transform .35s var(--ease), border-color .35s var(--ease) }
