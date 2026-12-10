@@ -108,6 +108,7 @@ export default function FounderPage() {
           <span className="fd-label">Consulting</span>
           <h2>What I help teams with</h2>
           <p>If your alerts might miss a real attack, I find the gaps and fix them with you — hands on, in your own environment.</p>
+          <p className="fd-help__cred">Run personally by someone who tuned Microsoft Sentinel for a federal agency and automated response in Splunk SOAR — not handed to a junior.</p>
         </div>
         <div className="fd-help" data-r>
           {help.map((h) => (
@@ -123,7 +124,7 @@ export default function FounderPage() {
       <section className="pg-close" data-r>
         <div className="pg-close__copy">
           <h2>Let&apos;s talk</h2>
-          <p className="pg-close__sub">Thirty minutes about your SIEM, your team, or your training program.</p>
+          <p className="pg-close__sub">Thirty minutes about your detections — where your coverage is thin, and what to fix first.</p>
           <div className="pg-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="pg-close__book">
               Book 30 minutes <ArrowRight size={16} />
@@ -185,6 +186,7 @@ const FD_CSS = `
 .fd-help__head { max-width: 640px; margin-bottom: clamp(28px, 4vw, 40px) }
 .fd-help__head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.025em; line-height: 1.12; font-size: clamp(1.7rem, 3vw, 2.3rem); color: var(--ink) }
 .fd-help__head p { margin: 12px 0 0; font-size: 1.05rem; line-height: 1.6; color: var(--ink-soft) }
+.fd-help__cred { display: flex; gap: 10px; margin-top: 16px; padding: 12px 16px; background: var(--accent-soft); border-left: 3px solid var(--accent); font-size: .95rem; line-height: 1.55; color: var(--ink) }
 .fd-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
 .fd-help[data-r] { opacity: 1; transform: none; filter: none }
 .fd-help__card { padding: 26px 26px 28px; background: #fff; border: 1px solid var(--border); transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease) }

@@ -102,6 +102,10 @@ export default function AboutPage() {
           PurveX exists to close the distance between studying a field and being able to work in it, a distance
           that has never mattered more than it does now.
         </p>
+        <p className="ab-hero__by">
+          Built by practitioners who came up through the SOC and now train the next ones.{" "}
+          <Link href="/about/founder">Meet the founder <ArrowRight size={13} /></Link>
+        </p>
       </section>
 
       <section className="ab-why">
@@ -136,14 +140,14 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-close">
-        <p className="ab-close__line">If this resonates, let&apos;s talk.</p>
+        <p className="ab-close__line">If this resonates, start doing the work.</p>
         <div className="ab-close__row">
-          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="ab-close__book">
-            Book 30 minutes <ArrowRight size={16} />
-          </a>
-          <Link href="/about/founder" className="ab-close__more">
-            The founder&apos;s story <ArrowRight size={14} />
+          <Link href="/pricing" className="ab-close__book">
+            Start training <ArrowRight size={16} />
           </Link>
+          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="ab-close__more">
+            Book 30 minutes <ArrowRight size={14} />
+          </a>
         </div>
       </section>
 
@@ -159,6 +163,9 @@ const AB_CSS = `
   font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1.1; letter-spacing: -.04em; color: var(--ink); text-wrap: balance;
 }
 .ab-hero__lead { margin: 20px 0 0; max-width: 58ch; font-size: 1.18rem; line-height: 1.6; color: var(--ink-soft) }
+.ab-hero__by { margin: 22px 0 0; font-size: .95rem; line-height: 1.5; color: var(--muted) }
+.ab-hero__by a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-deep); font-weight: 650; text-decoration: none; white-space: nowrap }
+.ab-hero__by a:hover { text-decoration: underline; text-underline-offset: 2px }
 
 .ab-why { max-width: 1000px; margin: clamp(44px, 6vw, 72px) auto 0 }
 

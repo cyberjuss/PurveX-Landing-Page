@@ -442,6 +442,34 @@ const REVIEWS = [
   },
 ];
 
+const FAQ: { q: string; a: React.ReactNode }[] = [
+  {
+    q: "Do I need experience to start?",
+    a: "No. You begin by standing up your own Active Directory lab and getting to know the environment you defend, then build from there. The track is made for people breaking into the field.",
+  },
+  {
+    q: "What do employers actually see?",
+    a: "Screenshots and screen recordings of the work you did — real investigations closed on a live domain, plus six tracked job skills and a rank. Proof they can watch, not a certificate to take on faith.",
+  },
+  {
+    q: "How is my work graded?",
+    a: "A check reads your real domain. Close a ticket and it verifies the fix on your live network — nothing passes on a guess or a screenshot.",
+  },
+  {
+    q: "How much does it cost?",
+    a: (
+      <>
+        Plans run from a single self-paced track to a guided cohort for a whole class.{" "}
+        <Link href="/pricing">See current pricing</Link>.
+      </>
+    ),
+  },
+  {
+    q: "Is there always something new to work on?",
+    a: "Yes. A fresh alert pulled from your own Security log each week, and a new case at The Desk every day.",
+  },
+];
+
 export default function HomePage() {
   const [liveReviews, setLiveReviews] = useState<LiveReview[]>([]);
   useEffect(() => {
@@ -477,6 +505,7 @@ export default function HomePage() {
           <Link href="/pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
         </div>
+        <p className="pz-hero__rr"><ShieldCheck size={14} aria-hidden /> No experience needed — start today</p>
         <ul className="pz-hero__feats" aria-label="What you get">
           <li><Radar size={15} aria-hidden /> Your own live AD lab</li>
           <li><Clock size={15} aria-hidden /> A new case every day</li>
@@ -559,18 +588,16 @@ export default function HomePage() {
       <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
         <h2 className="pz-h2">Training on the real work</h2>
-        <div className="pz-offers pz-offers--single">
-          {OFFERS.map((o) => (
-            <Link key={o.href} href={o.href} className="pz-offer">
-              <span className="pz-offer__n">{o.label}</span>
-              <OfferArtTraining />
-              <strong>{o.title}</strong>
-              <p>{o.body}</p>
-              <small>{o.who}</small>
-              <em>{o.cta} <ArrowRight size={15} /></em>
-            </Link>
-          ))}
-        </div>
+        <Link href={OFFERS[0].href} className="pz-band">
+          <div className="pz-band__art"><OfferArtTraining /></div>
+          <div className="pz-band__copy">
+            <span className="pz-offer__n">{OFFERS[0].label}</span>
+            <strong>{OFFERS[0].title}</strong>
+            <p>{OFFERS[0].body}</p>
+            <small>{OFFERS[0].who}</small>
+            <em>{OFFERS[0].cta} <ArrowRight size={15} /></em>
+          </div>
+        </Link>
       </section>
 
       {/* ── Proof band ── */}
@@ -639,6 +666,20 @@ export default function HomePage() {
         </ol>
       </section>
 
+      {/* ── FAQ ── */}
+      <section className="pz-sec pz-faq" id="faq" data-r>
+        <p className="pz-kicker pz-kicker--center">Questions</p>
+        <h2 className="pz-h2 pz-h2--center">Before you start</h2>
+        <div className="pz-faq__list">
+          {FAQ.map((f) => (
+            <details key={f.q} className="pz-faq__item" name="pz-faq">
+              <summary>{f.q}<span className="pz-faq__sign" aria-hidden /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       {/* ── Lead magnet ── */}
       <LeadMagnet />
 
@@ -646,11 +687,11 @@ export default function HomePage() {
       <section className="pz-close" data-r>
         <div className="pz-close__copy">
           <p className="pz-kicker">Get started</p>
-          <h2 className="pz-h2">Bring one problem</h2>
-          <p className="pz-close__sub">Thirty minutes — a cohort, a lab, or a look at the platform</p>
+          <h2 className="pz-h2">Start your first case today</h2>
+          <p className="pz-close__sub">Stand up your lab, work a real alert, and start building proof employers can watch.</p>
           <div className="pz-close__row">
-            <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">Book 30 minutes</a>
-            <Link href="/about" className="sp-btn sp-btn--ghost sp-btn--lg">About PurveX</Link>
+            <Link href="/pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
+            <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
           </div>
         </div>
         <HoldCard source="home" />
@@ -690,6 +731,8 @@ const HP_CSS = `
 @keyframes pz-underline { to { transform: scaleX(1) } }
 .pz-hero__sub { margin: 26px auto 0; max-width: 620px; color: var(--ink-soft); font-size: 1.18rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 34px 0 0; flex-wrap: wrap }
+.pz-hero__rr { display: inline-flex; align-items: center; gap: 7px; margin: 16px 0 0; font-size: .84rem; font-weight: 600; color: var(--ink-soft) }
+.pz-hero__rr svg { color: var(--green, #16a34a) }
 .pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 34px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
 .pz-hero__feats li { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__feats svg { color: var(--accent-deep) }
@@ -922,6 +965,24 @@ const HP_CSS = `
 .pz-offer em { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-style: normal; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep) }
 .pz-offer--dark em { color: #fff }
 
+/* single-offer band — full width, art + copy side by side (not a lone card) */
+.pz-band { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0; margin-top: 44px; background: #fff; border: 1px solid var(--border-strong); color: inherit; text-decoration: none; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease) }
+.pz-band::after { content: ""; position: absolute; top: 0; right: 0; width: 24px; height: 24px; background: var(--accent) }
+.pz-band:hover { transform: translateY(-4px); border-color: rgba(106,92,255,.5); box-shadow: 0 30px 60px -40px rgba(85,70,224,.5) }
+.pz-band__art { display: grid; place-items: center; padding: 40px; background: radial-gradient(rgba(106,92,255,.1) 1px, transparent 1px) 0 0 / 15px 15px, var(--accent-soft); border-right: 1px solid var(--border) }
+.pz-band__art .pz-offer__art { height: 150px; margin: 0; max-width: 300px }
+.pz-band__copy { display: flex; flex-direction: column; padding: 40px 40px 38px }
+.pz-band__copy strong { display: block; margin-top: 14px; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.02; letter-spacing: -.035em; color: var(--ink) }
+.pz-band__copy p { margin: 14px 0 0; max-width: 44ch; font-size: 1.02rem; line-height: 1.6; color: var(--ink-soft) }
+.pz-band__copy small { display: block; margin-top: 16px; font-size: .82rem; font-weight: 600; color: var(--muted) }
+.pz-band__copy em { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 24px; font-style: normal; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); transition: gap .3s var(--ease) }
+.pz-band:hover .pz-band__copy em { gap: 12px }
+@media (max-width: 760px) {
+  .pz-band { grid-template-columns: 1fr }
+  .pz-band__art { border-right: 0; border-bottom: 1px solid var(--border); padding: 28px }
+  .pz-band__art .pz-offer__art { height: 110px }
+}
+
 /* mission glimpse */
 .pz-mission { position: relative; text-align: center; padding-top: 72px; padding-bottom: 72px }
 .pz-mission::before, .pz-mission::after { content: ""; position: absolute; left: 50%; width: min(1100px, 92vw); height: 1px; transform: translateX(-50%); background: var(--border) }
@@ -1084,6 +1145,21 @@ const HP_CSS = `
 .pz-review footer > span { color: var(--muted); font-size: .78rem }
 .pz-review a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-deep); font-size: .78rem; font-weight: 650; text-decoration: none }
 @media (max-width: 680px) { .pz-review { grid-template-columns: 1fr; padding: 20px } .pz-review__photo { width: 72px; height: 72px } }
+
+/* faq */
+.pz-faq__list { max-width: 760px; margin: 44px auto 0; border-top: 1px solid var(--border) }
+.pz-faq__item { border-bottom: 1px solid var(--border) }
+.pz-faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 4px; list-style: none; cursor: pointer; font-family: var(--font-display); font-size: 1.08rem; font-weight: 650; letter-spacing: -.015em; color: var(--ink); transition: color .2s var(--ease) }
+.pz-faq__item summary::-webkit-details-marker { display: none }
+.pz-faq__item summary:hover { color: var(--accent-deep) }
+.pz-faq__sign { position: relative; flex: none; width: 15px; height: 15px }
+.pz-faq__sign::before, .pz-faq__sign::after { content: ""; position: absolute; top: 50%; left: 50%; background: var(--accent-deep); transition: transform .25s var(--ease), opacity .25s var(--ease) }
+.pz-faq__sign::before { width: 15px; height: 2px; transform: translate(-50%, -50%) }
+.pz-faq__sign::after { width: 2px; height: 15px; transform: translate(-50%, -50%) }
+.pz-faq__item[open] .pz-faq__sign::after { transform: translate(-50%, -50%) scaleY(0); opacity: 0 }
+.pz-faq__item[open] summary { color: var(--accent-deep) }
+.pz-faq__item p { margin: 0 0 22px; max-width: 64ch; font-size: 1rem; line-height: 1.65; color: var(--ink-soft) }
+.pz-faq__item a { color: var(--accent-deep); font-weight: 650; text-decoration: underline; text-underline-offset: 2px }
 
 /* close */
 .pz-close { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-top: 112px }
