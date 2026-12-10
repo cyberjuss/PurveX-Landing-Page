@@ -174,7 +174,8 @@ export default function FounderPage() {
           <h1>Justin Duru</h1>
           <p className="fd-hero__role">Founder and Lead Security Consultant, PurveX</p>
           <p className="fd-hero__sub">
-            I help security teams make sure their alerts actually fire, and I train the analysts who will run them.
+            I came up through the SOC, then spent years teaching it. Now I help small teams make their alerts
+            actually fire, and I train the analysts the field needs more of.
           </p>
           <div className="fd-hero__actions">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--lg">
@@ -267,6 +268,12 @@ export default function FounderPage() {
 }
 
 const FD_CSS = `
+/* Tighten this page's rhythm — the shared 150px section gap reads too airy here.
+   Scoped to the founder page so other pages keep the house spacing. */
+#story { padding-top: clamp(48px, 6vw, 84px) }
+.fd-consult { padding-top: clamp(48px, 6vw, 84px) }
+.fd-facts { margin-top: clamp(36px, 4vw, 52px) }
+
 /* hero */
 .fd-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px 72px; align-items: center; padding: clamp(40px, 6vw, 80px) 0 0 }
 .fd-hero h1 { margin: 18px 0 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -.05em; color: var(--ink) }
