@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Linkedin, Menu, X } from "lucide-react";
 import { DiscordLogo } from "./discord-logo";
+import { NewsletterSignup } from "./newsletter-signup";
 
 /* ─────────────────────────────────────────────────────────
    PurveX — shared site chrome
@@ -265,6 +266,7 @@ export function SiteChrome({
             </div>
           </div>
         </div>
+        <NewsletterSignup />
         <div className="sp-footer__bottom">
           <span>&copy; 2026 PurveX. All rights reserved.</span>
           <span className="sp-footer__social">
@@ -588,6 +590,19 @@ export const CHROME_CSS = `
 .sp-footer__col h4 { margin: 0 0 4px; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-dim); font-weight: 600 }
 .sp-footer__col a { color: var(--muted); font-size: .87rem; text-decoration: none; transition: color .2s }
 .sp-footer__col a:hover { color: var(--accent-deep) }
+.sp-news { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--border) }
+.sp-news__copy h4 { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.sp-news__copy p { margin: 6px 0 0; max-width: 42ch; color: var(--muted); font-size: .88rem; line-height: 1.55 }
+.sp-news__form { display: flex; gap: 8px; flex: 1 1 320px; max-width: 420px }
+.sp-news__form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; background: #fff; border: 1px solid var(--border-strong); border-radius: 11px; font-size: .9rem; color: var(--ink); outline: none; transition: border-color .2s }
+.sp-news__form input:focus { border-color: var(--accent) }
+.sp-news__form button { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; white-space: nowrap; background: var(--grad-accent, var(--accent-deep)); color: #fff; border: 0; border-radius: 11px; font-family: var(--font-display); font-weight: 650; font-size: .9rem; cursor: pointer; transition: filter .2s, transform .2s }
+.sp-news__form button:hover { filter: brightness(1.06); transform: translateY(-1px) }
+.sp-news__form button:disabled { opacity: .7; cursor: default }
+.sp-news__done { display: inline-flex; align-items: center; gap: 8px; margin: 0; flex: 1 1 320px; max-width: 420px; color: var(--green, #16a34a); font-size: .9rem; font-weight: 600 }
+.sp-news__err { flex-basis: 100%; margin: 0; color: var(--red, #e5484d); font-size: .82rem }
+@media (max-width: 680px) { .sp-news { flex-direction: column; align-items: flex-start } .sp-news__form, .sp-news__done { max-width: none; width: 100% } }
+
 .sp-footer__bottom { border-top: 1px solid var(--border); margin-top: 32px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; color: var(--muted-dim); font-size: .8rem }
 .sp-footer__bottom a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-weight: 600; transition: color .2s }
 .sp-footer__bottom a:hover { color: var(--accent-deep) }

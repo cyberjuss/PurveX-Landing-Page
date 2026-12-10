@@ -18,6 +18,7 @@ type Issue = {
 
 export function NewsletterReview() {
   const [issues, setIssues] = useState<Issue[]>([]);
+  const [subscribers, setSubscribers] = useState(0);
   const [load, setLoad] = useState<"loading" | "ok" | "forbidden" | "error">("loading");
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -26,8 +27,9 @@ export function NewsletterReview() {
       const res = await academyFetch("/academy/api/admin/newsletter");
       if (res.status === 403) return setLoad("forbidden");
       if (!res.ok) return setLoad("error");
-      const data = (await res.json()) as { issues: Issue[] };
+      const data = (await res.json()) as { issues: Issue[]; subscribers?: number };
       setIssues(data.issues);
+      setSubscribers(data.subscribers ?? 0);
       setLoad("ok");
     } catch {
       setLoad("error");
@@ -46,14 +48,14 @@ export function NewsletterReview() {
     <div className="nl">
       <header className="nl__head">
         <h1>The Shift — issues</h1>
-        <p>Drafts land here from the generator. Edit, then mark approved. Sending is a separate step.</p>
+        <p>Drafts land here from the generator. Edit, mark approved, then send. {subscribers} confirmed subscriber{subscribers === 1 ? "" : "s"}.</p>
       </header>
       {issues.length === 0 ? (
         <p className="nl-note">No issues yet. Run <code>npm run newsletter:draft</code> to create one.</p>
       ) : (
         <ul className="nl__list">
           {issues.map((it) => (
-            <IssueRow key={it.id} issue={it} open={openId === it.id} onToggle={() => setOpenId(openId === it.id ? null : it.id)} onSaved={refresh} />
+            <IssueRow key={it.id} issue={it} subscribers={subscribers} open={openId === it.id} onToggle={() => setOpenId(openId === it.id ? null : it.id)} onSaved={refresh} />
           ))}
         </ul>
       )}
@@ -62,14 +64,41 @@ export function NewsletterReview() {
   );
 }
 
-function IssueRow({ issue, open, onToggle, onSaved }: { issue: Issue; open: boolean; onToggle: () => void; onSaved: () => void }) {
+function IssueRow({ issue, subscribers, open, onToggle, onSaved }: { issue: Issue; subscribers: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
   const [subject, setSubject] = useState(issue.subject);
   const [preview, setPreview] = useState(issue.preview);
   const [body, setBody] = useState(issue.body_md);
-  const [busy, setBusy] = useState<"" | "saving" | "approving">("");
+  const [busy, setBusy] = useState<"" | "saving" | "approving" | "sending">("");
   const [err, setErr] = useState<string | null>(null);
+  const [confirmSend, setConfirmSend] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
 
   const dirty = subject !== issue.subject || preview !== issue.preview || body !== issue.body_md;
+
+  const send = useCallback(async () => {
+    setBusy("sending");
+    setErr(null);
+    setNote(null);
+    try {
+      const res = await academyFetch("/academy/api/admin/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: issue.id, action: "send" }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { error?: string; sent?: number; total?: number; failed?: number };
+      if (!res.ok) {
+        setErr(d.error || "Send failed.");
+        return;
+      }
+      setNote(`Sent to ${d.sent} of ${d.total}${d.failed ? `, ${d.failed} failed` : ""}.`);
+      setConfirmSend(false);
+      onSaved();
+    } catch {
+      setErr("Send failed.");
+    } finally {
+      setBusy("");
+    }
+  }, [issue.id, onSaved]);
 
   const save = useCallback(
     async (status?: "approved" | "draft") => {
@@ -109,11 +138,23 @@ function IssueRow({ issue, open, onToggle, onSaved }: { issue: Issue; open: bool
           <label>Preview<input value={preview} onChange={(e) => setPreview(e.target.value)} /></label>
           <label>Body (Markdown)<textarea rows={16} value={body} onChange={(e) => setBody(e.target.value)} /></label>
           {err && <p className="nl__err">{err}</p>}
+          {note && <p className="nl__ok">{note}</p>}
           <div className="nl__actions">
             <button type="button" onClick={() => save()} disabled={!dirty || !!busy}>{busy === "saving" ? "Saving…" : "Save"}</button>
             <button type="button" className="nl__approve" onClick={() => save("approved")} disabled={!!busy || issue.status === "approved"}>
               {busy === "approving" ? "Approving…" : issue.status === "approved" ? "Approved" : "Save & approve"}
             </button>
+            {issue.status === "sent" ? (
+              <span className="nl__sent">Sent{issue.sent_at ? ` ${new Date(issue.sent_at).toLocaleDateString()}` : ""}</span>
+            ) : issue.status === "approved" && !confirmSend ? (
+              <button type="button" className="nl__send" onClick={() => setConfirmSend(true)} disabled={!!busy || dirty}>Send to subscribers</button>
+            ) : issue.status === "approved" && confirmSend ? (
+              <span className="nl__confirm">
+                Send to {subscribers}?
+                <button type="button" className="nl__send" onClick={send} disabled={busy === "sending"}>{busy === "sending" ? "Sending…" : "Yes, send"}</button>
+                <button type="button" onClick={() => setConfirmSend(false)} disabled={busy === "sending"}>Cancel</button>
+              </span>
+            ) : null}
             {issue.model && <span className="nl__model">drafted by {issue.model}</span>}
           </div>
         </div>
@@ -147,4 +188,8 @@ const CSS = `
 .nl__approve { border-color: rgba(22,163,74,.4) !important; color: #16a34a }
 .nl__model { margin-left: auto; font-size: .74rem; color: #8a95ac }
 .nl__err { margin: 0; color: #e5484d; font-size: .85rem }
+.nl__ok { margin: 0; color: #16a34a; font-size: .85rem; font-weight: 600 }
+.nl__send { border-color: rgba(85,70,224,.4) !important; color: #5546e0; font-weight: 700 }
+.nl__sent { font-size: .78rem; color: #5546e0; font-weight: 650 }
+.nl__confirm { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: #3f4a63 }
 `;

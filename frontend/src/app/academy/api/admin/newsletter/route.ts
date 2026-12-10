@@ -3,6 +3,8 @@ import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { isAcademyAdmin } from "@/lib/academy-classes";
 import { getAcademyStudent } from "@/lib/academy-student";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { sendIssue, type SendableIssue } from "@/lib/newsletter-send";
+import { confirmedCount } from "@/lib/newsletter-subscribers";
 
 export const runtime = "nodejs";
 
@@ -27,7 +29,7 @@ export async function GET(request: Request) {
     .select("id, n, slug, subject, preview, body_md, status, model, updated_at, sent_at")
     .order("n", { ascending: true });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ issues: data ?? [] });
+  return NextResponse.json({ issues: data ?? [], subscribers: await confirmedCount() });
 }
 
 export async function POST(request: Request) {
@@ -36,9 +38,25 @@ export async function POST(request: Request) {
   if (!supabaseAdmin) return NextResponse.json({ error: "No Supabase service key in the environment" }, { status: 500 });
 
   const body = (await request.json().catch(() => null)) as
-    | { id?: string; subject?: string; preview?: string; body_md?: string; status?: string }
+    | { id?: string; action?: string; subject?: string; preview?: string; body_md?: string; status?: string }
     | null;
   if (!body?.id) return NextResponse.json({ error: "Which issue?" }, { status: 400 });
+
+  // Deliberate send: ship this (already approved) issue to confirmed subscribers.
+  if (body.action === "send") {
+    const { data: issue, error: readErr } = await supabaseAdmin
+      .from("newsletter_issues")
+      .select("id, subject, preview, body_md, status, sent_at")
+      .eq("id", body.id)
+      .single();
+    if (readErr || !issue) return NextResponse.json({ error: readErr?.message ?? "Issue not found" }, { status: 404 });
+    if (issue.status !== "approved") return NextResponse.json({ error: "Approve the issue before sending it." }, { status: 400 });
+    if (issue.sent_at) return NextResponse.json({ error: "That issue was already sent." }, { status: 400 });
+    const result = await sendIssue(issue as SendableIssue);
+    if (!result.ok && result.total === 0) return NextResponse.json({ error: "No confirmed subscribers yet." }, { status: 400 });
+    if (!result.ok) return NextResponse.json({ error: result.reason ?? "Send failed" }, { status: 500 });
+    return NextResponse.json({ sent: result.sent, failed: result.failed, total: result.total });
+  }
 
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (typeof body.subject === "string") patch.subject = body.subject;

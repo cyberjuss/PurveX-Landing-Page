@@ -42,11 +42,34 @@ a Markdown body.
 - **Review page** — `/academy/instructor/newsletter` (admins only), backed by
   `/academy/api/admin/newsletter`. Edit a draft and mark it approved.
 
-## Still to build, in order
+## Delivery (built)
 
-1. **Sender (Resend)** — render an approved issue and send to confirmed
-   subscribers via the existing `src/lib/email.ts`, with a real unsubscribe link.
-2. **Double opt-in** — confirm subscribers before adding anyone gathered for the
-   checklist to a recurring send (required for compliance and deliverability).
-3. **Monthly cron** — auto-draft the next topic so a draft is always waiting for
-   review. Nothing auto-sends.
+- **Subscribers** — `public.newsletter_subscribers` (double opt-in: pending →
+  confirmed → unsubscribed), service-role only. Signup form in the site footer
+  (`NewsletterSignup`) → `POST /api/newsletter/subscribe`, which emails a
+  confirmation link. `GET /api/newsletter/confirm` and
+  `GET/POST /api/newsletter/unsubscribe` handle the rest. Lib:
+  `src/lib/newsletter-subscribers.ts`.
+- **Sender** — `src/lib/newsletter-send.ts` renders an approved issue to the
+  branded email (`src/lib/newsletter-email.ts`: Markdown → inline HTML, a CTA
+  button per issue, and a one-click unsubscribe footer) and sends to every
+  confirmed subscriber via `src/lib/email.ts`.
+- **Review + send** — `/academy/instructor/newsletter` (admins) edits a draft,
+  marks it approved, and sends it with one click (or sends nothing).
+- **Monthly cron** — `/api/cron/newsletter` (schedule `0 14 1 * *`) ships the
+  next approved, unsent issue to confirmed subscribers and emails the admins the
+  result. **Nothing is drafted, approved, or sent without a human** — the cron
+  only ever sends an issue an admin already approved, and nudges the admins when
+  none is queued.
+
+## The monthly rhythm
+
+1. Run `npm run newsletter:draft` to draft the next topic (or batch a few ahead).
+2. Review and edit each draft at `/academy/instructor/newsletter`, mark approved.
+3. The cron ships the next approved issue on the 1st of the month — or send it
+   yourself from the review page any time.
+
+## Still to build (optional)
+
+- **Auto-draft in the cron** — have the monthly cron also draft the next unwritten
+  topic so a reviewed draft is always one month ahead.
