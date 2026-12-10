@@ -102,7 +102,6 @@ export default function AboutPage() {
           PurveX exists to close the distance between studying a field and being able to work in it, a distance
           that has never mattered more than it does now.
         </p>
-        <p className="ab-hero__by">Built by practitioners who came up through the SOC and now train the next ones.</p>
         <Link href="/about/founder" className="ab-hero__founder">Meet the founder <ArrowRight size={14} /></Link>
       </section>
 
