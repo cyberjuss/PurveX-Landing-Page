@@ -138,8 +138,8 @@ export default function AboutPage() {
       <section className="ab-close">
         <p className="ab-close__line">If this is a future you want to help build, we would be glad to talk.</p>
         <div className="ab-close__row">
-          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
-            Book 30 minutes <ArrowRight size={15} />
+          <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="ab-close__book">
+            Book 30 minutes <ArrowRight size={16} />
           </a>
           <Link href="/about/founder" className="ab-close__more">
             The founder&apos;s story <ArrowRight size={14} />
@@ -220,8 +220,18 @@ const AB_CSS = `
 .ab-close {
   max-width: 1000px; margin: clamp(44px, 6vw, 72px) auto 72px; padding-top: 36px; border-top: 1px solid var(--border);
 }
-.ab-close__line { margin: 0; max-width: 54ch; font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.35; color: var(--ink) }
-.ab-close__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 24px }
+.ab-close__line { margin: 0; max-width: 54ch; font-family: var(--font-display); font-size: clamp(1.3rem, 2.2vw, 1.55rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.3; color: var(--ink) }
+.ab-close__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 26px }
+.ab-close__book {
+  display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px;
+  background: var(--grad-accent, var(--accent-deep)); color: #fff;
+  font-family: var(--font-display); font-weight: 650; font-size: .96rem; letter-spacing: -.005em; text-decoration: none;
+  box-shadow: 0 10px 24px -10px rgba(85,70,224,.6);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), filter .2s var(--ease);
+}
+.ab-close__book:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 16px 32px -12px rgba(85,70,224,.7) }
+.ab-close__book svg { transition: transform .2s var(--ease) }
+.ab-close__book:hover svg { transform: translateX(2px) }
 .ab-close__more { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; font-weight: 650; color: var(--accent-deep); text-decoration: none; transition: gap .25s var(--ease) }
 .ab-close__more:hover { gap: 10px }
 
