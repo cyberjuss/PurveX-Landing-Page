@@ -38,7 +38,6 @@ export function NewsletterSignup() {
   return (
     <div className="sp-news">
       <div className="sp-news__copy">
-        <h4>The Shift</h4>
         <p>One real SOC skill in your inbox, once a month. No spam, unsubscribe anytime.</p>
       </div>
       {state === "ok" ? (
