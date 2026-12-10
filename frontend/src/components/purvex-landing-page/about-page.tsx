@@ -116,8 +116,9 @@ export default function AboutPage() {
         ))}
 
         <blockquote className="ab-vision">
+          <span className="ab-vision__k">Our vision</span>
           We are building toward a future in which entering technology depends not on whom you know or what you
-          can afford, but on whether you can do the work.
+          can afford, but <em>on whether you can do the work.</em>
         </blockquote>
 
         <div className="ab-belief" data-r>
@@ -209,10 +210,12 @@ const AB_CSS = `
 }
 
 .ab-vision {
-  max-width: 820px; margin: clamp(48px, 7vw, 84px) auto; padding-left: 24px; border-left: 3px solid var(--accent);
-  font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; line-height: 1.3;
-  font-size: clamp(1.5rem, 3vw, 2.1rem); color: var(--ink); text-wrap: balance;
+  max-width: 900px; margin: clamp(56px, 8vw, 104px) auto; padding: 0; border: 0; text-align: center;
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -.025em; line-height: 1.22;
+  font-size: clamp(1.7rem, 3.8vw, 2.7rem); color: var(--ink); text-wrap: balance;
 }
+.ab-vision__k { display: block; margin-bottom: 20px; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
+.ab-vision em { font-style: normal; color: var(--accent-deep) }
 
 .ab-close {
   max-width: 1000px; margin: clamp(44px, 6vw, 72px) auto 72px; padding-top: 36px; border-top: 1px solid var(--border);
