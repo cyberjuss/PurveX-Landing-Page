@@ -42,10 +42,11 @@ export default function AboutPage() {
     <SiteChrome active="about">
       <section className="ab-hero">
         <span className="sp-tag">About</span>
-        <h1>We close the gap between studying security and doing it.</h1>
+        <h1>We&apos;re here to help you break into cybersecurity.</h1>
         <p className="ab-hero__lead">
-          Most training stops at theory and a quiz. PurveX puts students in a real environment and has them do
-          the actual work of a SOC analyst.
+          Breaking in is harder than it should be — certs that don&apos;t match the job, and no real way to prove you
+          can do the work. PurveX fixes that by putting you in a real environment, doing the actual work of a SOC
+          analyst. Helping you get hired is genuinely the goal.
         </p>
       </section>
 
@@ -78,7 +79,7 @@ export default function AboutPage() {
       </section>
 
       <section className="ab-cta">
-        <p>Ready to train on the real thing?</p>
+        <p>Wherever you&apos;re starting from, we&apos;d love to help you get there. Come see if it&apos;s a fit.</p>
         <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--prim sp-btn--sm">
           Book 30 minutes <ArrowRight size={15} />
         </a>
