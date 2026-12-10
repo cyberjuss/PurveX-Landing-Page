@@ -212,6 +212,32 @@ function ShiftShowcase() {
               <ArrowUpRight size={14} className="sb-attack__out" />
             </span>
           </div>
+          <section className={`sb-decide${nudge ? " is-nudge" : ""}`}>
+            <span className="sb-k">Your answer</span>
+            <p className="sb-decide__q">{inc.steps[2].d}</p>
+            <div className="sb-decide__opts">
+              {inc.choices.map((c, i) => {
+                const chosen = pick === i;
+                let cls = "";
+                if (chosen) cls = result === "pass" ? "is-right" : result === "miss" ? "is-wrong" : "is-pick";
+                else if (result === "miss" && i === inc.correct) cls = "is-right";
+                return (
+                  <button key={c} type="button" className={`sb-opt ${cls}`} aria-pressed={chosen} onClick={() => choose(i)}>
+                    <span className="sb-opt__mark" aria-hidden />{c}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="sb-decide__foot">
+              <button type="button" className={`sb-submit${step >= STEP_COUNT ? " is-ready" : ""}`} onClick={submit} disabled={checking}>
+                {checking ? <><span className="sb-spin sb-spin--light" aria-hidden /> Checking…</> : <><Check size={15} /> Submit and check</>}
+              </button>
+              {checking && <p className="sb-answer__msg is-check"><span className="sb-spin" aria-hidden /> Checking your live lab…</p>}
+              {!checking && result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
+              {!checking && result === "miss" && <p className="sb-answer__msg is-no">Not quite. {inc.hint}</p>}
+              {!checking && result === "pick" && <p className="sb-answer__msg is-hint">Pick your answer, then submit</p>}
+            </div>
+          </section>
         </main>
 
         {/* response rail */}
@@ -232,32 +258,9 @@ function ShiftShowcase() {
               );
             })}
           </ol>
-          <div className="sb-answer">
-            <span className="sb-answer__k">Your answer</span>
-            <div className="sb-answer__opts">
-              {inc.choices.map((c, i) => {
-                const chosen = pick === i;
-                let cls = "";
-                if (chosen) cls = result === "pass" ? "is-right" : result === "miss" ? "is-wrong" : "is-pick";
-                else if (result === "miss" && i === inc.correct) cls = "is-right";
-                return (
-                  <button key={c} type="button" className={`sb-opt ${cls}`} aria-pressed={chosen} onClick={() => choose(i)}>
-                    <span className="sb-opt__mark" aria-hidden />{c}
-                  </button>
-                );
-              })}
-            </div>
-            {checking && <p className="sb-answer__msg is-check"><span className="sb-spin" aria-hidden /> Checking your live lab…</p>}
-            {!checking && result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
-            {!checking && result === "miss" && <p className="sb-answer__msg is-no">Not quite. {inc.hint}</p>}
-            {!checking && result === "pick" && <p className="sb-answer__msg is-hint">Pick your answer, then submit</p>}
-          </div>
           <div className="sb-tools">
             <span className="sb-tool"><LifeBuoy size={13} /> Think it through</span>
           </div>
-          <button type="button" className={`sb-submit${step >= STEP_COUNT ? " is-ready" : ""}`} onClick={submit} disabled={checking}>
-            {checking ? <><span className="sb-spin sb-spin--light" aria-hidden /> Checking…</> : <><Check size={15} /> Submit and check</>}
-          </button>
         </aside>
       </div>
     </div>
@@ -805,11 +808,16 @@ const HP_CSS = `
 .sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i); transition: color .45s var(--ease) }
 .sb-steps .is-now .sb-step__body strong { color: var(--ac) }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
-/* guess → the check grades it */
-.sb-answer { margin: 14px 0 0 }
-.sb-answer__k { display: block; font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--i3); margin-bottom: 8px }
-.sb-answer__opts { display: flex; flex-direction: column; gap: 7px }
-.sb-opt { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 11px; text-align: left; background: #fff; border: 1px solid var(--ln); color: var(--i); font: inherit; font-size: .76rem; cursor: pointer; transition: border-color .25s var(--ease), background .25s var(--ease) }
+/* guess → the check grades it — in the wide middle column, room to breathe */
+.sb-decide { margin-top: 18px; padding: 20px 22px; border: 1px solid var(--ln); background: #fff; transition: border-color .3s var(--ease), box-shadow .3s var(--ease) }
+.sb-decide .sb-k { display: block }
+.sb-decide__q { margin: 8px 0 16px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; color: var(--i) }
+.sb-decide__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px }
+.sb-decide__foot { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap }
+.sb-decide .sb-submit { width: auto; margin-top: 0; padding: 12px 24px }
+.sb-decide .sb-answer__msg { margin: 0 }
+.sb-decide.is-nudge { border-color: rgba(85,70,224,.4); box-shadow: 0 0 0 3px rgba(85,70,224,.08) }
+.sb-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; text-align: left; background: #fff; border: 1px solid var(--ln); color: var(--i); font: inherit; font-size: .85rem; cursor: pointer; transition: border-color .25s var(--ease), background .25s var(--ease) }
 .sb-opt:hover { border-color: rgba(85,70,224,.4) }
 .sb-opt:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
 .sb-opt__mark { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ln) }
