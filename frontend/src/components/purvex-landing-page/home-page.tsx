@@ -991,8 +991,10 @@ const HP_CSS = `
 .pz-mission::after { bottom: 0 }
 .pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
-.pz-mission__link { display: inline-flex; align-items: center; gap: 7px; margin-top: 28px; font-family: var(--font-display); font-weight: 700; color: var(--accent-deep); text-decoration: none; transition: gap .3s var(--ease) }
-.pz-mission__link:hover { gap: 11px }
+.pz-mission__link { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; padding: 12px 22px; background: #fff; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 650; font-size: .95rem; color: var(--accent-deep); text-decoration: none; transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease) }
+.pz-mission__link:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba(85,70,224,.4) }
+.pz-mission__link svg { transition: transform .2s var(--ease) }
+.pz-mission__link:hover svg { transform: translateX(2px) }
 
 /* the "why": a certificate exam vs. the real console, side by side */
 .pz-why { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 16px; max-width: 780px; margin: 42px auto 0; text-align: left }
