@@ -142,7 +142,7 @@ export default function AboutPage() {
       <section className="ab-close">
         <p className="ab-close__line">If this resonates, start doing the work.</p>
         <div className="ab-close__row">
-          <Link href="/cybersecurity-training" className="ab-close__book">
+          <Link href="/cybersecurity-training#pricing" className="ab-close__book">
             Start training <ArrowRight size={16} />
           </Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="ab-close__more">
