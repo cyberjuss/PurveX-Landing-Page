@@ -122,18 +122,27 @@ export async function PUT(request: Request) {
   const text = (v: unknown, prevV: string | null | undefined, max: number) => (v === undefined ? prevV ?? null : String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max) || null);
   const contactEmail = text(body.contactEmail, prev?.contactEmail, 120);
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return NextResponse.json({ error: "Enter an email address like name@example.com" }, { status: 400 });
-  let linkedinUrl = text(body.linkedinUrl, prev?.linkedinUrl, 200);
-  if (linkedinUrl && !/^https?:\/\//i.test(linkedinUrl)) linkedinUrl = `https://${linkedinUrl}`;
-  if (linkedinUrl && !/^https:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\/in\/[A-Za-z0-9\-_%]+\/?$/i.test(linkedinUrl.replace(/^http:/i, "https:"))) {
-    return NextResponse.json({ error: "Use your LinkedIn link like linkedin.com/in/your-name" }, { status: 400 });
-  }
-  if (linkedinUrl) linkedinUrl = linkedinUrl.replace(/^http:/i, "https:");
-  let githubUrl = text(body.githubUrl, prev?.githubUrl, 200);
-  if (githubUrl && !/^https?:\/\//i.test(githubUrl)) githubUrl = `https://${githubUrl}`;
-  if (githubUrl && !/^https?:\/\/(www\.)?github\.com\/[A-Za-z0-9-]+\/?$/i.test(githubUrl)) {
-    return NextResponse.json({ error: "Use your GitHub link like github.com/your-name" }, { status: 400 });
-  }
-  if (githubUrl) githubUrl = githubUrl.replace(/^http:/i, "https:");
+  // LinkedIn/GitHub: normalize rather than reject. Accept any real profile URL
+  // (www or country subdomains, /in/ or /pub/, trailing slash, tracking params)
+  // by parsing it, keeping just host + path over https, and dropping the query.
+  // The old strict regex rejected perfectly valid links and, because the editor
+  // saves every contact field together, one bad link blocked the whole save.
+  const cleanUrl = (raw: string | null, hostRe: RegExp): string | null | false => {
+    if (!raw) return null;
+    let v = raw;
+    if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+    try {
+      const u = new URL(v);
+      if (!hostRe.test(u.hostname) || u.pathname.length <= 1) return false;
+      return `https://${u.hostname}${u.pathname.replace(/\/+$/, "")}`;
+    } catch {
+      return false;
+    }
+  };
+  const linkedinUrl = cleanUrl(text(body.linkedinUrl, prev?.linkedinUrl, 200), /(^|\.)linkedin\.com$/i);
+  if (linkedinUrl === false) return NextResponse.json({ error: "Use your LinkedIn link like linkedin.com/in/your-name" }, { status: 400 });
+  const githubUrl = cleanUrl(text(body.githubUrl, prev?.githubUrl, 200), /(^|\.)github\.com$/i);
+  if (githubUrl === false) return NextResponse.json({ error: "Use your GitHub link like github.com/your-name" }, { status: 400 });
   let websiteUrl = text(body.websiteUrl, prev?.websiteUrl, 200);
   if (websiteUrl && !/^https?:\/\//i.test(websiteUrl)) websiteUrl = `https://${websiteUrl}`;
   if (websiteUrl) {
