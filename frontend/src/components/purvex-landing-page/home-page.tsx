@@ -40,6 +40,8 @@ const INCIDENTS = {
     why: ["Domain Admins can reach every system in the forest", "The change has no approval behind it"],
     attack: ["T1098", "Account Manipulation"],
     answer: "Which account was escalated, and who added it?",
+    choices: ["j.patel — added by a help desk account", "DC01 — added by j.patel", "No one — it's a false positive"],
+    correct: 0,
   },
   "INC-2103": {
     sev: "High", pr: "is-p2", KindIcon: UserX, arrived: "2m ago",
@@ -48,6 +50,8 @@ const INCIDENTS = {
     why: ["A disabled account should never authenticate", "Re-enabled with no ticket points to misuse"],
     attack: ["T1078", "Valid Accounts"],
     answer: "Which disabled account signed in, and from where?",
+    choices: ["svc-backup — from DC02", "j.patel — from a workstation", "No one — it's still disabled"],
+    correct: 0,
   },
 } as const;
 
@@ -59,6 +63,8 @@ function ShiftShowcase() {
   const [step, setStep] = useState(1); // response steps worked
   const [auto, setAuto] = useState(true); // auto-play until the visitor takes over
   const [nudge, setNudge] = useState(false); // "your turn" cue once the demo rests
+  const [pick, setPick] = useState<number | null>(null); // the visitor's guessed answer
+  const [result, setResult] = useState<"" | "pass" | "miss" | "pick">(""); // what the check returned
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setLeft((s) => (s > 0 ? s - 1 : s)), 1000);
@@ -76,7 +82,12 @@ function ShiftShowcase() {
       // Walk through the response once, then rest at the start and hand the
       // desk to the visitor — no perpetual looping motion.
       if (i >= RESP_STEPS.length) {
-        timer = window.setTimeout(() => { if (alive) { setStep(1); setAuto(false); setNudge(true); } }, 2600);
+        // demo the check passing, then reset and hand the desk to the visitor
+        setPick(INCIDENTS[sel].correct);
+        setResult("pass");
+        timer = window.setTimeout(() => {
+          if (alive) { setStep(1); setPick(null); setResult(""); setAuto(false); setNudge(true); }
+        }, 2600);
         return;
       }
       i += 1;
@@ -91,9 +102,16 @@ function ShiftShowcase() {
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   const lcNow = step >= RESP_STEPS.length ? 2 : 1; // Submitted when the case is done, else Investigating
   const inc = INCIDENTS[sel];
-  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); setNudge(false); };
+  const pickIncident = (no: IncKey) => { setSel(no); setStep(1); setAuto(true); setNudge(false); setPick(null); setResult(""); };
   const workTo = (i: number) => { setStep(i + 1); setAuto(false); setNudge(false); };
-  const submit = () => { setStep(RESP_STEPS.length); setAuto(false); setNudge(false); };
+  const choose = (i: number) => { setPick(i); setResult(""); setAuto(false); setNudge(false); };
+  const submit = () => {
+    setAuto(false);
+    setNudge(false);
+    if (pick === null) { setResult("pick"); return; }
+    if (pick === inc.correct) { setResult("pass"); setStep(RESP_STEPS.length); }
+    else { setResult("miss"); }
+  };
 
   return (
     <div className="sb" role="group" aria-label="Interactive PurveX shift desk demo">
@@ -196,6 +214,25 @@ function ShiftShowcase() {
               );
             })}
           </ol>
+          <div className="sb-answer">
+            <span className="sb-answer__k">Your answer</span>
+            <div className="sb-answer__opts">
+              {inc.choices.map((c, i) => {
+                const chosen = pick === i;
+                let cls = "";
+                if (chosen) cls = result === "pass" ? "is-right" : result === "miss" ? "is-wrong" : "is-pick";
+                else if (result === "miss" && i === inc.correct) cls = "is-right";
+                return (
+                  <button key={c} type="button" className={`sb-opt ${cls}`} aria-pressed={chosen} onClick={() => choose(i)}>
+                    <span className="sb-opt__mark" aria-hidden />{c}
+                  </button>
+                );
+              })}
+            </div>
+            {result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
+            {result === "miss" && <p className="sb-answer__msg is-no">Not quite — read the alert again</p>}
+            {result === "pick" && <p className="sb-answer__msg is-hint">Pick your answer, then submit</p>}
+          </div>
           <div className="sb-tools">
             <span className="sb-tool"><LifeBuoy size={13} /> Think it through</span>
           </div>
@@ -747,6 +784,24 @@ const HP_CSS = `
 .sb-step__body strong { display: block; font-size: .82rem; font-weight: 650; color: var(--i); transition: color .45s var(--ease) }
 .sb-steps .is-now .sb-step__body strong { color: var(--ac) }
 .sb-step__body span { display: block; margin-top: 2px; font-size: .72rem; line-height: 1.4; color: var(--i3) }
+/* guess → the check grades it */
+.sb-answer { margin: 14px 0 0 }
+.sb-answer__k { display: block; font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--i3); margin-bottom: 8px }
+.sb-answer__opts { display: flex; flex-direction: column; gap: 7px }
+.sb-opt { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 11px; text-align: left; background: #fff; border: 1px solid var(--ln); color: var(--i); font: inherit; font-size: .76rem; cursor: pointer; transition: border-color .25s var(--ease), background .25s var(--ease) }
+.sb-opt:hover { border-color: rgba(85,70,224,.4) }
+.sb-opt:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
+.sb-opt__mark { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ln) }
+.sb-opt.is-pick { border-color: var(--ac); background: rgba(85,70,224,.05) }
+.sb-opt.is-pick .sb-opt__mark { border-color: var(--ac); background: radial-gradient(circle, var(--ac) 42%, #fff 46%) }
+.sb-opt.is-right { border-color: #16a34a; background: rgba(22,163,74,.07) }
+.sb-opt.is-right .sb-opt__mark { border-color: #16a34a; background: radial-gradient(circle, #16a34a 42%, #fff 46%) }
+.sb-opt.is-wrong { border-color: #e5484d; background: rgba(229,72,77,.06) }
+.sb-opt.is-wrong .sb-opt__mark { border-color: #e5484d; background: radial-gradient(circle, #e5484d 42%, #fff 46%) }
+.sb-answer__msg { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: .74rem; font-weight: 650 }
+.sb-answer__msg.is-ok { color: #16a34a }
+.sb-answer__msg.is-no { color: #e5484d }
+.sb-answer__msg.is-hint { color: var(--ac) }
 .sb-tools { margin: 16px 0 0 }
 .sb-tool { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--ln); font-size: .72rem; font-weight: 600; color: var(--i2) }
 .sb-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: auto; padding: 12px; background: var(--ac); color: #fff; font-family: inherit; font-weight: 700; font-size: .82rem; border: 0; cursor: pointer; transition: transform .4s var(--ease), filter .4s var(--ease) }
