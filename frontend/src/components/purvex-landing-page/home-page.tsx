@@ -499,7 +499,7 @@ export default function HomePage() {
         <h1>Break in by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
           Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
-          evidence employers can verify. This is the actual desk you train on.
+          evidence employers can verify.
         </p>
         <div className="pz-hero__cta">
           <Link href="/cybersecurity-training" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
