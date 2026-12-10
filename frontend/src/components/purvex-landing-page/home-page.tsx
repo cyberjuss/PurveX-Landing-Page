@@ -35,14 +35,18 @@ const INCIDENTS = {
     why: ["Domain Admins can reach every system in the forest", "The change has no approval behind it"],
     attack: ["T1098", "Account Manipulation"],
     steps: [
-      { t: "Investigate", d: "Read what your lab shows before you touch anything." },
-      { t: "Pull the group membership", d: "Confirm j.patel really landed in Domain Admins on DC01." },
-      { t: "Answer", d: "Which account was escalated, and who added it?" },
-      { t: "Closing note", d: "Record who you pulled out of Domain Admins, and why." },
+      { t: "Investigate", d: "Read the alert and what your lab's logs show." },
+      { t: "Confirm the change", d: "Check that j.patel is really in Domain Admins on DC01, and whether any ticket approved it." },
+      { t: "Make the call", d: "A privileged group change with no approval — what do you do?" },
+      { t: "Closing note", d: "Write what you found and the call you made, with the evidence behind it." },
     ],
-    choices: ["j.patel — added by a help desk account", "DC01 — added by j.patel", "No one — it's a false positive"],
+    choices: [
+      "Escalate — an unapproved Domain Admins change",
+      "Close it — help desk changes are routine",
+      "Leave it open and watch the account",
+    ],
     correct: 0,
-    hint: "Re-read the alert — it names the account that was added and who added it.",
+    hint: "Someone landed in Domain Admins with no approval ticket. You treat that as a real incident and escalate — you don't close it.",
   },
   "INC-2103": {
     sev: "High", pr: "is-p2", KindIcon: UserX, arrived: "2m ago",
@@ -51,14 +55,18 @@ const INCIDENTS = {
     why: ["A disabled account should never authenticate", "Re-enabled with no ticket points to misuse"],
     attack: ["T1078", "Valid Accounts"],
     steps: [
-      { t: "Investigate", d: "Read what your lab shows before you touch anything." },
-      { t: "Check the account status", d: "Confirm svc-backup was re-enabled, and find when it flipped." },
-      { t: "Answer", d: "Which disabled account signed in, and from where?" },
-      { t: "Closing note", d: "Record the account you re-disabled, and why." },
+      { t: "Investigate", d: "Read the alert and what your lab's logs show." },
+      { t: "Confirm the change", d: "Check whether svc-backup was re-enabled, and find when it flipped." },
+      { t: "Make the call", d: "A disabled account just authenticated — what do you do?" },
+      { t: "Closing note", d: "Write what you found and the call you made, with the evidence behind it." },
     ],
-    choices: ["svc-backup — from DC02", "j.patel — from a workstation", "No one — it's still disabled"],
+    choices: [
+      "Escalate — a disabled account shouldn't authenticate",
+      "Close it — probably a scheduled job",
+      "Re-disable it and move on",
+    ],
     correct: 0,
-    hint: "Re-read the alert — it names the account and the source host it came from.",
+    hint: "A disabled account that suddenly signs in is a red flag. Escalate it — quietly re-disabling would hide a possible compromise.",
   },
 } as const;
 
@@ -213,7 +221,7 @@ function ShiftShowcase() {
             </span>
           </div>
           <section className={`sb-decide${nudge ? " is-nudge" : ""}`}>
-            <span className="sb-k">Your answer</span>
+            <span className="sb-k">Your call</span>
             <p className="sb-decide__q">{inc.steps[2].d}</p>
             <div className="sb-decide__opts">
               {inc.choices.map((c, i) => {
@@ -235,7 +243,7 @@ function ShiftShowcase() {
               {checking && <p className="sb-answer__msg is-check"><span className="sb-spin" aria-hidden /> Checking your live lab…</p>}
               {!checking && result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
               {!checking && result === "miss" && <p className="sb-answer__msg is-no">Not quite. {inc.hint}</p>}
-              {!checking && result === "pick" && <p className="sb-answer__msg is-hint">Pick your answer, then submit</p>}
+              {!checking && result === "pick" && <p className="sb-answer__msg is-hint">Make your call, then submit</p>}
             </div>
           </section>
         </main>
