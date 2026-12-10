@@ -32,11 +32,23 @@ export default function Template({ children }: { children: React.ReactNode }) {
           from { opacity: 0; }
           to { opacity: 1; }
         }
+        /* The content area also rises in, for a richer transition than a flat
+           fade. Safe to transform because every fixed/sticky element (the
+           background, the scroll-progress bar, the nav and the menus) lives
+           OUTSIDE .sp-main -- transforming it never creates a containing block
+           for them. */
+        @keyframes pvrx-content-enter {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: none; }
+        }
         .pvrx-page-enter {
-          animation: pvrx-page-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+          animation: pvrx-page-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .pvrx-page-enter .sp-main {
+          animation: pvrx-content-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         @media (prefers-reduced-motion: reduce) {
-          .pvrx-page-enter { animation: none; }
+          .pvrx-page-enter, .pvrx-page-enter .sp-main { animation: none; }
         }
       `}</style>
     </>
