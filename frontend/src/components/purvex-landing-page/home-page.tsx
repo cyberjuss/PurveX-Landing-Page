@@ -10,6 +10,7 @@ import {
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { HoldCard } from "./hold-card";
 import { LeadMagnet } from "./lead-magnet";
+import { PortalVideo } from "./portal-video";
 import { initialsAvatar } from "@/lib/initials-avatar";
 
 type LiveReview = { id: string; name: string; role: string | null; rating: number; quote: string };
@@ -514,9 +515,9 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section className="pz-stage" aria-label="The PurveX shift desk">
-        <span className="pz-stage__cue" aria-hidden><i /> The real shift desk — try it live</span>
-        <ShiftShowcase />
+      <section className="pz-stage" aria-label="A look at the PurveX portal">
+        <span className="pz-stage__cue" aria-hidden><i /> The real portal — watch a live shift</span>
+        <PortalVideo />
       </section>
 
       {/* ── Mission glimpse ── */}
