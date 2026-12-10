@@ -8,7 +8,6 @@
 <li>What it sends and whether it sends it safely</li>
 <li>The password and file it hands over</li>
 </ul>
-<p>The job and its account shut down, and the safe replacement named.<br>You'll need your hosted lab running, with both machines reachable.</p>
 </div>
 
 <div class="ad-progress">
