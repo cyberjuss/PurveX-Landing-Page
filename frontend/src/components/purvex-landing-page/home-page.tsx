@@ -505,7 +505,6 @@ export default function HomePage() {
           <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
         </div>
-        <p className="pz-hero__rr"><ShieldCheck size={14} aria-hidden /> No experience needed — start today</p>
         <ul className="pz-hero__feats" aria-label="What you get">
           <li><Radar size={15} aria-hidden /> Your own live AD lab</li>
           <li><Clock size={15} aria-hidden /> A new case every day</li>
