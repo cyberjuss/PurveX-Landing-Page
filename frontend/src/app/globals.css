@@ -7146,8 +7146,8 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
    p.<class> keeps these ahead of `.ad-mission > p` on specificity. */
 .academy-prose p.ad-mission__scene {
   border: none;
-  line-height: 1.5;
-  padding: 0.7rem 0.9rem;
+  line-height: 1.6;
+  padding: 0.75rem 0.95rem;
   margin: 0 0 0.7rem;
 }
 .academy-prose p.ad-mission__task {
