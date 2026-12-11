@@ -448,9 +448,9 @@ export const CHROME_CSS = `
 .sp-btn--sm { height: 40px; padding: 0 18px; font-size: .85rem }
 .sp-btn--lg { height: 50px; padding: 0 24px; font-size: .92rem }
 .sp-btn--full { width: 100% }
-.sp-btn--prim { position: relative; overflow: hidden; background: var(--accent-deep); color: #fff; box-shadow: none }
+.sp-btn--prim { position: relative; overflow: hidden; background: #5546e0; background-image: var(--grad-accent); color: #fff; box-shadow: none }
 .sp-btn--prim::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(0) skewX(-20deg); transition: transform .6s var(--ease) }
-.sp-btn--prim:hover { background: var(--accent); transform: translateY(-1px) }
+.sp-btn--prim:hover { background: #6a5cff; background-image: var(--grad-accent); transform: translateY(-1px) }
 .sp-btn--prim:hover::after { transform: translateX(475%) skewX(-20deg) }
 @media (prefers-reduced-motion: reduce) { .sp-btn--prim::after { display: none } }
 .sp-btn--ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); box-shadow: 0 1px 2px rgba(16,25,46,.03) }
