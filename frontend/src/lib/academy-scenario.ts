@@ -89,7 +89,17 @@ function labFacts(s: LabSnapshot): string {
 }
 
 function text(v: unknown, max: number): string {
-  return typeof v === "string" ? v.replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, max) : "";
+  if (typeof v !== "string") return "";
+  const clean = v.replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  // Never cut mid-sentence or mid-word -- a raw slice left stories ending like
+  // "...and the acco", which reads as broken. Prefer the last sentence end
+  // inside the cap; failing that, the last whole word.
+  const cut = clean.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  if (sentence >= max * 0.6) return cut.slice(0, sentence + 1).trim();
+  const space = cut.lastIndexOf(" ");
+  return (space > 0 ? cut.slice(0, space) : cut).trim();
 }
 
 function words(v: string) {
