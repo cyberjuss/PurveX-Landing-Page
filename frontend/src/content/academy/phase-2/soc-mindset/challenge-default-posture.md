@@ -22,7 +22,7 @@ Alex Rivera wants the domain controller's own default written down for the audit
 Get-NetFirewallProfile -Profile Domain | Select-Object Name, DefaultInboundAction, DefaultOutboundAction
 ```
 
-Notice that two different answers sit side by side here. Inbound traffic that nobody asked for is blocked by default, while outbound traffic that the machine itself starts is allowed by default, unless a specific rule says otherwise.
+Notice that two different answers sit side by side here, and they are meant to be different: one direction is permissive and the other restrictive, unless a specific rule says otherwise. Read which is which off your own domain controller rather than assuming it, because writing down what the machine actually does is the whole point of the audit line.
 
 <div class="ad-mission" data-id="sm2-03" data-attempts="0">
 <span class="ad-mission__num">Hands-on · INC-1131 · Low</span>

@@ -154,14 +154,14 @@
 
 <div class="ad-mission" data-id="tr-06" data-attempts="0">
 <span class="ad-mission__num">Hands-on · INC-1150 · Medium</span>
-<p><strong>Task:</strong> You picked a 7-day window and a threshold of 20 from reasoning alone, so now check the real task by running this on your own domain controller: <code>(Get-ScheduledTask -TaskName "WindowsDiagnosticsSync").Triggers.Repetition.Interval</code>. It returns an ISO 8601 duration like <code>PT15M</code>, so type the number of minutes it represents.</p>
+<p><strong>Task:</strong> You picked a 7-day window and a threshold of 20 from reasoning alone, so now check the real task by running this on your own domain controller: <code>(Get-ScheduledTask -TaskName "WindowsDiagnosticsSync").Triggers.Repetition.Interval</code>. It returns an ISO 8601 duration such as <code>PT30M</code> for thirty minutes, so read the value yours returns and type the number of minutes it represents.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the real repetition interval in minutes" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{15}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The task object itself still exists, because disabling it in Week 2 removed only its ability to fire, not its definition. Read <code>PT15M</code> as a Period of Time of 15 Minutes.</p>
+<p>The task object itself still exists, because disabling it in Week 2 removed only its ability to fire, not its definition. Read a value like <code>PT30M</code> as a Period of Time of 30 Minutes, then report the minutes yours actually shows.</p>
 <ul>
 <li>Open PowerShell on the domain controller.</li>
 <li><code>Get-ScheduledTask -TaskName "WindowsDiagnosticsSync"</code> confirms it is still there and now Disabled.</li>
