@@ -106,7 +106,7 @@
 <div class="ad-mission" data-id="dk-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Call 03 · Warm-up · Unlock or Reset · Tuesday · INC-1094</span>
 <h4>Locked, Not Forgotten</h4>
-<p><strong>Maya Okafor · Wealth Management · Tuesday · 8:52 AM</strong><br>"I know my new password.<br>Caps Lock was on and I mistyped it a few times.<br>Now it says my account is locked."<br><strong>A</strong> Unlock the account and leave the password alone<br><strong>B</strong> Reset the password and force another change<br><strong>C</strong> Enable the account</p>
+<p><strong>Maya Okafor · Wealth Management · Tuesday · 8:52 AM</strong><br>"I know my new password.<br>Caps Lock was on and I mistyped it a few times.<br><br>Now it says my account is locked."<br><strong>A</strong> Unlock the account and leave the password alone<br><strong>B</strong> Reset the password and force another change<br><strong>C</strong> Enable the account</p>
 <p><strong>Task:</strong> Select the fix that matches this call and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Locked, Not Forgotten" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -136,7 +136,7 @@
 <div class="ad-mission" data-id="dk-04" data-attempts="0">
 <span class="ad-mission__num">Call 04 · Apply it · Move an Account · Wednesday · INC-1094</span>
 <h4>Put Maya in the Right Folder</h4>
-<p><strong>Sam Whitfield · Wealth Management · Wednesday · 10:15 AM</strong><br>"Maya can't see any of our team's settings and the screen lock is behaving like it does for Operations.<br>HR says Maya was hired into Wealth Management so can you check where the account lives?"</p>
+<p><strong>Sam Whitfield · Wealth Management · Wednesday · 10:15 AM</strong><br>"Maya can't see any of our team's settings and the screen lock is behaving like it does for Operations.<br><br>HR says Maya was hired into Wealth Management so can you check where the account lives?"</p>
 <p><strong>Task:</strong> Move <code>maya.okafor</code> into Departments › WealthManagement › Users.<br>Report the department OU the account was in before you moved it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Put Maya in the Right Folder" placeholder="a department OU" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -377,7 +377,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="dk-10" data-attempts="0">
 <span class="ad-mission__num">Call 10 · Stretch · Close the Week · Friday · INC-1094</span>
 <h4>Close the Transfer</h4>
-<p><strong>Sam Whitfield · Wealth Management · Friday · 4:30 PM</strong><br>"Maya says everything works now.<br>Before you close the ticket can you say what had to be true for the account to count as fixed?"<br><strong>A</strong> The Title and the Description match the new role<br><strong>B</strong> The password was reset and the account is unlocked<br><strong>C</strong> The folder above the account and its Member Of both match the new department</p>
+<p><strong>Sam Whitfield · Wealth Management · Friday · 4:30 PM</strong><br>"Maya says everything works now.<br><br>Before you close the ticket can you say what had to be true for the account to count as fixed?"<br><strong>A</strong> The Title and the Description match the new role<br><strong>B</strong> The password was reset and the account is unlocked<br><strong>C</strong> The folder above the account and its Member Of both match the new department</p>
 <p><strong>Task:</strong> Confirm Maya's account sits in Wealth Management's Users folder and group, is out of Operations Users, and is enabled.<br>Then select what a finished transfer needs and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close the Transfer" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -411,7 +411,7 @@
 <div class="ad-mission" data-id="dk-11" data-attempts="0">
 <span class="ad-mission__num">Call 11 · Apply it · Move an Account · Monday · INC-1095</span>
 <h4>The Same Mistake Twice</h4>
-<p><strong>Priya Nair · IT · Monday · 9:15 AM</strong><br>"We have a new hire starting today, Theo Marsh, joining us in IT as a Systems Support Technician.<br>HR's import ran again this morning and after last week I don't trust where it drops new accounts.<br>Can you check where the account actually landed before Theo's first shift?"</p>
+<p><strong>Priya Nair · IT · Monday · 9:15 AM</strong><br>"We have a new hire starting today, Theo Marsh, joining us in IT as a Systems Support Technician.<br>HR's import ran again this morning and after last week I don't trust where it drops new accounts.<br><br>Can you check where the account actually landed before Theo's first shift?"</p>
 <p><strong>Task:</strong> Move <code>theo.marsh</code> into Departments › IT › Users.<br>Report the department OU the account was sitting in before you moved it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Same Mistake Twice" placeholder="a department OU" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -497,7 +497,7 @@
 <div class="ad-mission" data-id="dk-13" data-attempts="0">
 <span class="ad-mission__num">Call 13 · Hard call · Read the Account · Tuesday · INC-1095</span>
 <h4>The Flag Nobody Flagged</h4>
-<p><strong>Quinn Harper · IT · Tuesday · 9:05 AM</strong><br>"Security's onboarding scan flagged theo.marsh overnight.<br>The account can sign in with no password at all, and nobody set that on purpose.<br>Can you find it and turn it off?"</p>
+<p><strong>Quinn Harper · IT · Tuesday · 9:05 AM</strong><br>"Security's onboarding scan flagged theo.marsh overnight.<br>The account can sign in with no password at all, and nobody set that on purpose.<br><br>Can you find it and turn it off?"</p>
 <p><strong>Task:</strong> Open the Account tab or the Attribute Editor for <code>theo.marsh</code> and clear the flag that lets the account sign in with a blank password.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Flag Nobody Flagged" placeholder="the flag's name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -571,7 +571,7 @@
 <div class="ad-mission" data-id="dk-15" data-attempts="0">
 <span class="ad-mission__num">Call 15 · Hard call · Unlock or Reset · Wednesday · INC-1095</span>
 <h4>Force It Without Touching It</h4>
-<p><strong>Priya Nair · IT · Wednesday · 8:30 AM</strong><br>"Theo's account is clean now, but nobody has called about a forgotten password this time.<br>Our checklist says every transferred account gets a forced change at next sign-in regardless, so new access never rides in on an old password.<br>Can you set that without resetting anything Theo hasn't even used yet?"</p>
+<p><strong>Priya Nair · IT · Wednesday · 8:30 AM</strong><br>"Theo's account is clean now, but nobody has called about a forgotten password this time.<br>Our checklist says every transferred account gets a forced change at next sign-in regardless, so new access never rides in on an old password.<br><br>Can you set that without resetting anything Theo hasn't even used yet?"</p>
 <p><strong>Task:</strong> Require <code>theo.marsh</code> to change the password at next sign-in, without resetting the password itself.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Force It Without Touching It" placeholder="what you ticked" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -611,7 +611,7 @@
 <div class="ad-mission" data-id="dk-16" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Call 16 · Escalation · Judgment Call · Wednesday · INC-1095</span>
 <h4>Just In Case</h4>
-<p><strong>Priya Nair · IT · Wednesday · 2:00 PM</strong><br>"Theo's manager asked a favor: leave the old Operations Users membership in place too, in case the transfer falls through this week.<br>It's not hurting anything today, is it?"<br><strong>A</strong> Leave Operations Users in place until the transfer is certain<br><strong>B</strong> Remove it now; add it back if the transfer actually falls through<br><strong>C</strong> Remove it, but only once Theo has signed in with the new access at least once</p>
+<p><strong>Priya Nair · IT · Wednesday · 2:00 PM</strong><br>"Theo's manager asked a favor: leave the old Operations Users membership in place too, in case the transfer falls through this week.<br><br>It's not hurting anything today, is it?"<br><strong>A</strong> Leave Operations Users in place until the transfer is certain<br><strong>B</strong> Remove it now; add it back if the transfer actually falls through<br><strong>C</strong> Remove it, but only once Theo has signed in with the new access at least once</p>
 <p><strong>Task:</strong> Select the right call and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Just In Case" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -641,7 +641,7 @@
 <div class="ad-mission" data-id="dk-17" data-attempts="0">
 <span class="ad-mission__num">Call 17 · Escalation · Read the Account · Thursday · INC-1095</span>
 <h4>Does One Group Imply the Other</h4>
-<p><strong>Alex Rivera · IT · Thursday · 9:45 AM</strong><br>"A ticket from the service desk claims that being in IT Users quietly carries whatever IT Admins can do, since they're both IT groups.<br>Before I push back on it, check it against Theo's own account."</p>
+<p><strong>Alex Rivera · IT · Thursday · 9:45 AM</strong><br>"A ticket from the service desk claims that being in IT Users quietly carries whatever IT Admins can do, since they're both IT groups.<br><br>Before I push back on it, check it against Theo's own account."</p>
 <p><strong>Task:</strong> Check theo.marsh's Member Of tab and IT Admins' Members tab.<br>Report whether membership in IT Users carries IT Admins rights along with it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Does One Group Imply the Other" placeholder="yes or no" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -700,7 +700,7 @@
 <div class="ad-mission" data-id="dk-19" data-attempts="0">
 <span class="ad-mission__num">Call 19 · Escalation · Access Review · Friday · INC-1094</span>
 <h4>The Audit Comes Back to Maya</h4>
-<p><strong>Sam Whitfield · Wealth Management · Friday · 10:00 AM</strong><br>"Compliance is running a surprise access review this week, and maya.okafor's account came up again since it's on file as a fix from last month.<br>Can you confirm nothing drifted since you closed that ticket?"</p>
+<p><strong>Sam Whitfield · Wealth Management · Friday · 10:00 AM</strong><br>"Compliance is running a surprise access review this week, and maya.okafor's account came up again since it's on file as a fix from last month.<br><br>Can you confirm nothing drifted since you closed that ticket?"</p>
 <p><strong>Task:</strong> Confirm maya.okafor is still in Wealth Management's Users folder and group, still out of Operations Users, and still enabled.<br>Report what you had to change to make that true today.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Audit Comes Back to Maya" placeholder="what changed" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -733,7 +733,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="dk-20" data-attempts="0">
 <span class="ad-mission__num">Call 20 · Stretch · Close the Week · Friday · INC-1095</span>
 <h4>Close the Second Transfer</h4>
-<p><strong>Alex Rivera · IT · Friday · 4:45 PM</strong><br>"Theo's first week went fine.<br>Before I close INC-1095, say what this transfer needed that Maya's didn't."<br><strong>A</strong> The folder above the account and Member Of both matching the new department<br><strong>B</strong> A forced password change at next logon<br><strong>C</strong> The folder, every group, and any security flag the import might have set, all checked together</p>
+<p><strong>Alex Rivera · IT · Friday · 4:45 PM</strong><br>"Theo's first week went fine.<br><br>Before I close INC-1095, say what this transfer needed that Maya's didn't."<br><strong>A</strong> The folder above the account and Member Of both matching the new department<br><strong>B</strong> A forced password change at next logon<br><strong>C</strong> The folder, every group, and any security flag the import might have set, all checked together</p>
 <p><strong>Task:</strong> Confirm theo.marsh sits in IT's Users folder and group, is out of Operations Users, has no password-not-required flag, and must change the password at next logon.<br>Then select what this transfer needed that Maya's didn't, and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close the Second Transfer" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">

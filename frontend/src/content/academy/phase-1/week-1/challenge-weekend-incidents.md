@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="w1-01" data-attempts="0">
 <span class="ad-mission__num">Ticket 01 · Warm-up · Confidentiality · High · INC-1090</span>
 <h4>Close the Exposed Client Export</h4>
-<p><strong>Sam Whitfield · Wealth Management · 8:15 AM</strong><br>"Someone in Operations just asked why our client list is in their share.<br>Those are our clients' account numbers and balances.<br>Can you find it and get it back where it belongs?"</p>
+<p><strong>Sam Whitfield · Wealth Management · 8:15 AM</strong><br>"Someone in Operations just asked why our client list is in their share.<br>Those are our clients' account numbers and balances.<br><br>Can you find it and get it back where it belongs?"</p>
 <p><strong>Task:</strong> Find the Wealth Management client export in the Operations share and move it into the Wealth Management share.<br>Report how many client records were exposed.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close the Exposed Client Export" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -63,7 +63,7 @@
 <div class="ad-mission" data-id="w1-04" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Warm-up · Vulnerabilities and Threats · INC-1090</span>
 <h4>Weakness or Threat?</h4>
-<p><strong>Alex Rivera · IT · 8:24 AM</strong><br>"I'm writing up the client export for Compliance.<br>Which of these describes it correctly?"<br><strong>A</strong> The vulnerability is client data stored where Operations can read it and the threat is anyone using an Operations account like a curious colleague or an attacker who stole one<br><strong>B</strong> The vulnerability is the Operations staff and the threat is the client file<br><strong>C</strong> The vulnerability is the CSV file format and the threat is Wealth Management</p>
+<p><strong>Alex Rivera · IT · 8:24 AM</strong><br>"I'm writing up the client export for Compliance.<br><br>Which of these describes it correctly?"<br><strong>A</strong> The vulnerability is client data stored where Operations can read it and the threat is anyone using an Operations account like a curious colleague or an attacker who stole one<br><strong>B</strong> The vulnerability is the Operations staff and the threat is the client file<br><strong>C</strong> The vulnerability is the CSV file format and the threat is Wealth Management</p>
 <p><strong>Task:</strong> Select the correct description and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Weakness or Threat?" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -93,7 +93,7 @@
 <div class="ad-mission" data-id="w1-03" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · Apply it · Availability · High · INC-1090</span>
 <h4>Bring the File Shares Back</h4>
-<p><strong>Priya Nair · IT · 8:31 AM</strong><br>"The phones haven't stopped.<br>Nobody on the fourth floor (the office network at 10.250.40.0/24) can open a file share this morning in any department.<br>The files are still on the server and the only thing that happened this weekend was a maintenance window.<br>If the data never moved, what could take every share on that floor dark at once?"</p>
+<p><strong>Priya Nair · IT · 8:31 AM</strong><br>"The phones haven't stopped.<br>Nobody on the fourth floor (the office network at 10.250.40.0/24) can open a file share this morning in any department.<br>The files are still on the server and the only thing that happened this weekend was a maintenance window.<br><br>If the data never moved, what could take every share on that floor dark at once?"</p>
 <p><strong>Task:</strong> Find the firewall rule the weekend's maintenance left on the domain controller and switch it off.<br>Report the port it was blocking.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Bring the File Shares Back" placeholder="a port number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -139,7 +139,7 @@
 <div class="ad-mission" data-id="w1-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 04 · Apply it · Integrity · Critical · INC-1090</span>
 <h4>Catch the Altered Wire</h4>
-<p><strong>Jordan Ellis · Finance · 8:40 AM</strong><br>"I approved November's wires on Friday and saved the file's SHA-256 hash next to it like always.<br>The file looks fine to me but I'd like it verified before the wires go out at noon.<br>Can you check it against what I signed off?"</p>
+<p><strong>Jordan Ellis · Finance · 8:40 AM</strong><br>"I approved November's wires on Friday and saved the file's SHA-256 hash next to it like always.<br>The file looks fine to me but I'd like it verified before the wires go out at noon.<br><br>Can you check it against what I signed off?"</p>
 <p><strong>Task:</strong> Prove whether <code>Wire_Approvals_Nov.csv</code> in the Finance share still matches the hash Jordan saved.<br>If it doesn't, restore the approved copy from <code>C:\PurveX\Archive</code>.<br>Report the Wire ID that was altered.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Catch the Altered Wire" placeholder="a Wire ID" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -184,7 +184,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w1-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 05 · Stretch · Risk · Report to the CISO · INC-1090</span>
 <h4>Rank the Weekend</h4>
-<p><strong>CISO · 9:30 AM</strong><br>"Looking back at 8:15 when all three tickets were open at once.<br>Which one should have been escalated first?"<br><strong>A</strong> The client export because client data was exposed<br><strong>B</strong> The altered wire because $9,800 was due to leave the firm at noon to an account nobody approved and a sent wire is hard to get back<br><strong>C</strong> The blocked file shares because they affected the most people</p>
+<p><strong>CISO · 9:30 AM</strong><br>"Looking back at 8:15 when all three tickets were open at once.<br><br>Which one should have been escalated first?"<br><strong>A</strong> The client export because client data was exposed<br><strong>B</strong> The altered wire because $9,800 was due to leave the firm at noon to an account nobody approved and a sent wire is hard to get back<br><strong>C</strong> The blocked file shares because they affected the most people</p>
 <p><strong>Task:</strong> Select the ticket with the highest risk at 8:15 and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Rank the Weekend" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -214,7 +214,7 @@
 <div class="ad-mission" data-id="w1-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 06 · Apply it · Account Lifecycle · High · INC-1081</span>
 <h4>The Contractor Who Should Already Be Gone</h4>
-<p><strong>Alex Rivera · IT · 11:10 AM</strong><br>"HR's offboarding list from Friday has Dana Ruiz on it, a contractor whose engagement ended that afternoon.<br>Nobody checked it off over the weekend, so the account's still live.<br>Can you confirm and close it?"</p>
+<p><strong>Alex Rivera · IT · 11:10 AM</strong><br>"HR's offboarding list from Friday has Dana Ruiz on it, a contractor whose engagement ended that afternoon.<br>Nobody checked it off over the weekend, so the account's still live.<br><br>Can you confirm and close it?"</p>
 <p><strong>Task:</strong> Find <code>dana.ruiz</code>, confirm the engagement really has ended, and disable the account.<br>Report the department the account belongs to.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Contractor Who Should Already Be Gone" placeholder="a department" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -256,7 +256,7 @@
 <div class="ad-mission" data-id="w1-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Apply it · Account Management · Medium · INC-1082</span>
 <h4>Not Actually Locked Out</h4>
-<p><strong>Casey Fallon · Wealth Management · 11:20 AM</strong><br>"I can't sign in this morning, it just keeps telling me I'm locked out.<br>I didn't do anything wrong this weekend, I wasn't even online.<br>Can you unlock me?"</p>
+<p><strong>Casey Fallon · Wealth Management · 11:20 AM</strong><br>"I can't sign in this morning, it just keeps telling me I'm locked out.<br>I didn't do anything wrong this weekend, I wasn't even online.<br><br>Can you unlock me?"</p>
 <p><strong>Task:</strong> Check <code>casey.fallon</code>'s real account state before you act on the "locked out" report, then put it right so Casey can sign in again.<br>Report what the account's state actually turned out to be.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Not Actually Locked Out" placeholder="a word" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -328,7 +328,7 @@
 <div class="ad-mission" data-id="w1-09" data-attempts="0">
 <span class="ad-mission__num">Ticket 09 · Apply it · Password Policy · Medium · INC-1083</span>
 <h4>The Weekend Report's Forgotten Password</h4>
-<p><strong>Priya Nair · IT · 12:10 PM</strong><br>"While we're reviewing the weekend, I pulled up every account that ran a job overnight.<br>One of them, <code>svc-weekend-report</code>, has an Account option set that quietly exempts it from the firm's password policy.<br>Nobody remembers when that password was last changed.<br>If this one leaked a year ago, would anything have forced it to change since?"</p>
+<p><strong>Priya Nair · IT · 12:10 PM</strong><br>"While we're reviewing the weekend, I pulled up every account that ran a job overnight.<br>One of them, <code>svc-weekend-report</code>, has an Account option set that quietly exempts it from the firm's password policy.<br>Nobody remembers when that password was last changed.<br><br>If this one leaked a year ago, would anything have forced it to change since?"</p>
 <p><strong>Task:</strong> Open <code>svc-weekend-report</code>, find the Account-tab option that exempts it from the password policy, and clear it.<br>Report that option's exact name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Weekend Report's Forgotten Password" placeholder="a setting name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -369,7 +369,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w1-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 10 · Stretch · Risk · Report to the CISO · INC-1081 · INC-1083</span>
 <h4>Pick the Pattern, Not the Mistake</h4>
-<p><strong>CISO · 1:00 PM</strong><br>"Looking at everything found since Monday.<br>Which one points to a missing process that will happen again, rather than a one-off mistake?"<br><strong>A</strong> The altered wire, a single attempt to redirect one payment<br><strong>B</strong> The contractor account left enabled after the engagement ended, because nothing stops the next contractor's offboarding from being missed too<br><strong>C</strong> The blocked file share, a maintenance rule nobody remembered to remove</p>
+<p><strong>CISO · 1:00 PM</strong><br>"Looking at everything found since Monday.<br><br>Which one points to a missing process that will happen again, rather than a one-off mistake?"<br><strong>A</strong> The altered wire, a single attempt to redirect one payment<br><strong>B</strong> The contractor account left enabled after the engagement ended, because nothing stops the next contractor's offboarding from being missed too<br><strong>C</strong> The blocked file share, a maintenance rule nobody remembered to remove</p>
 <p><strong>Task:</strong> Select the finding that is a process gap, not a one-off, and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Pick the Pattern, Not the Mistake" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">

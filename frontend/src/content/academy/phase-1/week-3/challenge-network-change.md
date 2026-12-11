@@ -18,7 +18,7 @@
 <div class="ad-mission" data-id="w3-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 01 · Warm-up · Reading a Capture · High · Wireshark · INC-1057</span>
 <h4>Spot the Beacon</h4>
-<p><strong>Priya Shah · Operations · 7:40 AM</strong><br>"Before you go digging on the box, show me the traffic itself.<br>Something on web01 reaches the domain controller on a regular beat all night.<br>Watch it on the wire first and tell me what it is."</p>
+<p><strong>Priya Shah · Operations · 7:40 AM</strong><br>"Before you go digging on the box, show me the traffic itself.<br>Something on web01 reaches the domain controller on a regular beat all night.<br><br>Watch it on the wire first and tell me what it is."</p>
 <p><strong>Task:</strong> Open Wireshark on web01 and capture on <code>ens5</code>.<br>Filter the view to just the domain controller and wait for the next beat.<br>Report what Wireshark names the protocol of the repeating connection.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the protocol of the repeating connection" placeholder="a protocol name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -59,7 +59,7 @@
 <div class="ad-mission" data-id="w3-01" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · Apply it · Scheduled Jobs · High · Cron · INC-1057</span>
 <h4>What's Calling Out Every Three Minutes</h4>
-<p><strong>Priya Shah · Operations · 7:40 AM</strong><br>"Our monitoring flagged web01 making a short connection to the domain controller every few minutes all night.<br>Nobody on the team remembers setting that up.<br>Before I escalate this as an incident, find out what it actually is."</p>
+<p><strong>Priya Shah · Operations · 7:40 AM</strong><br>"Our monitoring flagged web01 making a short connection to the domain controller every few minutes all night.<br>Nobody on the team remembers setting that up.<br><br>Before I escalate this as an incident, find out what it actually is."</p>
 <p><strong>Task:</strong> Open a terminal on web01 and confirm it can still reach the domain controller.<br>Find the scheduled job behind the recurring connection.<br>Report the name of the script it runs.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for What's Calling Out Every Three Minutes" placeholder="a script file name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -99,7 +99,7 @@
 <div class="ad-mission" data-id="w3-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · Apply it · Common Ports · High · Nmap · INC-1057</span>
 <h4>Scan the Door It Knocks On</h4>
-<p><strong>Alex Rivera · IT · 8:15 AM</strong><br>"Good, so it's a cron job talking to the directory.<br>Before we look at what it sends, I want to know whether it even has a safe way to send it.<br>Scan the domain controller from web01 and check."</p>
+<p><strong>Alex Rivera · IT · 8:15 AM</strong><br>"Good, so it's a cron job talking to the directory.<br>Before we look at what it sends, I want to know whether it even has a safe way to send it.<br><br>Scan the domain controller from web01 and check."</p>
 <p><strong>Task:</strong> From web01, scan dc01 with Nmap for the two directory ports: plain LDAP and encrypted LDAPS.<br>Report the one that is open.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Scan the Door It Knocks On" placeholder="a port number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -138,7 +138,7 @@
 <div class="ad-mission" data-id="w3-03" data-attempts="0">
 <span class="ad-mission__num">Ticket 04 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
 <h4>Capture the Bind</h4>
-<p><strong>Alex Rivera · IT · 8:50 AM</strong><br>"Port 389 confirmed.<br>Now capture the job itself, because I want to know exactly what it hands the directory."</p>
+<p><strong>Alex Rivera · IT · 8:50 AM</strong><br>"Port 389 confirmed.<br><br>Now capture the job itself, because I want to know exactly what it hands the directory."</p>
 <p><strong>Task:</strong> Capture web01's traffic in Wireshark while the job runs.<br>Find the LDAP simple bind and read the password it signs in with.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Capture the Bind" placeholder="the password" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -178,7 +178,7 @@
 <div class="ad-mission" data-id="w3-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 05 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
 <h4>Follow the Whole Conversation</h4>
-<p><strong>Alex Rivera · IT · 9:05 AM</strong><br>"You read the password out of one field.<br>Now show me the rest of what crosses in that bind, in order, the way the two machines actually exchanged it.<br>Pull the whole stream and tell me the account it signs in as."</p>
+<p><strong>Alex Rivera · IT · 9:05 AM</strong><br>"You read the password out of one field.<br>Now show me the rest of what crosses in that bind, in order, the way the two machines actually exchanged it.<br><br>Pull the whole stream and tell me the account it signs in as."</p>
 <p><strong>Task:</strong> In the capture from the last ticket, right-click the bindRequest packet and choose Follow then TCP Stream.<br>Read the account name the bind signs in with.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the account the bind signs in as" placeholder="an account name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -217,7 +217,7 @@
 <div class="ad-mission" data-id="w3-08" data-attempts="0">
 <span class="ad-mission__num">Ticket 06 · Contain it · Firewall · Critical · iptables · INC-1057</span>
 <h4>Cut the Beacon Off at the Network</h4>
-<p><strong>Priya Shah · Operations · 9:20 AM</strong><br>"Disabling the account needs a change window, and I don't want that password crossing the wire one more time while we wait.<br>Stop web01 from reaching the directory on the plain port now, and prove it actually stopped."</p>
+<p><strong>Priya Shah · Operations · 9:20 AM</strong><br>"Disabling the account needs a change window, and I don't want that password crossing the wire one more time while we wait.<br><br>Stop web01 from reaching the directory on the plain port now, and prove it actually stopped."</p>
 <p><strong>Task:</strong> On web01, add a firewall rule that blocks it from reaching dc01 on the plain LDAP port.<br>Trigger the job once more and watch the capture.<br>Report how many LDAP bindRequest packets reach dc01 now.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for how many bindRequests reach the domain controller after the block" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -256,7 +256,7 @@
 <div class="ad-mission" data-id="w3-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Eradicate · Protocols · Critical · Active Directory · INC-1057</span>
 <h4>Take the Account Out of Service</h4>
-<p><strong>Priya Shah · Operations · 9:30 AM</strong><br>"If that password has been crossing the network in the clear this whole time, I don't want it trusted again.<br>Disable the account and find out what else that job has been sending."</p>
+<p><strong>Priya Shah · Operations · 9:30 AM</strong><br>"If that password has been crossing the network in the clear this whole time, I don't want it trusted again.<br><br>Disable the account and find out what else that job has been sending."</p>
 <p><strong>Task:</strong> Disable <code>svc-settlements</code> in Active Directory.<br>On web01, remove the cron job and the sudo access that let it run unprompted.<br>Report the file the job pulled off the share unencrypted in the same run.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Take the Account Out of Service" placeholder="a file name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -334,7 +334,7 @@
 <div class="ad-mission" data-id="w3-09" data-attempts="0">
 <span class="ad-mission__num">Ticket 09 · Recover · Least Privilege · High · sudoers · INC-1057</span>
 <h4>Confirm the Access Is Really Gone</h4>
-<p><strong>Priya Shah · Operations · 10:50 AM</strong><br>"Before I sign off on this, prove it to me rather than tell me.<br>The cron job and the sudo rule should both be gone.<br>Try to run it the same way it used to run, and tell me what actually happens now."</p>
+<p><strong>Priya Shah · Operations · 10:50 AM</strong><br>"Before I sign off on this, prove it to me rather than tell me.<br>The cron job and the sudo rule should both be gone.<br><br>Try to run it the same way it used to run, and tell me what actually happens now."</p>
 <p><strong>Task:</strong> On web01, try to trigger the script the same way as before, now that its cron job and sudoers entry are removed.<br>Report the exact phrase sudo prints.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Confirm the Access Is Really Gone" placeholder="a phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -371,7 +371,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w3-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 10 · Stretch · Root Cause · Report to the IT Lead · INC-1057</span>
 <h4>Name the Real Root Cause</h4>
-<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Writing up today's incident report.<br>What was the actual root cause here?"<br><strong>A</strong> A forgotten cron job, by itself<br><strong>B</strong> The plaintext LDAP bind, by itself<br><strong>C</strong> Two separate exposures, the plaintext bind and the unencrypted file pull in the same run, where fixing only one would have left the other open</p>
+<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Writing up today's incident report.<br><br>What was the actual root cause here?"<br><strong>A</strong> A forgotten cron job, by itself<br><strong>B</strong> The plaintext LDAP bind, by itself<br><strong>C</strong> Two separate exposures, the plaintext bind and the unencrypted file pull in the same run, where fixing only one would have left the other open</p>
 <p><strong>Task:</strong> Select the root cause and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Real Root Cause" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
