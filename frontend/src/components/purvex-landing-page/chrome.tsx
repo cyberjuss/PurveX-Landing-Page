@@ -696,10 +696,10 @@ export const CHROME_CSS = `
 /* ── Buttons: a lit gradient primary with an inner top highlight ── */
 .sp-btn { border-radius: 12px; letter-spacing: -.005em }
 .sp-btn--prim {
-  background: var(--grad-accent); color: #fff;
+  background: #5546e0; background-image: var(--grad-accent); color: #fff;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.12), 0 1px 2px rgba(85,70,224,.3), 0 10px 24px -10px rgba(85,70,224,.65);
 }
-.sp-btn--prim:hover { background: var(--grad-accent); filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(0,0,0,.12), 0 2px 4px rgba(85,70,224,.3), 0 16px 32px -12px rgba(85,70,224,.75) }
+.sp-btn--prim:hover { background: #5546e0; background-image: var(--grad-accent); filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(0,0,0,.12), 0 2px 4px rgba(85,70,224,.3), 0 16px 32px -12px rgba(85,70,224,.75) }
 .sp-btn--ghost { background: linear-gradient(180deg, #fff, #fafbff); border: 1px solid var(--border-strong); box-shadow: var(--highlight), var(--shadow-sm) }
 .sp-btn--ghost:hover { border-color: rgba(106,92,255,.45); color: var(--accent-deep); box-shadow: var(--highlight), 0 8px 20px -10px rgba(85,70,224,.35) }
 .sp-btn svg { transition: transform .25s var(--ease) }
