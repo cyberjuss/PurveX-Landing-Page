@@ -65,13 +65,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ ...(await state(userId)), error: "No open challenge · Start a new one" }, { status: 400 });
     }
     await touchLabLive(userId, LIVE_MINUTES);
-    // Push a fresh snapshot and wait briefly so the code the student just set lands fast.
+    const challengeMs = Date.parse(live.challengeAt as string);
+    const pass = async () => {
+      await saveLabLive(userId, { verifiedAt: new Date().toISOString(), challengeCode: null, challengeAt: null });
+      return NextResponse.json({ ...(await state(userId)), passed: true });
+    };
+    // Fast path: the code may already be in the latest snapshot -- a heartbeat
+    // synced after it was planted, or an earlier check already pulled it in.
+    // Pass instantly then, with no SSM round-trip and no polling at all.
+    if (Date.parse(lab.uploadedAt) > challengeMs && codeInSnapshot(lab.snapshot, live.challengeCode)) {
+      return pass();
+    }
+    // Otherwise push a fresh snapshot and wait briefly so the code the student
+    // just set lands fast. Poll tightly so we return the instant it arrives.
     const beforeAt = Date.parse(lab.uploadedAt) || 0;
     let cur = lab;
     if (await requestLabSync(userId, true)) {
       const deadline = Date.now() + 8000;
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, 150));
         const next = await loadLabState(userId);
         if (next && Date.parse(next.uploadedAt) > beforeAt) {
           cur = next;
@@ -81,11 +93,8 @@ export async function POST(request: Request) {
     }
     const seen = codeInSnapshot(cur.snapshot, live.challengeCode);
     // A snapshot taken before the challenge cannot hold the code, so this only says whether to keep waiting.
-    const fresh = Date.parse(cur.uploadedAt) > Date.parse(live.challengeAt as string);
-    if (seen) {
-      await saveLabLive(userId, { verifiedAt: new Date().toISOString(), challengeCode: null, challengeAt: null });
-      return NextResponse.json({ ...(await state(userId)), passed: true });
-    }
+    const fresh = Date.parse(cur.uploadedAt) > challengeMs;
+    if (seen) return pass();
     return NextResponse.json({ ...(await state(userId)), passed: false, fresh });
   }
 
