@@ -1,6 +1,7 @@
 import { permanentRedirect } from "next/navigation";
 
-// Operations is now consulting on the founder page. Keep old links working.
+// Legacy consulting URL. The founder page is no longer surfaced, so send old
+// links to About.
 export default function Page() {
-  permanentRedirect("/about/founder#consulting");
+  permanentRedirect("/about");
 }

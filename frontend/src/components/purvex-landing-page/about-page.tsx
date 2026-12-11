@@ -13,18 +13,18 @@ type Kind = "broken" | "shift" | "proof" | "future";
 const BELIEFS: { kind: Kind; title: string; body: string }[] = [
   {
     kind: "broken",
-    title: "The conventional path is broken",
-    body: "For years, the path into technology has rewarded memorizing terminology over performing the work. People complete these programs able to name the tools but not to use them, and employers are left unable to distinguish those who have studied from those who can genuinely do the job.",
+    title: "The old path is broken",
+    body: "Training rewards memorizing terms over doing the work. People finish able to name the tools but not use them, and employers can't tell who studied from who can actually do the job.",
   },
   {
     kind: "shift",
-    title: "The work has changed, but the training has not",
-    body: "Artificial intelligence now writes the queries, summarizes the alerts, and generates the boilerplate, so the routine parts of the role are quickly being automated. What remains is judgment, and judgment is becoming the core of the work. Interpreting what a system is reporting, recognizing when to trust it, and knowing when to challenge it are skills that can only be developed through practice.",
+    title: "The work changed. The training didn't.",
+    body: "AI now writes the queries and summarizes the alerts. What's left is judgment: knowing when to trust a system and when to challenge it. That only comes from practice.",
   },
   {
     kind: "proof",
-    title: "Skill should be demonstrable",
-    body: "A resume is a claim, and so is a certificate, and in a world where a convincing answer can be produced in seconds, claims carry less and less weight. What endures is evidence, real work performed on real systems under real conditions that others can see for themselves.",
+    title: "Skill should be provable",
+    body: "A resume is a claim. So is a certificate. What holds up is evidence: real work, on real systems, that anyone can check for themselves.",
   },
 ];
 
@@ -99,10 +99,9 @@ export default function AboutPage() {
         <span className="sp-tag">Our mission</span>
         <h1>Closing the gap between learning and doing</h1>
         <p className="ab-hero__lead">
-          PurveX exists to close the distance between studying a field and being able to work in it, a distance
-          that has never mattered more than it does now.
+          PurveX closes the distance between studying a field and being able to work in it. That distance has
+          never mattered more.
         </p>
-        <Link href="/about/founder" className="ab-hero__founder">Meet the founder <ArrowRight size={14} /></Link>
       </section>
 
       <section className="ab-why">
@@ -118,18 +117,17 @@ export default function AboutPage() {
 
         <blockquote className="ab-vision">
           <span className="ab-vision__k">Our vision</span>
-          We are building toward a future in which entering technology depends not on whom you know or what you
-          can afford, but <em>on whether you can do the work.</em>
+          We're building a future where entering tech depends not on who you know or what you can afford, but
+          <em> on whether you can do the work.</em>
         </blockquote>
 
         <div className="ab-belief" data-r>
           <div className="ab-belief__text">
-            <h2>The future we are building toward</h2>
+            <h2>The future we're building</h2>
             <p>
-              A future in which learning means standing up a real environment and defending it, rather than
-              watching a lecture, and in which an employer can see precisely what a candidate is capable of. That
-              outcome serves learners, the teams that hire them, and the field as a whole. PurveX exists to help
-              bring it about.
+              Learning means standing up a real environment and defending it, not watching a lecture, so an
+              employer can see exactly what you can do. That serves learners, the teams that hire them, and the
+              field as a whole.
             </p>
           </div>
           <div className="ab-art ab-art--future"><MissionArt kind="future" /></div>
