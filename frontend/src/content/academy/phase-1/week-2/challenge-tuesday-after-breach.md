@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="w2-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 01 · Warm-up · Encryption · Medium · INC-1091</span>
 <h4>The Recovery Key Call</h4>
-<p><strong>Phone call · 8:30 AM</strong><br>"Hi this is Sam Whitfield from Wealth Management<br>My laptop rebooted for an update and now a blue BitLocker screen is asking for a 48-digit key<br>I'm calling from my personal phone and I have a client in ten minutes<br>Can you read me the key?"<br><strong>A</strong> Read the key out now since the client meeting cannot wait<br><strong>B</strong> Tell Sam the data cannot be recovered and the laptop must be wiped<br><strong>C</strong> Confirm this is really Sam first by calling back on the number in the directory or checking with Sam's manager then give the key</p>
+<p><strong>Phone call · 8:30 AM</strong><br>"Hi this is Sam Whitfield from Wealth Management.<br>My laptop rebooted for an update and now a blue BitLocker screen is asking for a 48-digit key.<br>I'm calling from my personal phone and I have a client in ten minutes.<br>Can you read me the key?"<br><strong>A</strong> Read the key out now since the client meeting cannot wait<br><strong>B</strong> Tell Sam the data cannot be recovered and the laptop must be wiped<br><strong>C</strong> Confirm this is really Sam first by calling back on the number in the directory or checking with Sam's manager then give the key</p>
 <p><strong>Task:</strong> Select what you would do and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Recovery Key Call" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -49,7 +49,7 @@
 <div class="ad-mission" data-id="w2-01" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · Apply it · Encoding · High · INC-1091</span>
 <h4>Decode the Settlement Script</h4>
-<p><strong>Taylor Osei · Operations · 8:40 AM</strong><br>"The clearing vendor's support team wants a copy of our settlement upload script to debug a failed transfer<br>The comment at the top says the password is encrypted so I assume it's fine to send it straight from the IT share"</p>
+<p><strong>Taylor Osei · Operations · 8:40 AM</strong><br>"The clearing vendor's support team wants a copy of our settlement upload script to debug a failed transfer.<br>The comment at the top says the password is encrypted so I assume it's fine to send it straight from the IT share."</p>
 <p><strong>Task:</strong> Answer Taylor.<br>Confirm whether the password is really encrypted and report what it is.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Decode the Settlement Script" placeholder="the password" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -92,7 +92,7 @@
 <div class="ad-mission" data-id="w2-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · Apply it · Hashing · High · INC-1058 · INC-1091</span>
 <h4>Catch the Altered Download</h4>
-<p><strong>Riley Kwan · Operations · 9:05 AM</strong><br>"The breach notice says to update the VPN client today so I downloaded version 2.4.1 from the IT share<br>There are three mirrors of it and IT posted a checksum next to each one<br>Which one is safe to install?"</p>
+<p><strong>Riley Kwan · Operations · 9:05 AM</strong><br>"The breach notice says to update the VPN client today so I downloaded version 2.4.1 from the IT share.<br>There are three mirrors of it and IT posted a checksum next to each one.<br>Which one is safe to install?"</p>
 <p><strong>Task:</strong> Answer Riley.<br>Find the mirror that is not safe to install and quarantine it.<br>Report its file name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Catch the Altered Download" placeholder="a file name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -135,8 +135,8 @@
 <div class="ad-mission" data-id="w2-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 04 · Stretch · Storing Passwords · Critical · INC-1058 · INC-1091</span>
 <h4>Crack the Shared Hash</h4>
-<p><strong>Alex Rivera · IT · 10:15 AM</strong><br>"The breached vendor stored passwords as plain SHA-256 with no salt<br>I put the PurveX accounts from its user table into <code>exported-hashes.txt</code> in the IT share and two of our staff have the exact same hash</p>
-<p>Same hash with no salt means the same password<br>Can you find who it is and what the password is before anyone else reuses it?"</p>
+<p><strong>Alex Rivera · IT · 10:15 AM</strong><br>"The breached vendor stored passwords as plain SHA-256 with no salt.<br>I put the PurveX accounts from its user table into <code>exported-hashes.txt</code> in the IT share and two of our staff have the exact same hash.</p>
+<p>Same hash with no salt means the same password.<br>Can you find who it is and what the password is before anyone else reuses it?"</p>
 <p><strong>Task:</strong> Answer Alex.<br>Find the password those two accounts share and make sure neither account can keep using it.<br>Report the password.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Crack the Shared Hash" placeholder="the password" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -182,7 +182,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w2-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 05 · Stretch · Wrap-up · Report to the IT Lead · INC-1091</span>
 <h4>Fix the Script for Good</h4>
-<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Following up on the settlement script from this morning<br>Operations still needs it to run every night<br>What is the correct remediation?"<br><strong>A</strong> Remove the password from the script and store it in a secrets vault or run the job under a managed service account then rotate the exposed password<br><strong>B</strong> Encrypt the password with AES and keep the key in the same script so it can decrypt at run time<br><strong>C</strong> Replace the password with its SHA-256 hash so no one can read it</p>
+<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Following up on the settlement script from this morning.<br>Operations still needs it to run every night.<br>What is the correct remediation?"<br><strong>A</strong> Remove the password from the script and store it in a secrets vault or run the job under a managed service account then rotate the exposed password<br><strong>B</strong> Encrypt the password with AES and keep the key in the same script so it can decrypt at run time<br><strong>C</strong> Replace the password with its SHA-256 hash so no one can read it</p>
 <p><strong>Task:</strong> Select the correct remediation and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Fix the Script for Good" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -212,7 +212,7 @@
 <div class="ad-mission" data-id="w2-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 06 · Apply it · Encoding · Medium · INC-1091</span>
 <h4>Is This Really Encrypted?</h4>
-<p><strong>Alex Rivera · IT · 11:20 AM</strong><br>Found a second script next to the settlement one, this time for backup notifications<br>Same comment, says the webhook secret is encrypted<br>After this morning I don't believe that comment anymore. Can you check?</p>
+<p><strong>Alex Rivera · IT · 11:20 AM</strong><br>"Found a second script next to the settlement one, this time for backup notifications.<br>Same comment, says the webhook secret is encrypted.<br>After this morning I don't believe that comment anymore. Can you check?"</p>
 <p><strong>Task:</strong> Answer Alex.<br>Decode the secret in <code>backup-notify.ps1</code> and report what it actually is.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Is This Really Encrypted?" placeholder="the secret" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -253,7 +253,7 @@
 <div class="ad-mission" data-id="w2-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Apply it · Account Lifecycle · High · INC-1084</span>
 <h4>Cut the Vendor Loose</h4>
-<p><strong>Priya Nair · IT · 12:00 PM</strong><br>The training platform that got breached still has a live integration account on our side<br>We decided this morning to drop that integration rather than wait for them to confirm it's safe<br>Can you shut its access down?</p>
+<p><strong>Priya Nair · IT · 12:00 PM</strong><br>"The training platform that got breached still has a live integration account on our side.<br>We decided this morning to drop that integration rather than wait for them to confirm it's safe.<br>Can you shut its access down?"</p>
 <p><strong>Task:</strong> Find <code>svc-trainingvendor</code> in the Service Accounts folder and disable it.<br>Report the word its Description uses for what it connects.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Cut the Vendor Loose" placeholder="a word" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -295,7 +295,7 @@
 <div class="ad-mission" data-id="w2-08" data-attempts="0">
 <span class="ad-mission__num">Ticket 08 · Apply it · Password Policy · Medium · INC-1085</span>
 <h4>A Second Name in the Table</h4>
-<p><strong>Alex Rivera · IT · 1:10 PM</strong><br>Went back through the exported hash table once more now that we have the full staff list<br>Harper Voss is in it too, a different password than the pair from this morning, and set to never expire<br>Can you close that part out?</p>
+<p><strong>Alex Rivera · IT · 1:10 PM</strong><br>"Went back through the exported hash table once more now that we have the full staff list.<br>Harper Voss is in it too, a different password than the pair from this morning, and set to never expire.<br>Can you close that part out?"</p>
 <p><strong>Task:</strong> Open <code>harper.voss</code> and remove the password-never-expires exemption.<br>Report the department the account belongs to.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for A Second Name in the Table" placeholder="a department" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -337,7 +337,7 @@
 <div class="ad-mission" data-id="w2-09" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 09 · Warm-up · Social Engineering · INC-1091</span>
 <h4>Verify the Verification Email</h4>
-<p><strong>Email · 2:00 PM</strong><br>An email arrives, addressed from the breached training vendor's own domain<br>"Your account may be affected. Click here to verify your account is secure."<br>It's the same morning as the breach notice, and the link goes to a sign-in page<br><strong>A</strong> Click it right away, since it's probably a legitimate follow-up to this morning's breach notice<br><strong>B</strong> Forward it to everyone as a warning before checking anything about it<br><strong>C</strong> Don't click it. Check the vendor's own published security page or contact, independently of this email, before trusting anything it says</p>
+<p><strong>Email · 2:00 PM</strong><br>An email arrives, addressed from the breached training vendor's own domain.<br>"Your account may be affected. Click here to verify your account is secure."<br>It's the same morning as the breach notice, and the link goes to a sign-in page.<br><strong>A</strong> Click it right away, since it's probably a legitimate follow-up to this morning's breach notice<br><strong>B</strong> Forward it to everyone as a warning before checking anything about it<br><strong>C</strong> Don't click it. Check the vendor's own published security page or contact, independently of this email, before trusting anything it says</p>
 <p><strong>Task:</strong> Select what to do with the email and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Verify the Verification Email" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -367,7 +367,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w2-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 10 · Stretch · Documentation · Report to the IT Lead · INC-1091</span>
 <h4>What Goes in the Timeline</h4>
-<p><strong>Alex Rivera · IT · 3:00 PM</strong><br>Closing out today's incident report<br>Which of these belongs in the timeline as evidence, rather than as something we just remember happening?<br><strong>A</strong> "The team felt like something was off this morning"<br><strong>B</strong> The exact file paths, hashes and account names each ticket actually found and changed<br><strong>C</strong> A guess at how the training vendor's breach happened</p>
+<p><strong>Alex Rivera · IT · 3:00 PM</strong><br>"Closing out today's incident report.<br>Which of these belongs in the timeline as evidence, rather than as something we just remember happening?"<br><strong>A</strong> "The team felt like something was off this morning"<br><strong>B</strong> The exact file paths, hashes and account names each ticket actually found and changed<br><strong>C</strong> A guess at how the training vendor's breach happened</p>
 <p><strong>Task:</strong> Select what belongs in the timeline and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for What Goes in the Timeline" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
