@@ -66,7 +66,7 @@ Listening is the machine's word for it. A networking tool lets you knock on the 
 
 <div class="ad-mission" data-id="nm-03" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1148 · Hands-on · Low</span>
-<p><strong>Self-Check · Baseline Review · 11:00 AM</strong><br>One extra port you probably saw in your output is 9389. Think about every <code>Get-ADUser</code>, <code>Get-ADGroupMember</code> and other AD PowerShell command you have run in this course. Each of them had to reach the directory over the network, and 9389 is how.</p>
+<p><strong>Self-Check · Baseline Review · 11:00 AM</strong><br>One extra port in your output, 9389, was never named in the lesson. Think about every <code>Get-ADUser</code>, <code>Get-ADGroupMember</code> and other AD PowerShell command you have run in this course. Each of them had to reach the directory over the network, and 9389 is how.</p>
 <p><strong>Task:</strong> From PowerShell on the domain controller, knock on the port: <code>Test-NetConnection dc01 -Port 9389</code>. What does the <code>TcpTestSucceeded</code> line report?</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for whether the TCP test to port 9389 succeeded" placeholder="True or False" autocomplete="off" autocapitalize="off" spellcheck="false">

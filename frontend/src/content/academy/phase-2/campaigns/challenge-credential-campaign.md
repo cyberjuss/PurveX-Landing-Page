@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="sl-01" data-attempts="0">
 <span class="ad-mission__num">Stage 1 · Exploitation · T1110.003 Password Spraying · INC-1072 · Medium</span>
 <h4>Count the Spray</h4>
-<p><strong>IT Lead · Log review · 10:00 AM</strong><br>A run of failed sign-ins has turned up close together in the Security log, each against a different account. Before anyone calls it an attack, we need the actual count.</p>
+<p><strong>IT Lead · Log review · 10:00 AM</strong><br>A burst of failed sign-ins is sitting in the Security log, each against a different account. One failed login is a typo; this many, spread across accounts in minutes, is a pattern someone is driving. Get the actual count before we call it an attack.</p>
 <p><strong>Task:</strong> In the Security log, find the failed sign-ins (event 4625) that land within the same short burst and count the distinct accounts that failed.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Count the Spray" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">

@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="zt-01" data-attempts="0">
 <span class="ad-mission__num">Stage 1 · Exploitation · T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
 <h4>Find What It Actually Trusts</h4>
-<p><strong>IT Lead · Zero Trust rollout review · 11:00 AM</strong><br>We moved the firm to Zero Trust months ago, but no one has reviewed every rule that predates it. One inbound rule on the domain controller still appears to trust the entire network.</p>
+<p><strong>IT Lead · Zero Trust rollout review · 11:00 AM</strong><br>We moved the firm to Zero Trust months ago, but no one has reviewed every rule that predates it. One inbound rule on the domain controller still trusts the entire network, which Zero Trust should have closed months ago. Find it before an attacker does.</p>
 <p><strong>Task:</strong> Find the inbound firewall rule on the domain controller left over from before Zero Trust, and report the port it allows.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Find What It Actually Trusts" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">

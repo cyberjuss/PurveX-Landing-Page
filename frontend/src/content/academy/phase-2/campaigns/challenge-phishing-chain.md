@@ -19,7 +19,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="rc-01" data-attempts="0">
 <span class="ad-mission__num">Stage 1 · Reconnaissance · T1589.003 Employee Names · INC-1073 · Low</span>
 <h4>Four Names That Were Never Real</h4>
-<p><strong>IT Lead · Routine log review · 9:00 AM</strong><br>A handful of failed sign-ins have turned up in the Security log recently, and none of the account names match anyone who works here.</p>
+<p><strong>IT Lead · Routine log review · 9:00 AM</strong><br>A run of failed sign-ins is sitting in the Security log, and none of the account names belong to anyone who works here. Names that don't exist in the firm mean someone outside is guessing their way in, not a staff member mistyping a password.</p>
 <p><strong>Task:</strong> Find the failed sign-ins (event 4625) whose status code says the account itself does not exist, not that the password was wrong, and count the distinct fake usernames tried.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Four Names That Were Never Real" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">

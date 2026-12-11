@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="rk-01" data-attempts="0">
 <span class="ad-mission__num">Stage 1 · Exploitation · T1558.003 Kerberoasting · INC-1079 · High</span>
 <h4>Read the Ticket Request</h4>
-<p><strong>IT Lead · Routine log review · 9:00 AM</strong><br>The domain controller logs every service ticket request it receives, and one of them in the Security log is worth a second look.</p>
+<p><strong>IT Lead · Routine log review · 9:00 AM</strong><br>The domain controller logs every service ticket request it receives, and one in the Security log doesn't fit normal service traffic. A service ticket request is also how an attacker quietly collects a service account's password to crack offline, so this one needs a proper look, not a pass.</p>
 <p><strong>Task:</strong> Find the Kerberos service ticket request (event 4769) for <code>svc-reports</code>, and report the Ticket Encryption Type field exactly as it appears in the log.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Read the Ticket Request" placeholder="a hex value" autocomplete="off" autocapitalize="off" spellcheck="false">
