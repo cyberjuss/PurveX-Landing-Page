@@ -794,7 +794,7 @@ const HP_CSS = `
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 40px 0 0; flex-wrap: wrap }
 .pz-hero__rr { display: inline-flex; align-items: center; gap: 7px; margin: 16px 0 0; font-size: .84rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__rr svg { color: var(--green, #16a34a) }
-.pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 30px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
+.pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 44px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
 .pz-hero__feats li { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__feats svg { color: var(--accent-deep) }
 .pz-hero__feats li + li { position: relative; padding-left: 26px }
