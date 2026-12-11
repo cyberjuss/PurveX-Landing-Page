@@ -531,6 +531,9 @@ const HP_CSS = `
 @keyframes pz-underline { to { transform: scaleX(1) } }
 .pz-hero__sub { margin: 28px auto 0; max-width: 620px; color: var(--ink-soft); font-size: 1.18rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 40px 0 0; flex-wrap: wrap }
+/* pin the filled primary: a cascade quirk on this page was leaving it ghost */
+.pz-hero__cta .sp-btn--prim, .pz-close .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
+.pz-hero__cta .sp-btn--prim:hover, .pz-close .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
 .pz-hero__rr { display: inline-flex; align-items: center; gap: 7px; margin: 16px 0 0; font-size: .84rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__rr svg { color: var(--green, #16a34a) }
 .pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 44px 0 0; padding: 0; list-style: none; flex-wrap: wrap }

@@ -269,6 +269,9 @@ const HERO_CSS = `
 .th-sub { margin: 22px 0 0; max-width: 46ch; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.6 }
 .th-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px }
 .th-actions .sp-btn:active { transform: translateY(1px) scale(.98) }
+/* pin the filled primary: same cascade quirk that left the homepage CTA ghost */
+.th-actions .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
+.th-actions .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
 
 /* map panel */
 .tn {
