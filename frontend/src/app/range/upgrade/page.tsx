@@ -125,8 +125,11 @@ function UpgradeContent() {
     };
   }, [router, straightToCheckout, skipTrial, annual]);
 
-  const trialLinkUrl = annual ? BUILT_IN_ANNUAL_LINK_URL : plan?.checkoutUrl || BUILT_IN_LINK_URL;
-  const directLinkUrl = annual ? BUILT_IN_ANNUAL_LINK_URL : plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL;
+  // The plan shown and bought on this screen. Starts from the URL intent
+  // (plan=annual) and the toggle lets someone who landed here directly switch.
+  const [wantAnnual, setWantAnnual] = useState(annual);
+  const trialLinkUrl = wantAnnual ? BUILT_IN_ANNUAL_LINK_URL : plan?.checkoutUrl || BUILT_IN_LINK_URL;
+  const directLinkUrl = wantAnnual ? BUILT_IN_ANNUAL_LINK_URL : plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL;
 
   // Leaves the page, so it sets no state of its own -- which is also what
   // lets the auto-redirect effect below call it without setting state in an
@@ -165,7 +168,13 @@ function UpgradeContent() {
   // sent to buy a second one, and falls through to the offer screen when
   // checkout is not configured, instead of leaving someone on a spinner that
   // never resolves.
-  const autoLinkUrl = skipTrial ? directLinkUrl : trialLinkUrl;
+  // Auto-redirect follows the URL intent only (fixed on arrival), never the
+  // toggle, so flipping the plan on this screen can never fire a charge.
+  const autoLinkUrl = annual
+    ? BUILT_IN_ANNUAL_LINK_URL
+    : skipTrial
+      ? plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL
+      : plan?.checkoutUrl || BUILT_IN_LINK_URL;
   const autoCheckout = straightToCheckout && Boolean(autoLinkUrl);
   useEffect(() => {
     if (user && plan?.plan === "free" && autoCheckout) goToStripe(autoLinkUrl);
@@ -222,16 +231,42 @@ function UpgradeContent() {
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5546e0]">Range Pro</p>
       <AuthHeading sub="Every lesson in the Range stays free. Pro is for when you want the job.">Get Range Pro</AuthHeading>
 
+      {/* Monthly / Annual toggle. Annual is the better deal, so it leads. */}
+      <div className="mt-6 flex w-full rounded-xl border border-[#e6e7ee] bg-[#f4f3fb] p-1" role="group" aria-label="Billing period">
+        <button
+          type="button"
+          onClick={() => setWantAnnual(false)}
+          aria-pressed={!wantAnnual}
+          className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition ${!wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500"}`}
+        >
+          Monthly
+        </button>
+        <button
+          type="button"
+          onClick={() => setWantAnnual(true)}
+          aria-pressed={wantAnnual}
+          className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500"}`}
+        >
+          Annual
+          <span className="rounded bg-[#0a7d55] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Save 40%</span>
+        </button>
+      </div>
+
       {/* Price, trial and what it buys, as one card. Each perk gets a title
           and one line of what it means, rather than a list of fragments. */}
-      <div className="mt-7 overflow-hidden rounded-2xl border border-[#e6e7ee] bg-white shadow-[0_1px_2px_rgba(16,25,46,0.04),0_18px_40px_-30px_rgba(16,25,46,0.25)]">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-[#e6e7ee] bg-white shadow-[0_1px_2px_rgba(16,25,46,0.04),0_18px_40px_-30px_rgba(16,25,46,0.25)]">
         <div className="px-6 pb-5 pt-6">
           <div className="flex items-end gap-2">
-            <span className="text-[2.6rem] font-bold leading-none tracking-tight text-[#10192e]">$49</span>
+            {wantAnnual && <span className="pb-1 text-2xl font-semibold text-slate-400 line-through">$49</span>}
+            <span className="text-[2.6rem] font-bold leading-none tracking-tight text-[#10192e]">{wantAnnual ? "$29" : "$49"}</span>
             <span className="pb-1 text-sm font-medium text-slate-500">per month</span>
             <span className="mb-1 ml-auto rounded-full bg-[#efecff] px-2.5 py-1 text-xs font-semibold text-[#5546e0]">3 days free</span>
           </div>
-          <p className="mt-2 text-[0.85rem] leading-snug text-slate-500">Billed monthly after your trial. Cancel in one click.</p>
+          <p className="mt-2 text-[0.85rem] leading-snug text-slate-500">
+            {wantAnnual
+              ? "$348 billed yearly after your trial · save $240 a year. Cancel anytime."
+              : "Billed monthly after your trial. Cancel in one click."}
+          </p>
         </div>
         <ul className="divide-y divide-[#eef0f5] border-t border-[#eef0f5]">
           {PERKS.map(({ Icon, title, body }) => (
@@ -271,7 +306,7 @@ function UpgradeContent() {
             disabled={pending !== null}
             className="font-medium text-[#39415a] underline underline-offset-4 hover:text-[#10192e]"
           >
-            {pending === "direct" ? "Opening checkout…" : "Skip the trial and pay $49 now"}
+            {pending === "direct" ? "Opening checkout…" : `Skip the trial and pay ${wantAnnual ? "$348" : "$49"} now`}
           </button>
         </p>
       )}
