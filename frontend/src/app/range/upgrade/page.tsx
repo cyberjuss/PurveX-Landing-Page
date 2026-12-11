@@ -23,6 +23,10 @@ import type { User } from "@supabase/supabase-js";
 // works.
 const BUILT_IN_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL || "";
 const BUILT_IN_DIRECT_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL_DIRECT || "";
+// Annual plan ($29/mo billed yearly). Its own Payment Link so an annual pick
+// never charges the monthly price. When unset, annual checkout shows the
+// "not configured" notice rather than falling back to the monthly link.
+const BUILT_IN_ANNUAL_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL || "";
 
 // What Pro adds over the free plan, each with one line of what it means.
 // Keep in step with the training page's pricing card and the #go-pro post.
@@ -66,6 +70,9 @@ function UpgradeContent() {
   // decisive buyer straight to. Both buttons below offer the same choice to
   // anyone who lands here without it.
   const skipTrial = searchParams?.get("trial") === "0";
+  // The pricing page's Annual toggle sends plan=annual, so checkout uses the
+  // annual Payment Link and the offer screen reads annually.
+  const annual = searchParams?.get("plan") === "annual";
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [plan, setPlan] = useState<Plan | null>(null);
   // Which button is mid-click, so only the one actually pressed shows the
@@ -104,7 +111,7 @@ function UpgradeContent() {
         // people arriving here have never had an account, and greeting them
         // with "Welcome back" asks for a password they never set. The signup
         // screen carries its own "Sign in" link for everyone else.
-        const back = straightToCheckout ? `/range/upgrade?checkout=1${skipTrial ? "&trial=0" : ""}` : "/range/upgrade";
+        const back = straightToCheckout ? `/range/upgrade?checkout=1${skipTrial ? "&trial=0" : ""}${annual ? "&plan=annual" : ""}` : "/range/upgrade";
         router.replace(`/account/signup?next=${encodeURIComponent(back)}`);
         return;
       }
@@ -116,10 +123,10 @@ function UpgradeContent() {
     return () => {
       cancelled = true;
     };
-  }, [router, straightToCheckout, skipTrial]);
+  }, [router, straightToCheckout, skipTrial, annual]);
 
-  const trialLinkUrl = plan?.checkoutUrl || BUILT_IN_LINK_URL;
-  const directLinkUrl = plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL;
+  const trialLinkUrl = annual ? BUILT_IN_ANNUAL_LINK_URL : plan?.checkoutUrl || BUILT_IN_LINK_URL;
+  const directLinkUrl = annual ? BUILT_IN_ANNUAL_LINK_URL : plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL;
 
   // Leaves the page, so it sets no state of its own -- which is also what
   // lets the auto-redirect effect below call it without setting state in an

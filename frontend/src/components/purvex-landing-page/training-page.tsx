@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -205,6 +206,8 @@ const TIERS: {
 ];
 
 export default function TrainingPage({ outline }: { outline: CourseOutline }) {
+  // Annual preselected: it's the better deal, so lead with it.
+  const [annual, setAnnual] = useState(true);
   return (
     <SiteChrome active="training">
       <TrainingHero />
@@ -348,16 +351,31 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         <div className="pg-head">
           <h2>Start free · go Pro when you want the job</h2>
         </div>
+        <div className="tp-bill" role="group" aria-label="Billing period">
+          <button type="button" className={`tp-bill__opt${!annual ? " is-on" : ""}`} aria-pressed={!annual} onClick={() => setAnnual(false)}>
+            Monthly
+          </button>
+          <button type="button" className={`tp-bill__opt${annual ? " is-on" : ""}`} aria-pressed={annual} onClick={() => setAnnual(true)}>
+            Annual <span className="tp-bill__save">Save 40%</span>
+          </button>
+        </div>
         <ul className="tp-tiers" data-r>
-          {TIERS.map((t) => (
+          {TIERS.map((t) => {
+            const isPro = t.name === "Pro";
+            const proAnnual = isPro && annual;
+            const price = proAnnual ? "$29" : t.price;
+            const href = proAnnual ? "/range/upgrade?checkout=1&plan=annual" : t.href;
+            return (
             <li key={t.name} className={t.featured ? "is-featured" : ""}>
               {t.featured && <em className="tp-tier__flag">Most popular</em>}
               <div className="tp-tier__top">
                 <strong>{t.name}</strong>
                 <span className="tp-tier__price">
-                  {t.price}
+                  {proAnnual && <del className="tp-tier__was">$49</del>}
+                  {price}
                   {t.per && <i>{t.per}</i>}
                 </span>
+                {proAnnual && <p className="tp-tier__bill">$348 billed yearly · save $240 a year</p>}
                 {t.trial && <p className="tp-tier__trial">{t.trial}</p>}
                 <p className="tp-tier__for">{t.forWho}</p>
               </div>
@@ -369,22 +387,22 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
                   </li>
                 ))}
               </ul>
-              {t.href.startsWith("http") ? (
-                <a href={t.href} target="_blank" rel="noreferrer" className="tp-tier__cta">
+              {href.startsWith("http") ? (
+                <a href={href} target="_blank" rel="noreferrer" className="tp-tier__cta">
                   {t.cta} <ArrowRight size={15} />
                 </a>
               ) : (
-                <Link href={t.href} className="tp-tier__cta">
+                <Link href={href} className="tp-tier__cta">
                   {t.cta} <ArrowRight size={15} />
                 </Link>
               )}
-              {t.secondaryCta && (
+              {t.secondaryCta && !proAnnual && (
                 <Link href={t.secondaryCta.href} className="tp-tier__secondary">
                   {t.secondaryCta.label}
                 </Link>
               )}
             </li>
-          ))}
+          );})}
         </ul>
         <p className="tp-pricing__note">No contracts · no setup fees · Pro cancels in one click</p>
       </section>
@@ -487,6 +505,10 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-free { display: inline-block; margin-left: 8px; padding: 1px 6px; vertical-align: 2px; background: rgba(10,125,85,.1); color: #0a7d55; font-style: normal; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase }
         .tp-feature-list p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.5 }
 
+        .tp-bill { width: fit-content; margin: 0 auto 30px; display: flex; gap: 4px; padding: 4px; background: var(--accent-soft); border: 1px solid rgba(106,92,255,.18) }
+        .tp-bill__opt { display: inline-flex; align-items: center; gap: 9px; padding: 10px 20px; border: 0; background: none; font-family: var(--font-display); font-weight: 650; font-size: .94rem; color: var(--ink-soft); cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease) }
+        .tp-bill__opt.is-on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px -1px rgba(16,8,64,.18) }
+        .tp-bill__save { padding: 2px 8px; background: #0a7d55; color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase }
         .tp-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch }
         .tp-tiers > li {
           position: relative; display: flex; flex-direction: column; padding: 30px 26px 28px;
@@ -506,6 +528,8 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           letter-spacing: -.03em; line-height: 1; color: var(--ink);
         }
         .tp-tier__price i { font-style: normal; font-size: .82rem; font-weight: 600; letter-spacing: 0; color: var(--muted) }
+        .tp-tier__was { align-self: center; font-size: 1.3rem; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(16,25,46,.45) }
+        .tp-tier__bill { margin: 9px 0 0; font-size: .82rem; font-weight: 800; color: #0a7d55 }
         .tp-tier__trial { margin: 8px 0 0; font-size: .82rem; font-weight: 650; color: var(--accent-deep) }
         .tp-tier__for { margin: 14px 0 0; font-size: .92rem; line-height: 1.5; color: var(--muted); text-wrap: balance }
         .tp-tier__list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 11px; flex: 1 }
