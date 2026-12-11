@@ -57,7 +57,7 @@ export function PortalVideo() {
 }
 
 const PV_CSS = `
-.pv { position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto; aspect-ratio: 1280 / 592; background: #0c1020; border: 1px solid rgba(106,92,255,.3); overflow: hidden; box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 38px -12px rgba(106,92,255,.3); animation: pv-aura 5s ease-in-out infinite }
+.pv { position: relative; z-index: 1; width: min(1160px, 94vw); margin-left: 50%; transform: translateX(-50%); aspect-ratio: 1280 / 592; background: #0c1020; border: 1px solid rgba(106,92,255,.3); overflow: hidden; box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 38px -12px rgba(106,92,255,.3); animation: pv-aura 5s ease-in-out infinite }
 @keyframes pv-aura { 0%, 100% { box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 38px -12px rgba(106,92,255,.3) } 50% { box-shadow: 0 40px 90px -52px rgba(16,8,64,.35), 0 0 78px -6px rgba(106,92,255,.55) } }
 .pv__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #0c1020 }
 .pv__placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 24px; background: radial-gradient(120% 120% at 50% 0, rgba(106,92,255,.18), transparent 60%), var(--accent-soft) }
