@@ -328,34 +328,54 @@ function OfferArtTraining() {
     </svg>
   );
 }
-// A faint animated node-network, standing in for "the directory" behind the
-// hero text -- replaces a plain gradient glow with something with a shape.
+// A constellation standing in for "the directory" behind the hero: two wings
+// of the forest, a thin arc over the headline, packets on the real paths.
 function HeroBackdrop() {
+  const n = [
+    { x: 70, y: 268, r: 4.5 }, { x: 148, y: 176, r: 6.5 }, { x: 88, y: 86, r: 3.8 },
+    { x: 232, y: 108, r: 7 }, { x: 258, y: 248, r: 5 }, { x: 36, y: 158, r: 3.2 },
+    { x: 318, y: 42, r: 3.8 }, { x: 188, y: 318, r: 3.6 }, { x: 328, y: 186, r: 5.5 },
+    { x: 1134, y: 88, r: 4.8 }, { x: 1038, y: 152, r: 7 }, { x: 1118, y: 256, r: 5 },
+    { x: 958, y: 68, r: 3.8 }, { x: 978, y: 238, r: 6 }, { x: 1162, y: 176, r: 3.2 },
+    { x: 888, y: 304, r: 3.8 }, { x: 1064, y: 38, r: 3.6 }, { x: 872, y: 156, r: 5.5 },
+    { x: 418, y: 48, r: 3.8 }, { x: 560, y: 24, r: 5 }, { x: 708, y: 46, r: 3.8 },
+    { x: 632, y: 104, r: 3.2 }, { x: 358, y: 338, r: 3.8 }, { x: 498, y: 384, r: 3.2 },
+    { x: 704, y: 334, r: 3.6 }, { x: 826, y: 362, r: 4 },
+  ] as const;
+  const mesh: [number, number][] = [
+    [0, 1], [1, 2], [1, 3], [1, 4], [2, 5], [2, 6], [3, 8], [4, 7], [7, 22],
+    [9, 10], [9, 16], [10, 11], [10, 12], [10, 17], [11, 14], [12, 16], [13, 15],
+    [13, 17], [15, 25], [18, 6], [18, 19], [19, 20], [20, 12], [22, 23], [23, 24],
+    [24, 25],
+  ];
+  const left = "M36 158 L148 176 L232 108 L328 186 L418 48 L560 24";
+  const right = "M1134 88 L1038 152 L872 156 L708 46 L560 24";
   return (
-    <svg className="pz-hero__bg" viewBox="0 0 800 300" fill="none" aria-hidden>
-      <g className="pz-bg__line" stroke="currentColor" strokeWidth="1.5">
-        <path d="M80 220 L220 140 L360 200 L520 110 L650 170 L760 90" />
-        <path d="M220 140 L220 40" />
-        <path d="M360 200 L420 260" />
-        <path d="M520 110 L480 30" />
-        <path d="M650 170 L700 240" />
+    <svg className="pz-hero__bg" viewBox="0 0 1200 420" fill="none" aria-hidden>
+      <g className="pz-bg__mesh" stroke="currentColor">
+        {mesh.map(([a, b]) => (
+          <line key={`${a}-${b}`} x1={n[a].x} y1={n[a].y} x2={n[b].x} y2={n[b].y} />
+        ))}
       </g>
-      {/* a packet tracing the spine of the directory — the one real path */}
-      <circle className="pz-bg__packet" r="3.5" fill="currentColor">
-        <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"
-          path="M80 220 L220 140 L360 200 L520 110 L650 170 L760 90" />
+      <g className="pz-bg__line" stroke="currentColor">
+        <path d={left} />
+        <path d={right} />
+      </g>
+      <circle className="pz-bg__packet" r="2.2" fill="currentColor">
+        <animateMotion dur="8s" repeatCount="indefinite" path={left} />
       </circle>
+      <circle className="pz-bg__packet" r="2" fill="currentColor">
+        <animateMotion dur="9.5s" begin="1.6s" repeatCount="indefinite" path={right} />
+      </circle>
+      <g className="pz-bg__halos" fill="currentColor">
+        {n.filter((p) => p.r >= 4.8).map((p) => (
+          <circle key={`${p.x}-${p.y}-h`} cx={p.x} cy={p.y} r={p.r * 3.6} />
+        ))}
+      </g>
       <g className="pz-bg__nodes" fill="currentColor">
-        <circle cx="80" cy="220" r="5" style={{ ["--d" as string]: "0s" }} />
-        <circle cx="220" cy="140" r="6" style={{ ["--d" as string]: ".5s" }} />
-        <circle cx="220" cy="40" r="4" style={{ ["--d" as string]: "1.1s" }} />
-        <circle cx="360" cy="200" r="5" style={{ ["--d" as string]: "1.6s" }} />
-        <circle cx="420" cy="260" r="4" style={{ ["--d" as string]: "2.2s" }} />
-        <circle cx="520" cy="110" r="6" style={{ ["--d" as string]: "2.7s" }} />
-        <circle cx="480" cy="30" r="4" style={{ ["--d" as string]: "3.3s" }} />
-        <circle cx="650" cy="170" r="5" style={{ ["--d" as string]: "3.8s" }} />
-        <circle cx="700" cy="240" r="4" style={{ ["--d" as string]: "4.4s" }} />
-        <circle cx="760" cy="90" r="5" style={{ ["--d" as string]: "4.9s" }} />
+        {n.map((p, i) => (
+          <circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r={p.r} style={{ ["--d" as string]: `${(i % 10) * 0.38}s` }} />
+        ))}
       </g>
     </svg>
   );
@@ -728,14 +748,41 @@ const HP_CSS = `
 
 /* hero */
 .pz-hero { position: relative; text-align: center; max-width: 860px; margin: 0 auto; padding: 92px 0 0 }
-.pz-hero::before { content: ""; position: absolute; left: 50%; top: -60px; transform: translateX(-50%); width: min(960px, 120%); height: 520px; background: radial-gradient(46% 50% at 50% 40%, rgba(106,92,255,.14), transparent 72%); z-index: -1; pointer-events: none }
-/* A faint node-network standing in for "the directory", instead of a plain
-   gradient glow. Low opacity so it never fights the headline for attention. */
-.pz-hero__bg { position: absolute; left: 50%; top: -40px; transform: translateX(-50%); width: min(1180px, 156%); height: 400px; z-index: -1; opacity: .12; color: var(--accent-deep); pointer-events: none }
-.pz-bg__line { stroke-dasharray: 5 7; animation: pz-art-flow 7s linear infinite }
-.pz-bg__packet { filter: drop-shadow(0 0 5px currentColor) }
-.pz-bg__nodes circle { transform-box: fill-box; transform-origin: center; animation: pz-bg-twinkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s) }
-@keyframes pz-bg-twinkle { 0%, 100% { opacity: .55; transform: scale(1) } 50% { opacity: 1; transform: scale(1.35) } }
+.pz-hero::before {
+  content: ""; position: absolute; left: 50%; top: -96px; transform: translateX(-50%);
+  width: min(1240px, 154%); height: 640px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 50% at 50% 34%, rgba(106,92,255,.30), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 14% 60%, rgba(123,109,255,.16), transparent 66%),
+    radial-gradient(ellipse 32% 42% at 86% 24%, rgba(85,70,224,.18), transparent 66%),
+    radial-gradient(ellipse 72% 44% at 50% -2%, rgba(150,120,255,.12), transparent 60%);
+  filter: saturate(1.05);
+}
+/* A fine grid that dissolves toward the edges -- a "digital canvas" behind the
+   constellation, so the hero reads as built, not just a wash. */
+.pz-hero::after {
+  content: ""; position: absolute; left: 50%; top: -84px; transform: translateX(-50%);
+  width: min(1480px, 196%); height: 560px; z-index: -2; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(106,92,255,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(106,92,255,.08) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 66% 66% at 50% 36%, #000, transparent 70%);
+  mask-image: radial-gradient(ellipse 66% 66% at 50% 36%, #000, transparent 70%);
+}
+.pz-hero__bg {
+  position: absolute; left: 50%; top: -72px; transform: translateX(-50%);
+  width: min(1480px, 196%); height: 540px; z-index: -1; color: var(--accent);
+  pointer-events: none; overflow: visible;
+  -webkit-mask-image: radial-gradient(ellipse 82% 78% at 50% 40%, #000 6%, rgba(0,0,0,.55) 46%, transparent 78%);
+  mask-image: radial-gradient(ellipse 82% 78% at 50% 40%, #000 6%, rgba(0,0,0,.55) 46%, transparent 78%);
+}
+.pz-bg__mesh { stroke-width: 1.15; opacity: .22; vector-effect: non-scaling-stroke }
+.pz-bg__line { stroke-width: 1.45; opacity: .42; stroke-dasharray: 5 10; vector-effect: non-scaling-stroke; animation: pz-art-flow 9s linear infinite }
+.pz-bg__packet { filter: drop-shadow(0 0 5px currentColor); opacity: .55 }
+.pz-bg__halos { opacity: .2 }
+.pz-bg__nodes circle { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 5px rgba(106,92,255,.45)); animation: pz-bg-twinkle 3.6s ease-in-out infinite; animation-delay: var(--d, 0s) }
+@keyframes pz-bg-twinkle { 0%, 100% { opacity: .45; transform: scale(1) } 50% { opacity: .95; transform: scale(1.22) } }
 
 .pz-hero__eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 13px; background: #fff; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .78rem; font-weight: 600; color: var(--ink-soft); box-shadow: 0 10px 30px -18px rgba(16,8,64,.4) }
 .pz-hero__eyebrow .pz-stars { gap: 1px }
@@ -1289,7 +1336,7 @@ const HP_CSS = `
   .pz-step__icon, .pz-step__icon--live, .pz-cycle__node { animation: none }
   .pz-cycle__badge svg { animation: none }
   .pz-cycle__flow span { animation: none; display: none }
-  .pz-art__line, .pz-art__sweep, .pz-bg__line { animation: none }
+  .pz-art__line, .pz-art__sweep, .pz-bg__line { animation: none; stroke-dasharray: none }
   .pz-art__ring { animation: none; opacity: 0 }
   .pz-bg__nodes circle, .pz-bg__packet, .pz-stage__cue i, .pz-hero h1 em::after { animation: none }
   .pz-proof__ix i { animation: none }
