@@ -247,6 +247,7 @@
 </div>
 </div>
 </div>
+</div>
 
 <div class="ad-mission" data-id="w4-07" data-attempts="0">
 <span class="ad-mission__num">Finding 07 · Apply it · Account Lifecycle · Medium · INC-1086</span>
@@ -397,7 +398,6 @@
 <div>
 <span>Why it matters</span>
 <p>Authentication and authorization can both work exactly as designed and you can still have no idea who did something, if the account behind the keyboard is shared. Accounting is the record that lets "who did this" have an answer, and a shared login erases it for everyone who uses it.</p>
-</div>
 </div>
 </div>
 </div>
