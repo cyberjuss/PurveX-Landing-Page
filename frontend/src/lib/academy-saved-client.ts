@@ -142,6 +142,14 @@ async function flush(keepalive = false) {
   await sending;
 }
 
+/** Force any pending saved changes (drafts, quiz picks) to the server now, and
+ *  wait for them to land. For a caller about to reload the page, where the
+ *  800ms debounce would otherwise lose the write and the server copy would win
+ *  on reload. */
+export async function flushSaved(): Promise<void> {
+  await flush(true).catch(() => {});
+}
+
 /** When a different student signs in on this browser: drop the copy that is not theirs. */
 export function forgetLocalUnless(studentId: string) {
   const s = storage();

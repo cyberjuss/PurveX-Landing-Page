@@ -7,6 +7,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { academyFetch, READINESS_PATH, RESULTS_CHANGED_EVENT, RESULTS_UPDATED_EVENT } from "@/lib/academy-client";
 import { useIsRangePro } from "./use-range-plan";
 import { loadResults, saveResults, type MissionResult } from "@/lib/academy-score";
+import { flushSaved, updateSaved } from "@/lib/academy-saved-client";
 import { useHostedLab } from "./hosted-lab-button";
 import { TrailDock } from "./trail-dock";
 import { ChallengeRecorder } from "./challenge-recorder";
@@ -246,17 +247,26 @@ export function MissionPager({
       delete all[id];
     });
     saveResults(all);
+    // Clear the typed answer too. The result (solved/tries) and the draft (what
+    // they last typed) are stored separately, and a reset that cleared only the
+    // result left the student's previous answer sitting in the box -- so the
+    // ticket "reopened" with its answer already filled in.
+    updateSaved({ drafts: Object.fromEntries(ids.map((id) => [id, null])) });
     window.dispatchEvent(new Event(RESULTS_CHANGED_EVENT));
-    academyFetch("/academy/api/progress", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ results: all, reset: ids }),
-    })
-      .catch(() => {})
-      .finally(() => {
-        if (reopen) window.history.replaceState(null, "", `#${reopen}`);
-        window.location.reload();
-      });
+    // Wait for BOTH the reset and the cleared draft to reach the server before
+    // reloading: on reload the server copy wins, so an un-flushed draft (800ms
+    // debounce) would otherwise come straight back.
+    Promise.allSettled([
+      academyFetch("/academy/api/progress", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ results: all, reset: ids }),
+      }),
+      flushSaved(),
+    ]).finally(() => {
+      if (reopen) window.history.replaceState(null, "", `#${reopen}`);
+      window.location.reload();
+    });
   }, []);
 
   const resetChallenge = useCallback(() => {
