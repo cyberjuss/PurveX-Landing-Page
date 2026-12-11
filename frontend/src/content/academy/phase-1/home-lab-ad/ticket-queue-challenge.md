@@ -735,7 +735,7 @@
 <div class="ad-mission" data-id="tq-20" data-attempts="0">
 <span class="ad-mission__num">Ticket 17 · Stretch · INC-1056 · High</span>
 <h4>Payroll Works for Some People</h4>
-<p><strong>Devon Brooks · Compliance · 1:20 PM</strong><br>"The payroll portal at payroll.purvexfinancial.local opens fine for me.<br>Morgan next to me gets a timeout though it sometimes loads after a few refreshes.<br>This started after IT moved payroll to a new server last month."</p>
+<p><strong>Devon Brooks · Compliance · 1:20 PM</strong><br>"The payroll portal at payroll.purvexfinancial.local opens fine for me.<br>Morgan next to me gets a timeout though it sometimes loads after a few refreshes.<br>This started after IT moved payroll to a new server last month, and nobody's sure the old server was ever fully retired."</p>
 <p><strong>Task:</strong> Find why the name <code>payroll</code> resolves differently between attempts, and remove the stale record so the name points only at the domain controller.<br>In this lab, the domain controller stands in for the new payroll server.<br>Report the stale record's address.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Payroll Works for Some People" placeholder="IP address" autocomplete="off" autocapitalize="off" spellcheck="false">
