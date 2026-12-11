@@ -72,33 +72,19 @@ export function AuthMinimal({ children, product = "" }: { children: ReactNode; p
   );
 }
 
-export const TERMS_ERROR = "You must agree to the Terms of Service and Privacy Policy to continue.";
-
-/** The same terms checkbox on every sign-in and sign-up screen. */
-export function AuthTerms({
-  checked,
-  onChange,
-  disabled,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  disabled?: boolean;
-}) {
+/**
+ * Inline agreement notice. We use the "sign-in wrap" model instead of a
+ * checkbox: clicking Continue or Continue with Google is the agreement, so no
+ * box to tick -- the same consent, without blocking the Google flow on a
+ * checkbox nobody read.
+ */
+export function AuthLegalNotice({ action = "continuing" }: { action?: string }) {
   return (
-    <label className="mt-4 flex items-start gap-3 text-sm leading-5 text-slate-600">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        disabled={disabled}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[#5546e0]"
-      />
-      <span>
-        I agree to the{" "}
-        <Link href="/legal/terms" target="_blank" rel="noreferrer" className="am-link">Terms of Service</Link> and{" "}
-        <Link href="/legal/privacy" target="_blank" rel="noreferrer" className="am-link">Privacy Policy</Link>.
-      </span>
-    </label>
+    <p className="am-legal">
+      By {action}, you agree to our{" "}
+      <Link href="/legal/terms" target="_blank" rel="noreferrer">Terms of Service</Link> and{" "}
+      <Link href="/legal/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.
+    </p>
   );
 }
 

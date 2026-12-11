@@ -14,8 +14,7 @@ import {
   PasswordInput,
   passwordStrength,
   StrengthBar,
-  AuthTerms,
-  TERMS_ERROR,
+  AuthLegalNotice,
 } from "@/components/auth/auth-minimal";
 import { signUpWithPassword, signInWithGoogle, markPortalAccount } from "@/lib/portal-auth";
 
@@ -66,7 +65,6 @@ function PortalSignupContent() {
   // The account is made before the email goes out, so these can disagree.
   const [emailed, setEmailed] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const strength = passwordStrength(password);
   const busyRef = useRef(false);
@@ -80,10 +78,6 @@ function PortalSignupContent() {
 
   async function handleGoogle() {
     if (busyRef.current) return;
-    if (!agreedToTerms) {
-      setError(TERMS_ERROR);
-      return;
-    }
     busyRef.current = true;
     setError(null);
     setPhase("google");
@@ -107,10 +101,6 @@ function PortalSignupContent() {
       setError("Enter a valid email address.");
       return;
     }
-    if (!agreedToTerms) {
-      setError(TERMS_ERROR);
-      return;
-    }
     setEmail(value);
     setError(null);
     setStep("password");
@@ -131,10 +121,6 @@ function PortalSignupContent() {
     }
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
-      return;
-    }
-    if (!agreedToTerms) {
-      setError(TERMS_ERROR);
       return;
     }
 
@@ -234,16 +220,7 @@ function PortalSignupContent() {
               onChange={(e) => setEmail(e.target.value)}
               className="am-input"
               aria-label="Work email"
-              aria-invalid={Boolean(error) && error !== TERMS_ERROR}
-              disabled={isLoading}
-            />
-
-            <AuthTerms
-              checked={agreedToTerms}
-              onChange={(v) => {
-                setAgreedToTerms(v);
-                if (error) setError(null);
-              }}
+              aria-invalid={Boolean(error)}
               disabled={isLoading}
             />
 
@@ -259,6 +236,8 @@ function PortalSignupContent() {
             {phase === "google" ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleMark />}
             Continue with Google
           </button>
+
+          <AuthLegalNotice />
 
           <p className="mt-8 text-center text-sm text-slate-600">
             Already have an account?{" "}

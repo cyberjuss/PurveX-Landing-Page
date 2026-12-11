@@ -11,8 +11,7 @@ import {
   BackButton,
   GoogleMark,
   PasswordInput,
-  AuthTerms,
-  TERMS_ERROR,
+  AuthLegalNotice,
 } from "@/components/auth/auth-minimal";
 import { signInWithGoogle, signInWithPassword, signUpWithPassword } from "@/lib/portal-auth";
 import { markAcademyWelcome } from "@/components/academy/academy-welcome";
@@ -21,9 +20,10 @@ function errorText(err: unknown, fallback: string) {
   return err instanceof Error && err.message ? err.message : fallback;
 }
 
-// Agreeing to the terms is one and done per browser: once accepted, the box
-// comes back pre-checked so returning students never have to agree again.
-const TERMS_KEY = "purvex-terms-agreed";
+// Whether this browser has been through sign-in before. It is the best
+// "first time here" signal available: a brand-new student opens on signup, a
+// returning one on sign-in. Set the first time they continue.
+const SEEN_KEY = "purvex-range-seen";
 
 export function AcademySignIn({ configured }: { configured: boolean }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -32,29 +32,17 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [agreed, setAgreed] = useState(false);
-  const [knownAgreed, setKnownAgreed] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const busyRef = useRef(false);
 
-  // Which screen to open on, and whether the terms box is already settled.
-  // Both answers come from the same question -- has this browser been here
-  // before -- so they are read together.
-  //
-  // Agreeing is one and done: if this browser already agreed, pre-accept and
-  // hide the checkbox so returning students never see it again. That record
-  // is also the best "first time here" signal available, and without it a
-  // brand-new student was greeted with "Welcome back" and a password field
-  // for an account they had not created yet.
+  // Open on the right screen: a brand-new browser on signup, a returning one
+  // on sign-in. Without this a first-time student was greeted with "Welcome
+  // back" and a password field for an account they had not created yet.
   useEffect(() => {
     let seen = false;
     try {
-      seen = localStorage.getItem(TERMS_KEY) === "1";
+      seen = localStorage.getItem(SEEN_KEY) === "1";
     } catch {}
-    if (seen) {
-      setAgreed(true);
-      setKnownAgreed(true);
-    }
     let joining = false;
     try {
       joining = new URLSearchParams(window.location.search).get("join") === "1";
@@ -64,27 +52,21 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
     if (joining || !seen) setMode("signup");
   }, []);
 
-  const acceptTerms = (v: boolean) => {
-    setAgreed(v);
+  const markSeen = () => {
     try {
-      if (v) localStorage.setItem(TERMS_KEY, "1");
-      else localStorage.removeItem(TERMS_KEY);
+      localStorage.setItem(SEEN_KEY, "1");
     } catch {}
-    if (error) setError(null);
   };
 
   const returnTo = () => `${window.location.origin}${window.location.pathname}`;
 
   async function handleGoogle() {
     if (busyRef.current) return;
-    if (mode === "signup" && !agreed) {
-      setError(TERMS_ERROR);
-      return;
-    }
     busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
+      markSeen();
       markAcademyWelcome();
       await signInWithGoogle(returnTo());
     } catch (err) {
@@ -101,10 +83,7 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
       setError("Enter a valid email address");
       return;
     }
-    if (mode === "signup" && !agreed) {
-      setError(TERMS_ERROR);
-      return;
-    }
+    markSeen();
     setEmail(value);
     setError(null);
     setStep("password");
@@ -213,13 +192,9 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
               onChange={(e) => setEmail(e.target.value)}
               className="am-input"
               aria-label="Email"
-              aria-invalid={Boolean(error) && error !== TERMS_ERROR}
+              aria-invalid={Boolean(error)}
               disabled={busy}
             />
-            {/* Terms are a signup-time action. A returning user signing in
-                already agreed when they created the account, so they never see
-                this box. */}
-            {mode === "signup" && !knownAgreed && <AuthTerms checked={agreed} onChange={acceptTerms} disabled={busy} />}
             <AuthError>{error}</AuthError>
             <button type="submit" className="am-primary mt-4" disabled={busy}>
               Continue
@@ -232,6 +207,8 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleMark />}
             Continue with Google
           </button>
+
+          {mode === "signup" && <AuthLegalNotice />}
 
           <p className="mt-8 text-center text-sm text-slate-600">
             {mode === "signin" ? "New to Range? " : "Already have an account? "}
