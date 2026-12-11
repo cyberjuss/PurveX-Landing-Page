@@ -93,7 +93,7 @@
 <div class="ad-mission" data-id="w1-03" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · Apply it · Availability · High · INC-1090</span>
 <h4>Bring the File Shares Back</h4>
-<p><strong>Priya Nair · IT · 8:31 AM</strong><br>The phones haven't stopped<br>Nobody on the fourth floor (the office network at 10.250.40.0/24) can open a file share this morning in any department<br>The files are still on the server and the only thing that happened this weekend was a maintenance window</p>
+<p><strong>Priya Nair · IT · 8:31 AM</strong><br>The phones haven't stopped<br>Nobody on the fourth floor (the office network at 10.250.40.0/24) can open a file share this morning in any department<br>The files are still on the server and the only thing that happened this weekend was a maintenance window<br>If the data never moved, what could take every share on that floor dark at once?</p>
 <p><strong>Task:</strong> Find the firewall rule the weekend's maintenance left on the domain controller and switch it off.<br>Report the port it was blocking.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Bring the File Shares Back" placeholder="a port number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -328,7 +328,7 @@
 <div class="ad-mission" data-id="w1-09" data-attempts="0">
 <span class="ad-mission__num">Ticket 09 · Apply it · Password Policy · Medium · INC-1083</span>
 <h4>The Weekend Report's Forgotten Password</h4>
-<p><strong>Priya Nair · IT · 12:10 PM</strong><br>While we're reviewing the weekend, I pulled up every account that ran a job overnight<br>One of them, <code>svc-weekend-report</code>, has an Account option set that quietly exempts it from the firm's password policy<br>Nobody remembers when that password was last changed</p>
+<p><strong>Priya Nair · IT · 12:10 PM</strong><br>While we're reviewing the weekend, I pulled up every account that ran a job overnight<br>One of them, <code>svc-weekend-report</code>, has an Account option set that quietly exempts it from the firm's password policy<br>Nobody remembers when that password was last changed<br>If this one leaked a year ago, would anything have forced it to change since?</p>
 <p><strong>Task:</strong> Open <code>svc-weekend-report</code>, find the Account-tab option that exempts it from the password policy, and clear it.<br>Report that option's exact name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Weekend Report's Forgotten Password" placeholder="a setting name" autocomplete="off" autocapitalize="off" spellcheck="false">
