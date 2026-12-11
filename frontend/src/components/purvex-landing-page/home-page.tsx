@@ -786,15 +786,15 @@ const HP_CSS = `
 
 .pz-hero__eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 13px; background: #fff; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .78rem; font-weight: 600; color: var(--ink-soft); box-shadow: 0 10px 30px -18px rgba(16,8,64,.4) }
 .pz-hero__eyebrow .pz-stars { gap: 1px }
-.pz-hero h1 { margin: 24px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1; letter-spacing: -.045em; color: var(--ink) }
+.pz-hero h1 { margin: 24px 0 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1.07; letter-spacing: -.045em; color: var(--ink) }
 .pz-hero h1 em { font-style: normal; color: var(--accent-deep); position: relative; white-space: nowrap }
 .pz-hero h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .1em; background: linear-gradient(90deg, var(--accent), transparent); border-radius: 2px; transform: scaleX(0); transform-origin: left; animation: pz-underline 1s var(--ease) 1s forwards }
 @keyframes pz-underline { to { transform: scaleX(1) } }
-.pz-hero__sub { margin: 20px auto 0; max-width: 620px; color: var(--ink-soft); font-size: 1.18rem; line-height: 1.6 }
-.pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 32px 0 0; flex-wrap: wrap }
+.pz-hero__sub { margin: 28px auto 0; max-width: 620px; color: var(--ink-soft); font-size: 1.18rem; line-height: 1.6 }
+.pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 40px 0 0; flex-wrap: wrap }
 .pz-hero__rr { display: inline-flex; align-items: center; gap: 7px; margin: 16px 0 0; font-size: .84rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__rr svg { color: var(--green, #16a34a) }
-.pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 22px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
+.pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 30px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
 .pz-hero__feats li { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__feats svg { color: var(--accent-deep) }
 .pz-hero__feats li + li { position: relative; padding-left: 26px }
