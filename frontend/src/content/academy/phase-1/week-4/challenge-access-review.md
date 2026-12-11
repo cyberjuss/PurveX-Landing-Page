@@ -51,7 +51,7 @@
 <span class="ad-mission__num">Finding 02 · Warm-up · Authorization · Critical · INC-1093</span>
 <h4>The Temporary Domain Admin</h4>
 <p><strong>Alex Rivera · IT · 9:00 AM</strong><br>During the server migration someone added a member of staff to Domain Admins "just for the weekend"<br>The migration finished weeks ago and nobody removed the access<br>The auditors want to know who it is and that it's fixed</p>
-<p><strong>Task:</strong> Find the staff account in Domain Admins that shouldn't be there and remove it.<br>Report its username.</p>
+<p><strong>Task:</strong> Find the staff account in Domain Admins that shouldn't be there and remove it.<br>Name the account you took out.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Temporary Domain Admin" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{priya.nair}">Submit</button>
@@ -179,7 +179,7 @@
 <span class="ad-mission__num">Finding 05 · Apply it · Authentication · High · INC-1093</span>
 <h4>Retire the Shared Login</h4>
 <p><strong>Devon Brooks · Compliance · 10:30 AM</strong><br>The auditors found a reception login that three people use and the password is on a sticky note on the monitor<br>When something goes wrong at the front desk we can't say which of them did it<br>Find the account and shut it down</p>
-<p><strong>Task:</strong> Find the account in the Operations users folder that more than one person signs in with and disable it.<br>Report its username.</p>
+<p><strong>Task:</strong> Find the account in the Operations users folder that more than one person signs in with and disable it.<br>Name the account you disabled.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Retire the Shared Login" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{frontdesk.shared}">Submit</button>
@@ -252,8 +252,8 @@
 <div class="ad-mission" data-id="w4-07" data-attempts="0">
 <span class="ad-mission__num">Finding 07 · Apply it · Account Lifecycle · Medium · INC-1086</span>
 <h4>The Service Account With No Record</h4>
-<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>Compliance flagged <code>svc-reporting</code> because nobody can say when it's supposed to run<br>The ticket that created it says the vendor's export job is approved for 2 AM to 4 AM only<br>Right now the account's Description just says "Window not set"</p>
-<p><strong>Task:</strong> Open <code>svc-reporting</code> and record its approved run window in the Description field.<br>Report what you entered.</p>
+<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>Compliance flagged <code>svc-reporting</code> because nobody can say when it's supposed to run<br>The approval ticket on file says the vendor's export job may start at 02:00 and must finish inside two hours, and run no other time<br>Right now the account's Description just says "Window not set"</p>
+<p><strong>Task:</strong> Work out the approved run window from the ticket and record it in the Description field as <code>start-end</code> on a 24-hour clock.<br>Report what you entered.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Service Account With No Record" placeholder="a time window" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{02:00-04:00}">Submit</button>
@@ -267,11 +267,11 @@
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Set-ADUser -Identity svc-reporting -Description "02:00-04:00"</code></li>
+<li><code>Set-ADUser -Identity svc-reporting -Description "&lt;start-end&gt;"</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="window not set">That's the placeholder you're replacing, not the answer. Read the ticket for the window the vendor's export job is actually approved to run in.</div>
+<div class="ad-miss" data-guess="window not set">That's the placeholder you're replacing, not the answer. Work the window out from the ticket: a 02:00 start that has to finish inside two hours.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -293,8 +293,8 @@
 <div class="ad-mission" data-id="w4-08" data-attempts="0">
 <span class="ad-mission__num">Finding 08 · Apply it · Account Lifecycle · Medium · INC-1087</span>
 <h4>The Workstation Nobody's Touched</h4>
-<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>Asset tracking can't account for a workstation called <code>OPS-WKS11</code> in Operations<br>Nobody on the team remembers issuing it and nobody's logged in from it in months<br>Find it and take it out of service until someone can explain it</p>
-<p><strong>Task:</strong> Find the computer object that nobody can account for and disable it.<br>Report its name.</p>
+<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>Asset tracking flagged a workstation in Operations it can't tie to anyone<br>Nobody on the team remembers issuing it and nobody's signed in from it in months<br>Find the machine, confirm it's the stale one, and take it out of service until someone can explain it</p>
+<p><strong>Task:</strong> Find the computer object that nobody can account for and disable it.<br>Name the machine you took offline.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Workstation Nobody's Touched" placeholder="a computer name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{ops-wks11}">Submit</button>
@@ -335,7 +335,7 @@
 <span class="ad-mission__num">Finding 09 · Apply it · Password Policy · Medium · INC-1088</span>
 <h4>The Password Compliance Almost Missed</h4>
 <p><strong>Devon Brooks · Compliance · 11:30 AM</strong><br>Every staff account is supposed to rotate its password on the same schedule<br>One account in Compliance's own team was set up with a password that never expires and nobody caught it until this review</p>
-<p><strong>Task:</strong> Find the Compliance account whose password is set to never expire and fix it.<br>Report its username.</p>
+<p><strong>Task:</strong> Find the Compliance account whose password is set to never expire and fix it.<br>Name the account you corrected.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Password Compliance Almost Missed" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{sana.iqbal}">Submit</button>

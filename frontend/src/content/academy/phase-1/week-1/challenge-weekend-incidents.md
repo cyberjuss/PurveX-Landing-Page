@@ -215,7 +215,7 @@
 <span class="ad-mission__num">Ticket 06 · Apply it · Account Lifecycle · High · INC-1081</span>
 <h4>The Contractor Who Should Already Be Gone</h4>
 <p><strong>Alex Rivera · IT · 11:10 AM</strong><br>HR's offboarding list from Friday has Dana Ruiz on it, a contractor whose engagement ended that afternoon<br>Nobody checked it off over the weekend, so the account's still live<br>Can you confirm and close it?</p>
-<p><strong>Task:</strong> Find <code>dana.ruiz</code> in the Operations users folder and disable the account.<br>Report the department the account belongs to.</p>
+<p><strong>Task:</strong> Find <code>dana.ruiz</code>, confirm the engagement really has ended, and disable the account.<br>Report the department the account belongs to.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Contractor Who Should Already Be Gone" placeholder="a department" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{operations}" data-accept="ou=operations">Submit</button>
@@ -256,15 +256,15 @@
 <div class="ad-mission" data-id="w1-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Apply it · Account Management · Medium · INC-1082</span>
 <h4>Not Actually Locked Out</h4>
-<p><strong>Casey Fallon · Wealth Management · 11:20 AM</strong><br>I can't sign in this morning and the error says my account is disabled, not locked<br>I didn't do anything wrong this weekend, I wasn't even online<br>Can you check?</p>
-<p><strong>Task:</strong> Check <code>casey.fallon</code>'s account state before acting.<br>Confirm it's enabled and able to sign in again.<br>Report what the account's state actually was.</p>
+<p><strong>Casey Fallon · Wealth Management · 11:20 AM</strong><br>I can't sign in this morning, it just keeps telling me I'm locked out<br>I didn't do anything wrong this weekend, I wasn't even online<br>Can you unlock me?</p>
+<p><strong>Task:</strong> Check <code>casey.fallon</code>'s real account state before you act on the "locked out" report, then put it right so Casey can sign in again.<br>Report what the account's state actually turned out to be.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Not Actually Locked Out" placeholder="a word" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{disabled}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Casey said disabled, not locked, and those are two different states with two different fixes. Confirm which one it actually is before you act, the same as any sign-in call.</p>
+<p>"Locked out" and "disabled" are two different states with two different fixes, and a user's word for it is a symptom, not a diagnosis. Confirm which one it actually is before you act, the same as any sign-in call.</p>
 <ul>
 <li>Use Find to open <code>casey.fallon</code> and check the Account tab.</li>
 <li>If the account is disabled, right-click it and choose Enable Account.</li>
@@ -276,7 +276,7 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="locked|lockedout">Casey said disabled, and the account's own state agrees. Report what it actually was, not what a lockout would have looked like.</div>
+<div class="ad-miss" data-guess="locked|lockedout">That's what Casey assumed, but the account's own state tells a different story. Read the Account tab: locked and disabled aren't the same thing, and they don't have the same fix.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -328,8 +328,8 @@
 <div class="ad-mission" data-id="w1-09" data-attempts="0">
 <span class="ad-mission__num">Ticket 09 · Apply it · Password Policy · Medium · INC-1083</span>
 <h4>The Weekend Report's Forgotten Password</h4>
-<p><strong>Priya Nair · IT · 12:10 PM</strong><br>While we're reviewing the weekend, I pulled up every account that ran a job overnight<br>One of them, <code>svc-weekend-report</code>, is set to never expire its password<br>Nobody remembers when that password was last changed</p>
-<p><strong>Task:</strong> Open <code>svc-weekend-report</code> and remove the password-never-expires exemption.<br>Report the setting's name on the Account tab.</p>
+<p><strong>Priya Nair · IT · 12:10 PM</strong><br>While we're reviewing the weekend, I pulled up every account that ran a job overnight<br>One of them, <code>svc-weekend-report</code>, has an Account option set that quietly exempts it from the firm's password policy<br>Nobody remembers when that password was last changed</p>
+<p><strong>Task:</strong> Open <code>svc-weekend-report</code>, find the Account-tab option that exempts it from the password policy, and clear it.<br>Report that option's exact name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Weekend Report's Forgotten Password" placeholder="a setting name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{password never expires}" data-accept="password-never-expires">Submit</button>

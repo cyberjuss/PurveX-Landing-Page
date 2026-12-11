@@ -411,7 +411,7 @@
 <div class="ad-mission" data-id="dk-11" data-attempts="0">
 <span class="ad-mission__num">Call 11 · Apply it · Move an Account · Monday · INC-1095</span>
 <h4>The Same Mistake Twice</h4>
-<p><strong>Priya Nair · IT · Monday · 9:15 AM</strong><br>We have a new hire starting today, Theo Marsh, transferring in from Operations to join us in IT as a Systems Support Technician<br>HR's import ran again this morning and after last week I don't trust it<br>Can you check where the account actually landed before Theo's first shift?</p>
+<p><strong>Priya Nair · IT · Monday · 9:15 AM</strong><br>We have a new hire starting today, Theo Marsh, joining us in IT as a Systems Support Technician<br>HR's import ran again this morning and after last week I don't trust where it drops new accounts<br>Can you check where the account actually landed before Theo's first shift?</p>
 <p><strong>Task:</strong> Move <code>theo.marsh</code> into Departments › IT › Users.<br>Report the department OU the account was sitting in before you moved it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Same Mistake Twice" placeholder="a department OU" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -454,7 +454,7 @@
 <div class="ad-mission" data-id="dk-12" data-attempts="0">
 <span class="ad-mission__num">Call 12 · Apply it · Move an Account · Monday · INC-1095</span>
 <h4>Right Group, Not Too Much Group</h4>
-<p><strong>Alex Rivera · IT · Monday · 10:30 AM</strong><br>Thanks for moving Theo<br>Now fix the access side: Theo needs IT Users for the department tools, nothing more<br>I've seen new IT hires get handed IT Admins out of habit and I don't want that happening here</p>
+<p><strong>Alex Rivera · IT · Monday · 10:30 AM</strong><br>Thanks for moving Theo<br>Now fix the access side: Theo needs IT Users for the department tools, nothing more<br>I've seen new IT hires get handed the admin group out of habit and I don't want that happening here</p>
 <p><strong>Task:</strong> Add <code>theo.marsh</code> to IT Users and take the account out of Operations Users.<br>Report the admin-level group you correctly left untouched.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Right Group, Not Too Much Group" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">
