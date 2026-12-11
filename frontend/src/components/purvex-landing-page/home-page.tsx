@@ -38,36 +38,36 @@ const INCIDENTS = {
     steps: [
       { t: "Investigate", d: "Read the alert and what your lab's logs show." },
       { t: "Confirm the change", d: "Check that j.patel is really in Domain Admins on DC01, and whether any ticket approved it." },
-      { t: "Make the call", d: "A privileged group change with no approval — what do you do?" },
+      { t: "Make the call", d: "A privileged group change with no approval. What do you do?" },
       { t: "Closing note", d: "Write what you found and the call you made, with the evidence behind it." },
     ],
     choices: [
-      "Escalate — an unapproved Domain Admins change",
-      "Close it — help desk changes are routine",
+      "Escalate, an unapproved Domain Admins change",
+      "Close it, help desk changes are routine",
       "Leave it open and watch the account",
     ],
     correct: 0,
-    hint: "Someone landed in Domain Admins with no approval ticket. You treat that as a real incident and escalate — you don't close it.",
+    hint: "Someone landed in Domain Admins with no approval ticket. You treat that as a real incident and escalate. You don't close it.",
   },
   "INC-2103": {
     sev: "High", pr: "is-p2", KindIcon: UserX, arrived: "2m ago",
     title: "Disabled account used",
-    body: (<>A sign-in succeeded on <b>svc-backup</b> — an account disabled three weeks ago. The source host is DC02.</>),
+    body: (<>A sign-in succeeded on <b>svc-backup</b>, an account disabled three weeks ago. The source host is DC02.</>),
     why: ["A disabled account should never authenticate", "Re-enabled with no ticket points to misuse"],
     attack: ["T1078", "Valid Accounts"],
     steps: [
       { t: "Investigate", d: "Read the alert and what your lab's logs show." },
       { t: "Confirm the change", d: "Check whether svc-backup was re-enabled, and find when it flipped." },
-      { t: "Make the call", d: "A disabled account just authenticated — what do you do?" },
+      { t: "Make the call", d: "A disabled account just authenticated. What do you do?" },
       { t: "Closing note", d: "Write what you found and the call you made, with the evidence behind it." },
     ],
     choices: [
-      "Escalate — a disabled account shouldn't authenticate",
-      "Close it — probably a scheduled job",
+      "Escalate, a disabled account shouldn't authenticate",
+      "Close it, probably a scheduled job",
       "Re-disable it and move on",
     ],
     correct: 0,
-    hint: "A disabled account that suddenly signs in is a red flag. Escalate it — quietly re-disabling would hide a possible compromise.",
+    hint: "A disabled account that suddenly signs in is a red flag. Escalate it. Quietly re-disabling would hide a possible compromise.",
   },
 } as const;
 
@@ -242,7 +242,7 @@ function ShiftShowcase() {
                 {checking ? <><span className="sb-spin sb-spin--light" aria-hidden /> Checking…</> : <><Check size={15} /> Submit and check</>}
               </button>
               {checking && <p className="sb-answer__msg is-check"><span className="sb-spin" aria-hidden /> Checking your live lab…</p>}
-              {!checking && result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed — graded against your live lab</p>}
+              {!checking && result === "pass" && <p className="sb-answer__msg is-ok"><Check size={13} /> Passed. Graded against your live lab</p>}
               {!checking && result === "miss" && <p className="sb-answer__msg is-no">Not quite. {inc.hint}</p>}
               {!checking && result === "pick" && <p className="sb-answer__msg is-hint">Make your call, then submit</p>}
             </div>
@@ -252,7 +252,7 @@ function ShiftShowcase() {
         {/* response rail */}
         <aside className={`sb-resp${nudge ? " is-nudge" : ""}`}>
           <p className="sb-k">Your response</p>
-          {nudge && <p className="sb-nudge"><LifeBuoy size={13} /> Your turn — work a step, or open the other alert</p>}
+          {nudge && <p className="sb-nudge"><LifeBuoy size={13} /> Your turn. Work a step, or open the other alert</p>}
           <ol className="sb-steps">
             {inc.steps.map((s, i) => {
               const done = i < step;
@@ -277,16 +277,16 @@ function ShiftShowcase() {
 }
 
 const STEPS = [
-  { n: "01", t: "Learn your environment", d: "Stand up your own Active Directory domain and get to know what you defend — the users, machines, and logs", tag: "Your live AD lab", Icon: Radar },
+  { n: "01", t: "Learn your environment", d: "Stand up your own Active Directory domain and get to know what you defend: its users, machines, and logs", tag: "Your live AD lab", Icon: Radar },
   { n: "02", t: "Clear the weekly challenge", d: "Investigate a fresh alert pulled from your own Security log, and work a new case at The Desk every day", tag: "Weekly challenge", Icon: Search },
-  { n: "03", t: "Harden the real configs", d: "Lock the domain down for real — Group Policy, access, and hardening that a check reads live, never multiple-choice", tag: "Real configurations", Icon: Wrench },
+  { n: "03", t: "Harden the real configs", d: "Lock the domain down for real: Group Policy, access, and hardening that a check reads live, never multiple-choice", tag: "Real configurations", Icon: Wrench },
   { n: "04", t: "Build your portfolio", d: "Capture screenshots and screen recordings of the work into a portfolio employers can actually watch", tag: "Screenshots & video", Icon: Camera },
 ];
 
 const PROOF = [
-  { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain — nothing passes on a guess or a screenshot", Icon: Activity },
-  { t: "The real Windows configs", d: "Group Policy, access control, and account hardening — the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
-  { t: "An AI coach — not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over", Icon: Sparkles },
+  { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain. Nothing passes on a guess or a screenshot", Icon: Activity },
+  { t: "The real Windows configs", d: "Group Policy, access control, and account hardening: the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
+  { t: "An AI coach, not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over", Icon: Sparkles },
   { t: "A resume made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed", Icon: Award },
 ];
 
@@ -294,7 +294,7 @@ const OFFERS = [
   {
     label: "Training",
     title: "Get job-ready, and prove it",
-    body: "See the full curriculum and formats — from a single self-paced track to a guided cohort for your whole class.",
+    body: "See the full curriculum and formats, from a single self-paced track to a guided cohort for your whole class.",
     who: "For students, schools, and employers",
     cta: "Explore training",
     href: "/cybersecurity-training",
@@ -530,7 +530,7 @@ export default function HomePage() {
       </section>
 
       <section className="pz-stage" aria-label="A look at the PurveX portal">
-        <span className="pz-stage__cue" aria-hidden><i /> Inside the real portal — a quick look</span>
+        <span className="pz-stage__cue" aria-hidden><i /> Inside the real portal, a quick look</span>
         <PortalVideo />
       </section>
 
@@ -563,7 +563,7 @@ export default function HomePage() {
           <div className="pz-why__card pz-why__card--live">
             <div className="pz-why__bar pz-why__bar--term">
               <span className="pz-why__dots" aria-hidden><i /><i /><i /></span>
-              <span className="pz-why__tag pz-why__tag--accent"><b className="pz-why__live" aria-hidden />the desk — live</span>
+              <span className="pz-why__tag pz-why__tag--accent"><b className="pz-why__live" aria-hidden />the desk, live</span>
             </div>
             <div className="pz-why__pad">
               <div className="pz-why__screen">
@@ -572,7 +572,7 @@ export default function HomePage() {
                   <code className="pz-why__dim">account added to Domain Admins</code>
                   <code><span className="pz-why__p">›</span>contain it, then write the detection<span className="pz-why__cursor" aria-hidden /></code>
                 </div>
-                <span className="pz-why__pass"><Check size={13} aria-hidden /> Passed — checked on your live domain</span>
+                <span className="pz-why__pass"><Check size={13} aria-hidden /> Passed. Checked on your live domain</span>
               </div>
               <p className="pz-why__foot">Done for real. Proof you keep.</p>
             </div>
@@ -739,7 +739,7 @@ export default function HomePage() {
 const HP_CSS = `
 /* ═══ Concept B — product-showcase homepage (light, hard-cut) ═══ */
 .pz-stars { display: inline-flex; gap: 2px; color: #f5b544; flex-shrink: 0 }
-.pz-kicker { display: inline-flex; align-items: center; gap: 11px; margin: 0 0 14px; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-kicker { display: inline-flex; align-items: center; gap: 11px; margin: 0 0 14px; font-family: var(--font-mono); font-size: .76rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #352a86 }
 .pz-kicker::before { content: ""; width: 22px; height: 2px; background: currentColor }
 .pz-kicker--center { display: flex; justify-content: center }
 .pz-kicker--center::before { display: none }
@@ -803,13 +803,13 @@ const HP_CSS = `
 /* stage */
 .pz-stage { margin: 76px 0 0; position: relative }
 .pz-stage::before { content: ""; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); width: min(1000px, 92%); height: 280px; background: radial-gradient(60% 100% at 50% 0, rgba(106,92,255,.2), transparent 70%); z-index: 0 }
-.pz-stage__cue { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 26px; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-deep) }
+.pz-stage__cue { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 26px; font-family: var(--font-mono); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #352a86 }
 .pz-stage__cue i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(106,92,255,.5); animation: pz-cue-pulse 2s ease-out infinite }
 @keyframes pz-cue-pulse { 0% { box-shadow: 0 0 0 0 rgba(106,92,255,.5) } 70% { box-shadow: 0 0 0 8px rgba(106,92,255,0) } 100% { box-shadow: 0 0 0 0 rgba(106,92,255,0) } }
 
 /* ── The shift desk replica (light portal console) ── */
 .sb {
-  --i: #10192e; --i2: #4b5469; --i3: #79839a; --ln: rgba(16,25,46,.12); --ln2: rgba(16,25,46,.05);
+  --i: #10192e; --i2: #3b4458; --i3: #5b6479; --ln: rgba(16,25,46,.12); --ln2: rgba(16,25,46,.05);
   --ac: #5546e0; --ac-soft: rgba(85,70,224,.09); --p1: #dc2626; --p2: #b45309; --p3: #64748b; --ok: #059669;
   position: relative; z-index: 1; width: min(1060px, 100%); margin: 0 auto;
   background: #fff; border: 1px solid var(--border-strong); color: var(--i);
@@ -968,6 +968,7 @@ const HP_CSS = `
 
 /* ── Sections ── */
 .pz-sec { padding-top: 112px }
+.pz-mission + .pz-sec { padding-top: 60px }
 .pz-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 52px }
 .pz-step { position: relative; display: flex; flex-direction: column; min-height: 272px; padding: 26px 22px 22px; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); filter: drop-shadow(0 6px 14px rgba(16,8,64,.07)) }
 .pz-step::after { content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--accent); opacity: .9 }
@@ -1289,6 +1290,23 @@ const HP_CSS = `
 .pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
 .pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(32px) scale(.99); transition: opacity .8s var(--ease), transform .8s var(--ease) }
 .pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
+/* the exam-vs-live cards converge from opposite sides, the "vs" pops between them */
+.pz-sec[data-r] .pz-why__card { opacity: 0; transition: opacity .7s var(--ease), transform .7s var(--ease) }
+.pz-sec[data-r] .pz-why__card--quiz { transform: translateX(-30px) }
+.pz-sec[data-r] .pz-why__card--live { transform: translateX(30px) }
+.pz-sec[data-r] .pz-why__vs { opacity: 0; transform: scale(.5); transition: opacity .5s var(--ease) .4s, transform .55s var(--ease) .4s }
+.pz-sec[data-r].in .pz-why__card, .pz-sec[data-r].in .pz-why__vs { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-why__card--live { transition-delay: .12s }
+/* provenance cards and FAQ rows rise in sequence */
+.pz-sec[data-r] .pz-proof__item, .pz-sec[data-r] .pz-faq__item { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease) }
+.pz-sec[data-r].in .pz-proof__item, .pz-sec[data-r].in .pz-faq__item { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-proof__item:nth-child(2) { transition-delay: .1s }
+.pz-sec[data-r].in .pz-proof__item:nth-child(3) { transition-delay: .2s }
+.pz-sec[data-r].in .pz-proof__item:nth-child(4) { transition-delay: .3s }
+.pz-sec[data-r].in .pz-faq__item:nth-child(2) { transition-delay: .08s }
+.pz-sec[data-r].in .pz-faq__item:nth-child(3) { transition-delay: .16s }
+.pz-sec[data-r].in .pz-faq__item:nth-child(4) { transition-delay: .24s }
+.pz-sec[data-r].in .pz-faq__item:nth-child(5) { transition-delay: .32s }
 
 /* Cinematic scroll — parallax depth. Chromium scroll-driven animations only
    (purely decorative), with a plain static layout everywhere else. */
@@ -1326,6 +1344,8 @@ const HP_CSS = `
   .pz-hero > *:not(.pz-hero__bg), .pz-stage,
   .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2,
   .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-review,
+  .pz-sec[data-r] .pz-why__card, .pz-sec[data-r] .pz-why__vs,
+  .pz-sec[data-r] .pz-proof__item, .pz-sec[data-r] .pz-faq__item,
   .pz-proof[data-r], .pz-close[data-r] {
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
