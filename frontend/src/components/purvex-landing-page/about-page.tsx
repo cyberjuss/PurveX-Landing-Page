@@ -55,7 +55,7 @@ export default function AboutPage() {
             <h2 id="about-why-title">Cybersecurity needs practice, not just theory</h2>
           </div>
           <p>
-            Practice the work in a safe environment before you face it on the job
+            Practice the work in a safe environment before you face it on the job. Set up systems and investigate security cases from the first alert to the final fix.
           </p>
         </section>
 
@@ -63,6 +63,7 @@ export default function AboutPage() {
           <div className="about-approach__head">
             <p className="sp-tag">Our approach</p>
             <h2 id="about-approach-title">How we train</h2>
+            <p className="about-approach__intro">Start with the fundamentals. Then investigate real cases and document what you changed.</p>
           </div>
           <div className="about-approach__list">
             {APPROACH.map((item) => (
@@ -80,7 +81,7 @@ export default function AboutPage() {
         <section className="about-vision">
           <p className="sp-tag">Our vision</p>
           <h2>Skills should open doors</h2>
-          <p>Practical experience helps teams see what people can do</p>
+          <p>Practical experience helps teams see what people can do. A verified portfolio gives employers clear examples of your work.</p>
           <Link href="/range" className="about-link">
             See how Range works <ArrowRight size={15} />
           </Link>
@@ -115,6 +116,7 @@ export default function AboutPage() {
         .about-why > p, .about-vision > p:not(.sp-tag) { margin: 4px 0 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.75; }
         .about-approach { display: grid; grid-template-columns: .85fr 1.15fr; gap: 32px 72px; padding: clamp(64px, 9vw, 96px) 0; }
         .about-approach__head h2 { max-width: 390px; }
+        .about-approach__intro { max-width: 36ch; margin: 12px 0 0; color: var(--ink-soft); font-size: .96rem; line-height: 1.7; }
         .about-approach__list { border-top: 1px solid var(--about-line); }
         .about-approach__item { display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding: 22px 0; border-bottom: 1px solid var(--about-line); }
         .about-approach__number { padding-top: 3px; color: var(--accent-deep); font: 650 .78rem/1.2 var(--font-mono); }
