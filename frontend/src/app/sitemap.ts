@@ -12,7 +12,6 @@ const routes: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/get-purvex", priority: 0.8, changeFrequency: "weekly" },
   { path: "/resources/soc-starter-checklist", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/about/founder", priority: 0.6, changeFrequency: "monthly" },
   { path: "/install-guide", priority: 0.6, changeFrequency: "monthly" },
   { path: "/install-guide/installation", priority: 0.5, changeFrequency: "monthly" },
   { path: "/install-guide/first-run", priority: 0.5, changeFrequency: "monthly" },
