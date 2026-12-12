@@ -42,7 +42,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Hardened"], ["s", "an Active Directory domain"], ["t", "against password guessing"], ["a", "by enforcing account lockout after repeated failed sign-ins,"], ["r", "a fix confirmed by an automated lab check."]],
-      help: [["a", "Strengthened"], ["s", "domain sign-in security"], ["t", "against guessed passwords"], ["a", "by setting an account lockout policy."]],
+      help: [["a", "Strengthened"], ["s", "domain sign-in security"], ["t", "against guessed passwords"], ["a", "by setting an account lockout policy,"], ["r", "so repeated guesses trigger a lockout."]],
       sys: [["a", "Configured"], ["s", "Group Policy account lockout"], ["t", "to stop password guessing,"], ["r", "verified by an automated lab check."]],
     },
   },
@@ -54,7 +54,7 @@ const CATALOG: Record<string, Entry> = {
     bullets: {
       soc: [["a", "Raised"], ["s", "the domain password standard"], ["a", "to a 12-character minimum with complexity,"], ["r", "cutting the risk of cracked passwords."]],
       help: [["a", "Tightened"], ["s", "password rules for all users"], ["a", "with a longer minimum and complexity,"], ["r", "reducing reset-prone weak passwords."]],
-      sys: [["a", "Configured"], ["s", "the domain password policy in Group Policy"], ["a", "with a 12-character minimum and complexity."]],
+      sys: [["a", "Configured"], ["s", "the domain password policy in Group Policy"], ["a", "with a 12-character minimum and complexity,"], ["r", "raising the standard for every domain account."]],
     },
   },
   "enable-auditing": {
@@ -85,7 +85,7 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Log Management", "Windows Event Logs"],
     group: "Security Monitoring",
     bullets: {
-      soc: [["a", "Extended"], ["s", "Security log retention on a domain controller"], ["t", "so evidence survives an investigation window."]],
+      soc: [["a", "Extended"], ["s", "Security log retention on a domain controller"], ["t", "for later investigations,"], ["r", "keeping sign-in evidence available longer."]],
       help: [["a", "Increased"], ["s", "the Security log size"], ["r", "so older sign-in events stay available."]],
       sys: [["a", "Resized"], ["s", "the Windows Security log"], ["r", "to keep events long enough to investigate."]],
     },
@@ -96,8 +96,8 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Fine-Grained Password Policies (FGPP)", "Privileged Account Security"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Hardened"], ["s", "privileged accounts"], ["a", "with a fine-grained password policy and strict lockout."]],
-      help: [["a", "Applied"], ["s", "a stricter password policy to admin accounts."]],
+      soc: [["a", "Hardened"], ["s", "privileged accounts"], ["a", "with a fine-grained password policy and strict lockout,"], ["r", "raising the bar on accounts that can change the domain."]],
+      help: [["a", "Applied"], ["s", "a stricter password policy to admin accounts,"], ["r", "protecting accounts with domain-wide access."]],
       sys: [["a", "Implemented"], ["s", "a fine-grained password policy for admin accounts,"], ["r", "requiring longer passwords than standard users."]],
     },
   },
@@ -109,7 +109,7 @@ const CATALOG: Record<string, Entry> = {
     bullets: {
       soc: [["a", "Tuned"], ["s", "a department's lockout threshold"], ["r", "to balance guessing resistance against false lockouts, the same trade-off behind a detection threshold."]],
       help: [["a", "Set"], ["s", "a stricter password policy for a high-value department"], ["r", "without increasing routine lockout tickets."]],
-      sys: [["a", "Implemented"], ["s", "a fine-grained password policy"], ["t", "scoped to one department"], ["a", "with a lockout threshold chosen for a defensible balance."]],
+      sys: [["a", "Implemented"], ["s", "a fine-grained password policy"], ["t", "scoped to one department"], ["a", "with a lockout threshold chosen for a defensible balance,"], ["r", "deterring guesses without avoidable staff lockouts."]],
     },
   },
   "harden-account": {
@@ -118,9 +118,9 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Kerberos", "Security Hardening"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Remediated"], ["s", "an account open to offline password cracking"], ["a", "by requiring Kerberos pre-authentication and a password."]],
-      help: [["a", "Secured"], ["s", "a weakly configured account"], ["a", "by requiring a password and Kerberos pre-authentication."]],
-      sys: [["a", "Hardened"], ["s", "an Active Directory account"], ["a", "by clearing unsafe account flags."]],
+      soc: [["a", "Remediated"], ["s", "an account open to offline password cracking"], ["a", "by requiring Kerberos pre-authentication and a password,"], ["r", "blocking unauthenticated requests for crackable tickets."]],
+      help: [["a", "Secured"], ["s", "a weakly configured account"], ["a", "by requiring a password and Kerberos pre-authentication,"], ["r", "closing its unauthenticated ticket-request path."]],
+      sys: [["a", "Hardened"], ["s", "an Active Directory account"], ["a", "by clearing unsafe account flags,"], ["r", "requiring authentication before service tickets are issued."]],
     },
   },
   "group-access": {
@@ -131,7 +131,7 @@ const CATALOG: Record<string, Entry> = {
     bullets: {
       soc: [["a", "Granted"], ["s", "a user's missing access"], ["a", "through the correct security group instead of admin rights,"], ["r", "keeping least privilege intact."]],
       help: [["a", "Resolved"], ["s", "a missing-access ticket"], ["a", "by adding the user to the right security group,"], ["r", "restoring access without over-granting."]],
-      sys: [["a", "Managed"], ["s", "Active Directory group membership"], ["t", "to grant access by role"], ["a", "instead of assigning rights directly."]],
+      sys: [["a", "Managed"], ["s", "Active Directory group membership"], ["t", "to grant access by role"], ["a", "instead of assigning rights directly,"], ["r", "making role changes easier to review and remove."]],
     },
   },
   "enable-account": {
@@ -152,7 +152,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Provisioned"], ["s", "a new hire account"], ["a", "with only the required group,"], ["r", "and removed a leftover account with stale access."]],
-      help: [["a", "Onboarded"], ["s", "a new employee in Active Directory,"], ["a", "creating the account to the naming standard with the right group."]],
+      help: [["a", "Onboarded"], ["s", "a new employee in Active Directory,"], ["a", "creating the account to the naming standard with the right group,"], ["r", "so initial access matched the role."]],
       sys: [["a", "Provisioned"], ["s", "user accounts in Active Directory"], ["a", "to the naming standard in the correct OU and groups,"], ["r", "and cleaned up a stale account."]],
     },
   },
@@ -174,8 +174,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Reduced"], ["s", "excess privileges on an account"], ["a", "by reviewing group membership and removing unneeded access,"], ["r", "shrinking the attack surface."]],
-      help: [["a", "Cleaned up"], ["s", "a user's access"], ["a", "by removing a group their role did not need."]],
-      sys: [["a", "Enforced"], ["s", "least privilege in Active Directory"], ["a", "by auditing group membership and removing unneeded access."]],
+      help: [["a", "Cleaned up"], ["s", "a user's access"], ["a", "by removing a group their role did not need,"], ["r", "leaving only job-required access."]],
+      sys: [["a", "Enforced"], ["s", "least privilege in Active Directory"], ["a", "by auditing group membership and removing unneeded access,"], ["r", "limiting what a compromised sign-in could reach."]],
     },
   },
   offboard: {
@@ -185,7 +185,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Contained"], ["s", "a departed user's access"], ["a", "by disabling the account instead of deleting it,"], ["r", "keeping it for audit."]],
-      help: [["a", "Offboarded"], ["s", "a departed employee"], ["a", "by disabling the account and keeping it for records."]],
+      help: [["a", "Offboarded"], ["s", "a departed employee"], ["a", "by disabling the account,"], ["r", "stopping sign-ins while preserving its audit history."]],
       sys: [["a", "Offboarded"], ["s", "a user account"], ["a", "by disabling it instead of deleting it,"], ["r", "keeping the object for audit."]],
     },
   },
@@ -196,7 +196,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Documented"], ["s", "a service account's approved run window"], ["t", "for auditors,"], ["r", "so off-hours logons stand out."]],
-      help: [["a", "Updated"], ["s", "a service account record"], ["a", "with its approved run window for an audit request."]],
+      help: [["a", "Updated"], ["s", "a service account record"], ["a", "with its approved run window,"], ["r", "so off-hours sign-ins can be checked against it."]],
       sys: [["a", "Managed"], ["s", "a service account"], ["a", "by recording its approved run window,"], ["r", "supporting audit and monitoring."]],
     },
   },
@@ -207,7 +207,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Disabled"], ["s", "an inactive account"], ["t", "to reduce the attack surface,"], ["r", "after confirming 90 days without a sign-in."]],
-      help: [["a", "Retired"], ["s", "an unused account"], ["a", "after confirming 90 days of inactivity."]],
+      help: [["a", "Retired"], ["s", "an unused account"], ["a", "after confirming 90 days of inactivity,"], ["r", "removing an unused sign-in path from the directory."]],
       sys: [["a", "Retired"], ["s", "stale Active Directory objects"], ["a", "inactive for over 90 days,"], ["r", "keeping the directory clean."]],
     },
   },
@@ -217,9 +217,9 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Password Policy"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Closed"], ["s", "a password exposure risk"], ["a", "by removing a non-expiring password from a user account."]],
-      help: [["a", "Corrected"], ["s", "a user account set to never expire its password."]],
-      sys: [["a", "Enforced"], ["s", "password expiration"], ["a", "by clearing Password never expires on a user account."]],
+      soc: [["a", "Closed"], ["s", "a password-policy exception"], ["a", "by removing a non-expiring setting from a user account,"], ["r", "restoring the domain's normal password-expiry policy."]],
+      help: [["a", "Corrected"], ["s", "a user account set to never expire its password,"], ["r", "restoring the domain's standard password rules."]],
+      sys: [["a", "Enforced"], ["s", "password expiration"], ["a", "by clearing Password never expires on a user account,"], ["r", "returning it to the domain's password policy."]],
     },
   },
   "dns-fix": {
@@ -229,7 +229,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Networking and Infrastructure",
     bullets: {
       soc: [["a", "Diagnosed"], ["s", "a file share outage"], ["a", "to a bad DNS record"], ["r", "and restored name resolution."]],
-      help: [["a", "Resolved"], ["s", "a shared drive that would not open by name"], ["a", "by correcting its DNS record."]],
+      help: [["a", "Resolved"], ["s", "a shared drive that would not open by name"], ["a", "by correcting its DNS record,"], ["r", "restoring access through the server's hostname."]],
       sys: [["a", "Corrected"], ["s", "an A record in Windows DNS"], ["r", "so clients reached the file server by name."]],
     },
   },
@@ -261,8 +261,8 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Group Policy (GPO)", "Organizational Units (OUs)"],
     group: "Systems Administration",
     bullets: {
-      soc: [["a", "Fixed"], ["s", "a failed screen lock control"], ["a", "by correcting where its GPO was linked."]],
-      help: [["a", "Resolved"], ["s", "screens that never locked"], ["a", "by linking the right Group Policy to Finance."]],
+      soc: [["a", "Fixed"], ["s", "a failed screen lock control"], ["a", "by correcting where its GPO was linked,"], ["r", "so Finance devices receive the intended policy."]],
+      help: [["a", "Resolved"], ["s", "screens that never locked"], ["a", "by linking the right Group Policy to Finance,"], ["r", "bringing those workstations under the control."]],
       sys: [["a", "Re-scoped"], ["s", "a Group Policy Object"], ["r", "from the wrong OU to the department it was built for."]],
     },
   },
@@ -273,7 +273,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Incident Response",
     bullets: {
       soc: [["a", "Captured and analysed"], ["s", "a service account signing in over cleartext LDAP"], ["r", "and contained the exposed credential."]],
-      help: [["a", "Identified"], ["s", "a job sending a password in the clear"], ["a", "and disabled the account while it was fixed."]],
+      help: [["a", "Identified"], ["s", "a job sending a password in the clear"], ["a", "and disabled the exposed account,"], ["r", "blocking further sign-ins while remediation continues."]],
       sys: [["a", "Traced"], ["s", "a nightly job to an unencrypted directory bind"], ["r", "and recommended LDAPS to protect the credential."]],
     },
   },
@@ -284,7 +284,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Data Integrity and Cryptography",
     bullets: {
       soc: [["a", "Verified"], ["s", "installer mirrors against a published checksum"], ["r", "and quarantined the altered, unsigned build."]],
-      help: [["a", "Checked"], ["s", "three copies of an update"], ["a", "with SHA-256 and flagged the one that failed."]],
+      help: [["a", "Checked"], ["s", "three copies of an update"], ["a", "with SHA-256 and quarantined the one that failed,"], ["r", "keeping the unsigned build out of deployment."]],
       sys: [["a", "Validated"], ["s", "a software build's integrity"], ["t", "against its published hash,"], ["r", "catching an unsigned copy before rollout."]],
     },
   },
@@ -295,7 +295,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Incident Response",
     bullets: {
       soc: [["a", "Quarantined"], ["s", "a double-extension executable"], ["r", "on a shared drive while preserving it as evidence."]],
-      help: [["a", "Removed"], ["s", "a suspicious file from a shared drive"], ["a", "without opening it."]],
+      help: [["a", "Removed"], ["s", "a suspicious file from a shared drive"], ["a", "without opening it,"], ["r", "preserving it for review without executing it."]],
       sys: [["a", "Isolated"], ["s", "a disguised executable on a file server"], ["r", "for investigation."]],
     },
   },
@@ -305,9 +305,9 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Kerberoasting", "Service Principal Names (SPN)", "Credential Access"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Found and closed"], ["s", "a Kerberoastable service account"], ["r", "by reading a real RC4-encrypted ticket request and removing the account's unused SPN."]],
-      help: [["a", "Removed"], ["s", "an unused service account registration"], ["a", "that no longer pointed at a running service."]],
-      sys: [["a", "Reduced"], ["s", "a domain's Kerberoasting attack surface"], ["a", "by auditing service ticket requests and removing an unneeded SPN."]],
+      soc: [["a", "Found and closed"], ["s", "a Kerberoastable service account"], ["a", "by reading an RC4-encrypted ticket request and removing its unused SPN,"], ["r", "closing this account's path to offline ticket cracking."]],
+      help: [["a", "Removed"], ["s", "an unused service account registration"], ["a", "that no longer pointed at a running service,"], ["r", "closing an obsolete path to offline ticket cracking."]],
+      sys: [["a", "Reduced"], ["s", "a domain's Kerberoasting attack surface"], ["a", "by auditing service ticket requests and removing an unneeded SPN,"], ["r", "closing the retired account's path to offline ticket cracking."]],
     },
   },
   "group-type": {
@@ -316,8 +316,8 @@ const CATALOG: Record<string, Entry> = {
     keywords: ["Security Groups"],
     group: "Systems Administration",
     bullets: {
-      soc: [["a", "Fixed"], ["s", "an access gap"], ["a", "by converting a distribution group to a security group."]],
-      help: [["a", "Resolved"], ["s", "an access issue"], ["a", "by converting a distribution group to a security group."]],
+      soc: [["a", "Fixed"], ["s", "an access gap"], ["a", "by converting a distribution group to a security group,"], ["r", "allowing its assigned permissions to take effect."]],
+      help: [["a", "Resolved"], ["s", "an access issue"], ["a", "by converting a distribution group to a security group,"], ["r", "so members can use the permissions assigned to it."]],
       sys: [["a", "Converted"], ["s", "a distribution group to a security group"], ["r", "so it could grant permissions."]],
     },
   },
@@ -339,7 +339,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Systems Administration",
     bullets: {
       soc: [["a", "Diagnosed"], ["s", "a workstation missing its department's Group Policy"], ["a", "to a default OU placement,"], ["r", "and moved it so the policy reached it."]],
-      help: [["a", "Fixed"], ["s", "a new laptop's missing drive maps"], ["a", "by moving it out of the default Computers folder into its department's OU."]],
+      help: [["a", "Fixed"], ["s", "a new laptop's missing drive maps"], ["a", "by moving it into its department's OU,"], ["r", "restoring its path to the department's Group Policy."]],
       sys: [["a", "Moved"], ["s", "a computer object"], ["t", "from the default Computers container to its department's Workstations OU,"], ["r", "restoring Group Policy inheritance."]],
     },
   },
@@ -350,7 +350,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Built"], ["s", "a least-privilege access group for client records"], ["a", "scoped to exactly the four roles that needed it,"], ["r", "and flagged the share's existing over-broad permission."]],
-      help: [["a", "Created"], ["s", "a new security group for sensitive client data"], ["a", "limited to the four people who needed it."]],
+      help: [["a", "Created"], ["s", "a new security group for sensitive client data"], ["a", "limited to the four approved roles,"], ["r", "keeping access scoped to staff who need the records."]],
       sys: [["a", "Provisioned"], ["s", "a scoped security group in Active Directory"], ["t", "for a sensitive file share,"], ["r", "and audited its existing share permissions for over-exposure."]],
     },
   },
@@ -361,7 +361,7 @@ const CATALOG: Record<string, Entry> = {
     group: "Incident Response",
     bullets: {
       soc: [["a", "Matched"], ["s", "a password hash from a third-party breach export"], ["t", "to two internal accounts,"], ["a", "recovered the shared password,"], ["r", "and forced a reset on both before it could be reused."]],
-      help: [["a", "Identified"], ["s", "two accounts sharing a password exposed in a vendor breach"], ["a", "and forced a password change at next sign-in on both."]],
+      help: [["a", "Identified"], ["s", "two accounts sharing a password exposed in a vendor breach"], ["a", "and required a password change at next sign-in on both,"], ["r", "blocking reuse of the exposed password after that sign-in."]],
       sys: [["a", "Investigated"], ["s", "a vendor breach export"], ["t", "to find a reused password on two domain accounts,"], ["r", "and forced both to reset before the exposure spread."]],
     },
   },
@@ -373,7 +373,7 @@ const CATALOG: Record<string, Entry> = {
     bullets: {
       soc: [["a", "Retired"], ["s", "a shared front-desk login"], ["t", "used by multiple staff with no individual accountability,"], ["r", "closing an identity an attacker could hide behind."]],
       help: [["a", "Disabled"], ["s", "a shared login account"], ["r", "that several staff signed into, removing an accountability risk."]],
-      sys: [["a", "Decommissioned"], ["s", "a shared Active Directory account"], ["a", "used for daily sign-ins by more than one employee."]],
+      sys: [["a", "Decommissioned"], ["s", "a shared Active Directory account"], ["a", "used for daily sign-ins by more than one employee,"], ["r", "restoring individual accountability for future sign-ins."]],
     },
   },
   "remove-temp-admin": {
@@ -383,8 +383,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Revoked"], ["s", "an expired emergency Domain Admins grant"], ["t", "left over from a finished project,"], ["r", "closing a path to full domain compromise."]],
-      help: [["a", "Removed"], ["s", "a leftover admin-level grant"], ["a", "that should have ended when the project did."]],
-      sys: [["a", "Audited"], ["s", "Domain Admins membership"], ["t", "for expired temporary grants,"], ["a", "and removed one still active past its need."]],
+      help: [["a", "Removed"], ["s", "a leftover admin-level grant"], ["a", "that outlasted the project,"], ["r", "closing unneeded full-domain administrator access."]],
+      sys: [["a", "Audited"], ["s", "Domain Admins membership"], ["t", "for expired temporary grants,"], ["a", "and removed one still active past its need,"], ["r", "leaving the account with standard access only."]],
     },
   },
   "new-hire-password-reset": {
@@ -394,8 +394,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Resolved"], ["s", "a new hire's sign-in failure"], ["a", "by resetting the password and forcing a change at next logon,"], ["r", "confirmed on the account's raw attributes."]],
-      help: [["a", "Reset"], ["s", "a new employee's forgotten temporary password"], ["a", "and required a change at next sign-in."]],
-      sys: [["a", "Reset"], ["s", "a user account's password"], ["t", "for a new hire,"], ["a", "forcing a change at next logon and verifying it on the account's attributes."]],
+      help: [["a", "Reset"], ["s", "a new employee's forgotten temporary password"], ["a", "and required a change at next sign-in,"], ["r", "letting them replace the temporary password at first use."]],
+      sys: [["a", "Reset"], ["s", "a user account's password"], ["t", "for a new hire,"], ["a", "forcing a change at next logon and verifying it on the account's attributes,"], ["r", "so the temporary password cannot remain in use."]],
     },
   },
   "onboard-correct-department": {
@@ -416,8 +416,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Incident Response",
     bullets: {
       soc: [["a", "Decommissioned"], ["s", "a third-party integration account"], ["t", "after its vendor disclosed a breach,"], ["r", "closing the exposure instead of waiting for a scheduled retirement."]],
-      help: [["a", "Disabled"], ["s", "a vendor integration account"], ["a", "once that vendor reported a breach."]],
-      sys: [["a", "Audited"], ["s", "a third-party integration account"], ["t", "against an active vendor breach notice"], ["a", "and disabled it ahead of schedule."]],
+      help: [["a", "Disabled"], ["s", "a vendor integration account"], ["t", "after its vendor reported a breach,"], ["r", "blocking further sign-ins with the exposed account."]],
+      sys: [["a", "Audited"], ["s", "a third-party integration account"], ["t", "against an active vendor breach notice"], ["a", "and disabled it ahead of schedule,"], ["r", "blocking sign-ins before its planned retirement."]],
     },
   },
   "document-ticket": {
@@ -427,8 +427,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Systems Administration",
     bullets: {
       soc: [["a", "Documented"], ["s", "a service-desk fix"], ["t", "on the affected account's record,"], ["r", "so the ticket number and change are there for the next person."]],
-      help: [["a", "Recorded"], ["s", "a help-desk ticket number and the fix made"], ["a", "on the user's account Description."]],
-      sys: [["a", "Logged"], ["s", "a completed fix and its ticket number"], ["a", "on the account record for audit."]],
+      help: [["a", "Recorded"], ["s", "a help-desk ticket number and the fix made"], ["a", "on the user's account Description,"], ["r", "giving the next technician an account-level change history."]],
+      sys: [["a", "Logged"], ["s", "a completed fix and its ticket number"], ["a", "on the account record,"], ["r", "leaving an audit trail for future support."]],
     },
   },
   "close-no-password-flag": {
@@ -438,8 +438,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Closed"], ["s", "a blank-password security flaw"], ["t", "set on a new hire's account during an HR import,"], ["r", "confirmed gone before the account went live."]],
-      help: [["a", "Cleared"], ["s", "a misconfigured flag letting an account sign in with no password"], ["a", "before it went live."]],
-      sys: [["a", "Audited"], ["s", "a new account's security flags"], ["t", "against the HR import,"], ["a", "and cleared one that bypassed the password requirement."]],
+      help: [["a", "Cleared"], ["s", "a misconfigured flag on a new hire's account"], ["a", "before it went live,"], ["r", "ensuring the account requires a password."]],
+      sys: [["a", "Audited"], ["s", "a new account's security flags"], ["t", "against the HR import,"], ["a", "and cleared one that bypassed the password requirement,"], ["r", "ensuring password authentication before go-live."]],
     },
   },
   "force-change-no-reset": {
@@ -449,8 +449,8 @@ const CATALOG: Record<string, Entry> = {
     group: "Identity and Access Management (IAM)",
     bullets: {
       soc: [["a", "Enforced"], ["s", "a password change at next sign-in"], ["t", "on a transferred account, as routine onboarding policy,"], ["r", "without resetting a password that was still working."]],
-      help: [["a", "Required"], ["s", "a new password at next sign-in"], ["a", "on a transferred account, without needlessly resetting it."]],
-      sys: [["a", "Applied"], ["s", "a forced password change at next logon"], ["t", "to a transferred account,"], ["a", "leaving its current password in place."]],
+      help: [["a", "Required"], ["s", "a new password at next sign-in"], ["t", "on a transferred account,"], ["r", "preserving the current password until the user changes it."]],
+      sys: [["a", "Applied"], ["s", "a forced password change at next logon"], ["t", "to a transferred account,"], ["a", "leaving its current password in place,"], ["r", "avoiding an unnecessary reset while enforcing the next change."]],
     },
   },
 };

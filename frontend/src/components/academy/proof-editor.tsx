@@ -784,7 +784,7 @@ export function ProofEditor() {
 
           <section className="pf-sec">
             <SecHead icon={FileText}>Resume bullets</SecHead>
-            <p>Each bullet opens with an action verb · Pick the role you are applying for</p>
+            <p>See the change and its impact from your verified lab work</p>
             <div className="pf-seg" role="group" aria-label="Role">
               {TRACKS.map((t) => (
                 <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
