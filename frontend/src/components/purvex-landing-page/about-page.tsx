@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteChrome } from "./chrome";
@@ -5,18 +6,18 @@ import { SiteChrome } from "./chrome";
 const APPROACH = [
   {
     number: "01",
-    title: "Practice on real systems",
-    summary: "Build, investigate, and make changes in environments that reflect the work.",
+    title: "Real systems",
+    summary: "Build and investigate in hands-on labs",
   },
   {
     number: "02",
-    title: "Build sound judgment",
-    summary: "Learn to question alerts, weigh evidence, and choose a careful next step.",
+    title: "Analyst judgment",
+    summary: "Read alerts, check evidence, and decide what to do",
   },
   {
     number: "03",
-    title: "Show what you can do",
-    summary: "Make your skills clear through the work you complete, not credentials alone.",
+    title: "Proof of skill",
+    summary: "Show your work, not just a certificate",
   },
 ];
 
@@ -26,9 +27,9 @@ export default function AboutPage() {
       <div className="about-page">
         <section className="about-hero">
           <p className="sp-tag">About PurveX</p>
-          <h1>Cybersecurity is learned by doing the work.</h1>
+          <h1>Cybersecurity starts with doing the work</h1>
           <p className="about-hero__lead">
-            We help people build practical cybersecurity skills on real systems, so they can meet real challenges with confidence.
+            Hands-on cybersecurity training on real systems
           </p>
           <div className="about-hero__actions">
             <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">
@@ -38,22 +39,26 @@ export default function AboutPage() {
               Meet the founder <ArrowRight size={15} />
             </Link>
           </div>
+          <figure className="about-hero__portrait">
+            <Image src="/Justin.jpg" alt="Justin Duru, PurveX founder" width={440} height={520} priority />
+            <figcaption>Justin Duru <span>Founder</span></figcaption>
+          </figure>
         </section>
 
         <section className="about-why" aria-labelledby="about-why-title">
           <div className="about-why__intro">
             <p className="sp-tag">Why we built PurveX</p>
-            <h2 id="about-why-title">Knowing the terms is not the same as knowing what to do.</h2>
+            <h2 id="about-why-title">Cybersecurity needs practice, not just theory</h2>
           </div>
           <p>
-            Security teams need people who can make sense of incomplete signals and act with care. We make room to practice those decisions before the stakes are real.
+            Practice the work in a safe environment before you face it on the job
           </p>
         </section>
 
         <section className="about-approach" aria-labelledby="about-approach-title">
           <div className="about-approach__head">
             <p className="sp-tag">Our approach</p>
-            <h2 id="about-approach-title">Learn it. Do it. Show it.</h2>
+            <h2 id="about-approach-title">How we train</h2>
           </div>
           <div className="about-approach__list">
             {APPROACH.map((item) => (
@@ -70,8 +75,8 @@ export default function AboutPage() {
 
         <section className="about-vision">
           <p className="sp-tag">Our vision</p>
-          <h2>Opportunity should follow what you can do.</h2>
-          <p>We want more people to enter cybersecurity and more teams to recognize skill through practical experience.</p>
+          <h2>Skills should open doors</h2>
+          <p>Practical experience helps teams see what people can do</p>
           <Link href="/range" className="about-link">
             See how Range works <ArrowRight size={15} />
           </Link>
@@ -80,10 +85,15 @@ export default function AboutPage() {
 
       <style>{`
         .about-page { --about-line: var(--border); }
-        .about-hero { max-width: 820px; padding: clamp(64px, 9vw, 104px) 0 clamp(56px, 8vw, 88px); }
+        .about-hero { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: center; column-gap: clamp(36px, 7vw, 88px); max-width: 980px; padding: clamp(64px, 9vw, 104px) 0 clamp(56px, 8vw, 88px); }
+        .about-hero > .sp-tag, .about-hero h1, .about-hero__lead, .about-hero__actions { grid-column: 1; }
         .about-hero h1 { max-width: 760px; margin: 18px 0 0; color: var(--ink); font: 700 clamp(2.5rem, 5.5vw, 4.4rem)/1.06 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
         .about-hero__lead { max-width: 620px; margin: 20px 0 0; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.7; }
         .about-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
+        .about-hero__portrait { grid-column: 2; grid-row: 1 / span 4; width: 100%; margin: 0; }
+        .about-hero__portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; object-fit: cover; object-position: center 36%; }
+        .about-hero__portrait figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--ink); font-size: .85rem; font-weight: 600; }
+        .about-hero__portrait figcaption span { color: var(--muted); font-weight: 450; }
         .about-link { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-deep); font-size: .92rem; font-weight: 650; text-decoration: none; }
         .about-link svg { transition: transform .2s var(--ease); }
         .about-link:hover svg { transform: translateX(3px); }
@@ -101,7 +111,9 @@ export default function AboutPage() {
         .about-vision h2 { max-width: 650px; }
         .about-vision .about-link { margin-top: 18px; }
         @media (max-width: 700px) {
-          .about-hero { padding-top: 52px; }
+          .about-hero { grid-template-columns: 1fr; padding-top: 52px; }
+          .about-hero > .sp-tag, .about-hero h1, .about-hero__lead, .about-hero__actions, .about-hero__portrait { grid-column: 1; }
+          .about-hero__portrait { grid-row: auto; width: min(100%, 340px); margin-top: 32px; }
           .about-why, .about-approach { grid-template-columns: 1fr; gap: 18px; }
           .about-why { padding: 26px 0; }
           .about-approach { padding: 62px 0; }
