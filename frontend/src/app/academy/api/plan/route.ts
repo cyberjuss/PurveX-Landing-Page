@@ -16,6 +16,7 @@ export const runtime = "nodejs";
 // rather not wait three days to know the card works.
 const checkoutUrl = (process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL ?? "").trim();
 const directCheckoutUrl = (process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL_DIRECT ?? "").trim();
+const annualCheckoutUrl = (process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL ?? "").trim();
 
 // What plan the signed-in account is on. Deliberately not behind
 // isAcademyUnlocked(): the upgrade page asks this before anyone has a
@@ -24,6 +25,6 @@ const directCheckoutUrl = (process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL_DIR
 export async function GET(request: Request) {
   const student = await getAcademyStudent(request);
   if (!student)
-    return NextResponse.json({ plan: "free", source: "none", until: null, canceled: false, signedIn: false, checkoutUrl, directCheckoutUrl });
-  return NextResponse.json({ ...(await rangeEntitlement(student)), signedIn: true, checkoutUrl, directCheckoutUrl });
+    return NextResponse.json({ plan: "free", source: "none", until: null, canceled: false, signedIn: false, checkoutUrl, directCheckoutUrl, annualCheckoutUrl });
+  return NextResponse.json({ ...(await rangeEntitlement(student)), signedIn: true, checkoutUrl, directCheckoutUrl, annualCheckoutUrl });
 }

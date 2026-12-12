@@ -16,7 +16,6 @@
 import { GET as coachGet, POST as coachPost } from "@/app/academy/api/coach/route";
 import { GET as labGet, POST as labPost } from "@/app/academy/api/hosted-lab/route";
 import { GET as proofGet, PUT as proofPut } from "@/app/academy/api/proof/route";
-import { GET as planGet } from "@/app/academy/api/plan/route";
 import { POST as accessPost } from "@/app/academy/api/access/route";
 import { GET as shiftGet, POST as shiftPost } from "@/app/academy/api/shift/route";
 import { POST as drillPost } from "@/app/academy/api/drill/route";
@@ -51,6 +50,8 @@ async function main() {
   // class lookup, which finds nothing either -- so: free.
   process.env.RANGE_PRO_EMAILS = PRO;
   process.env.ACADEMY_ADMIN_EMAILS = "";
+  process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL = "https://buy.stripe.com/annual-test";
+  const { GET: planGet } = await import("@/app/academy/api/plan/route");
 
   // Fake but well-formed AWS config, so hostedLabsConfigured() is true and
   // the cloud lab looks like a product that exists. Nothing here is dialled:
@@ -98,6 +99,7 @@ async function main() {
 
   const freePlan = await read(await planGet(req("/academy/api/plan")));
   check("the plan endpoint says free", freePlan.body?.plan === "free", JSON.stringify(freePlan.body));
+  check("the plan endpoint serves the annual checkout link at runtime", freePlan.body?.annualCheckoutUrl === "https://buy.stripe.com/annual-test", JSON.stringify(freePlan.body?.annualCheckoutUrl));
 
   console.log("\nA free account still gets Explore");
   // The draft is readable so the student can see what their work has earned.
@@ -147,7 +149,7 @@ async function main() {
   // in the browser, so the HTTP suite cannot watch it; these read the source
   // instead. Each assertion is one link that, if dropped, lands a buyer back
   // on a price they already accepted.
-  const upgradeSrc = readFileSync("src/app/range/upgrade/page.tsx", "utf8");
+  const upgradeSrc = readFileSync("src/app/range/upgrade/page.tsx", "utf8").replace(/\r\n/g, "\n");
   const pricingSrc = readFileSync("src/components/purvex-landing-page/training-page.tsx", "utf8");
 
   check(
@@ -172,7 +174,9 @@ async function main() {
   );
   check(
     "the auto-checkout respects which link they chose",
-    upgradeSrc.includes("const autoLinkUrl = skipTrial ? directLinkUrl : trialLinkUrl;"),
+    upgradeSrc.includes("const autoLinkUrl = annual") &&
+      upgradeSrc.includes(": skipTrial\n      ? plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL") &&
+      upgradeSrc.includes(": plan?.checkoutUrl || BUILT_IN_LINK_URL;"),
     "a returning buyer who asked to skip the trial could be sent to the trial link instead"
   );
 
