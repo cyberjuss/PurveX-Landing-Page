@@ -52,7 +52,7 @@ export default function AboutPage() {
         <section className="about-why" aria-labelledby="about-why-title">
           <div className="about-why__intro">
             <p className="sp-tag">Why we built PurveX</p>
-            <h2 id="about-why-title">Cybersecurity needs practice, not just theory</h2>
+            <h2 id="about-why-title">Cybersecurity needs practice not just theory</h2>
           </div>
           <p>
             Practice the work in a safe environment before you face it on the job. Set up systems and investigate security cases from the first alert to the final fix.
