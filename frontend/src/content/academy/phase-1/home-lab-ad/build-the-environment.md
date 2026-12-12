@@ -104,7 +104,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 34
+$PurvexScriptVersion = 35
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -294,8 +294,8 @@ function Ensure-InfraTickets {
         catch { Write-Host "  Could not plant INC-1052: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 
-    # INC-1056: a stale record left from a server migration. DNS can return both
-    # addresses; client selection and caching can send users to the retired host.
+    # INC-1056: a stale record left from a server migration. DNS round robin hands
+    # out both addresses in turn, so payroll works for some people and not others.
     if (-not (Test-PurvexTicketMark "INC-1056") -and $PSCmdlet.ShouldProcess("payroll.$zone", "Plant stale DNS record ticket")) {
         try {
             $dcIp = @(Get-DnsServerResourceRecord -ZoneName $zone -Name "@" -RRType A -ErrorAction Stop | ForEach-Object { "$($_.RecordData.IPv4Address)" })[0]
