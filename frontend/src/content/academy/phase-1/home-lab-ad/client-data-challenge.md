@@ -8,7 +8,6 @@
 <li>Which reviews and payments and batches are still open</li>
 <li>Who can read the client register today</li>
 </ul>
-<p>A hashed register that only four people can read.<br>Every record is made up, so nothing real is exposed.</p>
 </div>
 
 <div class="ad-progress">
