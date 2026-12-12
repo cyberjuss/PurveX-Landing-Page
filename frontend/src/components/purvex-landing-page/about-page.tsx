@@ -11,12 +11,12 @@ const APPROACH = [
   {
     number: "02",
     title: "Analyst judgment",
-    summary: "Read alerts, check evidence, and decide what to do",
+    summary: "Read alerts and evidence before deciding what to do",
   },
   {
     number: "03",
     title: "Proof of skill",
-    summary: "Show your work, not just a certificate",
+    summary: "Show your skills through completed work",
   },
 ];
 
