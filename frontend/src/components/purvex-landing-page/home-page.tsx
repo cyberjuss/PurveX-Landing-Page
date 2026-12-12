@@ -474,6 +474,7 @@ export default function HomePage() {
       {/* ── Proof ── */}
       <section className="pz-sec" id="reviews" data-r>
         <p className="pz-kicker pz-kicker--center">Proof</p>
+        <h2 className="pz-h2 pz-h2--center">Proof from the work</h2>
         <div className="pz-proofbar">
           <dl className="pz-stats">
             <div><dt>50+</dt><dd>analysts trained</dd></div>
@@ -839,24 +840,23 @@ const HP_CSS = `
 
 /* reviews */
 /* proof bar — a cohesive panel: stats with dividers + a partner footer strip */
-.pz-proofbar { position: relative; max-width: 860px; margin: 44px auto 0; background: #fff; border: 1px solid var(--border-strong); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); filter: drop-shadow(0 10px 26px rgba(16,8,64,.08)) }
-.pz-proofbar::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
-.pz-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 34px 12px 30px }
+.pz-proofbar { max-width: 800px; margin: 36px auto 0; overflow: hidden; background: #fff; border: 1px solid var(--border-strong); border-radius: 4px; box-shadow: 0 14px 32px -28px rgba(16,25,46,.3) }
+.pz-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 28px 16px 26px; background: linear-gradient(110deg, var(--accent-soft), #fff 38%) }
 .pz-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 0 18px }
 .pz-stats > div + div { border-left: 1px solid var(--border) }
-.pz-stats dt { display: flex; align-items: baseline; justify-content: center; height: clamp(2.1rem, 3.6vw, 2.8rem); font-family: var(--font-display); font-size: clamp(2.1rem, 3.6vw, 2.8rem); font-weight: 700; letter-spacing: -.035em; line-height: 1; background: var(--grad-accent, var(--accent-deep)); -webkit-background-clip: text; background-clip: text; color: transparent }
+.pz-stats dt { display: flex; align-items: baseline; justify-content: center; height: clamp(2.1rem, 3.6vw, 2.8rem); font-family: var(--font-display); font-size: clamp(2.1rem, 3.6vw, 2.8rem); font-weight: 700; letter-spacing: -.035em; line-height: 1; color: var(--accent-deep) }
 .pz-stats dt span { margin-left: 3px; font-size: .64em; color: #f5b544; -webkit-text-fill-color: #f5b544 }
 .pz-stats dd { margin: 11px 0 0; font-size: .85rem; font-weight: 600; color: var(--ink-soft) }
-.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 0; padding: 18px 20px; border-top: 1px solid var(--border); background: var(--surface, #fafbff) }
+.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; margin: 0; padding: 16px 20px; border-top: 1px solid var(--border); background: #fff }
 .pz-partners__label { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
-.pz-partners__chip { display: grid; place-items: center; min-width: 108px; height: 56px; padding: 10px 16px; background: #fff; border: 1px solid var(--border); border-radius: 10px }
-.pz-partners__chip img { height: 30px; width: auto; max-width: 150px; object-fit: contain; display: block }
+.pz-partners__chip { display: grid; place-items: center; min-width: 132px; height: 52px; padding: 8px 16px; background: var(--surface, #fff); border: 1px solid var(--border); border-radius: 4px }
+.pz-partners__chip img { height: 32px; width: auto; max-width: 150px; object-fit: contain; display: block }
 @media (max-width: 560px) {
   .pz-stats { grid-template-columns: 1fr; gap: 0; padding: 10px 12px }
   .pz-stats > div { padding: 18px 12px }
   .pz-stats > div + div { border-left: 0; border-top: 1px solid var(--border) }
 }
-.pz-review-carousel { max-width: 760px; margin: 32px auto 0 }
+.pz-review-carousel { max-width: 800px; margin: 24px auto 0 }
 .pz-review { display: grid; align-content: center; gap: 14px; min-height: 310px; padding: clamp(18px, 3vw, 28px); background: #fff; border: 1px solid var(--border-strong); border-top: 3px solid var(--accent); border-radius: 4px; box-shadow: 0 14px 32px -28px rgba(16,25,46,.38) }
 .pz-review { animation: pz-review-enter .3s ease both }
 @keyframes pz-review-enter { from { opacity: .45; transform: translateX(12px) } to { opacity: 1; transform: none } }
