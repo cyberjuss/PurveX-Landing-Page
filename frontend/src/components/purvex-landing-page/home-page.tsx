@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, ArrowRight, Award, Camera, Check, Clock,
+  Activity, ArrowLeft, ArrowRight, Award, Camera, Check, Clock,
   Linkedin, Radar, Search, ShieldCheck, SlidersHorizontal, Sparkles,
   Star, Wrench,
 } from "lucide-react";
@@ -202,6 +202,95 @@ const REVIEWS = [
   },
 ];
 
+type ReviewSlide = {
+  id: string;
+  name: string;
+  role: string | null;
+  rating: number;
+  quote: React.ReactNode;
+  photo: string;
+  href?: string;
+};
+
+function ReviewsCarousel({ liveReviews }: { liveReviews: LiveReview[] }) {
+  const reviews: ReviewSlide[] = [
+    ...REVIEWS.map((review) => ({
+      id: review.name,
+      name: review.name,
+      role: review.role,
+      rating: review.stars,
+      quote: review.quote,
+      photo: review.photo,
+      href: review.href,
+    })),
+    ...liveReviews.map((review) => ({
+      id: review.id,
+      name: review.name,
+      role: review.role,
+      rating: review.rating,
+      quote: review.quote,
+      photo: initialsAvatar(review.name),
+    })),
+  ];
+  const [selectedReview, setSelectedReview] = useState(0);
+  const activeIndex = reviews.length ? selectedReview % reviews.length : 0;
+  const activeReview = reviews[activeIndex] ?? reviews[0];
+
+  if (!activeReview) return null;
+
+  const move = (offset: number) => {
+    setSelectedReview((activeIndex + offset + reviews.length) % reviews.length);
+  };
+
+  return (
+    <div className="pz-review-carousel" role="group" aria-roledescription="carousel" aria-label="Student and partner reviews">
+      <article key={activeReview.id} className="pz-review" role="group" aria-roledescription="slide" aria-label={`Review ${activeIndex + 1} of ${reviews.length}`}>
+        <div className="pz-review__photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={activeReview.photo} alt="" />
+        </div>
+        <div>
+          <blockquote>{activeReview.quote}</blockquote>
+          <footer>
+            <strong>{activeReview.name}</strong>
+            {activeReview.role ? <span>{activeReview.role}</span> : null}
+            <span className="pz-stars" aria-label={`${activeReview.rating}.0 rating`}>
+              {Array.from({ length: activeReview.rating }).map((_, i) => (
+                <Star key={i} size={13} fill="currentColor" strokeWidth={0} />
+              ))}
+            </span>
+            {activeReview.href ? (
+              <a href={activeReview.href} target="_blank" rel="noreferrer"><Linkedin size={13} /> LinkedIn</a>
+            ) : null}
+          </footer>
+        </div>
+      </article>
+      {reviews.length > 1 ? (
+        <div className="pz-review-carousel__controls">
+          <button className="pz-review-carousel__arrow" type="button" aria-label="Previous review" onClick={() => move(-1)}>
+            <ArrowLeft size={17} />
+          </button>
+          <div className="pz-review-carousel__dots" aria-label="Choose a review">
+            {reviews.map((review, index) => (
+              <button
+                key={review.id}
+                className="pz-review-carousel__dot"
+                type="button"
+                aria-label={`Show review ${index + 1}`}
+                aria-current={index === activeIndex ? "true" : undefined}
+                onClick={() => setSelectedReview(index)}
+              />
+            ))}
+          </div>
+          <button className="pz-review-carousel__arrow" type="button" aria-label="Next review" onClick={() => move(1)}>
+            <ArrowRight size={17} />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Do I need experience to start?",
@@ -398,45 +487,7 @@ export default function HomePage() {
             </span>
           </div>
         </div>
-        <ol className="pz-reviews">
-          {REVIEWS.map((r) => (
-            <li key={r.name} className="pz-review">
-              <div className="pz-review__photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={r.photo} alt="" />
-              </div>
-              <div>
-                <blockquote>{r.quote}</blockquote>
-                <footer>
-                  <strong>{r.name}</strong>
-                  <span>{r.role}</span>
-                  <span className="pz-stars" aria-label={`${r.stars}.0 rating`}>
-                    {Array.from({ length: r.stars }).map((_, i) => (<Star key={i} size={13} fill="currentColor" strokeWidth={0} />))}
-                  </span>
-                  {r.href ? (<a href={r.href} target="_blank" rel="noreferrer"><Linkedin size={13} /> LinkedIn</a>) : null}
-                </footer>
-              </div>
-            </li>
-          ))}
-          {liveReviews.map((r) => (
-            <li key={r.id} className="pz-review">
-              <div className="pz-review__photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={initialsAvatar(r.name)} alt="" />
-              </div>
-              <div>
-                <blockquote>{r.quote}</blockquote>
-                <footer>
-                  <strong>{r.name}</strong>
-                  {r.role ? <span>{r.role}</span> : null}
-                  <span className="pz-stars" aria-label={`${r.rating}.0 rating`}>
-                    {Array.from({ length: r.rating }).map((_, i) => (<Star key={i} size={13} fill="currentColor" strokeWidth={0} />))}
-                  </span>
-                </footer>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <ReviewsCarousel liveReviews={liveReviews} />
       </section>
 
       {/* ── FAQ ── */}
@@ -800,8 +851,10 @@ const HP_CSS = `
   .pz-stats > div { padding: 18px 12px }
   .pz-stats > div + div { border-left: 0; border-top: 1px solid var(--border) }
 }
-.pz-reviews { list-style: none; margin: 40px auto 0; padding: 0; display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; gap: 16px }
+.pz-review-carousel { max-width: 820px; margin: 40px auto 0 }
 .pz-review { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
+.pz-review { animation: pz-review-enter .3s ease both }
+@keyframes pz-review-enter { from { opacity: .45; transform: translateX(12px) } to { opacity: 1; transform: none } }
 .pz-review::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
 .pz-review__photo { width: 104px; height: 128px; overflow: hidden; background: var(--accent-soft); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%) }
 .pz-review__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 16% }
@@ -811,7 +864,15 @@ const HP_CSS = `
 .pz-review strong { font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .pz-review footer > span { color: var(--muted); font-size: .78rem }
 .pz-review a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-deep); font-size: .78rem; font-weight: 650; text-decoration: none }
+.pz-review-carousel__controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px }
+.pz-review-carousel__arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--accent-deep); background: #fff; border: 1px solid var(--border-strong); border-radius: 50%; cursor: pointer; transition: background .2s, border-color .2s }
+.pz-review-carousel__arrow:hover { background: var(--accent-soft); border-color: var(--accent) }
+.pz-review-carousel__arrow:focus-visible, .pz-review-carousel__dot:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+.pz-review-carousel__dots { display: flex; align-items: center; gap: 8px }
+.pz-review-carousel__dot { width: 8px; height: 8px; padding: 0; background: var(--border-strong); border: 0; border-radius: 999px; cursor: pointer; transition: width .2s, background .2s }
+.pz-review-carousel__dot[aria-current="true"] { width: 22px; background: var(--accent) }
 @media (max-width: 680px) { .pz-review { grid-template-columns: 1fr; padding: 20px } .pz-review__photo { width: 72px; height: 72px } }
+@media (prefers-reduced-motion: reduce) { .pz-review { animation: none } }
 
 /* faq */
 .pz-faq__list { max-width: 760px; margin: 44px auto 0; border-top: 1px solid var(--border) }
