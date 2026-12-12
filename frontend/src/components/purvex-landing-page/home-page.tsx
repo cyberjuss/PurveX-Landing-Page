@@ -856,12 +856,12 @@ const HP_CSS = `
   .pz-stats > div { padding: 18px 12px }
   .pz-stats > div + div { border-left: 0; border-top: 1px solid var(--border) }
 }
-.pz-review-carousel { max-width: 900px; margin: 32px auto 0 }
-.pz-review { display: grid; gap: 14px; padding: clamp(18px, 3vw, 28px); background: #fff; border: 1px solid var(--border-strong); border-top: 3px solid var(--accent); border-radius: 14px; box-shadow: 0 14px 32px -28px rgba(16,25,46,.38) }
+.pz-review-carousel { max-width: 760px; margin: 32px auto 0 }
+.pz-review { display: grid; align-content: center; gap: 14px; min-height: 310px; padding: clamp(18px, 3vw, 28px); background: #fff; border: 1px solid var(--border-strong); border-top: 3px solid var(--accent); border-radius: 4px; box-shadow: 0 14px 32px -28px rgba(16,25,46,.38) }
 .pz-review { animation: pz-review-enter .3s ease both }
 @keyframes pz-review-enter { from { opacity: .45; transform: translateX(12px) } to { opacity: 1; transform: none } }
 .pz-review__content { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: clamp(20px, 3.4vw, 34px); align-items: center }
-.pz-review__photo { width: 116px; height: 132px; overflow: hidden; background: var(--accent-soft); border-radius: 10px }
+.pz-review__photo { width: 116px; height: 132px; overflow: hidden; background: var(--accent-soft); border-radius: 4px }
 .pz-review__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 16% }
 .pz-review__body { min-width: 0 }
 .pz-review blockquote { position: relative; margin: 0; padding-left: 40px; color: var(--ink); font: 550 clamp(1.02rem, 1.55vw, 1.22rem)/1.55 var(--font-display); letter-spacing: -.01em; text-wrap: pretty }
@@ -883,7 +883,7 @@ const HP_CSS = `
 .pz-review-carousel__dot { width: 8px; height: 8px; padding: 0; background: var(--border-strong); border: 0; border-radius: 999px; cursor: pointer; transition: width .2s, background .2s }
 .pz-review-carousel__dot[aria-current="true"] { width: 22px; background: var(--accent) }
 @media (max-width: 680px) {
-  .pz-review { gap: 12px; padding: 16px }
+  .pz-review { gap: 12px; min-height: 0; padding: 16px }
   .pz-review__content { grid-template-columns: 64px minmax(0, 1fr); gap: 14px }
   .pz-review__photo { width: 64px; height: 64px; border-radius: 50% }
   .pz-review blockquote { padding-left: 30px; font-size: 1rem }
