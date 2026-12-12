@@ -66,7 +66,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 35
+$PurvexScriptVersion = 37
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -95,6 +95,16 @@ function Invoke-PurvexNetworkLogon {
     $succeeded = [Range.Logon]::LogonUser($Sam, $domain.NetBIOSName, $Password, 3, 0, [ref]$token)
     if ($token -ne [IntPtr]::Zero) { [void][Range.Logon]::CloseHandle($token) }
     return $succeeded
+}
+
+function Enable-PurvexLogonAudit {
+    param([switch]$Success)
+    $arguments = @("/set", "/subcategory:{0CCE9215-69AE-11D9-BED3-505054503030}", "/failure:enable")
+    if ($Success) { $arguments += "/success:enable" }
+    & auditpol.exe @arguments | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not enable logon auditing (auditpol exit code $LASTEXITCODE)."
+    }
 }
 
 function Ensure-OU {
@@ -490,7 +500,7 @@ function Ensure-SigninLogTickets {
         # successful sign-ins create 4624 events, and the scoped attempts can
         # create 4740 without relying on LDAP credential-validation events.
         if (-not (Test-PurvexTicketMark "INC-1072-4625")) {
-            auditpol /set /subcategory:"Logon" /success:enable /failure:enable | Out-Null
+            Enable-PurvexLogonAudit -Success
             Unlock-ADAccount -Identity $lockoutSam -ErrorAction SilentlyContinue
             foreach ($t in $sprayTargets) {
                 $null = Invoke-PurvexNetworkLogon -Sam $t.Sam -Password "Spray-Attempt-Wrong-1"
@@ -541,7 +551,7 @@ function Ensure-PhishingChainTickets {
             Write-Host "  Planted INC-1073: account-name enumeration ticket" -ForegroundColor Green
         }
         if (-not (Test-PurvexTicketMark "INC-1073-4625")) {
-            auditpol /set /subcategory:"Logon" /failure:enable | Out-Null
+            Enable-PurvexLogonAudit
             foreach ($fake in @("j.admin", "svc-test", "backup.admin", "it.support")) {
                 $null = Invoke-PurvexNetworkLogon -Sam $fake -Password "Recon-Attempt-1"
                 Start-Sleep -Milliseconds 200
@@ -1406,7 +1416,7 @@ function Ensure-PhaseOneChallengeTickets {
                 Add-ADGroupMember -Identity "Domain Admins" -Members "priya.nair"
             }
             if (-not (Test-PurvexTicketMark "INC-1093-4625")) {
-                auditpol /set /subcategory:"Logon" /success:enable /failure:enable | Out-Null
+                Enable-PurvexLogonAudit -Success
                 foreach ($guess in "Reception2025!", "Frontdesk1", "Welcome1", "Reception2026", "PurveX2026!") {
                     $null = Invoke-PurvexNetworkLogon -Sam "frontdesk.shared" -Password $guess
                     Start-Sleep -Milliseconds 200
