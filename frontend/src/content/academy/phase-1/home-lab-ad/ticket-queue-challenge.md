@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="tq-01" data-attempts="0">
 <span class="ad-mission__num">Ticket 01 · Warm-up · INC-1041 · Low</span>
 <h4>Missing Announcements</h4>
-<p><strong>Jamie Torres · Wealth Management · 9:12 AM</strong><br>"I started last week and I still haven't gotten a single company-wide email even though everyone else on my team has.<br><br>Can you check my access?"</p>
+<p><strong>Jamie Torres · Wealth Management · 9:12 AM</strong><br>"I started last week and I still haven't gotten a single company-wide email even though everyone else on my team has. Can you check my access?"</p>
 <p><strong>Task:</strong> Find the group that sends firm-wide announcements and add Jamie if they are missing.<br>Report how many members the group has.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Missing Announcements" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -60,7 +60,7 @@
 <div class="ad-mission" data-id="tq-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · Warm-up · INC-1042 · Low</span>
 <h4>Locked Out</h4>
-<p><strong>Riley Kwan · Operations · 8:47 AM</strong><br>"It won't let me sign in.<br>I typed my password wrong a few times so I think I locked myself out.<br><br>Can you unlock me?"</p>
+<p><strong>Riley Kwan · Operations · 8:47 AM</strong><br>"It won't let me sign in. I typed my password wrong a few times so I think I locked myself out. Can you unlock me?"</p>
 <p><strong>Task:</strong> Open Riley's account before you take the action they asked for.<br>Restore sign-in if something is blocking them, then report what was wrong by typing <code>locked</code> or <code>disabled</code>.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Locked Out" placeholder="locked or disabled" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -105,7 +105,7 @@
 <div class="ad-mission" data-id="tq-03" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · Apply it · INC-1043 · Medium</span>
 <h4>New Hire Access</h4>
-<p><strong>IT Manager · Information Technology · 10:30 AM</strong><br>"Casey Reed starts on the help desk today and needs the same access as the rest of the IT team.<br>I also suspect a few old accounts are still sitting in IT Users."</p>
+<p><strong>IT Manager · Information Technology · 10:30 AM</strong><br>"Casey Reed starts on the help desk today and needs the same access as the rest of the IT team. I also suspect a few old accounts are still sitting in IT Users."</p>
 <p><strong>Task:</strong> Create <code>casey.reed</code> with IT Users only, and remove anyone from <code>IT Users</code> who is not current IT staff.<br>Before you delete the leftover intern account, report the ticket number in its Description.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for New Hire Access" placeholder="ticket number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -239,7 +239,7 @@
 <div class="ad-mission" data-id="tq-11" data-attempts="0">
 <span class="ad-mission__num">Ticket 06 · Apply it · INC-1047 · Medium</span>
 <h4>Contractor Offboarding</h4>
-<p><strong>Operations Manager · Operations · 4:40 PM</strong><br>"Kai Mendes was a contractor helping the settlements team and the engagement is now over.<br>We still need Kai's records for the final invoice review next month."</p>
+<p><strong>Operations Manager · Operations · 4:40 PM</strong><br>"Kai Mendes was a contractor helping the settlements team and the engagement is now over. We still need Kai's records for the final invoice review next month."</p>
 <p><strong>Task:</strong> Disable <code>kai.mendes</code> and remove it from <code>Operations Users</code> without deleting the account.<br>Report the sponsor named in the account's Description.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Contractor Offboarding" placeholder="first and last name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -286,7 +286,7 @@
 <div class="ad-mission" data-id="tq-12" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Apply it · INC-1048 · Medium</span>
 <h4>Admin Rights Request</h4>
-<p><strong>Sam Whitfield · Wealth Management · 9:58 AM</strong><br>"I need a charting tool installed before a client meeting this afternoon and the IT queue is backed up.<br>A colleague said if I'm in the Server Admins group I can install it myself.<br><br>Can you add me?"</p>
+<p><strong>Sam Whitfield · Wealth Management · 9:58 AM</strong><br>"I need a charting tool installed before a client meeting this afternoon and the IT queue is backed up. A colleague said if I'm in the Server Admins group I can install it myself. Can you add me?"</p>
 <p><strong>Task:</strong> Read the Description on <code>Server Admins</code> before you decide.<br>Leave Sam's groups as they are, and report the access level the group grants as a number.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Admin Rights Request" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -373,7 +373,7 @@
 <div class="ad-mission" data-id="tq-14" data-attempts="0">
 <span class="ad-mission__num">Ticket 09 · Apply it · INC-1050 · Low</span>
 <h4>New Laptop Missing Policies</h4>
-<p><strong>Jordan Ellis · Finance and Accounting · 8:20 AM</strong><br>"My new laptop FIN-LT14 is joined to the domain but I still don't have the Finance drive maps my old one had.<br><br>Can you take a look?"</p>
+<p><strong>Jordan Ellis · Finance and Accounting · 8:20 AM</strong><br>"My new laptop FIN-LT14 is joined to the domain but I still don't have the Finance drive maps my old one had. Can you take a look?"</p>
 <p><strong>Task:</strong> Find where <code>FIN-LT14</code> sits in the directory and move it to Departments → FinanceAccounting → Workstations.<br>Report the name of the folder it was sitting in.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for New Laptop Missing Policies" placeholder="folder name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -419,7 +419,7 @@
 <div class="ad-mission" data-id="tq-25" data-attempts="0">
 <span class="ad-mission__num">Ticket 10 · Apply it · INC-1063 · Low</span>
 <h4>A Workstation Nobody Uses</h4>
-<p><strong>Morgan Lee · Operations · 1:30 PM</strong><br>"We're tidying up our asset list.<br>One of the Operations machines in the directory went back to the leasing company months ago but it still looks active.<br><br>Can you close it off properly?"</p>
+<p><strong>Morgan Lee · Operations · 1:30 PM</strong><br>"We're tidying up our asset list. One of the Operations machines in the directory went back to the leasing company months ago but it still looks active. Can you close it off properly?"</p>
 <p><strong>Task:</strong> Find the dormant Operations workstation and read its Description, then disable the computer object without deleting it.<br>Report the ticket number written in the Description.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for A Workstation Nobody Uses" placeholder="a ticket number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -464,7 +464,7 @@
 <div class="ad-mission" data-id="tq-16" data-attempts="0">
 <span class="ad-mission__num">Ticket 11 · Apply it · INC-1052 · High</span>
 <h4>Share Will Not Open by Name</h4>
-<p><strong>Riley Kwan · Operations · 8:05 AM</strong><br>"None of us can open the shared drive at \\files this morning.<br>Typing the server's IP address works but the name times out."</p>
+<p><strong>Riley Kwan · Operations · 8:05 AM</strong><br>"None of us can open the shared drive at \\files this morning. Typing the server's IP address works but the name times out."</p>
 <p><strong>Task:</strong> Find what the name <code>files</code> resolves to, and correct its DNS record so it points at the domain controller that hosts the shares.<br>Report the wrong address the record held.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Share Will Not Open by Name" placeholder="IP address" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -600,7 +600,7 @@
 <div class="ad-mission" data-id="tq-19" data-attempts="0">
 <span class="ad-mission__num">Ticket 14 · Apply it · INC-1055 · Critical</span>
 <h4>The Invoice Nobody Saved</h4>
-<p><strong>Jordan Ellis · Finance and Accounting · 7:50 AM</strong><br>"There's a new invoice on our Finance share that nobody remembers saving.<br>I double-clicked it to check the amount and nothing happened."</p>
+<p><strong>Jordan Ellis · Finance and Accounting · 7:50 AM</strong><br>"There's a new invoice on our Finance share that nobody remembers saving. I double-clicked it to check the amount and nothing happened."</p>
 <p><strong>Task:</strong> Find the suspicious file in <code>C:\PurveX\Shares\Finance</code> on the domain controller and move it to <code>C:\PurveX\Quarantine</code> without opening it.<br>Report its full file name with every extension.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Invoice Nobody Saved" placeholder="full file name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -645,7 +645,7 @@
 <div class="ad-mission" data-id="tq-23" data-attempts="0">
 <span class="ad-mission__num">Ticket 15 · Apply it · INC-1061 · Medium</span>
 <h4>The Security Log Runs Out</h4>
-<p><strong>Priya Nair · IT · 4:05 PM</strong><br>"I went looking for a sign-in from last week and the Security log doesn't go back that far any more.<br>It seems to be overwriting itself after a couple of days."</p>
+<p><strong>Priya Nair · IT · 4:05 PM</strong><br>"I went looking for a sign-in from last week and the Security log doesn't go back that far any more. It seems to be overwriting itself after a couple of days."</p>
 <p><strong>Task:</strong> Raise the Security log maximum size on the domain controller to at least 512 MB.<br>Report the size in MB it was set to before you changed it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Security Log Runs Out" placeholder="a number of MB" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -690,7 +690,7 @@
 <div class="ad-mission" data-id="tq-15" data-attempts="0">
 <span class="ad-mission__num">Ticket 16 · Stretch · INC-1051 · High</span>
 <h4>Group Cannot Open the Share</h4>
-<p><strong>Finance Manager · Finance and Accounting · 11:05 AM</strong><br>"IT created a Finance Reports group last week so our team could read the reports share.<br>Jordan and Devon are both in it but neither of them can open the share."</p>
+<p><strong>Finance Manager · Finance and Accounting · 11:05 AM</strong><br>"IT created a Finance Reports group last week so our team could read the reports share. Jordan and Devon are both in it but neither of them can open the share."</p>
 <p><strong>Task:</strong> Find why <code>Finance Reports</code> grants no access and fix the group without changing its members.<br>Report how many members it has.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Group Cannot Open the Share" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -735,7 +735,7 @@
 <div class="ad-mission" data-id="tq-20" data-attempts="0">
 <span class="ad-mission__num">Ticket 17 · Stretch · INC-1056 · High</span>
 <h4>Payroll Works for Some People</h4>
-<p><strong>Devon Brooks · Compliance · 1:20 PM</strong><br>"The payroll portal at payroll.purvexfinancial.local opens fine for me.<br>Morgan next to me gets a timeout though it sometimes loads after a few refreshes.<br>This started after IT moved payroll to a new server last month, and nobody's sure the old server was ever fully retired."</p>
+<p><strong>Devon Brooks · Compliance · 1:20 PM</strong><br>"The payroll portal at payroll.purvexfinancial.local opens fine for me. Morgan next to me gets a timeout though it sometimes loads after a few refreshes. This started after IT moved payroll to a new server last month, and nobody's sure the old server was ever fully retired."</p>
 <p><strong>Task:</strong> Find why the name <code>payroll</code> resolves differently between attempts, and remove the stale record so the name points only at the domain controller.<br>In this lab, the domain controller stands in for the new payroll server.<br>Report the stale record's address.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Payroll Works for Some People" placeholder="IP address" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -780,7 +780,7 @@
 <div class="ad-mission" data-id="tq-21" data-attempts="0">
 <span class="ad-mission__num">Ticket 18 · Stretch · INC-1059 · High</span>
 <h4>Nothing Stops Password Guessing</h4>
-<p><strong>Priya Nair · IT · 9:40 AM</strong><br>"Our insurer sent a security questionnaire and one question is whether accounts lock after repeated failed sign-ins.<br>I don't think ours do at all.<br><br>Can you confirm and sort it if not?"</p>
+<p><strong>Priya Nair · IT · 9:40 AM</strong><br>"Our insurer sent a security questionnaire and one question is whether accounts lock after repeated failed sign-ins. I don't think ours do at all. Can you confirm and sort it if not?"</p>
 <p><strong>Task:</strong> Set a domain lockout policy that locks an account after 10 wrong passwords or fewer, for at least 15 minutes, with the count resetting no sooner than 15 minutes.<br>Report the event ID a domain controller writes when an account is locked out.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Nothing Stops Password Guessing" placeholder="an event ID" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -826,7 +826,7 @@
 <div class="ad-mission" data-id="tq-22" data-attempts="0">
 <span class="ad-mission__num">Ticket 19 · Stretch · INC-1060 · High</span>
 <h4>No Record of What Ran</h4>
-<p><strong>Devon Brooks · Compliance · 2:15 PM</strong><br>"We were asked which programs ran on the domain controller last Tuesday and nobody can answer.<br>I was told the information is simply not being collected.<br><br>If that's right we need it turned on before the next review."</p>
+<p><strong>Devon Brooks · Compliance · 2:15 PM</strong><br>"We were asked which programs ran on the domain controller last Tuesday and nobody can answer. I was told the information is simply not being collected. If that's right we need it turned on before the next review."</p>
 <p><strong>Task:</strong> Turn on auditing so the domain controller records every process that starts.<br>Report the event ID that records a new process.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for No Record of What Ran" placeholder="an event ID" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -867,7 +867,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="tq-24" data-attempts="0">
 <span class="ad-mission__num">Ticket 20 · Stretch · INC-1062 · High</span>
 <h4>Admins Under the Same Rules as Everyone</h4>
-<p><strong>Alex Rivera · IT · 10:20 AM</strong><br>"The audit flagged that our administrator accounts follow the same password rules as every other user.<br>They want the accounts that can change the domain held to something stronger."</p>
+<p><strong>Alex Rivera · IT · 10:20 AM</strong><br>"The audit flagged that our administrator accounts follow the same password rules as every other user. They want the accounts that can change the domain held to something stronger."</p>
 <p><strong>Task:</strong> Apply a fine-grained password policy of at least 16 characters, which locks after 5 wrong passwords or fewer, to the IT administrators group.<br>Report the name of the group you applied it to.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Admins Under the Same Rules as Everyone" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">

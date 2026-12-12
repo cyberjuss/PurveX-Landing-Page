@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="w4-02" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 01 · Warm-up · Authentication · Executive Request · INC-1093</span>
 <h4>The MFA Exemption Request</h4>
-<p><strong>CFO · 8:45 AM</strong><br>"The MFA prompts slow me down when I'm approving payments between meetings.<br>Can IT turn MFA off for the executive team? We're careful with our passwords."<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish<br><strong>D</strong> Keep MFA on at sign-in, but let a payment be approved from a reply-all confirmation email instead of a second prompt</p>
+<p><strong>CFO · 8:45 AM</strong><br>"The MFA prompts slow me down when I'm approving payments between meetings. Can IT turn MFA off for the executive team? We're careful with our passwords."<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish<br><strong>D</strong> Keep MFA on at sign-in, but let a payment be approved from a reply-all confirmation email instead of a second prompt</p>
 <p><strong>Task:</strong> Select how IT should answer and enter its letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The MFA Exemption Request" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -50,7 +50,7 @@
 <div class="ad-mission" data-id="w4-04" data-attempts="0">
 <span class="ad-mission__num">Finding 02 · Warm-up · Authorization · Critical · INC-1093</span>
 <h4>The Temporary Domain Admin</h4>
-<p><strong>Alex Rivera · IT · 9:00 AM</strong><br>"During the server migration someone added a member of staff to Domain Admins 'just for the weekend'.<br>The migration finished weeks ago and nobody removed the access.<br>The auditors want to know who it is and that it's fixed."</p>
+<p><strong>Alex Rivera · IT · 9:00 AM</strong><br>"During the server migration someone added a member of staff to Domain Admins 'just for the weekend'. The migration finished weeks ago and nobody removed the access. The auditors want to know who it is and that it's fixed."</p>
 <p><strong>Task:</strong> Find the staff account in Domain Admins that shouldn't be there and remove it.<br>Name the account you took out.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Temporary Domain Admin" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -93,7 +93,7 @@
 <div class="ad-mission" data-id="w4-03" data-attempts="0">
 <span class="ad-mission__num">Finding 03 · Apply it · Authorization · High · INC-1071 · INC-1093</span>
 <h4>Access That Outlived the Audit</h4>
-<p><strong>Devon Brooks · Compliance · 9:30 AM</strong><br>"Noor Ahmadi on the help desk can still open our case files.<br>Noor got access in March to export data for one audit and nobody took it away.<br><br>Which group is still handing a help desk tech the keys to our case files, and can you take it back today?"</p>
+<p><strong>Devon Brooks · Compliance · 9:30 AM</strong><br>"Noor Ahmadi on the help desk can still open our case files. Noor got access in March to export data for one audit and nobody took it away. Which group is still handing a help desk tech the keys to our case files, and can you take it back today?"</p>
 <p><strong>Task:</strong> Open <code>noor.ahmadi</code> and find the group that gives Compliance access.<br>Remove Noor from it and report the group's name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Access That Outlived the Audit" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -135,7 +135,7 @@
 <div class="ad-mission" data-id="w4-06" data-attempts="0">
 <span class="ad-mission__num">Finding 04 · Apply it · Authentication · Evidence · Event Viewer · INC-1093</span>
 <h4>Has Someone Been Guessing?</h4>
-<p><strong>Devon Brooks · Compliance · 10:00 AM</strong><br>"Before we shut the shared reception login down the auditors want to know one thing.<br><br>Has anyone been trying to guess its password? The Security log on the domain controller will say."</p>
+<p><strong>Devon Brooks · Compliance · 10:00 AM</strong><br>"Before we shut the shared reception login down the auditors want to know one thing. Has anyone been trying to guess its password? The Security log on the domain controller will say."</p>
 <p><strong>Task:</strong> Find the failed sign-ins for <code>frontdesk.shared</code> in the Security log and report how many there are.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Has Someone Been Guessing?" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -178,7 +178,7 @@
 <div class="ad-mission" data-id="w4-01" data-attempts="0">
 <span class="ad-mission__num">Finding 05 · Apply it · Authentication · High · INC-1093</span>
 <h4>Retire the Shared Login</h4>
-<p><strong>Devon Brooks · Compliance · 10:30 AM</strong><br>"The auditors found a reception login that three people use and the password is on a sticky note on the monitor.<br>When something goes wrong at the front desk we can't say which of them did it.<br><br>Which of the reception logins is the shared one, and can you shut it down?"</p>
+<p><strong>Devon Brooks · Compliance · 10:30 AM</strong><br>"The auditors found a reception login that three people use and the password is on a sticky note on the monitor. When something goes wrong at the front desk we can't say which of them did it. Which of the reception logins is the shared one, and can you shut it down?"</p>
 <p><strong>Task:</strong> Find the account in the Operations users folder that more than one person signs in with and disable it.<br>Name the account you disabled.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Retire the Shared Login" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -252,7 +252,7 @@
 <div class="ad-mission" data-id="w4-07" data-attempts="0">
 <span class="ad-mission__num">Finding 07 · Apply it · Account Lifecycle · Medium · INC-1086</span>
 <h4>The Service Account With No Record</h4>
-<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Compliance flagged <code>svc-reporting</code> because nobody can say when it's supposed to run.<br>The approval ticket on file says the vendor's export job may start at 02:00 and must finish inside two hours, and run no other time.<br>Right now the account's Description just says 'Window not set'.<br><br>So if this account signed in at three in the afternoon tomorrow, would anything tell you that was wrong?"</p>
+<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Compliance flagged <code>svc-reporting</code> because nobody can say when it's supposed to run. The approval ticket on file says the vendor's export job may start at 02:00 and must finish inside two hours, and run no other time. Right now the account's Description just says 'Window not set'. So if this account signed in at three in the afternoon tomorrow, would anything tell you that was wrong?"</p>
 <p><strong>Task:</strong> Work out the approved run window from the ticket and record it in the Description field as <code>start-end</code> on a 24-hour clock.<br>Report what you entered.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Service Account With No Record" placeholder="a time window" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -293,7 +293,7 @@
 <div class="ad-mission" data-id="w4-08" data-attempts="0">
 <span class="ad-mission__num">Finding 08 · Apply it · Account Lifecycle · Medium · INC-1087</span>
 <h4>The Workstation Nobody's Touched</h4>
-<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Asset tracking flagged a workstation in Operations it can't tie to anyone.<br>Nobody on the team remembers issuing it and nobody's signed in from it in months.<br><br>Is it a decommissioned box someone forgot to remove, or a device that was never ours to begin with? Either way, find it and take it out of service until someone can explain it."</p>
+<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Asset tracking flagged a workstation in Operations it can't tie to anyone. Nobody on the team remembers issuing it and nobody's signed in from it in months. Is it a decommissioned box someone forgot to remove, or a device that was never ours to begin with? Either way, find it and take it out of service until someone can explain it."</p>
 <p><strong>Task:</strong> Find the computer object that nobody can account for and disable it.<br>Name the machine you took offline.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Workstation Nobody's Touched" placeholder="a computer name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -334,7 +334,7 @@
 <div class="ad-mission" data-id="w4-09" data-attempts="0">
 <span class="ad-mission__num">Finding 09 · Apply it · Password Policy · Medium · INC-1088</span>
 <h4>The Password Compliance Almost Missed</h4>
-<p><strong>Devon Brooks · Compliance · 11:30 AM</strong><br>"Every staff account is supposed to rotate its password on the same schedule.<br>One account in Compliance's own team was set up with a password that never expires and nobody caught it until this review.<br><br>Which account is it, and what does one quiet exception cost a rule that binds everyone else?"</p>
+<p><strong>Devon Brooks · Compliance · 11:30 AM</strong><br>"Every staff account is supposed to rotate its password on the same schedule. One account in Compliance's own team was set up with a password that never expires and nobody caught it until this review. Which account is it, and what does one quiet exception cost a rule that binds everyone else?"</p>
 <p><strong>Task:</strong> Find the Compliance account whose password is set to never expire and fix it.<br>Name the account you corrected.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Password Compliance Almost Missed" placeholder="a username" autocomplete="off" autocapitalize="off" spellcheck="false">
