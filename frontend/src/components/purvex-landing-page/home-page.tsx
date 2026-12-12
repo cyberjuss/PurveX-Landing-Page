@@ -245,48 +245,53 @@ function ReviewsCarousel({ liveReviews }: { liveReviews: LiveReview[] }) {
   return (
     <div className="pz-review-carousel" role="group" aria-roledescription="carousel" aria-label="Student and partner reviews">
       <article key={activeReview.id} className="pz-review" role="group" aria-roledescription="slide" aria-label={`Review ${activeIndex + 1} of ${reviews.length}`}>
-        <div className="pz-review__photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={activeReview.photo} alt="" />
-        </div>
-        <div>
-          <blockquote>{activeReview.quote}</blockquote>
-          <footer>
-            <strong>{activeReview.name}</strong>
-            {activeReview.role ? <span>{activeReview.role}</span> : null}
-            <span className="pz-stars" aria-label={`${activeReview.rating}.0 rating`}>
-              {Array.from({ length: activeReview.rating }).map((_, i) => (
-                <Star key={i} size={13} fill="currentColor" strokeWidth={0} />
-              ))}
-            </span>
-            {activeReview.href ? (
-              <a href={activeReview.href} target="_blank" rel="noreferrer"><Linkedin size={13} /> LinkedIn</a>
-            ) : null}
-          </footer>
-        </div>
-      </article>
-      {reviews.length > 1 ? (
-        <div className="pz-review-carousel__controls">
-          <button className="pz-review-carousel__arrow" type="button" aria-label="Previous review" onClick={() => move(-1)}>
-            <ArrowLeft size={17} />
-          </button>
-          <div className="pz-review-carousel__dots" aria-label="Choose a review">
-            {reviews.map((review, index) => (
-              <button
-                key={review.id}
-                className="pz-review-carousel__dot"
-                type="button"
-                aria-label={`Show review ${index + 1}`}
-                aria-current={index === activeIndex ? "true" : undefined}
-                onClick={() => setSelectedReview(index)}
-              />
-            ))}
+        <div className="pz-review__content">
+          <div className="pz-review__photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={activeReview.photo} alt="" />
           </div>
-          <button className="pz-review-carousel__arrow" type="button" aria-label="Next review" onClick={() => move(1)}>
-            <ArrowRight size={17} />
-          </button>
+          <div className="pz-review__body">
+            <blockquote>{activeReview.quote}</blockquote>
+            <footer>
+              <div className="pz-review__author">
+                <strong>{activeReview.name}</strong>
+                {activeReview.role ? <span>{activeReview.role}</span> : null}
+              </div>
+              <span className="pz-stars" aria-label={`${activeReview.rating}.0 rating`}>
+                {Array.from({ length: activeReview.rating }).map((_, i) => (
+                  <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
+                ))}
+              </span>
+              {activeReview.href ? (
+                <a href={activeReview.href} target="_blank" rel="noreferrer"><Linkedin size={13} /> LinkedIn</a>
+              ) : null}
+            </footer>
+          </div>
         </div>
-      ) : null}
+        {reviews.length > 1 ? (
+          <div className="pz-review-carousel__controls">
+            <span className="pz-review-carousel__count">{String(activeIndex + 1).padStart(2, "0")} / {String(reviews.length).padStart(2, "0")}</span>
+            <div className="pz-review-carousel__dots" role="group" aria-label="Choose a review">
+              {reviews.map((review, index) => (
+                <button
+                  key={review.id}
+                  className="pz-review-carousel__dot"
+                  type="button"
+                  aria-label={`Show review ${index + 1}`}
+                  aria-current={index === activeIndex ? "true" : undefined}
+                  onClick={() => setSelectedReview(index)}
+                />
+              ))}
+            </div>
+            <button className="pz-review-carousel__arrow" type="button" aria-label="Previous review" onClick={() => move(-1)}>
+              <ArrowLeft size={17} />
+            </button>
+            <button className="pz-review-carousel__arrow" type="button" aria-label="Next review" onClick={() => move(1)}>
+              <ArrowRight size={17} />
+            </button>
+          </div>
+        ) : null}
+      </article>
     </div>
   );
 }
@@ -851,27 +856,39 @@ const HP_CSS = `
   .pz-stats > div { padding: 18px 12px }
   .pz-stats > div + div { border-left: 0; border-top: 1px solid var(--border) }
 }
-.pz-review-carousel { max-width: 820px; margin: 40px auto 0 }
-.pz-review { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 24px 28px 24px 24px; background: #fff; border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%) }
+.pz-review-carousel { max-width: 900px; margin: 40px auto 0 }
+.pz-review { display: grid; gap: 22px; padding: clamp(22px, 4vw, 36px); background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 16px; box-shadow: 0 18px 42px -32px rgba(16,25,46,.34) }
 .pz-review { animation: pz-review-enter .3s ease both }
 @keyframes pz-review-enter { from { opacity: .45; transform: translateX(12px) } to { opacity: 1; transform: none } }
-.pz-review::after { content: ""; position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: var(--accent) }
-.pz-review__photo { width: 104px; height: 128px; overflow: hidden; background: var(--accent-soft); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%) }
+.pz-review__content { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: clamp(22px, 4vw, 42px); align-items: center }
+.pz-review__photo { width: 148px; height: 166px; overflow: hidden; background: var(--accent-soft); border-radius: 12px }
 .pz-review__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 16% }
-.pz-review blockquote { margin: 0; font-size: 1.08rem; line-height: 1.55; color: var(--ink) }
+.pz-review__body { min-width: 0 }
+.pz-review blockquote { margin: 0; color: var(--ink); font: 550 clamp(1.1rem, 2vw, 1.38rem)/1.55 var(--font-display); letter-spacing: -.015em }
+.pz-review blockquote::before { content: "“"; display: block; height: 38px; color: var(--accent); font: 700 4.25rem/.95 Georgia, serif }
 .pz-review mark { background: linear-gradient(transparent 60%, rgba(106,92,255,.28) 60%); color: inherit; padding: 0 1px }
-.pz-review footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 16px }
-.pz-review strong { font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
-.pz-review footer > span { color: var(--muted); font-size: .78rem }
+.pz-review footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border) }
+.pz-review__author { display: grid; gap: 4px; margin-right: auto }
+.pz-review strong { font-family: var(--font-display); font-size: .98rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+.pz-review footer > .pz-review__author > span { color: var(--muted); font-size: .78rem }
+.pz-review .pz-stars { display: inline-flex; gap: 2px; color: var(--accent-deep) }
 .pz-review a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-deep); font-size: .78rem; font-weight: 650; text-decoration: none }
-.pz-review-carousel__controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px }
-.pz-review-carousel__arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--accent-deep); background: #fff; border: 1px solid var(--border-strong); border-radius: 50%; cursor: pointer; transition: background .2s, border-color .2s }
+.pz-review-carousel__controls { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding-top: 16px; border-top: 1px solid var(--border) }
+.pz-review-carousel__count { margin-right: auto; color: var(--muted); font: 650 .7rem/1 var(--font-mono); letter-spacing: .08em }
+.pz-review-carousel__arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--accent-deep); background: var(--surface, #fff); border: 1px solid var(--border-strong); border-radius: 50%; cursor: pointer; transition: background .2s, border-color .2s, transform .2s }
 .pz-review-carousel__arrow:hover { background: var(--accent-soft); border-color: var(--accent) }
+.pz-review-carousel__arrow:active { transform: scale(.96) }
 .pz-review-carousel__arrow:focus-visible, .pz-review-carousel__dot:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
-.pz-review-carousel__dots { display: flex; align-items: center; gap: 8px }
+.pz-review-carousel__dots { display: flex; align-items: center; gap: 7px; margin-right: 8px }
 .pz-review-carousel__dot { width: 8px; height: 8px; padding: 0; background: var(--border-strong); border: 0; border-radius: 999px; cursor: pointer; transition: width .2s, background .2s }
 .pz-review-carousel__dot[aria-current="true"] { width: 22px; background: var(--accent) }
-@media (max-width: 680px) { .pz-review { grid-template-columns: 1fr; padding: 20px } .pz-review__photo { width: 72px; height: 72px } }
+@media (max-width: 680px) {
+  .pz-review { gap: 18px; padding: 20px }
+  .pz-review__content { grid-template-columns: 1fr; gap: 16px }
+  .pz-review__photo { width: 76px; height: 76px; border-radius: 50% }
+  .pz-review blockquote::before { height: 30px; font-size: 3.5rem }
+  .pz-review footer { margin-top: 18px }
+}
 @media (prefers-reduced-motion: reduce) { .pz-review { animation: none } }
 
 /* faq */
