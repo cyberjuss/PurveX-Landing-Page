@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteChrome } from "./chrome";
@@ -39,10 +38,18 @@ export default function AboutPage() {
               Meet the founder <ArrowRight size={15} />
             </Link>
           </div>
-          <figure className="about-hero__portrait">
-            <Image src="/Justin.jpg" alt="Justin Duru, PurveX founder" width={440} height={520} priority />
-            <figcaption>Justin Duru <span>Founder</span></figcaption>
-          </figure>
+          <div className="about-hero__visual" role="img" aria-label="Animated illustration showing an alert being investigated and verified">
+            <svg viewBox="0 0 280 240" fill="none" aria-hidden="true">
+              <rect className="about-visual__panel" x="20" y="20" width="240" height="200" rx="14" />
+              <path className="about-visual__line" d="M76 82v76h128V82" />
+              <circle className="about-visual__node about-visual__node--one" cx="76" cy="82" r="18" />
+              <circle className="about-visual__node about-visual__node--two" cx="140" cy="158" r="18" />
+              <circle className="about-visual__node about-visual__node--three" cx="204" cy="82" r="18" />
+              <path className="about-visual__mark" d="m70 82 4 4 8-9m50 81 4 4 8-9m50-71 4 4 8-9" />
+              <path className="about-visual__detail" d="M59 48h72M59 57h45m71-9h21" />
+              <circle className="about-visual__pulse" cx="140" cy="158" r="28" />
+            </svg>
+          </div>
         </section>
 
         <section className="about-why" aria-labelledby="about-why-title">
@@ -90,10 +97,19 @@ export default function AboutPage() {
         .about-hero h1 { max-width: 760px; margin: 18px 0 0; color: var(--ink); font: 700 clamp(2.5rem, 5.5vw, 4.4rem)/1.06 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
         .about-hero__lead { max-width: 620px; margin: 20px 0 0; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.7; }
         .about-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
-        .about-hero__portrait { grid-column: 2; grid-row: 1 / span 4; width: 100%; margin: 0; }
-        .about-hero__portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; object-fit: cover; object-position: center 36%; }
-        .about-hero__portrait figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--ink); font-size: .85rem; font-weight: 600; }
-        .about-hero__portrait figcaption span { color: var(--muted); font-weight: 450; }
+        .about-hero__visual { grid-column: 2; grid-row: 1 / span 4; width: 100%; }
+        .about-hero__visual svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .about-visual__panel { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+        .about-visual__line { stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 5 6; }
+        .about-visual__node { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+        .about-visual__node--one { animation: about-node 3s ease-in-out infinite; }
+        .about-visual__node--two { animation: about-node 3s ease-in-out .6s infinite; }
+        .about-visual__node--three { animation: about-node 3s ease-in-out 1.2s infinite; }
+        .about-visual__mark { stroke: var(--accent-deep); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .about-visual__detail { stroke: var(--muted-dim); stroke-width: 2; stroke-linecap: round; }
+        .about-visual__pulse { transform-box: fill-box; transform-origin: center; stroke: var(--accent); stroke-width: 1.5; animation: about-pulse 2s ease-out infinite; }
+        @keyframes about-node { 50% { fill: var(--accent); } }
+        @keyframes about-pulse { 0% { opacity: .45; transform: scale(.65); } 100% { opacity: 0; transform: scale(1.35); } }
         .about-link { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-deep); font-size: .92rem; font-weight: 650; text-decoration: none; }
         .about-link svg { transition: transform .2s var(--ease); }
         .about-link:hover svg { transform: translateX(3px); }
@@ -112,11 +128,15 @@ export default function AboutPage() {
         .about-vision .about-link { margin-top: 18px; }
         @media (max-width: 700px) {
           .about-hero { grid-template-columns: 1fr; padding-top: 52px; }
-          .about-hero > .sp-tag, .about-hero h1, .about-hero__lead, .about-hero__actions, .about-hero__portrait { grid-column: 1; }
-          .about-hero__portrait { grid-row: auto; width: min(100%, 340px); margin-top: 32px; }
+          .about-hero > .sp-tag, .about-hero h1, .about-hero__lead, .about-hero__actions, .about-hero__visual { grid-column: 1; }
+          .about-hero__visual { grid-row: auto; width: min(100%, 300px); margin: 18px auto 0; }
           .about-why, .about-approach { grid-template-columns: 1fr; gap: 18px; }
           .about-why { padding: 26px 0; }
           .about-approach { padding: 62px 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .about-visual__node--one, .about-visual__node--two, .about-visual__node--three, .about-visual__pulse { animation: none; }
+          .about-visual__pulse { display: none; }
         }
       `}</style>
     </SiteChrome>
