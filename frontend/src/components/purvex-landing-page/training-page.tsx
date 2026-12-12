@@ -4,8 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight, BookOpen, Bug, Check, FileSearch, Fingerprint, KeyRound, MonitorDot, Network, Radar, ScanSearch,
-  Server, ShieldCheck, ShieldHalf, Siren, type LucideIcon,
+  ArrowRight, BookOpen, Check, Radar, ShieldCheck, Siren, type LucideIcon,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { DiscordLogo } from "./discord-logo";
@@ -26,6 +25,7 @@ import {
 export type CourseOutline = {
   label: string;
   title: string;
+  summary: string;
   entries: { title: string; summary: string; live: boolean; lessons: string[] }[];
 }[];
 
@@ -71,29 +71,7 @@ const FEATURES: Item[] = [
 
 
 
-function plainWeek(title: string) {
-  return title.replace(/^Week \d+:\s*/, "");
-}
-
 const PHASE_ICONS: LucideIcon[] = [ShieldCheck, Radar, Siren];
-
-// Week icons are matched on the topic name, so new weeks in the portal
-// pick up a fitting icon without touching this page.
-const WEEK_ICONS: [RegExp, LucideIcon][] = [
-  [/cia|triad/i, ShieldHalf],
-  [/encrypt|hash/i, KeyRound],
-  [/network/i, Network],
-  [/active directory|home lab/i, Server],
-  [/auth|access/i, Fingerprint],
-  [/malware/i, Bug],
-  [/siem/i, MonitorDot],
-  [/detection/i, ScanSearch],
-  [/log/i, FileSearch],
-];
-
-function weekIcon(title: string): LucideIcon {
-  return WEEK_ICONS.find(([re]) => re.test(title))?.[1] ?? BookOpen;
-}
 
 function Course({ outline }: { outline: CourseOutline }) {
   return (
@@ -111,19 +89,7 @@ function Course({ outline }: { outline: CourseOutline }) {
             </i>
             <span>{live ? phase.label : `${phase.label}, coming soon`}</span>
             <strong>{phase.title}</strong>
-            {phase.entries.length > 0 && (
-              <ul>
-                {phase.entries.map((e) => {
-                  const Icon = weekIcon(e.title);
-                  return (
-                    <li key={e.title}>
-                      <em><Icon size={15} strokeWidth={1.9} /></em>
-                      {plainWeek(e.title)}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <p className="tp-course__summary">{phase.summary}</p>
           </li>
         );
       })}
@@ -566,14 +532,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-course > li[data-live="0"] > i { background: #fff; color: var(--muted); border: 1.5px dashed rgba(106,92,255,.45); box-shadow: 0 0 0 6px #fbfcfe }
         .tp-course > li > span { display: block; font-size: .85rem; font-weight: 600; color: var(--accent-deep) }
         .tp-course > li > strong { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--ink) }
-        .tp-course ul { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
-        .tp-course ul li { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: .93rem; line-height: 1.35 }
-        .tp-course ul li em {
-          display: grid; place-items: center; width: 30px; height: 30px; flex: none;
-          background: var(--accent-soft); color: var(--accent-deep); transition: background .25s var(--ease), color .25s var(--ease);
-        }
-        .tp-course ul li em svg { position: static }
-        .tp-course ul li:hover em { background: var(--accent); color: #fff }
+        .tp-course__summary { max-width: 32ch; margin: 17px 0 0; color: var(--ink-soft); font-size: .96rem; line-height: 1.65; text-wrap: pretty }
         .tp-course > li[data-live="0"] > strong, .tp-course > li[data-live="0"] > span { color: var(--muted) }
 
           display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px 64px; align-items: center;
