@@ -34,9 +34,6 @@ export default function AboutPage() {
             <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">
               Explore training <ArrowRight size={16} />
             </Link>
-            <Link href="/about/founder" className="about-link">
-              Meet the founder <ArrowRight size={15} />
-            </Link>
           </div>
           <div className="about-hero__visual" role="img" aria-label="Animated illustration showing an alert being investigated and verified">
             <svg viewBox="0 0 280 240" fill="none" aria-hidden="true">
