@@ -20,7 +20,7 @@
 <div class="ad-mission" data-id="dk-01" data-attempts="0">
 <span class="ad-mission__num">Call 01 · Warm-up · Find an Account · Monday · INC-1094</span>
 <h4>Find the Caller</h4>
-<p><strong>Front Desk · Monday · 8:40 AM</strong><br>"Warm up on a quick one before Maya's calls start.<br>A caller says 'This is Jordan from Finance' and asks what title the directory shows for them.<br>A new expense system reads it from there."</p>
+<p><strong>Front Desk · Monday · 8:40 AM</strong><br>"Quick warm-up before Maya's calls start. Jordan Ellis from Finance calls to confirm the job title listed on the account. A new expense system imports its job titles from Active Directory, so it needs the value in Jordan's Title field."</p>
 <p><strong>Task:</strong> Use Find to open <code>jordan.ellis</code> without browsing the folders, and report the title on the account.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Find the Caller" placeholder="a job title" autocomplete="off" autocapitalize="off" spellcheck="false">
