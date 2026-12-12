@@ -258,8 +258,8 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "zt-02": {
     id: "zt-02",
     challenge: "open-door",
-    title: "Close It (INC-1067)",
-    prompt: "Disable the legacy internal-trust rule and report the port it allowed.",
+    title: "Scope SMB Access (INC-1067)",
+    prompt: "Restrict the legacy SMB rule to the local IPv4 subnet, keep it enabled for domain clients, and report its port.",
     skill: "security",
   },
   "cp-03": {
@@ -497,8 +497,8 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "od-09": {
     id: "od-09",
     challenge: "open-door",
-    title: "Three Campaigns and One Rule",
-    prompt: "Name the one control that would have stopped all three campaigns' beacons.",
+    title: "Three Campaigns and One Control",
+    prompt: "Name the policy that would deny all three campaigns' observed outbound connections unless approved.",
     skill: "security",
   },
   "rk-01": {
@@ -532,8 +532,8 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "rk-05": {
     id: "rk-05",
     challenge: "keys-to-the-domain",
-    title: "Turn On the Audit That Would Catch It (INC-1080)",
-    prompt: "Enable Directory Service Access auditing and report the event ID it would log.",
+    title: "Enable Directory Service Access Auditing (INC-1080)",
+    prompt: "Enable successful Directory Service Access auditing and report the event ID for an operation that matches an object SACL.",
     skill: "security",
   },
   "rk-06": {
@@ -652,7 +652,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     id: "dk-13",
     challenge: "new-hire-week",
     title: "The Flag Nobody Flagged",
-    prompt: "Clear the flag that lets theo.marsh sign in with a blank password.",
+    prompt: "Clear theo.marsh's Password not required flag, then verify the account's password state.",
     skill: "troubleshooting",
   },
   "dk-14": {

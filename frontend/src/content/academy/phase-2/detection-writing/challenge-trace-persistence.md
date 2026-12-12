@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>Build the Detection That Would Have Caught It</h3>
 <p class="ad-brief__ask">Can you build the detection that would have caught it the first time?</p>
-<p>You disabled <code>WindowsDiagnosticsSync</code> by hand in Week 2, but the rule that let it call out is still open.</p>
+<p>You disabled <code>WindowsDiagnosticsSync</code> by hand in Week 2, but this host still allows outbound traffic by default. A specific block rule is needed to stop this destination.</p>
 <ul>
 <li>What a standing detection needs to see</li>
 <li>The rule you left behind</li>
@@ -48,11 +48,11 @@
 <p><strong>Task:</strong> Scope the query to a reasonable time window. This evidence lives in Microsoft Defender for Endpoint's process table, <code>DeviceProcessEvents</code>; a relaunching task is checked over days, not hours. Type only the <code>where</code> clause for a 7-day window.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the Reference where clause" placeholder="where ..." autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{where timegenerated > ago(7d)}" data-accept="where timegenerated>ago(7d)">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{where Timestamp > ago(7d)}" data-accept="where timestamp>ago(7d)">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>In the lesson's Reference step, you scoped <code>SecurityEvent</code> with <code>where TimeGenerated > ago(24h)</code>. Use the same shape here, just with a longer window.</p>
+<p>The lesson used <code>TimeGenerated</code> in <code>SecurityEvent</code>. This is a different table, so use the timestamp column named in the <code>DeviceProcessEvents</code> schema.</p>
 <p><code>ago()</code> takes a duration, and this one needs to be measured in days rather than hours.</p>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -61,11 +61,11 @@
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>where TimeGenerated &gt; ago(7d)</code></p>
+<p class="ad-flag__code"><code>where Timestamp &gt; ago(7d)</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>A task that relaunches every 15 minutes shows up dozens of times a day, so a 7-day window catches the pattern even if nobody looks for a week. The 24-hour window that suited Password Spraying's fast burst would be wrong here, because it's too short to show a steady pattern repeating over several days.</p>
+<p>A task that relaunches every 15 minutes shows up dozens of times a day, so a 7-day window can show whether the behavior repeats across days. The shorter window used for Password Spraying suits a burst, while this query reads the <code>Timestamp</code> column that <code>DeviceProcessEvents</code> actually provides.</p>
 </div>
 </div>
 </div>
@@ -76,11 +76,11 @@
 <p><strong>Task:</strong> Turn the raw events into the one count that matters: how many times a hidden-window PowerShell process launched, per device, per day. Filter to <code>powershell.exe</code> with <code>"Hidden"</code> in its command line, then write the <code>summarize</code> line, counting by device and day.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the Aggregate line" placeholder="summarize ..." autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{summarize launchcount = count() by devicename, bin(timegenerated, 1d)}" data-accept="summarize launchcount=count() by devicename,bin(timegenerated,1d)">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{summarize LaunchCount = count() by DeviceName, bin(Timestamp, 1d)}" data-accept="summarize launchcount=count() by devicename,bin(timestamp,1d)">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The lesson counted distinct accounts touched per source per hour with <code>summarize TargetedAccounts = dcount(TargetUserName) by IpAddress, bin(TimeGenerated, 1h)</code>. This time, you're counting launches per device per day.</p>
+<p>The lesson counted distinct accounts from <code>SecurityEvent</code>. Here, count process rows from <code>DeviceProcessEvents</code> and group them by the device and the table's <code>Timestamp</code> column.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="dcount">A spray needed <code>dcount</code> to count the distinct accounts hit from one source. This is the opposite shape, a single device with a plain count, so you aren't counting anything distinct.</div>
@@ -88,7 +88,7 @@
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>summarize LaunchCount = count() by DeviceName, bin(TimeGenerated, 1d)</code></p>
+<p class="ad-flag__code"><code>summarize LaunchCount = count() by DeviceName, bin(Timestamp, 1d)</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -100,7 +100,7 @@
 
 <div class="ad-mission" data-id="tr-04" data-attempts="0">
 <span class="ad-mission__num">C · Condition · INC-1150 · Medium</span>
-<p><strong>Task:</strong> A task relaunching every 15 minutes produces roughly 96 hidden-window launches a day. An analyst running one script by hand a few times a day should never come close. The lesson's own Condition step named its threshold first with <code>let threshold = 5;</code>, then applied it with <code>where TargetedAccounts > threshold</code>. Using 20 as the threshold here, type only the <code>let</code> line that names it.</p>
+<p><strong>Task:</strong> A task relaunching every 15 minutes produces roughly 96 hidden-window launches a day. An analyst running one script by hand a few times a day should stay well below that. The lesson names a threshold with <code>let</code> before comparing its aggregated count. Using 20 here, type only the <code>let</code> line.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the let threshold line" placeholder="let threshold = ...;" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{let threshold = 20;}" data-accept="let threshold=20;|let threshold=20">Submit</button>
@@ -119,7 +119,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The 20 isn't borrowed from a blog post. It sits well below a true 15-minute relaunch, which comes to about 96 a day, and well above anything a person running a script by hand a few times would produce. That's the same reasoning the lesson used to justify 5 distinct accounts touched an hour for Password Spraying. The rest of the query then reads <code>where LaunchCount > threshold</code>, matching the lesson's <code>where TargetedAccounts > threshold</code>.</p>
+<p>The 20 sits below a true 15-minute relaunch, which comes to about 96 a day, and above the six runs in the patch example below. This is a starting threshold for the supplied examples, not a production-ready value. A team would tune it against its own device and user baselines, then investigate process and scheduled-task evidence before calling an alert malicious.</p>
 </div>
 </div>
 </div>
@@ -187,14 +187,14 @@
 <div class="ad-mission ad-mission--capstone" data-id="tr-07" data-attempts="0">
 <span class="ad-mission__num">Prove It · INC-1150 · High</span>
 <p><strong>Detection Review · Theo Walsh · 11:00 AM</strong><br>Theo Walsh hands you two device summaries from the finished query's output and asks which one this detection fires on.<br><strong>WM-WKS07:</strong> 94 hidden-window <code>powershell.exe</code> launches today.<br><strong>IT-WKS02:</strong> 6 hidden-window <code>powershell.exe</code> launches today, all during a scripted patch run Alex Rivera kicked off by hand.</p>
-<p><strong>Task:</strong> Which device does the finished query, threshold 20, fire on? Type its letter.<br><strong>A</strong> WM-WKS07 only.<br><strong>B</strong> IT-WKS02 only.<br><strong>C</strong> Both.<br><strong>D</strong> Neither.</p>
+<p><strong>Task:</strong> Which device does the finished query, with a threshold of 20, fire on? Enter the corresponding letter.<br><strong>A</strong> WM-WKS07 only.<br><strong>B</strong> IT-WKS02 only.<br><strong>C</strong> Both.<br><strong>D</strong> Neither.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for which device the detection fires on" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Test each number against <code>LaunchCount &gt; threshold</code>, with the threshold set to 20. You'll find that 94 and 6 land differently.</p>
+<p>Test each daily count against <code>LaunchCount &gt; threshold</code>, with the threshold set to 20. The supplied results are sample evidence for this exercise, not live output from this lab.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="b">6 is well under the threshold of 20, so this detection doesn't fire on IT-WKS02.</div>
@@ -208,7 +208,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>94 clears the threshold of 20 by a wide margin. The 6, a handful of runs during one visible patch job with a known owner, doesn't come close. That gap is the whole point of Condition. A detection that fired on both would have buried WindowsDiagnosticsSync under Alex Rivera's routine work in its very first week. Because this one is built from a real baseline rather than a guess, it can tell the two apart.</p>
+<p>94 clears the example threshold while 6 does not. That separates these supplied results, but it does not prove the first device is compromised or the second is safe. In production, validate the query output against process details, task configuration, change records, and the environment's baseline before assigning a verdict.</p>
 </div>
 </div>
 </div>
@@ -216,31 +216,32 @@
 
 <div class="ad-mission ad-mission--capstone" data-id="tr-08" data-attempts="0">
 <span class="ad-mission__num">Close What's Still Open · INC-1150 · High</span>
-<p><strong>Detection Review · Theo Walsh · 11:10 AM</strong><br>Disabling <code>WindowsDiagnosticsSync</code> in Week 2 stopped the task, but it never touched the outbound rule that let it reach <code>203.0.113.77:4444</code> in the first place. That rule is still enabled on your domain controller right now.</p>
-<p><strong>Task:</strong> Find the outbound rule named <code>Windows Update Assistant Network</code> and disable it, then run <code>Get-NetFirewallRule -DisplayName "Windows Update Assistant Network" | Select-Object Enabled</code> and type what it now reports.</p>
+<p><strong>Detection Review · Theo Walsh · 11:10 AM</strong><br>Disabling <code>WindowsDiagnosticsSync</code> stopped the task. The domain controller still allows outbound traffic by default, so a specific block is needed to contain this destination.</p>
+<p><strong>Task:</strong> Add a narrow outbound block for TCP traffic to <code>203.0.113.77:4444</code>. Then disable the redundant allow rule named <code>Windows Update Assistant Network</code>. Verify that your new block rule is enabled and report its state.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for the firewall rule's Enabled state after disabling it" placeholder="True or False" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{false}" data-accept="disabled">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for the firewall block rule's Enabled state" placeholder="True or False" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{true}" data-accept="enabled">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>A detection tells you something is happening, but it doesn't stop it. Those are two different jobs, and this ticket stays open until you do the second one yourself.</p>
+<p>This host's default outbound action is Allow, so disabling an Allow rule alone would not block the connection. Add a specific Block rule for the destination and port, then disable the redundant training Allow rule as cleanup.</p>
 <ul>
-<li><code>Get-NetFirewallRule -DisplayName "Windows Update Assistant Network" | Disable-NetFirewallRule</code></li>
-<li>Confirm it with <code>Get-NetFirewallRule -DisplayName "Windows Update Assistant Network" | Select-Object DisplayName, Enabled</code>.</li>
+<li><code>New-NetFirewallRule -DisplayName "INC-1150 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress 203.0.113.77 -RemotePort 4444 -Profile Domain</code></li>
+<li>Disable the redundant allow rule with <code>Get-NetFirewallRule -DisplayName "Windows Update Assistant Network" | Disable-NetFirewallRule</code>.</li>
+<li>Check the block rule with <code>Get-NetFirewallRule -DisplayName "INC-1150 Beacon Block" | Select-Object Enabled, Direction, Action</code>. Confirm the address and port filters with <code>Get-NetFirewallRule -DisplayName "INC-1150 Beacon Block" | Get-NetFirewallAddressFilter</code> and <code>Get-NetFirewallRule -DisplayName "INC-1150 Beacon Block" | Get-NetFirewallPortFilter</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="true|enabled">That's the state from before you disabled it. Run <code>Disable-NetFirewallRule</code> against the rule first, then check Enabled again.</div>
+<div class="ad-miss" data-guess="false|disabled">That is the state of the old Allow rule, not the new containment rule. Confirm that <code>INC-1150 Beacon Block</code> is enabled.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>False</code></p>
+<p class="ad-flag__code"><code>True</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>A standing KQL detection and a disabled task both leave the door itself unlocked. The rule that let <code>WindowsDiagnosticsSync</code> reach out was never part of the Week 2 fix, so it stayed open through every mission in this challenge until you closed it just now. Writing the detection was the engineering half of this ticket, and closing the rule is what ends it.</p>
+<p>The detection identifies repeated process activity, and the scoped Block rule prevents this destination even while the task definition remains as evidence. The lab's old Allow entry was not what made outbound traffic possible because the profile already allows it by default. Recording that distinction keeps the incident notes tied to what the firewall actually enforces.</p>
 </div>
 </div>
 </div>

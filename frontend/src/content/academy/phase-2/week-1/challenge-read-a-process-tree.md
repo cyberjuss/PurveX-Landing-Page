@@ -49,7 +49,7 @@ The query pulls every process-creation event and keeps only the ones whose comma
 </div>
 <div>
 <span>Why it matters</span>
-<p>Notice how little the process name told you on its own. The command line (read straight from the event's XML) told you exactly where this process is reaching and how often, and that's the evidence an escalation actually needs.</p>
+<p>The image tells you what ran, and the command line gives the destination and port it attempted. The scheduled-task trigger, not this event, shows how often it runs. Put both pieces in the escalation so the next analyst can verify the process and its persistence mechanism.</p>
 </div>
 </div>
 </div>
@@ -57,12 +57,12 @@ The query pulls every process-creation event and keeps only the ones whose comma
 
 ### Weigh the Parent
 
-Now look at the ParentImage field your query returned. It points to the system service that hosts the task scheduler, which means no person launched this from their own session.
+Now look at the ParentImage field your query returned. It is consistent with a launch by Task Scheduler. That points you toward the task to investigate, but it does not identify who created it or establish whether it was authorized.
 
 <div class="ad-mission" data-id="mw2-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1138 · Medium</span>
 <p><strong>SOC Analyst · Alert Triage · 10:20 AM</strong><br>A second alert comes in with the exact same PowerShell command line as before, but a different ParentImage: <code>winword.exe</code>.</p>
-<p><strong>Task:</strong> What would that change about how you read this event? Enter its letter.<br><strong>A</strong> Nothing. The command line is identical either way, so the story is the same.<br><strong>B</strong> It would suggest the process was spawned by a document someone opened, a very different initial-access story than a pre-existing scheduled task quietly persisting.<br><strong>C</strong> Word cannot launch PowerShell under any circumstance, so this would be impossible.</p>
+<p><strong>Task:</strong> How would that change your interpretation of this event? Enter the corresponding letter.<br><strong>A</strong> Nothing. The command line is identical either way, so the story is the same.<br><strong>B</strong> It would suggest the process was spawned by a document someone opened, a very different initial-access story than a pre-existing scheduled task quietly persisting.<br><strong>C</strong> Word cannot launch PowerShell under any circumstance, so this would be impossible.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what a different parent process would change" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -73,7 +73,7 @@ Now look at the ParentImage field your query returned. It points to the system s
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">The ParentImage is a different field from CommandLine, and it answers a different question: how the process got launched, not what it was told to do.</div>
-<div class="ad-miss" data-guess="c">Office applications spawning PowerShell is a real, common pattern, not an impossibility. It is one of the clearest signs of a malicious document.</div>
+<div class="ad-miss" data-guess="c">Office applications can launch PowerShell. That parent is a reason to inspect the document, user session, command, and related events, not proof by itself that the document was malicious.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -82,7 +82,7 @@ Now look at the ParentImage field your query returned. It points to the system s
 </div>
 <div>
 <span>Why it matters</span>
-<p>When an office application spawns PowerShell, it's usually a phishing attachment doing its job the moment someone opens it. That's a much earlier stage of an attack than a task that has been sitting on the box for weeks, and it calls for a different response. So even with an identical command line, the parent changes the story, because it answers a different question.</p>
+<p>An Office parent raises a different hypothesis than a scheduled-task parent, but neither parent alone proves intent. Check the document's origin, the interactive user, the full process tree, and related endpoint events before assigning a verdict. Even with an identical command line, parent context changes which evidence you should investigate next.</p>
 </div>
 </div>
 </div>
@@ -118,7 +118,7 @@ Get-NetFirewallRule -Direction Outbound -Action Allow -Enabled True |
 <div class="ad-mission" data-id="mw2-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1139 · High</span>
 <p><strong>SOC Analyst · Persistence Hunt · 10:35 AM</strong><br>The same command relaunches every 15 minutes with nobody typing it. Something on this box is scheduling it.</p>
-<p><strong>Task:</strong> Run the scheduled-task query above and tell the two hidden-PowerShell tasks apart by their Arguments. Report the name of the one with no file and no owner, the one relaunching the command from the first step.</p>
+<p><strong>Task:</strong> Run the scheduled-task query above and compare the two hidden-PowerShell tasks by their Arguments. Report the name of the task with no file or owner that relaunches the command from the first step.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the suspicious scheduled task's name" placeholder="Task name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{WindowsDiagnosticsSync}">Submit</button>
@@ -137,7 +137,7 @@ Get-NetFirewallRule -Direction Outbound -Action Allow -Enabled True |
 </div>
 <div>
 <span>Why it matters</span>
-<p>A scheduled task that relaunches the same hardcoded command every 15 minutes, with no file and no owner behind it, is persistence. It's how an attacker holds on to a machine after a restart. The firewall rule you found is what lets that traffic leave. Next to the lab's real sync task, neither one looks suspicious at a glance, which is why reading the arguments is what separates them.</p>
+<p>A scheduled task that relaunches a hardcoded command every 15 minutes is a persistence indicator, but it does not prove who created it or why. Compare the action, principal, description, trigger, and change records with the known sync task before deciding. The matching Allow rule is only a configuration artifact here because this host already allows outbound traffic by default.</p>
 </div>
 </div>
 </div>

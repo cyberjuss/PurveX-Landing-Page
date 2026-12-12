@@ -214,8 +214,8 @@ create policy "Students read their own proof profile"
   on public.academy_public_profiles for select
   using (auth.uid() = user_id);
 
--- Screenshots a student attaches to a lab work item (PNG or JPEG, under 4 MB).
--- The image lives in the private proof-screenshots bucket; the server streams it to the page.
+-- Screenshots and profile files (PNG/JPEG photos and screenshots, PDF resumes;
+-- each under 4 MB). Files live in this private bucket and are served by the app.
 create table if not exists public.academy_profile_screenshots (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -236,9 +236,12 @@ create policy "Students read their own proof screenshots"
   on public.academy_profile_screenshots for select
   using (auth.uid() = user_id);
 
-insert into storage.buckets (id, name, public)
-values ('proof-screenshots', 'proof-screenshots', false)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('proof-screenshots', 'proof-screenshots', false, 4194304, array['image/png', 'image/jpeg', 'application/pdf'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 -- Verified challenge clips: a screen recording a student made of a challenge,
 -- shown on their Proof Profile. The server only issues an upload once every

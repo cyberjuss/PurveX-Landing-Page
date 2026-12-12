@@ -147,13 +147,13 @@ const CATALOG: Record<string, Entry> = {
   },
   "create-user": {
     title: "Onboarded a new hire to naming and access standards",
-    actions: ["Created the account in the correct department OU so the right policies applied from day one", "Assigned only the role-required security group, giving the new hire exactly the access the job needs", "Removed a stale account that still held access, closing an unused way in"],
+    actions: ["Created the account in the correct department OU so the right policies applied from day one", "Assigned the role-required security group", "Removed the leftover intern's staff-group access and disabled the account while preserving its directory record", "Removed the backup service account from the staff group while leaving it enabled"],
     keywords: ["User Provisioning", "Organizational Units (OUs)"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Provisioned"], ["s", "a new hire account"], ["a", "with only the required group,"], ["r", "and removed a leftover account with stale access."]],
+      soc: [["a", "Provisioned"], ["s", "a new hire account"], ["a", "with role-based access,"], ["r", "and safely removed stale staff access while preserving account history and the active backup service."]],
       help: [["a", "Onboarded"], ["s", "a new employee in Active Directory,"], ["a", "creating the account to the naming standard with the right group."]],
-      sys: [["a", "Provisioned"], ["s", "user accounts in Active Directory"], ["a", "to the naming standard in the correct OU and groups,"], ["r", "and cleaned up a stale account."]],
+      sys: [["a", "Provisioned"], ["s", "a new Active Directory account"], ["a", "to the naming standard in the correct OU and group,"], ["r", "and deprovisioned stale staff access without deleting the intern's record or disabling the backup service."]],
     },
   },
   "fix-ou": {
@@ -234,14 +234,14 @@ const CATALOG: Record<string, Entry> = {
     },
   },
   "firewall-rule": {
-    title: "Closed an exposed remote access firewall rule",
-    actions: ["Found an inbound rule that still allowed Remote Desktop from any address after a vendor visit", "Disabled it while leaving the standard Remote Desktop rules in place"],
+    title: "Tightened an over-broad firewall rule safely",
+    actions: ["Reviewed an inbound or outbound rule that allowed broader traffic than the service required", "Disabled obsolete access or restricted the rule to approved sources, then verified required services still worked"],
     keywords: ["Windows Defender Firewall", "Attack Surface Reduction"],
     group: "Networking and Infrastructure",
     bullets: {
-      soc: [["a", "Closed"], ["s", "a leftover vendor firewall rule"], ["r", "that exposed Remote Desktop to any address."]],
-      help: [["a", "Disabled"], ["s", "a temporary remote access rule"], ["r", "once the vendor visit was over."]],
-      sys: [["a", "Removed"], ["s", "an over-broad inbound firewall rule"], ["r", "from a domain controller."]],
+      soc: [["a", "Tightened"], ["s", "an over-broad firewall rule"], ["a", "after verifying the required traffic,"], ["r", "reducing exposure without disrupting the service."]],
+      help: [["a", "Reviewed"], ["s", "a firewall rule that allowed broader traffic than needed"], ["r", "and applied the approved scope."]],
+      sys: [["a", "Restricted"], ["s", "firewall access"], ["t", "to approved sources after checking service dependencies,"], ["r", "preserving required network access."]],
     },
   },
   "access-audit": {
@@ -300,14 +300,14 @@ const CATALOG: Record<string, Entry> = {
     },
   },
   "reduce-kerberoast-exposure": {
-    title: "Removed an unused SPN to close a Kerberoasting path",
-    actions: ["Read a real Kerberos service ticket request and identified the weak RC4 encryption behind it", "Traced the request to a service account whose registered SPN no longer pointed at a running service", "Removed the SPN, closing the account's exposure to offline ticket cracking"],
+    title: "Decommissioned a retired service account and its SPN",
+    actions: ["Read a real Kerberos service ticket request and identified the weak RC4 encryption behind it", "Confirmed with the service owner that the reporting job and its dependencies were retired", "Disabled the unused account and removed its obsolete SPN, closing this account's SPN-based ticket-request path"],
     keywords: ["Kerberoasting", "Service Principal Names (SPN)", "Credential Access"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Found and closed"], ["s", "a Kerberoastable service account"], ["r", "by reading a real RC4-encrypted ticket request and removing the account's unused SPN."]],
-      help: [["a", "Removed"], ["s", "an unused service account registration"], ["a", "that no longer pointed at a running service."]],
-      sys: [["a", "Reduced"], ["s", "a domain's Kerberoasting attack surface"], ["a", "by auditing service ticket requests and removing an unneeded SPN."]],
+      soc: [["a", "Decommissioned"], ["s", "a retired Kerberoastable service account"], ["a", "after confirming its dependencies were retired,"], ["r", "disabling it and removing its obsolete SPN."]],
+      help: [["a", "Retired"], ["s", "an unused service account"], ["a", "after confirming the job had no dependencies,"], ["r", "preserving the directory record for review."]],
+      sys: [["a", "Reduced"], ["s", "the domain's Kerberoasting exposure"], ["a", "by disabling a retired account and removing its obsolete SPN,"], ["r", "without changing active services."]],
     },
   },
   "group-type": {
@@ -432,14 +432,14 @@ const CATALOG: Record<string, Entry> = {
     },
   },
   "close-no-password-flag": {
-    title: "Closed a blank-password security hole left by an HR import",
-    actions: ["Found a new hire's account flagged to allow sign-in with no password at all, set by mistake during the HR import", "Cleared the flag so the account required a real password like every other account", "Confirmed on the account's raw attributes that the flag was gone before the account went live"],
+    title: "Corrected a new hire account's password requirement flag",
+    actions: ["Found a new hire's account marked Password not required in the HR import", "Cleared the flag and verified the account's password state before it went live", "Reviewed authentication records for unexpected sign-ins instead of assuming the flag proved a blank-password login"],
     keywords: ["Account Security", "Attribute Editor"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Closed"], ["s", "a blank-password security flaw"], ["t", "set on a new hire's account during an HR import,"], ["r", "confirmed gone before the account went live."]],
-      help: [["a", "Cleared"], ["s", "a misconfigured flag letting an account sign in with no password"], ["a", "before it went live."]],
-      sys: [["a", "Audited"], ["s", "a new account's security flags"], ["t", "against the HR import,"], ["a", "and cleared one that bypassed the password requirement."]],
+      soc: [["a", "Corrected"], ["s", "a new hire account marked Password not required"], ["a", "then verified its password state and reviewed sign-in activity,"], ["r", "without assuming the flag proved a blank-password login."]],
+      help: [["a", "Cleared"], ["s", "a new account's Password not required flag"], ["a", "and verified its password state before go-live."]],
+      sys: [["a", "Reviewed"], ["s", "a new account's authentication flags"], ["t", "against the HR import,"], ["a", "clearing the password-requirement flag and checking sign-in history."]],
     },
   },
   "force-change-no-reset": {

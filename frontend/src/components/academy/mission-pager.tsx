@@ -320,8 +320,11 @@ export function MissionPager({
       {children}
       {strip && !onBrief &&
         createPortal(
-          <div className="ad-steps" role="tablist" aria-label={`Question ${at + 1} of ${total}, ${done} solved`}>
-            <span className="ad-steps__chips">
+          <div className="ad-steps">
+            <span className="ad-steps__summary" role="status" aria-live="polite">
+              {done === total ? `Challenge complete · ${done} of ${total} solved` : `${done} of ${total} solved`}
+            </span>
+            <span className="ad-steps__chips" role="tablist" aria-label={`Question ${at + 1} of ${total}, ${done} solved`}>
               {solved.map((ok, i) => (
                 <button
                   key={i}

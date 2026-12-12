@@ -4,6 +4,7 @@ import { canUseHostedLab, hostedLabStatus } from "@/lib/academy-hosted";
 import { getAcademyStudent } from "@/lib/academy-student";
 import { countHelpRequestsSince, loadHostedLab, loadLabLive, loadLabState, saveHelpRequest } from "@/lib/academy-store";
 import { sendEmail } from "@/lib/email";
+import { loadProofSettings } from "@/lib/academy-proof-store";
 
 export const runtime = "nodejs";
 
@@ -16,6 +17,7 @@ const TOPICS = {
   sync: "My lab is not syncing",
   check: "A check marked my work wrong",
   account: "Sign-in or account",
+  portfolio: "My portfolio or file upload is not saving",
   other: "Something else",
 } as const;
 type Topic = keyof typeof TOPICS;
@@ -52,10 +54,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `You have sent ${PER_DAY} requests today. We have them and will reply by email.` }, { status: 429 });
   }
 
-  const [lab, live, hostedRow] = await Promise.all([
+  const [lab, live, hostedRow, portfolio] = await Promise.all([
     loadLabState(student.id).catch(() => null),
     loadLabLive(student.id).catch(() => null),
     loadHostedLab(student.id).catch(() => null),
+    topic === "portfolio" ? loadProofSettings(student.id).catch(() => null) : Promise.resolve(null),
   ]);
   const hosted = canUseHostedLab(student.email) ? await hostedLabStatus(student.id).catch(() => null) : null;
   const context = {
@@ -67,6 +70,12 @@ export async function POST(request: Request) {
     hostedState: hosted?.state ?? null,
     hostedStopAt: hosted?.stopAt ?? null,
     hostedInstance: hostedRow?.instanceId ?? null,
+    ...(topic === "portfolio" ? {
+      portfolioExists: Boolean(portfolio),
+      portfolioHasPhoto: Boolean(portfolio?.avatarPath),
+      portfolioHasResume: Boolean(portfolio?.resumePath),
+      portfolioUpdatedAt: portfolio?.updatedAt ?? null,
+    } : {}),
     userAgent: (request.headers.get("user-agent") || "").slice(0, 200),
   };
 
@@ -79,6 +88,12 @@ export async function POST(request: Request) {
     ["Lab objects", context.labCounts ? `${context.labCounts.users} users, ${context.labCounts.groups} groups, ${context.labCounts.computers} computers` : "none"],
     ["Lab verified", live?.verifiedAt ? ago(live.verifiedAt) : "no"],
     ["Hosted lab", hosted ? `${hosted.state}${hosted.stopAt ? `, stops ${hosted.stopAt}` : ""}${hostedRow ? `, ${hostedRow.instanceId}` : ""}` : "not enabled"],
+    ...(topic === "portfolio" ? [
+      ["Portfolio profile", portfolio ? "exists" : "not found"],
+      ["Profile photo saved", portfolio?.avatarPath ? "yes" : "no"],
+      ["Resume saved", portfolio?.resumePath ? "yes" : "no"],
+      ["Portfolio updated", portfolio?.updatedAt ?? "unknown"],
+    ] as [string, string][] : []),
     ["Browser", context.userAgent || "unknown"],
   ];
   const html = `

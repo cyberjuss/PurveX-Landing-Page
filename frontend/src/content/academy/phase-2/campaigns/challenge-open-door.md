@@ -17,7 +17,7 @@
 </div>
 
 <div class="ad-mission" data-id="zt-01" data-attempts="0">
-<span class="ad-mission__num">Stage 1 · Exploitation · T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
+<span class="ad-mission__num">Stage 1 · Exposure Review · Potential T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
 <h4>Find What It Actually Trusts</h4>
 <p><strong>IT Lead · Zero Trust rollout review · 11:00 AM</strong><br>We moved the firm to Zero Trust months ago, but no one has reviewed every rule that predates it. One inbound rule on the domain controller still trusts the entire network, which Zero Trust should have closed months ago. Find it before an attacker does.</p>
 <p><strong>Task:</strong> Find the inbound firewall rule on the domain controller left over from before Zero Trust, and report the port it allows.</p>
@@ -55,26 +55,27 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="od-02" data-attempts="0">
-<span class="ad-mission__num">Stage 1 · Exploitation · T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
-<h4>Prove It Is Being Used</h4>
-<p><strong>IT Lead · Zero Trust rollout review · 11:02 AM</strong><br>A rule that could be abused and a rule that is actively carrying traffic are two different findings. Confirm which one this is before you close it.</p>
-<p><strong>Task:</strong> In the Security log, find a successful network logon (event 4624) on port 445 from a source other than the domain controller itself. Read its Logon Type field and report the number.</p>
+<span class="ad-mission__num">Stage 1 · Exposure Review · Potential T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
+<h4>Correlate a Network Logon</h4>
+<p><strong>IT Lead · Zero Trust rollout review · 11:02 AM</strong><br>The Security log shows a successful sign-in from another machine. Classify what the event proves before describing the firewall rule as actively used.</p>
+<p><strong>Task:</strong> Find a successful 4624 event from a source other than the domain controller and report its Logon Type.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for Prove It Is Being Used" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" class="ad-guess__input" aria-label="Answer for the successful logon's Logon Type" placeholder="Logon Type" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{3}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>On a hosted lab, the other machine in your pod connects to this share on its own schedule, and that's the traffic this rule lets through.</p>
+<p>Logon Type 3 identifies a network logon. Event 4624 does not record the destination port, so it cannot by itself prove this was SMB traffic or that this rule matched.</p>
 <ul>
 <li>Open Event Viewer, Windows Logs → Security, and filter for Event ID 4624.</li>
 <li>Read the Logon Type field in the General tab. Type 3 is Network: a connection from somewhere else, not an interactive sign-in at the keyboard.</li>
 <li>Read the Source Network Address, which should not be the domain controller's own IP.</li>
+<li>To attribute activity to SMB, correlate with successful file-share auditing (for example, event 5140) or approved firewall/network telemetry that identifies the destination port.</li>
 </ul>
 <p>On a self-hosted lab with only one machine, nothing will generate this traffic. In that case, read the rule's Scope instead and answer from what Type 3 means by definition.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="2|10">Type 2 is an interactive sign-in at the keyboard, and Type 10 is Remote Desktop. A file-share connection over the network produces neither of them.</div>
+<div class="ad-miss" data-guess="2|10">Type 2 is an interactive sign-in at the keyboard, and Type 10 is Remote Desktop. A Type 3 event identifies a network logon, but check the event's fields before assigning it to a particular service or port.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -83,34 +84,37 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Until tested, a weak control is only a guess, not a finding. Confirming genuine Logon Type 3 traffic on port 445 turns "this rule could be abused" into "this rule is being actively used," and that distinction determines how urgently it should be closed.</p>
+<p>Logon Type 3 confirms a network sign-in from another machine, but event 4624 does not identify the destination port or prove that this SMB rule matched. Correlate it with file-share auditing or firewall/network telemetry before claiming port 445 was used. Keep the exposure finding and the activity finding separate in your notes.</p>
 </div>
 </div>
 </div>
 </div>
 
 <div class="ad-mission" data-id="zt-02" data-attempts="0">
-<span class="ad-mission__num">Stage 1 · Exploitation · T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
-<h4>Close It</h4>
-<p><strong>IT Lead · Zero Trust rollout review · 11:05 AM</strong><br>It has been confirmed that nothing requires port 445 open to the entire network. The domain controller is the only machine that needs to serve its own shares.</p>
-<p><strong>Task:</strong> Disable the rule, then type the port you closed.</p>
+<span class="ad-mission__num">Stage 1 · Exposure Review · Potential T1021.002 SMB/Windows Admin Shares · INC-1067 · High</span>
+<h4>Scope SMB Access</h4>
+<p><strong>IT Lead · Zero Trust rollout review · 11:05 AM</strong><br>This training pod's approved file-share clients are on the local subnet. Keep SMB available to those clients, but remove the rule's unnecessary access from other networks.</p>
+<p><strong>Task:</strong> Restrict the legacy inbound SMB rule to the local IPv4 subnet without disabling it, then report the port.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close It" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{445}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Disabling the rule is enough. You don't need to delete it or touch any other inbound rule.</p>
+<p>Keep the allow rule enabled for approved local clients, and narrow its remote-address scope. In a production network, confirm every client subnet that needs SYSVOL, NETLOGON, or other shares before selecting a scope; do not assume all clients are on one subnet.</p>
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
-<li>Right-click the rule you found and choose Disable Rule.</li>
+<li>Open the rule's Scope tab and set Remote IP addresses to the local IPv4 subnet. Leave its action, direction, port, and enabled state unchanged.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Get-NetFirewallRule -Group "PurveX Lab" -Direction Inbound | Where-Object DisplayName -like "*Internal*" | Disable-NetFirewallRule</code></li>
+<li>Run <code>Set-NetFirewallRule -DisplayName "PurveX Legacy - Internal File Access" -RemoteAddress LocalSubnet4</code>.</li>
+<li>Verify the result with <code>Get-NetFirewallRule -DisplayName "PurveX Legacy - Internal File Access" | Get-NetFirewallAddressFilter</code>. Confirm the rule remains enabled and still allows inbound TCP port 445.</li>
+<li>From an approved client, confirm required file-share access still works. The lab's scope change is not a substitute for mapping all production client subnets.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="disabled|false|off">The domain controller still needs SMB for domain clients. Keep the rule enabled and restrict its RemoteAddress scope instead.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -119,7 +123,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Being inside the network was never intended to mean being trusted, and closing the door now does not undo the time it stood open, because whoever came through it had a chance to leave something behind.</p>
+<p>A broad source scope exposed SMB beyond the approved client subnet. Restricting the rule reduces that exposure while preserving required share access; investigate the period it was broad separately, because changing the rule does not establish whether the service was abused.</p>
 </div>
 </div>
 </div>
@@ -164,25 +168,27 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="od-05" data-attempts="0">
-<span class="ad-mission__num">Stage 3 · Command and Control · T1571 Non-Standard Port · INC-1077 · High</span>
+<span class="ad-mission__num">Stage 3 · Command and Control · Network Evidence · INC-1077 · High</span>
 <h4>Close Its Channel</h4>
 <p><strong>IT Lead · Follow-up · 11:20 AM</strong><br>The task is not working alone. It is reaching out through an outbound firewall rule.</p>
-<p><strong>Task:</strong> Find and disable that rule, then type the port it allowed.</p>
+<p><strong>Task:</strong> Add a narrow outbound block for TCP traffic to <code>203.0.113.104:7777</code>. Disable the redundant training allow rule afterward, then report the blocked destination port.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close Its Channel" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{7777}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The task's Actions tab named the address it was reaching, so find the outbound rule that allows traffic to that same address.</p>
+<p>This host allows outbound traffic by default, so disabling an Allow rule alone would not stop the connection. Create an explicit Block rule for the destination and port, then disable the redundant training Allow rule.</p>
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
 <li>Select Outbound Rules and sort by Group to find the PurveX Lab rules.</li>
-<li>Read each rule's Remote Address against what the task's Actions tab named, then disable the one that matches.</li>
+<li>Read the task's Remote Address and port, then add a Block rule for that exact TCP destination.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Get-NetFirewallRule -Group "PurveX Lab" -Direction Outbound | Where-Object DisplayName -like "*Replication*" | Disable-NetFirewallRule</code></li>
+<li><code>New-NetFirewallRule -DisplayName "INC-1077 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress 203.0.113.104 -RemotePort 7777 -Profile Domain</code></li>
+<li>Disable the redundant allow rule with <code>Get-NetFirewallRule -DisplayName "Directory Replication Sync" | Disable-NetFirewallRule</code>.</li>
+<li>Verify it is enabled and outbound with <code>Get-NetFirewallRule -DisplayName "INC-1077 Beacon Block" | Select-Object Enabled, Direction, Action</code>. Check the destination with <code>Get-NetFirewallRule -DisplayName "INC-1077 Beacon Block" | Get-NetFirewallAddressFilter</code> and the port with <code>Get-NetFirewallRule -DisplayName "INC-1077 Beacon Block" | Get-NetFirewallPortFilter</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -194,7 +200,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>That makes three campaigns this phase and three beacons, each on a different non-standard port (T1571). None of them used 443 or 80, because blending into ordinary web traffic is difficult on a domain controller that has no legitimate reason to browse the web in the first place.</p>
+<p>The three campaigns each leave an outbound TCP attempt to a different destination. The packet captures confirm connection attempts and ports, but not the application protocol or a completed command channel. Keep that distinction in your case notes while you correlate the task, process, and staged file.</p>
 </div>
 </div>
 </div>
@@ -204,7 +210,7 @@
 <span class="ad-mission__num">Stage 4 · Actions on Objectives · T1074.001 Local Data Staging · INC-1078 · High</span>
 <h4>Find What They Were After</h4>
 <p><strong>IT Lead · Post-incident review · 11:30 AM</strong><br>A file is sitting on the Compliance share with no reason to be there. Compliance does not hold Operations settlement data, and no one on the team placed it there.</p>
-<p><strong>Task:</strong> Find the file in <code>C:\PurveX\Shares\Compliance</code> that has no business being there, and report its name.</p>
+<p><strong>Task:</strong> Find the file in <code>C:\PurveX\Shares\Compliance</code> that does not belong there, and report its name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Find What They Were After" placeholder="a file name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{ops-batch-export.csv}">Submit</button>
@@ -273,7 +279,7 @@
 <span class="ad-mission__num">Stage 5 · Write-Up · Medium</span>
 <h4>No Delivery and No Problem</h4>
 <p><strong>SOC Lead · Final write-up · 11:45 AM</strong><br>This campaign never had a Delivery stage. No file or email arrived, and there was nothing to hash.<br><strong>A</strong> That means the Kill Chain model does not apply here.<br><strong>B</strong> An attacker who is already inside the network does not need to deliver anything, because the open rule itself was the way in.<br><strong>C</strong> This must be a false positive, since every real intrusion involves Delivery.</p>
-<p><strong>Task:</strong> Select the explanation that fits, and enter its letter.</p>
+<p><strong>Task:</strong> Select the explanation that fits, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for No Delivery and No Problem" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -302,15 +308,15 @@
 <div class="ad-mission ad-mission--capstone" data-id="od-09" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Stage 6 · Write-Up · Medium</span>
 <h4>Three Campaigns and One Rule That Would Have Stopped Them All</h4>
-<p><strong>SOC Lead · Quarterly summary · 2:00 PM</strong><br>This phase's three campaigns used three different ways in: a wide password spray, a phishing attachment and a forgotten firewall rule. Yet all three ended up planting a scheduled task that needed to reach out to an external address.</p>
-<p><strong>Task:</strong> Name the single control that would have stopped all three beacons from reaching out, had it been in place from the start, however each attacker got in.</p>
+<p><strong>SOC Lead · Quarterly summary · 2:00 PM</strong><br>This phase's three campaigns used three different ways in: a wide password spray, a phishing attachment and a forgotten firewall rule. In each, a scheduled task attempted an outbound TCP connection to an unapproved destination.</p>
+<p><strong>Task:</strong> What centrally managed policy would deny those observed connections unless each destination was explicitly approved? Name the control, regardless of how each attacker got in.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Three Campaigns and One Rule That Would Have Stopped Them All" placeholder="a few words" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{outbound firewall restriction}" data-accept="restrict outbound traffic|egress filtering|outbound allowlist|default deny outbound">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Each campaign got in through a different front door, but afterward they all needed the same kind of exit.</p>
+<p>Focus on the outbound attempts common to the three campaigns. Which network policy denies traffic that has not been explicitly approved?</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-flag">
@@ -321,7 +327,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A domain controller rarely has a real reason to make new outbound connections on its own, so an outbound allowlist would have broken all three campaigns at Command and Control, whichever door each one used to get in.</p>
+<p>A centrally managed outbound allowlist would deny these three observed destinations unless approved. The lab shows TCP connection attempts, not completed command channels; this control does not prove every alternate egress path is closed. In a real environment, first inventory required domain-controller services, then deploy a default-block policy through change control and monitor for disrupted services.</p>
 </div>
 </div>
 </div>

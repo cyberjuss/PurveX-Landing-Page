@@ -30,13 +30,20 @@ Now watch closely. Defender's real-time protection usually reacts within a secon
 Check whether the file is still there. If it has already disappeared, Defender caught it the moment it was written. If it's still sitting there, scan it directly so Defender gets a look at it.
 
 ```powershell
-Start-MpScan -ScanType CustomScan -ScanPath "C:\Users\Public\eicar-test.com"
+if (Test-Path "C:\Users\Public\eicar-test.com") {
+    Start-MpScan -ScanType CustomScan -ScanPath "C:\Users\Public\eicar-test.com"
+}
 ```
 
-Whichever way it went, Defender keeps a record of what it found, but that record only carries a numeric threat ID. Look the ID up in Defender's own threat catalog to get the name back.
+Whichever way it went, Defender records a detection for the test file. Filter by the file path so you do not accidentally report an older, unrelated threat, then look up the numeric threat ID in Defender's catalog.
 
 ```powershell
-Get-MpThreatCatalog -ThreatID (Get-MpThreatDetection | Select-Object -First 1 -ExpandProperty ThreatID) | Select-Object -ExpandProperty ThreatName
+$detection = Get-MpThreatDetection |
+    Where-Object { $_.Resources -match 'eicar-test\.com' } |
+    Sort-Object InitialDetectionTime -Descending |
+    Select-Object -First 1
+Get-MpThreatCatalog -ThreatID $detection.ThreatID |
+    Select-Object -ExpandProperty ThreatName
 ```
 
 <div class="ad-mission" data-id="mw2-03" data-attempts="0">
@@ -48,7 +55,7 @@ Get-MpThreatCatalog -ThreatID (Get-MpThreatDetection | Select-Object -First 1 -E
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Run the command exactly as shown. <code>Get-MpThreatDetection</code> only ever records a numeric ThreatID, so the command looks that ID up in <code>Get-MpThreatCatalog</code>, which is where the actual ThreatName lives.</p>
+<p>Filter detections by the <code>eicar-test.com</code> resource path first. <code>Get-MpThreatDetection</code> records a numeric ThreatID; the command looks that ID up in <code>Get-MpThreatCatalog</code> to retrieve its ThreatName.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="eicar">Give the full threat name Defender printed, not just the file's own common nickname.</div>
@@ -60,7 +67,7 @@ Get-MpThreatCatalog -ThreatID (Get-MpThreatDetection | Select-Object -First 1 -E
 </div>
 <div>
 <span>Why it matters</span>
-<p>What you just saw is a real signature match, the same mechanism the antivirus lesson described. Your file's contents matched a known-bad pattern in Defender's library, so the verdict came instantly, without any need to watch how the file behaved.</p>
+<p>Defender matched the harmless EICAR test string against its antivirus test signature. This confirms the detection path works; it does not mean the lab created or found active malware. The test is deliberately recognized without needing to observe file behavior.</p>
 </div>
 </div>
 </div>
@@ -71,27 +78,27 @@ Get-MpThreatCatalog -ThreatID (Get-MpThreatDetection | Select-Object -First 1 -E
 <div class="ad-mission" data-id="mw2-05" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1135 · Medium</span>
 <p><strong>SOC Analyst · Triage Question · 11:40 AM</strong><br>A hash lookup on a suspicious file would also return VirusTotal's combined verdict from more than seventy engines at once. Suppose Defender alone had said "no threat found," but a VirusTotal lookup showed 68 of 70 engines flagging the same file.</p>
-<p><strong>Task:</strong> Which verdict should an analyst trust more? Type its letter.<br><strong>A</strong> Defender alone, since it is the one installed on the endpoint.<br><strong>B</strong> The multi-engine result, since broad agreement across many independent engines is stronger evidence than any single engine's verdict.<br><strong>C</strong> Neither. An analyst should ignore both and reverse-engineer the file by hand.</p>
+<p><strong>Task:</strong> How should an analyst weigh these results? Enter the corresponding letter.<br><strong>A</strong> Trust Defender alone, since it is installed on the endpoint.<br><strong>B</strong> Treat broad multi-engine agreement as stronger corroborating evidence than one clean verdict, then validate it with file, source, and endpoint context.<br><strong>C</strong> Ignore both results and reverse-engineer the file by hand before taking any other step.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for which verdict an analyst should trust more" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>One engine missing a file happens all the time. So ask yourself what it means when sixty-eight separate engines, built independently, all agree.</p>
+<p>A clean verdict from one engine is not conclusive. Broad agreement is useful corroboration, but reputation results still need context and validation.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Being installed on the endpoint does not make one engine's signature library more complete than the combined judgment of seventy others.</div>
-<div class="ad-miss" data-guess="c">Reverse-engineering every file by hand does not scale, and it ignores evidence that is already sitting right there in the lookup.</div>
+<div class="ad-miss" data-guess="a">The local engine's verdict matters, but one clean result does not outweigh broad contradictory evidence by itself. Investigate the file and endpoint context.</div>
+<div class="ad-miss" data-guess="c">Use the available reputation result to guide triage while collecting file and endpoint evidence. Full reverse engineering is not a prerequisite for weighing the alert.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. The multi-engine result</code></p>
+<p class="ad-flag__code"><code>B. Treat multi-engine agreement as corroborating evidence</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>One engine missing a file is normal, because every signature library has gaps. When sixty-eight independent engines flag the same file, though, the lone clean verdict is the one to doubt. This is why a hash and reputation lookup is worth running even after your own antivirus has come back clean.</p>
+<p>Broad agreement raises confidence that the file is malicious, but reputation services can produce false positives and may lack context about where a file came from or how it behaved. Treat the result as corroborating evidence, preserve the file's hash and source, and check endpoint activity before deciding what happened.</p>
 </div>
 </div>
 </div>
@@ -102,7 +109,7 @@ Get-MpThreatCatalog -ThreatID (Get-MpThreatDetection | Select-Object -First 1 -E
 <div class="ad-mission ad-mission--capstone" data-id="mw2-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1136 · Medium</span>
 <p><strong>Security Architecture · Design Question · 1:00 PM</strong><br>PurveX Financial's security team is deciding whether signature-based antivirus alone is enough coverage. A real attacker rarely ships malware that exactly matches a known signature.</p>
-<p><strong>Task:</strong> What does that mean for antivirus alone? Type its letter.<br><strong>A</strong> Nothing, antivirus catches everything a file-based threat can do.<br><strong>B</strong> A new or slightly altered file can pass straight through signature matching, which is why EDR watches behavior instead of only matching files.<br><strong>C</strong> Antivirus is obsolete and should be disabled.</p>
+<p><strong>Task:</strong> What does this mean for antivirus alone? Enter the corresponding letter.<br><strong>A</strong> Nothing, antivirus catches everything a file-based threat can do.<br><strong>B</strong> A new or slightly altered file can pass straight through signature matching, which is why EDR watches behavior instead of only matching files.<br><strong>C</strong> Antivirus is obsolete and should be disabled.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what this means for antivirus alone" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>

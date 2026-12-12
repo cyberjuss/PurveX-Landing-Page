@@ -63,7 +63,7 @@
 <div class="ad-mission" data-id="cd-02" data-attempts="0">
 <span class="ad-mission__num">Task 02 · Warm-up · Data inventory · Low</span>
 <h4>Counting the Book</h4>
-<p><strong>Situation:</strong> If the register ever leaked, the firm would have to notify every client in it.<br>Compliance needs that number now, rather than after an incident.</p>
+<p><strong>Situation:</strong> If the register were exposed, the incident team would need to establish how many client records it contains.<br>Compliance wants that count available before an incident.</p>
 <p><strong>Task:</strong> Count the clients in the register you found and type the number.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Counting the Book" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -92,7 +92,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The number of people in a file sets the size of a breach: how many notices go out, and how much the firm has to report to regulators. A team that knows that number in advance can respond in hours instead of days.</p>
+<p>The count tells the incident team how many records this file contains, but it does not by itself prove which records were exposed or determine any notification duty. Preserve the count with the inventory, then validate the affected data and scope with Compliance if an incident occurs.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -172,7 +172,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>One person approved every payment, which means nobody checks their work. That's a gap in separation of duties, because a changed bank detail or a payment that shouldn't go out gets no second pair of eyes before the money leaves.</p>
+<p>The file records the same approver on every payment, but it does not show whether another control reviewed them. Treat that as a control question to verify in the payment workflow and approval records before calling it a finding.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -209,7 +209,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Two trades in that batch didn't match. An unmatched trade is either an error or money that went somewhere it shouldn't, and until someone explains it, the books for that night can't be trusted. That makes it an integrity question, not just an accounting one.</p>
+<p>Two trades in that batch did not match. That is an exception to investigate, not proof of an error or misdirected money. Check the source records and reconciliation notes, then document who owns the follow-up and how it was resolved.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -247,7 +247,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A hash is a fingerprint of the file's exact bytes, so changing even one digit in one client's row changes it completely. A recorded hash lets anyone prove later whether the file is still the one the firm signed off. If your hash ever differs from this one, check first whether you ran the command the same way. Once that's ruled out, treat the mismatch as a real change to the file.</p>
+<p>A recorded hash lets the team check whether the file's bytes have changed since the approved baseline was captured. A mismatch does not identify who changed it or whether the change was authorized, so verify the collection method and compare it with an approved change record before escalating.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -261,19 +261,20 @@
 <span class="ad-mission__num">Task 07 · Stretch · Access control · High</span>
 <h4>Who Can Read the Register</h4>
 <p><strong>Situation:</strong> Only four people need the register: the two advisors who own the clients, and the two Compliance reviewers who check them.<br>The auditor will ask who else can read it.</p>
-<p><strong>Task:</strong> Create a security group named <code>Client Data Readers</code> in AccessLevels holding exactly <code>sam.whitfield</code>, <code>jamie.torres</code>, <code>devon.brooks</code> and <code>morgan.lee</code>.<br>Then check the permissions on the <code>Shares</code> share and type the group that can read it today.</p>
+<p><strong>Task:</strong> Create a security group named <code>Client Data Readers</code> in AccessLevels holding exactly <code>sam.whitfield</code>, <code>jamie.torres</code>, <code>devon.brooks</code> and <code>morgan.lee</code>.<br>Then inspect the <em>share-level</em> Read permission on <code>Shares</code> and report the group listed there. This is not yet a complete effective-access review.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Who Can Read the Register" placeholder="group name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{domain-users}" data-accept="domain users|purvex\domain users">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Least privilege means the people who need the data and nobody else. So build that group first, and then look at who the share lets in.</p>
+<p>Least privilege starts with naming the people who need the data. Build that group, then inspect the share-level permission. A user must also pass the file system permissions, so do not treat this one share entry as proof of effective access.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Right-click <code>AccessLevels</code>, choose New → Group, and create <code>Client Data Readers</code> as a Global Security group.</li>
 <li>Add the two advisors and the two Compliance reviewers on its Members tab, and nobody else.</li>
-<li>In PowerShell, run <code>Get-SmbShareAccess -Name Shares</code> and read the AccountName that has Read.</li>
+<li>In PowerShell, run <code>Get-SmbShareAccess -Name Shares</code> and read the share-level AccountName that has Read.</li>
+<li>For a full access review, also inspect the Clients folder's NTFS permissions and compare both permission layers.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -287,7 +288,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Every account in the domain can read every client's Social Security number. That includes the help desk, Operations and any account an attacker takes over, when only four people actually need it. This is broken access control, the same failure Week 4 opened with.</p>
+<p>The share grants Read to <code>Domain Users</code>, which is broader than the four-person group you created. That share permission alone does not establish who can read each file, because the NTFS permissions also apply. Record the share-level finding, inspect the folder ACL, then have the owner approve a least-privilege change and test with an account outside the reader group.</p>
 </div>
 <div>
 <span>What to do</span>

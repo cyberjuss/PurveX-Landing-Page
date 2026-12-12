@@ -66,6 +66,12 @@ const HOME: Tour = {
   title: "Range",
   tiles: [
     {
+      sel: '[data-tour="start"]',
+      icon: Route,
+      title: "Start with the first lesson",
+      body: "Start with the lesson shown, then follow the course in order. Daily Desk tickets are extra practice.",
+    },
+    {
       sel: '[data-tour="readiness"]',
       icon: Gauge,
       title: "Readiness",
@@ -93,7 +99,7 @@ const HOME: Tour = {
       sel: '[data-tour="account"]',
       icon: Headset,
       title: "Account",
-      body: "Coach · Readiness report · Proof Profile · Sign out",
+      body: "Coach · Readiness · Portfolio · Get help · Sign out",
     },
   ],
 };
@@ -123,7 +129,7 @@ const PORTAL: Tour = {
       sel: '[data-tour="account"]',
       icon: Headset,
       title: "Account",
-      body: "Coach · Readiness report · Proof Profile · Sign out",
+      body: "Coach · Readiness · Portfolio · Get help · Sign out",
     },
     {
       sel: '[data-tour="theme"]',
@@ -176,7 +182,7 @@ const LESSON: Tour = {
     {
       icon: LayoutList,
       title: "Tabs across the top",
-      body: "Reading first then the challenge then the quiz",
+      body: "Read the lesson, try the challenge, then check your understanding with the quiz",
     },
     {
       icon: CheckSquare,

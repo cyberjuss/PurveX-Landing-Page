@@ -245,7 +245,7 @@
 <span class="ad-mission__num">Stage 2 · Exploitation · T1110.001 Password Guessing · INC-1046 · Critical</span>
 <h4>Mistake or Attack?</h4>
 <p><strong>SIEM Alert · Part 4 of 5 · Automated detection · 2:10 AM</strong><br>Here is what you have so far: four failed logons two seconds apart, then a success at 2 AM, with an admin account, on a workstation outside IT. Which explanation fits?<br><strong>A</strong> Alex mistyped the password four times.<br><strong>B</strong> Automated password guessing against a real account, which finally worked.<br><strong>C</strong> A scheduled maintenance task using an old credential.<br><strong>D</strong> A clock problem on the domain controller.</p>
-<p><strong>Task:</strong> Select the explanation that fits all of the evidence and enter its letter.</p>
+<p><strong>Task:</strong> Select the explanation that fits all the evidence, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Mistake or Attack?" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -276,8 +276,8 @@
 <div class="ad-mission ad-mission--capstone" data-id="tq-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Stage 2 · Exploitation · T1110.001 Password Guessing · INC-1046 · Critical</span>
 <h4>The First Move</h4>
-<p><strong>SIEM Alert · Part 5 of 5 · Automated detection · 2:12 AM</strong><br>It is 2:12 AM, and you believe an admin account has been compromised and is in use on a Wealth Management machine. What do you do first?<br><strong>A</strong> Wipe and reimage WM-WKS07 right now.<br><strong>B</strong> Disable alex.rivera and isolate WM-WKS07 from the network while keeping the logs.<br><strong>C</strong> Email Alex and wait for an answer.<br><strong>D</strong> Clear the failed logon events so the alert stops repeating.</p>
-<p><strong>Task:</strong> Select the best first move and enter its letter.</p>
+<p><strong>SIEM Alert · Part 5 of 5 · Automated detection · 2:12 AM</strong><br>It is 2:12 AM, and you believe an admin account has been compromised and is in use on a Wealth Management machine. What is the best immediate response?<br><strong>A</strong> Wipe and reimage WM-WKS07 right now.<br><strong>B</strong> Disable alex.rivera, isolate WM-WKS07 through endpoint response, preserve the logs, and begin the credential reset and incident escalation from a trusted device.<br><strong>C</strong> Email Alex and wait for an answer.<br><strong>D</strong> Clear the failed logon events so the alert stops repeating.</p>
+<p><strong>Task:</strong> Select the best immediate response, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Your First Move" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -298,7 +298,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Disable the account and isolate the machine while keeping the logs, since containing the session now doesn't undo whatever those twelve minutes of admin access were already used for.</p>
+<p>Disable the account and isolate the endpoint while preserving evidence; reset the credential from a trusted device and escalate for scope review. Containment does not undo actions taken during the twelve minutes of privileged access.</p>
 </div>
 </div>
 </div>
@@ -342,25 +342,27 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="cp-04" data-attempts="0">
-<span class="ad-mission__num">Stage 4 · Command and Control · T1571 Non-Standard Port · INC-1069 · High</span>
+<span class="ad-mission__num">Stage 4 · Command and Control · Network Evidence · INC-1069 · High</span>
 <h4>Close Its Channel</h4>
 <p><strong>SOC Queue · Follow-up · 2:45 AM</strong><br>The task isn't working alone. It's reaching out through an outbound firewall rule.</p>
-<p><strong>Task:</strong> Find and disable that rule, then type the port it allowed.</p>
+<p><strong>Task:</strong> Add a narrow outbound block for TCP traffic to <code>203.0.113.88:8080</code>. Disable the redundant training allow rule afterward, then report the blocked destination port.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close Its Channel" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{8080}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The task's Actions tab named the address it was reaching, so find the outbound rule that allows traffic to that same address.</p>
+<p>This host allows outbound traffic by default, so disabling an Allow rule alone would not stop the connection. Create an explicit Block rule for the destination and port, then disable the redundant training Allow rule.</p>
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
 <li>Select Outbound Rules and sort by Group to find the PurveX Lab rules.</li>
-<li>Read each rule's Remote Address against what the task's Actions tab named, then disable the one that matches.</li>
+<li>Read the task's Remote Address and port, then add a Block rule for that exact TCP destination.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Get-NetFirewallRule -Group "PurveX Lab" -Direction Outbound | Where-Object DisplayName -like "*Helper*" | Disable-NetFirewallRule</code></li>
+<li><code>New-NetFirewallRule -DisplayName "INC-1069 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress 203.0.113.88 -RemotePort 8080 -Profile Domain</code></li>
+<li>Disable the redundant allow rule with <code>Get-NetFirewallRule -DisplayName "PurveX Update Helper Service" | Disable-NetFirewallRule</code>.</li>
+<li>Verify the rule is enabled and outbound with <code>Get-NetFirewallRule -DisplayName "INC-1069 Beacon Block" | Select-Object Enabled, Direction, Action</code>. Check its destination with <code>Get-NetFirewallRule -DisplayName "INC-1069 Beacon Block" | Get-NetFirewallAddressFilter</code> and its port with <code>Get-NetFirewallRule -DisplayName "INC-1069 Beacon Block" | Get-NetFirewallPortFilter</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -372,7 +374,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Nothing on the domain controller is supposed to use port 8080 outbound. A beacon reaching out on a non-standard port, instead of blending into web traffic on 443, is what T1571 (Non-Standard Port) describes. It sits under the Command and Control tactic. Disabling the rule stops the beacon, even while the task itself is still sitting there.</p>
+<p>The lab's default outbound action is Allow, so the seeded Allow rule is not what makes this connection possible. The new, destination-specific Block rule is what stops it, while disabling the redundant Allow entry leaves a cleaner record. The task remains in place as evidence until the investigation is complete.</p>
 </div>
 </div>
 </div>

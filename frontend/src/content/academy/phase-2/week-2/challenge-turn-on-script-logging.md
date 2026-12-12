@@ -17,7 +17,7 @@
 
 ### Turn It On
 
-After the scheduled-task finding you reported, Alex Rivera wants script-block logging turned on across the domain, starting with your own machine. Like Process Creation auditing before you enabled it in an earlier ticket, this setting is off by default. Open PowerShell as an administrator and switch it on.
+After the scheduled-task finding you reported, Alex Rivera wants script-block logging enabled across the domain. First, validate the setting on this lab machine. Like Process Creation auditing before you enabled it in an earlier ticket, this policy is off by default. Open PowerShell as an administrator and switch it on locally.
 
 ```powershell
 New-Item -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging" -Force | Out-Null
@@ -25,6 +25,8 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Scr
 ```
 
 That's the same registry key Group Policy writes when an administrator turns the setting on through the GUI, so you're making exactly the change a policy would.
+
+Close this PowerShell window and open a new one before the next step. PowerShell reads this policy when a session starts, so the new session is the one you want to use for the logging check. In production, deploy and verify the setting through the approved domain policy rather than editing each machine by hand.
 
 ### Run Something and Find It
 
@@ -68,7 +70,7 @@ Now go looking for it. Open Event Viewer and go to Applications and Services Log
 <div class="ad-mission" data-id="la2-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1145 · Medium</span>
 <p><strong>SOC Analyst · Alert Review · 4:00 PM</strong><br>A process-creation event shows <code>powershell.exe -EncodedCommand &lt;base64&gt;</code>. All it records is the raw argument, still encoded.</p>
-<p><strong>Task:</strong> Which log shows you the decoded, readable command PowerShell is about to run? Enter its letter.<br><strong>A</strong> The process-creation event is enough on its own. Nothing else is needed.<br><strong>B</strong> Script-block logging (4104), since it logs PowerShell's own interpretation of the command after decoding, not just the raw text it launched with.<br><strong>C</strong> Neither log ever shows decoded content under any circumstance.</p>
+<p><strong>Task:</strong> Which log shows the decoded, readable command PowerShell is about to run? Enter the corresponding letter.<br><strong>A</strong> The process-creation event is enough on its own. Nothing else is needed.<br><strong>B</strong> Script-block logging (4104), since it logs PowerShell's own interpretation of the command after decoding, not just the raw text it launched with.<br><strong>C</strong> Neither log ever shows decoded content under any circumstance.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for which log shows the decoded command" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -99,7 +101,7 @@ Now go looking for it. Open Event Viewer and go to Applications and Services Log
 <div class="ad-mission ad-mission--capstone" data-id="la2-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1146 · High</span>
 <p><strong>Detection Engineering · Design Question · 4:15 PM</strong><br>An attacker who knows this logging exists Base64-encodes a command before running it, hoping to keep it unreadable.</p>
-<p><strong>Task:</strong> What does script-block logging capture once PowerShell runs that command? Enter its letter.<br><strong>A</strong> Nothing useful, an encoded command defeats this logging completely.<br><strong>B</strong> The decoded, plain-text command, because script-block logging captures what the engine executes after PowerShell decodes it.<br><strong>C</strong> PowerShell refuses to run a command that is encoded.</p>
+<p><strong>Task:</strong> What does script-block logging capture when PowerShell runs that command? Enter the corresponding letter.<br><strong>A</strong> Nothing useful, an encoded command defeats this logging completely.<br><strong>B</strong> The decoded, plain-text command, because script-block logging captures what the engine executes after PowerShell decodes it.<br><strong>C</strong> PowerShell refuses to run a command that is encoded.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what script-block logging captures when a command is encoded" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>

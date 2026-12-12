@@ -45,7 +45,7 @@ Notice that two different answers sit side by side here, and they are meant to b
 </div>
 <div>
 <span>Why it matters</span>
-<p>Outbound traffic follows a blocklist model by default: everything is allowed unless a rule specifically blocks it. Every outbound firewall rule you've seen in this course existed to carve an exception out of that same default, including the ones you closed on past tickets.</p>
+<p>This host's outbound default is Allow, so traffic is permitted unless a matching rule blocks it. The seeded outbound Allow rules do not grant a new exception here. A restrictive environment can set outbound to Block and maintain explicit Allow rules, but that policy needs an approved inventory of required services.</p>
 </div>
 </div>
 </div>
@@ -56,27 +56,27 @@ Notice that two different answers sit side by side here, and they are meant to b
 <div class="ad-mission" data-id="sm2-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1132 · Medium</span>
 <p><strong>Detection Engineering · Design Question · 3:00 PM</strong><br>Later this phase you will find a scheduled task quietly reaching out to an address nobody approved, and nothing stops it.</p>
-<p><strong>Task:</strong> If this machine's outbound default were Block instead of Allow, would that traffic have left the machine at all, without someone first writing an explicit rule to permit it? Enter its letter.<br><strong>A</strong> No, it would be blocked by default, the same way unsolicited inbound traffic already is.<br><strong>B</strong> Yes, outbound traffic always reaches its destination no matter what the default says.<br><strong>C</strong> It depends only on the task's own permissions, not the firewall at all.</p>
+<p><strong>Task:</strong> If the default changed to Block but the matching outbound Allow rule stayed enabled, would that alone stop this connection? Enter the corresponding letter.<br><strong>A</strong> No. The explicit Allow rule still permits matching traffic, so remove that rule or add a matching Block rule.<br><strong>B</strong> Yes. A default Block always overrides every Allow rule.<br><strong>C</strong> The firewall cannot restrict a scheduled task's network traffic.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for whether a Block-by-default outbound posture would have stopped the beacon" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" class="ad-guess__input" aria-label="Answer for whether changing the default would stop traffic while an explicit Allow rule remains" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>You've just read this machine's actual outbound default, so apply the same logic you used in the previous question, only with the opposite setting.</p>
+<p>Read both the profile default and the matching rule. A default action applies when no rule matches, so check whether the specific Allow rule remains enabled.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="b">The default you just read is what decides whether unapproved outbound traffic leaves at all. It is not automatic.</div>
-<div class="ad-miss" data-guess="c">A task's own permissions govern what it can do on the machine, not whether its network traffic is allowed to leave. The firewall default decides that.</div>
+<div class="ad-miss" data-guess="b">The default applies when no rule matches. An explicit Allow rule can permit matching outbound traffic even when the default is Block.</div>
+<div class="ad-miss" data-guess="c">The firewall can control task traffic. Compare the specific rule with the profile default.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>A. No, it would be blocked by the same default that inbound traffic already gets</code></p>
+<p class="ad-flag__code"><code>A. No, the matching Allow rule would still permit it</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>Nothing about the task's own permissions decides whether its traffic leaves the machine. The firewall's default does. An outbound allowlist would therefore have stopped it cold, without anyone writing a rule specifically against it, by trusting nothing it hadn't already approved.</p>
+<p>A default Block does not override a matching explicit Allow rule. Remove the unneeded Allow or add a specific Block rule, which takes precedence over a conflicting Allow. A broader outbound allowlist still needs an approved inventory and change plan so required directory or management traffic keeps working.</p>
 </div>
 </div>
 </div>
@@ -87,14 +87,14 @@ Notice that two different answers sit side by side here, and they are meant to b
 <div class="ad-mission ad-mission--capstone" data-id="sm2-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1133 · Medium</span>
 <p><strong>Security Architecture Review · Policy Question · 3:30 PM</strong><br>Alex Rivera is presenting your audit finding to the architecture review board. Explain to Alex, in plain terms, why the domain controller allows outbound traffic by default but refuses inbound traffic by default.</p>
-<p><strong>Task:</strong> What does that difference trade off? Enter its letter.<br><strong>A</strong> Nothing, the two defaults are functionally identical.<br><strong>B</strong> Blocking inbound by default stops strangers from reaching in, while allowing outbound by default trusts the machine's own software not to call out to somewhere it should not.<br><strong>C</strong> Outbound is allowed by default because outbound traffic can never carry anything malicious.</p>
+<p><strong>Task:</strong> What trade-off does that difference create? Enter the corresponding letter.<br><strong>A</strong> Nothing, the two defaults are functionally identical.<br><strong>B</strong> Blocking inbound by default stops strangers from reaching in, while allowing outbound by default trusts the machine's own software not to call out to somewhere it should not.<br><strong>C</strong> Outbound is allowed by default because outbound traffic can never carry anything malicious.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what the two defaults trade off" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>You've just reasoned through this with the beacon: a Block default would have stopped it. That's the cost of trusting outbound traffic by default.</p>
+<p>A default Block stops traffic only when no Allow rule matches, so the specific exception must be reviewed as well as the profile setting.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">You just read the two settings directly from the machine: Block for inbound, Allow for outbound. They are not the same value.</div>
@@ -107,7 +107,7 @@ Notice that two different answers sit side by side here, and they are meant to b
 </div>
 <div>
 <span>Why it matters</span>
-<p>That trust is what a beacon abuses. A scheduled task calling out to an address nobody approved still gets through, because outbound traffic is allowed unless something blocks it by name. Flipping that default to an allowlist is stricter, but it breaks things less often than people assume, which is why some environments do it anyway.</p>
+<p>That trust is what an unapproved connection can exploit. This host permits outbound traffic unless a rule blocks it. For this known destination, add a specific Block rule or remove the matching Allow rule. A default-Block allowlist is a broader architecture change that needs an inventory, testing, and change approval.</p>
 </div>
 </div>
 </div>

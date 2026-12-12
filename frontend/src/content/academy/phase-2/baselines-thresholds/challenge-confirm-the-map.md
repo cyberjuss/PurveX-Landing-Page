@@ -98,7 +98,7 @@ Listening is the machine's word for it. A networking tool lets you knock on the 
 <div class="ad-mission ad-mission--capstone" data-id="nm-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1149 · Low</span>
 <p><strong>Self-Check · Baseline Review · 11:15 AM</strong><br>Your port list came back with entries the lesson never named.</p>
-<p><strong>Task:</strong> What does that tell you about working from memory alone? Enter its letter.<br><strong>A</strong> A lesson only has room to teach what matters most, not everything a machine runs.<br><strong>B</strong> Nothing. A lesson and the machine always match exactly.<br><strong>C</strong> Any port a lesson leaves out is a sign of compromise.</p>
+<p><strong>Task:</strong> What does this show about relying on memory alone? Enter the corresponding letter.<br><strong>A</strong> A lesson only has room to teach what matters most, not everything a machine runs.<br><strong>B</strong> Nothing. A lesson and the machine always match exactly.<br><strong>C</strong> Any port a lesson leaves out is a sign of compromise.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what the extra ports tell you" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>

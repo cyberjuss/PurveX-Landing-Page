@@ -4856,6 +4856,34 @@ html:active-view-transition .ax-page { animation: none }
 .ax-continue__go svg { transition: transform var(--ax-dur) var(--ax-ease); }
 .ax-continue:hover .ax-continue__go svg { transform: translateX(3px); }
 
+.ax-first-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin: 12px 0 8px;
+  padding: 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 45%, var(--rd-line));
+  background: linear-gradient(110deg, color-mix(in srgb, var(--rd-accent) 11%, transparent), transparent 66%);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--ax-dur) var(--ax-ease), background var(--ax-dur) var(--ax-ease);
+}
+.ax-first-step:hover { border-color: var(--rd-accent); }
+.ax-first-step__copy { display: grid; gap: 6px; min-width: 0; }
+.ax-first-step__copy .rd-kicker { color: var(--rd-accent); }
+.ax-first-step__copy strong { font-family: var(--font-display); font-size: var(--ty-h4); font-weight: 650; color: var(--rd-ink); }
+.ax-first-step__copy > span:last-child { max-width: 62ch; font-size: var(--ty-body); line-height: 1.5; color: var(--rd-ink-2); }
+.ax-first-step__go { display: inline-flex; flex: none; align-items: center; gap: 8px; font-size: var(--ty-note); font-weight: 700; color: var(--rd-accent); }
+.ax-first-step__go svg { transition: transform var(--ax-dur) var(--ax-ease); }
+.ax-first-step:hover .ax-first-step__go svg { transform: translateX(3px); }
+@media (max-width: 520px) {
+  .ax-first-step { align-items: flex-start; flex-direction: column; padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-first-step, .ax-first-step__go svg { transition: none; }
+}
+
 /* Rank-earned moment: the credential emblem stamps in once, briefly. Refined,
    not confetti -- it ties to the Proof Profile's verified identity. */
 .ms-seal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px); animation: ms-fade 0.3s ease both; cursor: pointer; }
@@ -6119,7 +6147,8 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .academy-prose:has(.ad-steps) .ad-progress { display: none; }
 .academy-prose:has(.ad-steps) .ad-mission { padding-left: 0; }
 .academy-prose:has(.ad-steps) .ad-mission::before { content: none; }
-.ad-steps { display: flex; margin: 0 0 18px; padding: 0; border: none; }
+.ad-steps { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin: 0 0 18px; padding: 0; border: none; }
+.ad-steps__summary { font-size: var(--ty-small); font-weight: 650; color: var(--rd-ink-2, #475569); }
 .ad-steps__chips { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .ad-steps__chip { display: inline-flex; align-items: center; justify-content: center; min-width: 1.1rem; padding: 0 0 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 700; color: var(--rd-ink-3, #8a94a8); cursor: pointer; transition: color var(--ax-dur) var(--ax-ease), border-color var(--ax-dur) var(--ax-ease); }
 .ad-steps__chip:hover { color: var(--rd-ink, #0f172a); }

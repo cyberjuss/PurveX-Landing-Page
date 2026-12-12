@@ -62,14 +62,14 @@ Now open Event Viewer and find the 4625 you just generated. You'll find that its
 <div class="ad-mission" data-id="sm2-05" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1129 · Medium</span>
 <p><strong>SOC Queue · Overnight Review · 1:10 AM</strong><br>PurveX Financial's SOC sees five 4625 events in one minute, all logging 0xC0000064, aimed at five different account names.</p>
-<p><strong>Task:</strong> You just learned a wrong password on a real account logs 0xC000006A, a different code. What does this combination most likely mean? Enter its letter.<br><strong>A</strong> One person repeatedly mistyping their own password.<br><strong>B</strong> Someone guessing at account names that do not exist, consistent with reconnaissance before a real attack begins.<br><strong>C</strong> A printer or scanner misconfigured with the wrong credentials.</p>
+<p><strong>Task:</strong> These five events show 0xC0000064, which means the account name was not found. A wrong password on a real account instead produces 0xC000006A. What does this pattern most likely mean? Enter the corresponding letter.<br><strong>A</strong> One person repeatedly mistyping their own password.<br><strong>B</strong> Someone guessing account names that do not exist, which may be reconnaissance before a broader attack.<br><strong>C</strong> A printer or scanner misconfigured with the wrong credentials.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what five failed sign-ins against five different account names most likely means" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Notice that the code here is 0xC0000064, not the 0xC000006A you just generated. That difference tells you the account names themselves are being tested, not just the passwords.</p>
+<p>Compare the event's 0xC0000064 with the 0xC000006A you generated. The first means Windows could not find the account name; the second means it found the account but rejected the password.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">One person mistyping their own password would log 0xC000006A against one account name, not 0xC0000064 against five different ones.</div>
@@ -93,7 +93,7 @@ Now open Event Viewer and find the 4625 you just generated. You'll find that its
 <div class="ad-mission ad-mission--capstone" data-id="sm2-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1130 · Low</span>
 <p><strong>Tier 2 Handoff · Documentation Review · 9:00 AM</strong><br>Theo Walsh, reviewing your write-up on Tier 2, asks you to name exactly which part of the 5 W's framework the Sub Status field covers.</p>
-<p><strong>Task:</strong> The Sub Status field names the exact reason the sign-in failed. Which of the 5 W's does that field answer? Enter its letter.<br><strong>A</strong> Who<br><strong>B</strong> When<br><strong>C</strong> Why</p>
+<p><strong>Task:</strong> The Sub Status field gives the exact reason the sign-in failed. Which of the five W's does it answer? Enter the corresponding letter.<br><strong>A</strong> Who<br><strong>B</strong> When<br><strong>C</strong> Why</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for which W the sub status field answers" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>

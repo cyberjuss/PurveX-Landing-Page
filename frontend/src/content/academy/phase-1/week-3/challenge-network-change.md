@@ -372,7 +372,7 @@
 <span class="ad-mission__num">Ticket 10 · Stretch · Root Cause · Report to the IT Lead · INC-1057</span>
 <h4>Name the Real Root Cause</h4>
 <p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Writing up today's incident report. What was the actual root cause here?"<br><strong>A</strong> A forgotten cron job, by itself<br><strong>B</strong> The plaintext LDAP bind, by itself<br><strong>C</strong> Two separate exposures, the plaintext bind and the unencrypted file pull in the same run, where fixing only one would have left the other open</p>
-<p><strong>Task:</strong> Select the root cause and enter its letter.</p>
+<p><strong>Task:</strong> Select the root cause, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Real Root Cause" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>

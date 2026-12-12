@@ -77,6 +77,26 @@ if ($PurvexKey -and -not $NoCTF) { $IncludeCTF = $true }
 $domain   = Get-ADDomain
 $domainDN = $domain.DistinguishedName
 
+# Generate a real network logon so failures appear as Event 4625 in the local
+# Security log. LDAP binds and ValidateCredentials only produce credential-
+# validation events (4776), which these learner challenges do not ask for.
+if (-not ("Range.Logon" -as [type])) {
+    Add-Type -Namespace Range -Name Logon -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError=true)]
+public static extern bool LogonUser(string user, string domain, string password, int logonType, int provider, out System.IntPtr token);
+[System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError=true)]
+public static extern bool CloseHandle(System.IntPtr handle);
+'@
+}
+
+function Invoke-PurvexNetworkLogon {
+    param([string]$Sam, [string]$Password)
+    $token = [IntPtr]::Zero
+    $succeeded = [Range.Logon]::LogonUser($Sam, $domain.NetBIOSName, $Password, 3, 0, [ref]$token)
+    if ($token -ne [IntPtr]::Zero) { [void][Range.Logon]::CloseHandle($token) }
+    return $succeeded
+}
+
 function Ensure-OU {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param([string]$Name, [string]$ParentDN, [string]$Description = "")
@@ -418,7 +438,7 @@ function Ensure-SigninLogTickets {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param([hashtable]$DeptOUPaths, [string]$AccessLevelsOU, [string]$ServiceAccountsOU)
 
-    if (Test-PurvexTicketMark "INC-1072") { return }
+    if ((Test-PurvexTicketMark "INC-1072") -and (Test-PurvexTicketMark "INC-1072-4625")) { return }
     if (-not $PSCmdlet.ShouldProcess("Security log", "Generate real sign-in events")) { return }
     Write-Host "`n== Sign-in log ticket ==" -ForegroundColor Cyan
 
@@ -466,23 +486,24 @@ function Ensure-SigninLogTickets {
         }
         Set-ADUser -Identity $nightSam -Description "CTF-TICKET-1072: Runs the nightly index maintenance job. Signs in once, outside normal hours."
 
-        # The events themselves. ValidateCredentials performs a real
-        # authentication against the domain controller, so every attempt below
-        # produces a genuine Security log entry -- a wrong password is a real
-        # 4625, enough of them against the PSO-scoped account is a real 4740,
-        # and the correct password on the service account is a real 4624.
-        Add-Type -AssemblyName System.DirectoryServices.AccountManagement
-        $ctx = New-Object System.DirectoryServices.AccountManagement.PrincipalContext([System.DirectoryServices.AccountManagement.ContextType]::Domain)
-        foreach ($t in $sprayTargets) {
-            $null = $ctx.ValidateCredentials($t.Sam, "Spray-Attempt-Wrong-1")
-            Start-Sleep -Milliseconds 200
+        # Use Windows network logons so failed attempts create 4625 events,
+        # successful sign-ins create 4624 events, and the scoped attempts can
+        # create 4740 without relying on LDAP credential-validation events.
+        if (-not (Test-PurvexTicketMark "INC-1072-4625")) {
+            auditpol /set /subcategory:"Logon" /success:enable /failure:enable | Out-Null
+            Unlock-ADAccount -Identity $lockoutSam -ErrorAction SilentlyContinue
+            foreach ($t in $sprayTargets) {
+                $null = Invoke-PurvexNetworkLogon -Sam $t.Sam -Password "Spray-Attempt-Wrong-1"
+                Start-Sleep -Milliseconds 200
+            }
+            for ($i = 0; $i -lt 5; $i++) {
+                $null = Invoke-PurvexNetworkLogon -Sam $lockoutSam -Password "Lockout-Attempt-Wrong-$i"
+                Start-Sleep -Milliseconds 300
+            }
+            Start-Sleep -Milliseconds 500
+            $null = Invoke-PurvexNetworkLogon -Sam $nightSam -Password "Harbor-Kettle-92"
+            Add-PurvexTicketMark "INC-1072-4625"
         }
-        for ($i = 0; $i -lt 5; $i++) {
-            $null = $ctx.ValidateCredentials($lockoutSam, "Lockout-Attempt-Wrong-$i")
-            Start-Sleep -Milliseconds 300
-        }
-        Start-Sleep -Milliseconds 500
-        $null = $ctx.ValidateCredentials($nightSam, "Harbor-Kettle-92")
 
         Add-PurvexTicketMark "INC-1072"
         Write-Host "  Planted INC-1072: real sign-in events for the log-analysis ticket" -ForegroundColor Green
@@ -505,7 +526,7 @@ function Ensure-PhishingChainTickets {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param([hashtable]$DeptOUPaths)
 
-    if (Test-PurvexTicketMark "INC-1076") { return }
+    if ((Test-PurvexTicketMark "INC-1076") -and (Test-PurvexTicketMark "INC-1073-4625")) { return }
     if (-not $PSCmdlet.ShouldProcess("Phishing chain", "Plant second intrusion")) { return }
     Write-Host "`n== Phishing chain tickets ==" -ForegroundColor Cyan
 
@@ -516,14 +537,16 @@ function Ensure-PhishingChainTickets {
         # account-name guessing looks like before any real credential is
         # ever tried.
         if (-not (Test-PurvexTicketMark "INC-1073")) {
-            Add-Type -AssemblyName System.DirectoryServices.AccountManagement
-            $ctx = New-Object System.DirectoryServices.AccountManagement.PrincipalContext([System.DirectoryServices.AccountManagement.ContextType]::Domain)
+            Add-PurvexTicketMark "INC-1073"
+            Write-Host "  Planted INC-1073: account-name enumeration ticket" -ForegroundColor Green
+        }
+        if (-not (Test-PurvexTicketMark "INC-1073-4625")) {
+            auditpol /set /subcategory:"Logon" /failure:enable | Out-Null
             foreach ($fake in @("j.admin", "svc-test", "backup.admin", "it.support")) {
-                $null = $ctx.ValidateCredentials($fake, "Recon-Attempt-1")
+                $null = Invoke-PurvexNetworkLogon -Sam $fake -Password "Recon-Attempt-1"
                 Start-Sleep -Milliseconds 200
             }
-            Add-PurvexTicketMark "INC-1073"
-            Write-Host "  Planted INC-1073: real enumeration attempts against four non-existent accounts" -ForegroundColor Green
+            Add-PurvexTicketMark "INC-1073-4625"
         }
 
         # INC-1074: Delivery. A disguised attachment, recovered from the mail
@@ -1372,9 +1395,9 @@ function Ensure-PhaseOneChallengeTickets {
     # log (one account, so it never reads as the six-account spray INC-1072
     # plants), and a "temporary" Domain Admin. Priya is added only when the shared
     # login is new, so a repair never undoes a student's fix.
-    if (-not (Test-PurvexTicketMark "INC-1093") -and $PSCmdlet.ShouldProcess("frontdesk.shared", "Plant the Week 4 access review")) {
+    if ($PSCmdlet.ShouldProcess("frontdesk.shared", "Plant or repair the Week 4 access review")) {
         try {
-            if (-not (Get-ADUser -Filter "SamAccountName -eq 'frontdesk.shared'" -ErrorAction SilentlyContinue)) {
+            if (-not (Test-PurvexTicketMark "INC-1093") -and -not (Get-ADUser -Filter "SamAccountName -eq 'frontdesk.shared'" -ErrorAction SilentlyContinue)) {
                 New-ADUser -Name "Front Desk (shared)" -SamAccountName "frontdesk.shared" -UserPrincipalName "frontdesk.shared@$zone" `
                     -Path $DeptOUPaths["Operations"].UsersOU `
                     -Description "Shared reception login used by all three receptionists. Password is on a note on the front desk monitor." `
@@ -1382,16 +1405,13 @@ function Ensure-PhaseOneChallengeTickets {
                 Add-ADGroupMember -Identity "Operations Users" -Members "frontdesk.shared"
                 Add-ADGroupMember -Identity "Domain Admins" -Members "priya.nair"
             }
-            if (-not (Test-Path -LiteralPath (Join-Path $archive "week4-signins.txt"))) {
+            if (-not (Test-PurvexTicketMark "INC-1093-4625")) {
                 auditpol /set /subcategory:"Logon" /success:enable /failure:enable | Out-Null
-                Add-Type -AssemblyName System.DirectoryServices.Protocols
                 foreach ($guess in "Reception2025!", "Frontdesk1", "Welcome1", "Reception2026", "PurveX2026!") {
-                    $c = New-Object System.DirectoryServices.Protocols.LdapConnection("127.0.0.1:389")
-                    $c.AuthType = [System.DirectoryServices.Protocols.AuthType]::Basic
-                    try { $c.Bind((New-Object Net.NetworkCredential("$($domain.NetBIOSName)\frontdesk.shared", $guess))) } catch {}
-                    $c.Dispose()
+                    $null = Invoke-PurvexNetworkLogon -Sam "frontdesk.shared" -Password $guess
+                    Start-Sleep -Milliseconds 200
                 }
-                Set-Content -LiteralPath (Join-Path $archive "week4-signins.txt") -Value (Get-Date -Format o)
+                Add-PurvexTicketMark "INC-1093-4625"
             }
             Add-PurvexTicketMark "INC-1093"
             Write-Host "  Planted INC-1093: a shared login and a leftover Domain Admin" -ForegroundColor Green
