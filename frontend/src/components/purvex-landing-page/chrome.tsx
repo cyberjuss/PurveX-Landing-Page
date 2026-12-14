@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Linkedin, Menu, X } from "lucide-react";
+import { ArrowRight, Facebook, Linkedin, Menu, X } from "lucide-react";
 import { DiscordLogo } from "./discord-logo";
 import { NewsletterSignup } from "./newsletter-signup";
 
@@ -265,6 +265,10 @@ export function SiteChrome({
               <Link href="/legal/privacy">Privacy</Link>
               <Link href="/legal/terms">Terms</Link>
             </div>
+            <div className="sp-footer__col">
+              <h4>Contact us</h4>
+              <a href="mailto:support@purvex.io">support@purvex.io</a>
+            </div>
           </div>
         </div>
         <div className="sp-footer__bottom">
@@ -282,6 +286,9 @@ export function SiteChrome({
               rel="noreferrer"
             >
               <Linkedin size={14} /> LinkedIn
+            </a>
+            <a href="https://www.facebook.com/purvexio" target="_blank" rel="noreferrer" className="sp-footer__facebook">
+              <Facebook size={14} /> Facebook
             </a>
           </span>
         </div>
@@ -608,6 +615,7 @@ export const CHROME_CSS = `
 .sp-footer__bottom a:hover { color: var(--accent-deep) }
 .sp-footer__social { display: inline-flex; align-items: center; gap: 20px }
 .sp-footer__bottom a.sp-footer__discord:hover { color: #5865F2 }
+.sp-footer__bottom a.sp-footer__facebook:hover { color: #1877F2 }
 
 /* ── Responsive ── */
 @media (max-width: 940px) {
