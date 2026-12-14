@@ -1,0 +1,27 @@
+/* The portfolio editor's side panel and the cards that open it. The panel
+   renders under <body>, outside .academy-bg, so it carries its own copy of
+   the portal's dark tokens. */
+
+.sp-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--rd-line); }
+.sp-card__icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
+.sp-card__text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.sp-card__text b { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ty-body); font-weight: 600; color: var(--rd-ink); }
+.sp-card__text small { font-size: var(--ty-small); line-height: 1.45; color: var(--rd-ink-3); }
+.sp-card__count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; font-size: var(--ty-small); font-weight: 650; color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 12%, transparent); }
+
+.sp-root[hidden] { display: none; }
+.sp-root[data-academy-theme="dark"] {
+  --rd-ink: #f2f2f6; --rd-ink-2: #a5a5ae; --rd-ink-3: #74747e;
+  --rd-line: rgba(255, 255, 255, 0.12); --rd-line-2: rgba(255, 255, 255, 0.06);
+  --rd-accent: #9a8cff; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-bad: #f87171; --rd-none: rgba(255, 255, 255, 0.1);
+}
+.ad-drawer.sp-panel { width: min(520px, 100vw); }
+.ad-drawer.sp-panel--wide { width: min(640px, 100vw); }
+.sp-body { display: grid; align-content: start; gap: 12px; padding-top: 12px; }
+.sp-body > p { margin: 0; font-size: var(--ty-note); line-height: 1.55; color: var(--rd-ink-2); }
+.sp-body .pf-seg { margin: 0; }
+
+@media (max-width: 600px) {
+  .sp-card { flex-wrap: wrap; }
+  .sp-card .pf-btn { width: 100%; }
+}

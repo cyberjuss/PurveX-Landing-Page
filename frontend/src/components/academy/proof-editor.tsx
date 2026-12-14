@@ -10,6 +10,7 @@ import { groupIcon } from "@/lib/academy-proof-icons";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
 import { CareerPanel } from "@/components/academy/career-panel";
+import { PanelCard, SidePanel } from "@/components/academy/side-panel";
 import type { RoleId } from "@/lib/academy-certs";
 // Imported here, not in globals.css, so the styles always arrive with the component.
 import "./proof-editor.css";
@@ -154,6 +155,9 @@ export function ProofEditor() {
     return () => window.clearTimeout(t);
   }, [note]);
   const [track, setTrack] = useState<Track>("soc");
+  // Tasks and resume bullets open in the side panel, so the page stays a short list.
+  const [panel, setPanel] = useState<"tasks" | "bullets" | null>(null);
+  const closePanel = useCallback(() => setPanel(null), []);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -411,46 +415,37 @@ export function ProofEditor() {
   const skillsText = data.skills.map((g) => `${g.group}: ${g.items.join(", ")}`).join("\n");
   const todo = openTasks(items.map((i) => i.job));
   const todoSection = todo.length > 0 && (
-    <details className="pf-sec pf-todo-sec">
-      <summary className="pf-todo-summary">
-        <span className="pf-todo-h">
-          <span className="pf-sec__mark" aria-hidden="true">
-            <ListTodo className="h-4 w-4" />
-          </span>
-          Tasks you can still add
-          <span className="pf-todo-count">{todo.length}</span>
-        </span>
-        <svg className="pf-todo-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </summary>
-      <p>Each one joins your portfolio once your lab confirms it · Locked tasks unlock in a live shift</p>
-      <div className="pf-seg" role="group" aria-label="Role">
-        {TRACKS.map((t) => (
-          <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
-            {TRACK_LABEL[t]}
-          </button>
-        ))}
-      </div>
-      <ul className="pf-todo">
-        {todo.map((t) => (
-          <li key={t.job} className={t.locked ? "pf-todo--locked" : ""}>
-            <span>
-              {t.locked && (
-                <svg className="pf-todo-lock" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              )}
-              {taskLabel(t.bullets[track])}
-              <small>{t.locked ? "Locked · resolve it in a live shift" : t.where}</small>
-            </span>
-            <Link href={t.href} className="pf-btn">
-              {t.locked ? "Do it in a shift" : "Do it"}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </details>
+    <section className="pf-sec">
+      <PanelCard icon={ListTodo} title="Tasks you can still add" count={todo.length} sub="Lab fixes that join your portfolio once your lab confirms them" onOpen={() => setPanel("tasks")} />
+      <SidePanel open={panel === "tasks"} title="Tasks you can still add" onClose={closePanel}>
+        <p>Each one joins your portfolio once your lab confirms it · Locked tasks unlock in a live shift</p>
+        <div className="pf-seg" role="group" aria-label="Role">
+          {TRACKS.map((t) => (
+            <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
+              {TRACK_LABEL[t]}
+            </button>
+          ))}
+        </div>
+        <ul className="pf-todo">
+          {todo.map((t) => (
+            <li key={t.job} className={t.locked ? "pf-todo--locked" : ""}>
+              <span>
+                {t.locked && (
+                  <svg className="pf-todo-lock" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                )}
+                {taskLabel(t.bullets[track])}
+                <small>{t.locked ? "Locked · resolve it in a live shift" : t.where}</small>
+              </span>
+              <Link href={t.href} className="pf-btn">
+                {t.locked ? "Do it in a shift" : "Do it"}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </SidePanel>
+    </section>
   );
 
   return (
@@ -794,43 +789,45 @@ export function ProofEditor() {
           </section>
 
           <section className="pf-sec">
-            <SecHead icon={FileText}>Resume bullets</SecHead>
-            <p>See the change and its impact from your verified lab work</p>
-            <div className="pf-seg" role="group" aria-label="Role">
-              {TRACKS.map((t) => (
-                <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
-                  {TRACK_LABEL[t]}
-                </button>
-              ))}
-            </div>
-            <div key={track} className="pf-bgroups">
-              {byGroup(items).map((g) => {
-                const GroupIcon = groupIcon(g.group);
-                return (
-                  <div key={g.group} className="pf-bgroup">
-                    <h3 className="pf-bgroup__head">
-                      <GroupIcon className="h-3.5 w-3.5" aria-hidden />
-                      {g.group}
-                    </h3>
-                    <ul className="pf-bullets">
-                      {g.items.map((it) => (
-                        <li key={it.job}>
-                          <p>
-                            {it.bullets[track].map(([k, text], i) => (
-                              <span key={i} className={`pf-s pf-s--${k}`}>
-                                {text}
-                                {i < it.bullets[track].length - 1 ? " " : ""}
-                              </span>
-                            ))}
-                          </p>
-                          <CopyBtn text={plain(it.bullets[track])} onDone={(ok) => say(ok ? "Bullet copied" : "Select the text and copy it")} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
+            <PanelCard icon={FileText} title="Resume bullets" count={items.length} sub="Ready-to-copy bullets from your verified lab work, with the change and its impact" onOpen={() => setPanel("bullets")} />
+            <SidePanel open={panel === "bullets"} title="Resume bullets" onClose={closePanel}>
+              <p>See the change and its impact from your verified lab work. Copy any bullet into your resume.</p>
+              <div className="pf-seg" role="group" aria-label="Role">
+                {TRACKS.map((t) => (
+                  <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
+                    {TRACK_LABEL[t]}
+                  </button>
+                ))}
+              </div>
+              <div key={track} className="pf-bgroups">
+                {byGroup(items).map((g) => {
+                  const GroupIcon = groupIcon(g.group);
+                  return (
+                    <div key={g.group} className="pf-bgroup">
+                      <h3 className="pf-bgroup__head">
+                        <GroupIcon className="h-3.5 w-3.5" aria-hidden />
+                        {g.group}
+                      </h3>
+                      <ul className="pf-bullets">
+                        {g.items.map((it) => (
+                          <li key={it.job}>
+                            <p>
+                              {it.bullets[track].map(([k, text], i) => (
+                                <span key={i} className={`pf-s pf-s--${k}`}>
+                                  {text}
+                                  {i < it.bullets[track].length - 1 ? " " : ""}
+                                </span>
+                              ))}
+                            </p>
+                            <CopyBtn text={plain(it.bullets[track])} onDone={(ok) => say(ok ? "Bullet copied" : "Select the text and copy it")} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </SidePanel>
           </section>
 
           {data.skills.length > 0 && (
