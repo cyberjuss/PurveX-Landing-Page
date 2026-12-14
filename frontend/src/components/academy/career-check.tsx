@@ -1,22 +1,23 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { ArrowUpRight, Check, Clock, Copy, FileUp, Loader2, MapPin, Minus, Search, X } from "lucide-react";
+import { useId, useMemo, useRef, useState, type Ref } from "react";
+import { ArrowRight, ArrowUpRight, Check, Clock, Copy, Download, FileUp, Loader2, MapPin, Minus, Plus, Search, Undo2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
-import { CAREER_AREAS, JOB_WINDOWS, postedLabel, type CareerGrade, type CareerJob, type JobWindow, type ResumeSource } from "@/lib/career-check-shared";
+import { applyChanges, CAREER_AREAS, JOB_WINDOWS, postedLabel, resumeText, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import "./career-check.css";
 
 // Resume check and job match, inside the portfolio editor. One quiet form, then
 // a grade, the fixes that matter most, bullet rewrites, keywords and live jobs.
 
-type View = "fix" | "bullets" | "keywords" | "jobs";
+type View = "fix" | "bullets" | "keywords" | "resume" | "jobs";
 
 const SOURCES: { id: ResumeSource; label: string }[] = [
-  { id: "uploaded", label: "Uploaded PDF" },
-  { id: "file", label: "New PDF" },
+  { id: "file", label: "Upload PDF" },
+  { id: "uploaded", label: "Saved resume" },
   { id: "portfolio", label: "From portfolio" },
 ];
+const MAX_PDF = 4 * 1024 * 1024;
 
 const PARTS = [
   { id: "what", label: "What" },
@@ -25,26 +26,120 @@ const PARTS = [
   { id: "impact", label: "Impact" },
 ] as const;
 
-const RESEARCH = [
-  { text: "Nearly every recruiter filters applicants in the ATS, and most filter by skills first.", source: "Jobscan recruiter survey, 2025", href: "https://www.jobscan.co/blog/what-jobscan-match-rate-should-i-aim-for/" },
-  { text: "Few ATS setups reject on a score. A resume that does not match the search simply is not found.", source: "Enhancv recruiter study", href: "https://itbrief.co.uk/story/study-reveals-ats-rarely-auto-rejects-cvs-debunks-75-myth" },
-  { text: "The first pass takes seconds and lands on job titles. Single-column layouts with clear headings did best.", source: "Ladders eye-tracking study, 2018", href: "https://www.hrdive.com/news/eye-tracking-study-shows-recruiters-look-at-resumes-for-7-seconds/541582/" },
-  { text: "Strong bullets say what you did, how, and the measurable result.", source: "Laszlo Bock, Google, X-Y-Z formula", href: "https://www.inc.com/bill-murphy-jr/google-recruiters-say-these-5-resume-tips-including-x-y-z-formula-will-improve-your-odds-of-getting-hired-at-google.html" },
-  { text: "One page, most recent first, bullets that open with action verbs instead of \u201Cresponsible for\u201D.", source: "Harvard career services", href: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume" },
-  { text: "Applying in a posting's first days beats applying weeks later.", source: "Wellfound application data", href: "https://wellfound.com/blog/how-small-application-changes-create-20-better-results-wellfounds-data-deep" },
-];
 
-/** Square brackets the grader leaves for a number only the student knows, shown as a highlight to fill in. */
-function withBlanks(text: string): ReactNode[] {
-  return text.split(/(\[[^\]]{1,40}\])/g).map((part, i) =>
-    /^\[[^\]]+\]$/.test(part) ? (
-      <mark key={i} className="cc-blank">
-        {part.slice(1, -1)}
-      </mark>
-    ) : (
-      part
-    ),
+/** A rewrite split into text and the [blanks] only the student can fill. */
+const BLANK = /(\[[^\]]{1,40}\])/g;
+const pieces = (text: string) => text.split(BLANK).filter((p) => p !== "");
+const isBlank = (p: string) => /^\[[^\]]+\]$/.test(p);
+const blankCount = (text: string) => pieces(text).filter(isBlank).length;
+
+/** The rewrite with each blank filled in, or null while one is still empty. */
+function filled(text: string, values: string[]): string | null {
+  let i = 0;
+  let ok = true;
+  const out = pieces(text)
+    .map((p) => {
+      if (!isBlank(p)) return p;
+      const v = (values[i++] ?? "").trim();
+      if (!v) ok = false;
+      return v;
+    })
+    .join("");
+  return ok ? out.replace(/\s+/g, " ").trim() : null;
+}
+
+/** The rewrite, with a small input where each blank is. */
+function BlankLine({ text, values, onChange, locked }: { text: string; values: string[]; onChange: (v: string[]) => void; locked: boolean }) {
+  // Each blank's position among the blanks, worked out before rendering.
+  const parts = pieces(text).reduce<{ p: string; at: number }[]>((acc, p) => {
+    const before = acc.filter((x) => x.at >= 0).length;
+    return [...acc, { p, at: isBlank(p) ? before : -1 }];
+  }, []);
+  return (
+    <p className="cc-bullet__now">
+      {parts.map(({ p, at }, k) => {
+        if (at < 0) return <span key={k}>{p}</span>;
+        const hint = p.slice(1, -1);
+        return (
+          <input
+            key={k}
+            className="cc-fill"
+            value={values[at] ?? ""}
+            placeholder={hint}
+            aria-label={`Fill in: ${hint}`}
+            disabled={locked}
+            size={Math.max(4, Math.min(hint.length, 22))}
+            onChange={(e) => {
+              const next = [...values];
+              next[at] = e.target.value;
+              onChange(next);
+            }}
+          />
+        );
+      })}
+    </p>
   );
+}
+
+/** The resume in the Harvard layout: name, one contact line, ruled section headings, dates on the right. */
+function HarvardDoc({ doc, changed, innerRef }: { doc: ResumeDoc; changed: Set<string>; innerRef?: Ref<HTMLDivElement> }) {
+  return (
+    <div className="hv" ref={innerRef}>
+      <h1 className="hv-name">{doc.name}</h1>
+      {doc.contact.length > 0 && <p className="hv-contact">{doc.contact.join("  |  ")}</p>}
+      {doc.sections.map((sec, si) => (
+        <section key={si} className="hv-sec">
+          <h2>{sec.heading}</h2>
+          {sec.entries.map((en, ei) => (
+            <div key={ei} className="hv-entry">
+              <div className="hv-row">
+                <b>{[en.org || en.title, en.where].filter(Boolean).join(", ")}</b>
+                {en.dates && <span>{en.dates}</span>}
+              </div>
+              {en.org && en.title && <i className="hv-title">{en.title}</i>}
+              {en.bullets.length > 0 && (
+                <ul>
+                  {en.bullets.map((b, bi) => (
+                    <li key={bi} className={changed.has(`${si}.${ei}.${bi}`) ? "is-changed" : undefined}>
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+          {sec.lines.map((l, li) => (
+            <p key={li} className={`hv-line${changed.has(`${si}.lines.${li}`) ? " is-changed" : ""}`}>
+              {l}
+            </p>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+const PRINT_CSS = `@page{size:letter;margin:0.6in}*{box-sizing:border-box}body{margin:0;font-family:"Times New Roman",Times,Georgia,serif;font-size:11pt;line-height:1.3;color:#000}
+.hv-name{margin:0;text-align:center;font-size:20pt;font-weight:700}.hv-contact{margin:2pt 0 8pt;text-align:center;font-size:10pt}
+.hv-sec h2{margin:10pt 0 4pt;padding-bottom:1pt;border-bottom:1px solid #000;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.hv-entry{margin:0 0 5pt}.hv-row{display:flex;justify-content:space-between;gap:12pt}.hv-row span{flex:none;white-space:nowrap}.hv-title{display:block}
+.hv ul{margin:2pt 0 0;padding-left:16pt}.hv li{margin:0 0 1pt}.hv-line{margin:0 0 2pt}`;
+
+/** Prints the resume through a hidden frame, so "Save as PDF" gives a one-column, real-text PDF an ATS can read. */
+function printResume(node: HTMLElement, name: string) {
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  if (!doc || !win) return frame.remove();
+  const title = `${name.replace(/[^\p{L}\p{N} ]+/gu, "").trim() || "My"} Resume`;
+  doc.open();
+  doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title.replace(/</g, "")}</title><style>${PRINT_CSS}</style></head><body>${node.outerHTML}</body></html>`);
+  doc.close();
+  win.focus();
+  win.print();
+  window.setTimeout(() => frame.remove(), 60_000);
 }
 
 function Ring({ value, size = 92 }: { value: number; size?: number }) {
@@ -84,9 +179,20 @@ function CopyLine({ text }: { text: string }) {
   );
 }
 
-export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | null; hasResume: boolean }) {
+export function CareerCheck({
+  role: initialRole,
+  hasResume,
+  onSaveResume,
+}: {
+  role: RoleId | null;
+  hasResume: boolean;
+  /** Saves the chosen PDF as the portfolio resume. Returns false when it did not save. */
+  onSaveResume?: (file: File) => Promise<boolean>;
+}) {
   const ids = useId();
-  const [source, setSource] = useState<ResumeSource>(hasResume ? "uploaded" : "portfolio");
+  const [source, setSource] = useState<ResumeSource>(hasResume ? "uploaded" : "file");
+  const [dragging, setDragging] = useState(false);
+  const [saveToo, setSaveToo] = useState(!hasResume);
   const [role, setRole] = useState<RoleId>(initialRole ?? "soc-analyst");
   const [file, setFile] = useState<File | null>(null);
   const [jd, setJd] = useState("");
@@ -95,6 +201,11 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
   const [error, setError] = useState<string | null>(null);
   const [left, setLeft] = useState<number | undefined>(undefined);
   const [view, setView] = useState<View>("fix");
+  // Bullet index to the blanks typed in, and to the finished text once applied.
+  const [fills, setFills] = useState<Record<number, string[]>>({});
+  const [applied, setApplied] = useState<Record<number, string>>({});
+  const [addSkills, setAddSkills] = useState<string[]>([]);
+  const docRef = useRef<HTMLDivElement>(null);
 
   const [location, setLocation] = useState("");
   const [remote, setRemote] = useState(true);
@@ -105,10 +216,20 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
 
   const canGrade = !grading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file));
 
+  function pick(f: File | null | undefined) {
+    if (!f) return;
+    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return setError("Choose a PDF file");
+    if (f.size > MAX_PDF) return setError("Keep the PDF under 4 MB");
+    setError(null);
+    setFile(f);
+  }
+
   async function runGrade() {
     if (!canGrade) return;
     setGrading(true);
     setError(null);
+    // Saved first, so the portfolio has it even if the grade fails.
+    if (source === "file" && file && saveToo && onSaveResume) await onSaveResume(file);
     const form = new FormData();
     form.set("source", source);
     form.set("role", role);
@@ -124,6 +245,9 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
         setGrade(body.grade);
         setLeft(body.left);
         setView("fix");
+        setFills({});
+        setApplied({});
+        setAddSkills([]);
         setJobs(null);
       }
     } catch {
@@ -156,6 +280,33 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
     }
   }
 
+  const changes = Object.keys(applied).length + (addSkills.length ? 1 : 0);
+  const educationFirst = grade?.harvard.find((h) => h.id === "educationTop")?.pass === false;
+  const updated = useMemo(() => {
+    if (!grade?.resume) return null;
+    const list = Object.entries(applied).map(([i, text]) => ({ original: grade.bullets[Number(i)]?.original ?? "", text }));
+    return applyChanges(grade.resume, list, addSkills, { educationFirst });
+  }, [grade, applied, addSkills, educationFirst]);
+
+  function applyOne(i: number) {
+    const b = grade?.bullets[i];
+    const text = b ? filled(b.rewrite, fills[i] ?? []) : null;
+    if (text) setApplied((a) => ({ ...a, [i]: text }));
+  }
+  const ready = grade ? grade.bullets.map((b, i) => i).filter((i) => !(i in applied) && filled(grade.bullets[i].rewrite, fills[i] ?? []) !== null) : [];
+
+  const applyBar =
+    changes > 0 ? (
+      <div className="cc-applybar">
+        <span>
+          <Check className="h-4 w-4" aria-hidden /> {changes} {changes === 1 ? "change" : "changes"} applied
+        </span>
+        <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView("resume")}>
+          See updated resume <ArrowRight className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+    ) : null;
+
   return (
     <div className="cc">
       <div className="cc-form">
@@ -168,13 +319,42 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
               </button>
             ))}
           </div>
-          {source === "uploaded" && !hasResume && <small className="cc-help">Upload a resume under Your details first</small>}
           {source === "file" && (
-            <label className="cc-file">
-              <FileUp className="h-4 w-4" aria-hidden />
-              <span>{file ? file.name : "Choose a PDF, under 4 MB"}</span>
-              <input type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-            </label>
+            <>
+              <label
+                className={`cc-drop${dragging ? " is-over" : ""}${file ? " has-file" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  pick(e.dataTransfer.files?.[0]);
+                }}
+              >
+                <FileUp className="h-5 w-5" aria-hidden />
+                {file ? (
+                  <span className="cc-drop__text">
+                    <b>{file.name}</b>
+                    <small>{Math.max(1, Math.round(file.size / 1024))} KB · Click to choose another</small>
+                  </span>
+                ) : (
+                  <span className="cc-drop__text">
+                    <b>Drop your resume here, or click to choose</b>
+                    <small>PDF, under 4 MB. Export it from Word or Google Docs, not a scan</small>
+                  </span>
+                )}
+                <input type="file" accept="application/pdf" onChange={(e) => pick(e.target.files?.[0])} />
+              </label>
+              {onSaveResume && (
+                <label className="cc-check">
+                  <input type="checkbox" checked={saveToo} onChange={(e) => setSaveToo(e.target.checked)} />
+                  {hasResume ? "Also replace the resume on my portfolio" : "Also add it to my portfolio, so employers can download it"}
+                </label>
+              )}
+            </>
           )}
           {source === "portfolio" && <small className="cc-help">Uses your verified lab work, skills and certifications</small>}
         </div>
@@ -239,6 +419,7 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
             <button type="button" aria-pressed={view === "fix"} onClick={() => setView("fix")}>Fix first</button>
             <button type="button" aria-pressed={view === "bullets"} onClick={() => setView("bullets")}>Bullets{grade.bullets.length ? ` · ${grade.bullets.length}` : ""}</button>
             <button type="button" aria-pressed={view === "keywords"} onClick={() => setView("keywords")}>Keywords</button>
+            <button type="button" aria-pressed={view === "resume"} onClick={() => setView("resume")}>Resume{changes ? ` · ${changes}` : ""}</button>
             <button type="button" aria-pressed={view === "jobs"} onClick={() => setView("jobs")}>Jobs</button>
           </div>
 
@@ -298,27 +479,65 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
               </p>
               <p className="cc-honest">Rewrites use the words employers search for, but only for work you did. Any number not already in your resume or verified lab work is left blank. Keep a line only if you can explain it in an interview.</p>
               {grade.bullets.length === 0 && <p className="cc-help">No bullets to rewrite. They already carry all four.</p>}
+              {ready.length > 1 && (
+                <button type="button" className="pf-btn cc-applyall" onClick={() => ready.forEach(applyOne)}>
+                  <Check className="h-4 w-4" aria-hidden /> Apply all {ready.length} ready
+                </button>
+              )}
               <ul className="cc-bullets">
-                {grade.bullets.map((b, i) => (
-                  <li key={i} className="cc-bullet">
-                    <p className="cc-bullet__was">{b.original}</p>
-                    <div className="cc-parts">
-                      {PARTS.map((p) => (
-                        <span key={p.id} className={`cc-part${b[p.id] ? " is-on" : ""}`}>
-                          {b[p.id] ? <Check className="h-3 w-3" aria-hidden /> : null}
-                          {p.label}
-                          <span className="sr-only">{b[p.id] ? " present" : " missing"}</span>
-                        </span>
-                      ))}
-                    </div>
-                    <p className="cc-bullet__now">{withBlanks(b.rewrite)}</p>
-                    <div className="cc-bullet__foot">
-                      {(b.why || b.guarded) && <small>{[b.why, b.guarded ? "A number you never wrote was removed. Fill in the real one" : ""].filter(Boolean).join(" · ")}</small>}
-                      <CopyLine text={b.rewrite} />
-                    </div>
-                  </li>
-                ))}
+                {grade.bullets.map((b, i) => {
+                  const done = i in applied;
+                  const text = filled(b.rewrite, fills[i] ?? []);
+                  const blanks = blankCount(b.rewrite);
+                  return (
+                    <li key={i} className={`cc-bullet${done ? " is-applied" : ""}`}>
+                      <p className="cc-bullet__was">{b.original}</p>
+                      <div className="cc-parts">
+                        {PARTS.map((p) => (
+                          <span key={p.id} className={`cc-part${b[p.id] ? " is-on" : ""}`}>
+                            {b[p.id] ? <Check className="h-3 w-3" aria-hidden /> : null}
+                            {p.label}
+                            <span className="sr-only">{b[p.id] ? " present" : " missing"}</span>
+                          </span>
+                        ))}
+                      </div>
+                      <BlankLine text={b.rewrite} values={fills[i] ?? []} locked={done} onChange={(v) => setFills((f) => ({ ...f, [i]: v }))} />
+                      {(b.why || b.guarded) && <small className="cc-bullet__why">{[b.why, b.guarded ? "A number you never wrote was removed. Fill in the real one" : ""].filter(Boolean).join(" · ")}</small>}
+                      <div className="cc-bullet__foot">
+                        {done ? (
+                          <>
+                            <span className="cc-done">
+                              <Check className="h-4 w-4" aria-hidden /> Applied
+                            </span>
+                            <button
+                              type="button"
+                              className="cc-copy"
+                              onClick={() =>
+                                setApplied((a) => {
+                                  const next = { ...a };
+                                  delete next[i];
+                                  return next;
+                                })
+                              }
+                            >
+                              <Undo2 className="h-3.5 w-3.5" aria-hidden /> Undo
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <small className="cc-help">{text ? "Ready to apply" : `Fill ${blanks === 1 ? "the blank" : `the ${blanks} blanks`} with your real numbers to apply`}</small>
+                            {text && <CopyLine text={text} />}
+                            <button type="button" className="pf-btn pf-btn--primary cc-apply" disabled={!text} onClick={() => applyOne(i)}>
+                              <Check className="h-4 w-4" aria-hidden /> Apply
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
+              {applyBar}
             </div>
           )}
 
@@ -328,14 +547,21 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
                 <h4>Missing for this target</h4>
                 {grade.keywords.missing.length ? (
                   <div className="cc-chips">
-                    {grade.keywords.missing.map((k) => (
-                      <span key={k} className="cc-chip cc-chip--miss">{k}</span>
-                    ))}
+                    {grade.keywords.missing.map((k) => {
+                      const on = addSkills.includes(k);
+                      return (
+                        <button key={k} type="button" className={`cc-chip cc-chip--miss cc-chip--btn${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => setAddSkills((list) => (on ? list.filter((x) => x !== k) : [...list, k]))}>
+                          {on ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+                          {k}
+                        </button>
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="cc-help">Nothing important is missing.</p>
                 )}
-                <p className="cc-help">Add only what you have really used. Name it in Skills and show it in a bullet, using the posting&apos;s exact words.</p>
+                <p className="cc-help">Tap the ones you have really used to add them to your Skills. Then show each one in a bullet, in the posting&apos;s exact words.</p>
+                {applyBar}
               </div>
               <div>
                 <h4>Already on your resume</h4>
@@ -345,6 +571,34 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
                   ))}
                 </div>
               </div>
+            </div>
+          )}
+
+          {view === "resume" && (
+            <div className="cc-panel">
+              {updated ? (
+                <>
+                  <div className="cc-doc__bar">
+                    <small className="cc-help">
+                      {changes ? `${changes} ${changes === 1 ? "change" : "changes"} applied, highlighted below` : "Apply rewrites on the Bullets tab and skills on the Keywords tab, and they show up here"}
+                      {educationFirst ? " · Education moved to the top" : ""}
+                    </small>
+                    <div className="cc-doc__actions">
+                      <CopyLine text={resumeText(updated.doc)} />
+                      <button type="button" className="pf-btn pf-btn--primary" onClick={() => docRef.current && printResume(docRef.current, updated.doc.name)}>
+                        <Download className="h-4 w-4" aria-hidden /> Download PDF
+                      </button>
+                    </div>
+                  </div>
+                  {updated.missed > 0 && <p className="cc-help">{updated.missed === 1 ? "One change" : `${updated.missed} changes`} could not be matched to a line. Copy {updated.missed === 1 ? "it" : "them"} from the Bullets tab instead.</p>}
+                  <div className="cc-doc">
+                    <HarvardDoc doc={updated.doc} changed={updated.changed} innerRef={docRef} />
+                  </div>
+                  <p className="cc-help">Download PDF opens your print dialog: choose Save as PDF. The file is one column of real text, which every ATS can read. Check it, then upload it on your portfolio.</p>
+                </>
+              ) : (
+                <p className="cc-help">The layout of this resume could not be read, so changes cannot be applied for you. Copy each rewrite from the Bullets tab into your resume.</p>
+              )}
             </div>
           )}
 
@@ -422,20 +676,6 @@ export function CareerCheck({ role: initialRole, hasResume }: { role: RoleId | n
             </div>
           )}
 
-          <details className="cc-why">
-            <summary>How this is scored</summary>
-            <p>No single universal ATS score exists. Each employer sets up its own system. This grade measures what those systems and recruiters reward: matching keywords, readable formatting and bullets that prove results. On a specific posting, a match of 75% or more is a strong target.</p>
-            <ul>
-              {RESEARCH.map((r) => (
-                <li key={r.href}>
-                  {r.text}{" "}
-                  <a href={r.href} target="_blank" rel="noreferrer">
-                    {r.source}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
         </div>
       )}
     </div>
