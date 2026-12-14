@@ -3,13 +3,13 @@
 import type { CompetencyBadge } from "@/lib/academy-competencies";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, Camera, Check, Copy, FileText, Gauge, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, Star, UserRound, Video, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, Star, UserRound, Video, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
 import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { groupIcon } from "@/lib/academy-proof-icons";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
-import { CareerCheck } from "@/components/academy/career-check";
+import { CareerPanel } from "@/components/academy/career-panel";
 import type { RoleId } from "@/lib/academy-certs";
 // Imported here, not in globals.css, so the styles always arrive with the component.
 import "./proof-editor.css";
@@ -330,9 +330,8 @@ export function ProofEditor() {
     await load();
   }
 
-  async function uploadFile(kind: "avatar" | "resume", files: FileList | null) {
-    const file = files?.[0];
-    if (!file) return;
+  async function uploadFile(kind: "avatar" | "resume", file: File | null | undefined): Promise<boolean> {
+    if (!file) return false;
     const what = kind === "avatar" ? "photo" : "resume";
     setBusy(true);
     const form = new FormData();
@@ -343,10 +342,11 @@ export function ProofEditor() {
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       say(body.error || `Could not save your ${what}`, true);
-      return;
+      return false;
     }
     await load();
     say(kind === "avatar" ? "Photo saved" : "Resume saved");
+    return true;
   }
 
   async function removeFile(kind: "avatar" | "resume") {
@@ -605,7 +605,7 @@ export function ProofEditor() {
                   <label className="pf-btn" htmlFor="pf-photo-file">
                     {settings.avatarPath ? "Change photo" : "Upload photo"}
                   </label>
-                  <input id="pf-photo-file" type="file" accept="image/png,image/jpeg" hidden disabled={busy} onChange={(e) => uploadFile("avatar", e.target.files).then(() => (e.target.value = ""))} />
+                  <input id="pf-photo-file" type="file" accept="image/png,image/jpeg" hidden disabled={busy} onChange={(e) => uploadFile("avatar", e.target.files?.[0]).then(() => (e.target.value = ""))} />
                   {settings.avatarPath && (
                     <button type="button" className="pf-btn" disabled={busy} onClick={() => removeFile("avatar")}>
                       Remove
@@ -691,7 +691,7 @@ export function ProofEditor() {
                 <label className="pf-btn" htmlFor="pf-resume-file">
                   {settings.resumePath ? "Replace PDF" : "Upload PDF"}
                 </label>
-                <input id="pf-resume-file" type="file" accept="application/pdf" hidden disabled={busy} onChange={(e) => uploadFile("resume", e.target.files).then(() => (e.target.value = ""))} />
+                <input id="pf-resume-file" type="file" accept="application/pdf" hidden disabled={busy} onChange={(e) => uploadFile("resume", e.target.files?.[0]).then(() => (e.target.value = ""))} />
                 {settings.resumePath && (
                   <button type="button" className="pf-btn" disabled={busy} onClick={() => removeFile("resume")}>
                     Remove
@@ -786,9 +786,11 @@ export function ProofEditor() {
           </section>
 
           <section className="pf-sec">
-            <SecHead icon={Gauge}>Resume check and job match</SecHead>
-            <p>Grade your resume the way recruiters screen it, fix what matters most, then find open roles that fit</p>
-            <CareerCheck role={data.role ?? null} hasResume={Boolean(settings.resumePath)} />
+            <CareerPanel
+              role={data.role ?? null}
+              hasResume={Boolean(settings.resumePath)}
+              onSaveResume={(file) => uploadFile("resume", file)}
+            />
           </section>
 
           <section className="pf-sec">

@@ -36,6 +36,11 @@ export type CareerBullet = {
   guarded: boolean;
 };
 
+/** The student's resume as structured text, read word for word from their PDF, so changes can be applied to it. */
+export type ResumeEntry = { title: string; org: string; where: string; dates: string; bullets: string[] };
+export type ResumeSection = { heading: string; entries: ResumeEntry[]; lines: string[] };
+export type ResumeDoc = { name: string; contact: string[]; sections: ResumeSection[] };
+
 export type CareerGrade = {
   total: number;
   band: "Ready to send" | "Close" | "Needs work" | "Rebuild first";
@@ -45,6 +50,8 @@ export type CareerGrade = {
   fixFirst: string[];
   keywords: { have: string[]; missing: string[] };
   bullets: CareerBullet[];
+  /** Null when the layout could not be read; the rewrites still work, applied by hand. */
+  resume: ResumeDoc | null;
   pages: number | null;
   source: ResumeSource;
   gradedAt: string;
@@ -74,4 +81,113 @@ export type CareerJob = {
 
 export function postedLabel(daysAgo: number): string {
   return daysAgo <= 0 ? "Posted today" : daysAgo === 1 ? "Posted yesterday" : `Posted ${daysAgo} days ago`;
+}
+
+// ── Applying changes ─────────────────────────────────────────────────────
+// Pure, so the page applies a change instantly and the checks can prove it.
+
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9+#]+/g, " ")
+    .split(" ")
+    .filter((w) => w.length > 1);
+
+/** How alike two bullets are, 0 to 1, by shared words. The grader quotes a bullet; the reader may differ by a comma. */
+export function likeness(a: string, b: string): number {
+  const wa = new Set(words(a));
+  const wb = new Set(words(b));
+  if (!wa.size || !wb.size) return 0;
+  let shared = 0;
+  for (const w of wa) if (wb.has(w)) shared += 1;
+  return shared / Math.max(wa.size, wb.size);
+}
+
+/** Where a quoted bullet sits in the resume, or null when no line is close enough to be sure. */
+export function findBullet(doc: ResumeDoc, original: string): { s: number; e: number; b: number } | null {
+  let best: { s: number; e: number; b: number; score: number } | null = null;
+  doc.sections.forEach((sec, s) =>
+    sec.entries.forEach((en, e) =>
+      en.bullets.forEach((line, b) => {
+        const score = likeness(line, original);
+        if (!best || score > best.score) best = { s, e, b, score };
+      }),
+    ),
+  );
+  const found = best as { s: number; e: number; b: number; score: number } | null;
+  return found && found.score >= 0.6 ? { s: found.s, e: found.e, b: found.b } : null;
+}
+
+export const isSkills = (heading: string) => /skill|technical|tools|technolog/i.test(heading);
+export const isEducation = (heading: string) => /education|academic/i.test(heading);
+
+/**
+ * The resume with the student's accepted changes: each accepted rewrite
+ * replaces the bullet it was written for, skills they confirmed join the
+ * Skills section, and Education moves to the top when the Harvard check
+ * asked for it. Nothing else changes.
+ */
+export function applyChanges(
+  doc: ResumeDoc,
+  changes: { original: string; text: string }[],
+  skills: string[],
+  opts: { educationFirst?: boolean } = {},
+): { doc: ResumeDoc; changed: Set<string>; missed: number } {
+  const next: ResumeDoc = structuredClone(doc);
+  const changed = new Set<string>();
+  let missed = 0;
+  for (const c of changes) {
+    const at = findBullet(doc, c.original);
+    if (!at) {
+      missed += 1;
+      continue;
+    }
+    next.sections[at.s].entries[at.e].bullets[at.b] = c.text;
+    changed.add(`${at.s}.${at.e}.${at.b}`);
+  }
+  const add = skills.map((k) => k.trim()).filter(Boolean);
+  if (add.length) {
+    let i = next.sections.findIndex((sec) => isSkills(sec.heading));
+    if (i < 0) {
+      next.sections.push({ heading: "Skills", entries: [], lines: [] });
+      i = next.sections.length - 1;
+    }
+    const sec = next.sections[i];
+    const have = words(sec.lines.join(" ") + " " + sec.entries.flatMap((en) => en.bullets).join(" ")).join(" ");
+    const fresh = add.filter((k) => !` ${have} `.includes(` ${words(k).join(" ")} `));
+    if (fresh.length) {
+      sec.lines.push(`Also: ${fresh.join(", ")}`);
+      changed.add(`${i}.lines.${sec.lines.length - 1}`);
+    }
+  }
+  if (opts.educationFirst) {
+    const e = next.sections.findIndex((sec) => isEducation(sec.heading));
+    if (e > 0) {
+      // Keys name positions, so they move with the sections.
+      const order = [e, ...next.sections.map((_, i) => i).filter((i) => i !== e)];
+      const moved = new Set<string>();
+      for (const key of changed) {
+        const [s, ...rest] = key.split(".");
+        moved.add([order.indexOf(Number(s)), ...rest].join("."));
+      }
+      next.sections = order.map((i) => next.sections[i]);
+      return { doc: next, changed: moved, missed };
+    }
+  }
+  return { doc: next, changed, missed };
+}
+
+/** Plain text, for pasting into a job site's form. */
+export function resumeText(doc: ResumeDoc): string {
+  const out = [doc.name, doc.contact.join(" | "), ""];
+  for (const sec of doc.sections) {
+    out.push(sec.heading.toUpperCase());
+    for (const en of sec.entries) {
+      out.push([en.org || en.title, en.where].filter(Boolean).join(", ") + (en.dates ? `  ${en.dates}` : ""));
+      if (en.org && en.title) out.push(en.title);
+      for (const b of en.bullets) out.push(`- ${b}`);
+    }
+    out.push(...sec.lines, "");
+  }
+  return out.join("\n").trim();
 }

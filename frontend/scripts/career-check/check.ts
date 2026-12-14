@@ -9,7 +9,8 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, covers, gradeFrom, guardRewrite, jobsFrom, normKey, pdfFacts } from "@/lib/career-check";
+import { ageDays, covers, docFrom, gradeFrom, guardRewrite, jobsFrom, normKey, pdfFacts } from "@/lib/career-check";
+import { applyChanges, findBullet, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
 
 let failures = 0;
 const t = (name: string, ok: boolean, detail = "") => {
@@ -105,6 +106,29 @@ const scanPdf = Buffer.from("%PDF-1.4\n<< /Type /Page >> << /Type /Page >> << /X
 t("page count skips /Pages", pdfFacts(textPdf).pages === 1, String(pdfFacts(textPdf).pages));
 t("a PDF with fonts has text", pdfFacts(textPdf).hasText === true);
 t("an image-only PDF has none", pdfFacts(scanPdf).hasText === false && pdfFacts(scanPdf).pages === 2);
+
+// Applying changes: the right line changes, nothing else does.
+const doc: ResumeDoc = {
+  name: "Sam Rivera",
+  contact: ["sam@example.com", "Austin, TX"],
+  sections: [
+    { heading: "Experience", entries: [{ title: "IT Help Desk", org: "Acme", where: "Austin, TX", dates: "2024 - Present", bullets: ["Responsible for resetting passwords for staff.", "Fixed computers."] }], lines: [] },
+    { heading: "Technical Skills", entries: [], lines: ["Windows, Active Directory, Splunk"] },
+    { heading: "Education", entries: [{ title: "B.S. Information Technology", org: "State University", where: "", dates: "May 2026", bullets: [] }], lines: [] },
+  ],
+};
+t("a quoted bullet is found despite punctuation", JSON.stringify(findBullet(doc, "Responsible for resetting passwords for staff")) === JSON.stringify({ s: 0, e: 0, b: 0 }));
+t("an unrelated line is not matched", findBullet(doc, "Led a cloud migration for 3 regions") === null);
+const ap = applyChanges(doc, [{ original: "Responsible for resetting passwords for staff.", text: "Reset 40 passwords a week in Active Directory" }, { original: "Built a SIEM pipeline", text: "x" }], ["Splunk", "SIEM", "Wireshark"], { educationFirst: true });
+t("the applied rewrite replaces its bullet", ap.doc.sections.find((x) => x.heading === "Experience")?.entries[0].bullets[0] === "Reset 40 passwords a week in Active Directory");
+t("other bullets are untouched", ap.doc.sections.find((x) => x.heading === "Experience")?.entries[0].bullets[1] === "Fixed computers.");
+t("a change with no matching line is counted, not guessed", ap.missed === 1);
+t("only new skills are added", ap.doc.sections.find((x) => x.heading === "Technical Skills")?.lines[1] === "Also: SIEM, Wireshark", JSON.stringify(ap.doc.sections.find((x) => x.heading === "Technical Skills")?.lines));
+t("Education moves to the top when asked", ap.doc.sections[0].heading === "Education");
+t("highlights follow the moved sections", ap.changed.has("1.0.0") && ap.changed.has("2.lines.1"), [...ap.changed].join(" "));
+t("the original resume is not mutated", doc.sections[0].entries[0].bullets[0].startsWith("Responsible"));
+t("plain text keeps every section", /EXPERIENCE[\s\S]*TECHNICAL SKILLS[\s\S]*EDUCATION/.test(resumeText(doc)));
+t("docFrom drops empty sections and needs a name", docFrom({ name: "", sections: doc.sections }) === null && docFrom({ name: "A", sections: [{ heading: "Empty", entries: [], lines: [] }, ...doc.sections] })?.sections.length === 3);
 
 console.log(failures ? `\n${failures} failed` : "\nall passed");
 process.exit(failures ? 1 : 0);
