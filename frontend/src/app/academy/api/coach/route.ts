@@ -1,12 +1,12 @@
 import { after, NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
-import { COACH_DAILY_LIMIT, effectiveCoachBonus, runCoachTurn, splitFollowups } from "@/lib/academy-coach";
+import { coachAllowance as allowance, runCoachTurn, splitFollowups } from "@/lib/academy-coach";
 import { modeFromReport, parseCoachMode, parseCoachPlace } from "@/lib/academy-coach-mode";
 import { COACH_SHOT_ASK, sanitizeCoachImages } from "@/lib/academy-coach-media";
 import { sanitizeProfile } from "@/lib/academy-certs";
 import { ensureRoleBrief } from "@/lib/academy-role-research";
 import { sanitizeResults, type Results } from "@/lib/academy-score";
-import { loadDrills, loadLabState, loadProfile, loadProgress } from "@/lib/academy-store";
+import { loadLabState, loadProfile, loadProgress } from "@/lib/academy-store";
 import {
   claimCoachQuestion,
   claimLabCoachQuestion,
@@ -18,19 +18,11 @@ import {
 import { LAB_COACH_PER_LAB, LAB_PAUSE_REPLY, runLabCoachTurn } from "@/lib/academy-lab-coach";
 import { isRangePro, proRequired } from "@/lib/range-plan";
 import { getAcademyStudent } from "@/lib/academy-student";
-import { cleanDay, coachBonus } from "@/lib/academy-drills";
+import { cleanDay } from "@/lib/academy-drills";
 import { sealReceipt } from "@/lib/academy-coach-feedback";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-// Drills earn extra chats for the student's local day. Harder work earns more.
-async function allowance(userId: string, day: string) {
-  const drills = await loadDrills(userId).catch(() => []);
-  const chats = coachBonus(drills, day);
-  const bonus = effectiveCoachBonus(chats.bonus);
-  return { drills, bonus, parts: chats.parts, limit: COACH_DAILY_LIMIT + bonus };
-}
 
 export async function GET(request: Request) {
   if (!(await isAcademyUnlocked())) {

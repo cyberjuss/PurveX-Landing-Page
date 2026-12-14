@@ -2,7 +2,7 @@ import "server-only";
 
 import { coachModeInstructions, parseCoachMode, socraticInstructions, type CoachMode, type CoachPlace } from "@/lib/academy-coach-mode";
 import { formatLabAge, labEvidence, labStateForTool, type LabSnapshot } from "@/lib/academy-lab";
-import { jobProgress, LEVEL_NAMES, levelFor, missedQuestions, missedThemes, reviewQueue, skillAccuracy, weaknessLine, type DrillEntry } from "@/lib/academy-drills";
+import { coachBonus, jobProgress, LEVEL_NAMES, levelFor, missedQuestions, missedThemes, reviewQueue, skillAccuracy, weaknessLine, type DrillEntry } from "@/lib/academy-drills";
 import { auditLab } from "@/lib/academy-audit";
 import {
   CERTS,
@@ -52,6 +52,14 @@ export const COACH_DAILY_MAX = 25;
 export const COACH_DAILY_LIMIT = Math.min(COACH_DAILY_MAX, Number(process.env.ACADEMY_COACH_DAILY_LIMIT || 20));
 /** What a day of drills adds, after the cap. */
 export const effectiveCoachBonus = (earned: number) => Math.max(0, Math.min(earned, COACH_DAILY_MAX - COACH_DAILY_LIMIT));
+
+/** Today's chat allowance: the base plus what today's drills earned. Coach and the resume check both spend it. */
+export async function coachAllowance(userId: string, day: string) {
+  const drills = await loadDrills(userId).catch(() => []);
+  const chats = coachBonus(drills, day);
+  const bonus = effectiveCoachBonus(chats.bonus);
+  return { drills, bonus, parts: chats.parts, limit: COACH_DAILY_LIMIT + bonus };
+}
 export { COACH_HAIKU_MODEL, COACH_SONNET_MODEL } from "@/lib/academy-models";
 
 /** The Phase 2 campaigns, described to Coach only once Phase 2 is open. */

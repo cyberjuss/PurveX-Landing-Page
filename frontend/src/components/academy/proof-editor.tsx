@@ -3,12 +3,14 @@
 import type { CompetencyBadge } from "@/lib/academy-competencies";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, Star, UserRound, Video, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Camera, Check, Copy, FileText, Gauge, Inbox, ListTodo, Loader2, Lock, Share2, Sparkles, Star, UserRound, Video, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
 import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { groupIcon } from "@/lib/academy-proof-icons";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
+import { CareerCheck } from "@/components/academy/career-check";
+import type { RoleId } from "@/lib/academy-certs";
 // Imported here, not in globals.css, so the styles always arrive with the component.
 import "./proof-editor.css";
 
@@ -39,6 +41,7 @@ type Shot = { id: string; job: string; caption: string };
 type Data = {
   items: WorkItem[];
   skills: { group: string; items: string[] }[];
+  role?: RoleId | null;
   roleName: string | null;
   roleNames: string[];
   certs: { name: string; status: string }[];
@@ -780,6 +783,12 @@ export function ProofEditor() {
               </button>
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             </div>
+          </section>
+
+          <section className="pf-sec">
+            <SecHead icon={Gauge}>Resume check and job match</SecHead>
+            <p>Grade your resume the way recruiters screen it, fix what matters most, then find open roles that fit</p>
+            <CareerCheck role={data.role ?? null} hasResume={Boolean(settings.resumePath)} />
           </section>
 
           <section className="pf-sec">
