@@ -300,18 +300,6 @@ function ReviewsCarousel({ liveReviews }: { liveReviews: LiveReview[] }) {
           <button className="pz-voices__arrow" type="button" aria-label="Previous review" onClick={() => move(-1)}>
             <ArrowLeft size={16} />
           </button>
-          <div className="pz-voices__dots" role="group" aria-label="Choose a review">
-            {reviews.map((review, index) => (
-              <button
-                key={review.id}
-                className="pz-voices__dot"
-                type="button"
-                aria-label={`Show review ${index + 1}`}
-                aria-current={index === activeIndex ? "true" : undefined}
-                onClick={() => setSelectedReview(index)}
-              />
-            ))}
-          </div>
           <button className="pz-voices__arrow" type="button" aria-label="Next review" onClick={() => move(1)}>
             <ArrowRight size={16} />
           </button>
@@ -891,14 +879,10 @@ const HP_CSS = `
 .pz-voice__who a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-deep); font-weight: 600; text-decoration: none }
 .pz-voice__who a:hover { text-decoration: underline; text-underline-offset: 3px }
 
-.pz-voices__nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 30px }
+.pz-voices__nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 30px }
 .pz-voices__arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--ink-soft); background: #fff; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; transition: color .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease) }
 .pz-voices__arrow:hover { color: var(--accent-deep); border-color: var(--border-strong); box-shadow: var(--shadow-sm) }
-.pz-voices__dots { display: flex; align-items: center; gap: 4px }
-.pz-voices__dot { position: relative; width: 22px; height: 22px; padding: 0; background: none; border: 0; cursor: pointer }
-.pz-voices__dot::after { content: ""; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; border-radius: 999px; background: var(--border-strong); transform: translate(-50%, -50%); transition: width .4s var(--ease), background .4s var(--ease) }
-.pz-voices__dot[aria-current="true"]::after { width: 18px; background: var(--accent) }
-.pz-voices__arrow:focus-visible, .pz-voices__dot:focus-visible, .pz-voice__who a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px }
+.pz-voices__arrow:focus-visible, .pz-voice__who a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px }
 
 .pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; margin: 0; padding: 18px 20px; border-top: 1px solid var(--border); background: var(--surface-alt) }
 .pz-partners__label { font-family: var(--font-mono); font-size: .62rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
@@ -914,7 +898,7 @@ const HP_CSS = `
   .pz-voice { gap: 18px }
   .pz-voice blockquote { font-size: 1.04rem }
 }
-@media (prefers-reduced-motion: reduce) { .pz-voices__stage, .pz-voice, .pz-voice.is-active, .pz-voices__dot::after { transition: none } }
+@media (prefers-reduced-motion: reduce) { .pz-voices__stage, .pz-voice, .pz-voice.is-active { transition: none } }
 
 /* faq */
 .pz-faq__list { max-width: 760px; margin: 44px auto 0; border-top: 1px solid var(--border) }
