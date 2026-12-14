@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity, ArrowLeft, ArrowRight, Award, Camera, Check, Clock,
@@ -234,6 +234,19 @@ function ReviewsCarousel({ liveReviews }: { liveReviews: LiveReview[] }) {
   ];
   const [selectedReview, setSelectedReview] = useState(0);
   const activeIndex = reviews.length ? selectedReview % reviews.length : 0;
+  // The stage takes the showing review's height (animated in CSS), so a
+  // short review doesn't sit in the space sized for the longest one.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageHeight, setStageHeight] = useState<number | null>(null);
+  useEffect(() => {
+    const slide = stageRef.current?.children[activeIndex] as HTMLElement | undefined;
+    if (!slide) return;
+    const measure = () => setStageHeight(slide.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(slide);
+    return () => observer.disconnect();
+  }, [activeIndex, reviews.length]);
   if (!reviews.length) return null;
 
   const move = (offset: number) => {
@@ -242,7 +255,7 @@ function ReviewsCarousel({ liveReviews }: { liveReviews: LiveReview[] }) {
 
   return (
     <div className="pz-voices" role="group" aria-roledescription="carousel" aria-label="Student and partner reviews">
-      <div className="pz-voices__stage">
+      <div className="pz-voices__stage" ref={stageRef} style={stageHeight ? { height: stageHeight } : undefined}>
         {reviews.map((review, index) => {
           const active = index === activeIndex;
           return (
@@ -861,8 +874,8 @@ const HP_CSS = `
 .pz-stats dd { margin: 10px 0 0; font-size: .84rem; color: var(--muted) }
 
 .pz-voices { padding: 44px clamp(22px, 7vw, 88px) 30px; border-top: 1px solid var(--border); background: linear-gradient(180deg, var(--surface-alt), #fff 70%) }
-.pz-voices__stage { display: grid }
-.pz-voice { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; margin: 0; text-align: center; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .55s var(--ease), transform .55s var(--ease), visibility 0s linear .55s }
+.pz-voices__stage { display: grid; overflow: clip; overflow-clip-margin: 8px; transition: height .5s var(--ease) }
+.pz-voice { grid-area: 1 / 1; align-self: start; display: flex; flex-direction: column; align-items: center; gap: 22px; margin: 0; text-align: center; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .55s var(--ease), transform .55s var(--ease), visibility 0s linear .55s }
 .pz-voice.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: .08s, .08s, 0s }
 .pz-voice__stars { display: inline-flex; gap: 3px; color: #f5b544 }
 .pz-voice blockquote { max-width: 620px; margin: 0; color: var(--ink); font: 400 clamp(1.1rem, 1.7vw, 1.3rem)/1.65 var(--font-body); letter-spacing: -.006em; text-wrap: pretty }
@@ -901,7 +914,7 @@ const HP_CSS = `
   .pz-voice { gap: 18px }
   .pz-voice blockquote { font-size: 1.04rem }
 }
-@media (prefers-reduced-motion: reduce) { .pz-voice, .pz-voice.is-active, .pz-voices__dot::after { transition: none } }
+@media (prefers-reduced-motion: reduce) { .pz-voices__stage, .pz-voice, .pz-voice.is-active, .pz-voices__dot::after { transition: none } }
 
 /* faq */
 .pz-faq__list { max-width: 760px; margin: 44px auto 0; border-top: 1px solid var(--border) }
