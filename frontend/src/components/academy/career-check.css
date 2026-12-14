@@ -179,36 +179,19 @@
   .cc-ring__value, .cc-bar span { transition: none; }
 }
 
-/* The card in the editor and the floating button both open the side panel. */
-.cc-launch { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--rd-line); }
-.cc-launch__icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
-.cc-launch__text { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.cc-launch__text b { font-size: var(--ty-body); font-weight: 600; color: var(--rd-ink); }
-.cc-launch__text small { font-size: var(--ty-small); line-height: 1.45; color: var(--rd-ink-3); }
 
 .cc-fab { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 30; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 15px; border: 0; border-radius: 999px; background: #5546e0; color: #fff; font-size: var(--ty-note); font-weight: 650; box-shadow: 0 10px 28px -10px rgba(85, 70, 224, 0.7), 0 2px 6px rgba(15, 23, 42, 0.18); cursor: pointer; transition: transform var(--ax-dur-fast, 150ms) var(--ax-ease, ease), background var(--ax-dur-fast, 150ms), opacity var(--ax-dur-fast, 150ms); }
 .cc-fab:hover { background: #4538c9; transform: translateY(-1px); }
 .cc-fab:focus-visible { outline: 2px solid #9a8cff; outline-offset: 3px; }
 .cc-fab.is-hidden { opacity: 0; pointer-events: none; }
 
-.cc-drawer-root[hidden] { display: none; }
-.cc-drawer-root[data-academy-theme="dark"] {
-  --rd-ink: #f2f2f6; --rd-ink-2: #a5a5ae; --rd-ink-3: #74747e;
-  --rd-line: rgba(255, 255, 255, 0.12); --rd-line-2: rgba(255, 255, 255, 0.06);
-  --rd-accent: #9a8cff; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-bad: #f87171; --rd-none: rgba(255, 255, 255, 0.1);
-}
-.ad-drawer.cc-drawer { width: min(640px, 100vw); }
-.cc-drawer__body { padding-top: 12px; }
-.cc-drawer__lede { margin: 0 0 14px; font-size: var(--ty-note); line-height: 1.55; color: var(--rd-ink-2); }
-/* The panel is narrow, so the job rows use their stacked layout at every width. */
-.cc-drawer .cc-job__head .cc-job__go { display: none; }
-.cc-drawer .cc-job .cc-job__go--end { display: inline-flex; width: 100%; }
-.cc-drawer .cc-job__gap, .cc-drawer .cc-job__tip { padding-left: 0; }
+/* In the side panel, job rows use their stacked layout at every width. */
+.sp-panel .cc-job__head .cc-job__go { display: none; }
+.sp-panel .cc-job .cc-job__go--end { display: inline-flex; width: 100%; }
+.sp-panel .cc-job__gap, .sp-panel .cc-job__tip { padding-left: 0; }
 
 @media (max-width: 600px) {
-  .cc-launch { flex-wrap: wrap; }
-  .cc-launch .pf-btn { width: 100%; }
-  .cc-fab { width: 52px; height: 52px; padding: 0; justify-content: center; }
+      .cc-fab { width: 52px; height: 52px; padding: 0; justify-content: center; }
   .cc-fab__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
