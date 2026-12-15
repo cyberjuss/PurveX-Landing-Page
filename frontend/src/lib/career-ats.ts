@@ -1,0 +1,431 @@
+// The resume score, computed by rules rather than by a model: the same resume
+// always gets the same score, it runs in a millisecond, and it runs in the
+// browser too, so the score climbs live as the student applies fixes.
+//
+// What it rewards follows recruiter research: recruiters search the ATS by
+// skills, titles and certifications (Jobscan, 2025), aim for about a 75-80%
+// keyword match on a posting, skim titles and bullets in seconds (Ladders),
+// and want bullets that say what was done, how, at what scale and the result
+// (Google's X-Y-Z). The Harvard career office's format rules are checked too.
+
+import { CAREER_AREAS, HARVARD_CHECKS, type CareerAreaId, type CareerGrade, type HarvardCheckId, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import type { RoleId } from "@/lib/academy-certs";
+
+// ── Skills dictionary ────────────────────────────────────────────────────
+// Each skill with the other ways resumes and postings write it, so "Azure AD"
+// on a resume meets "Entra ID" in a posting.
+
+export const SKILLS: Record<string, string[]> = {
+  SIEM: ["siem", "security information and event management"],
+  Splunk: ["splunk"],
+  "Microsoft Sentinel": ["microsoft sentinel", "azure sentinel", "sentinel"],
+  QRadar: ["qradar"],
+  "Elastic Stack": ["elastic", "elk", "elasticsearch", "kibana"],
+  Wazuh: ["wazuh"],
+  "Security Onion": ["security onion"],
+  EDR: ["edr", "endpoint detection and response", "xdr"],
+  CrowdStrike: ["crowdstrike", "falcon"],
+  "Microsoft Defender": ["microsoft defender", "defender for endpoint", "windows defender", "defender"],
+  SentinelOne: ["sentinelone"],
+  Wireshark: ["wireshark"],
+  tcpdump: ["tcpdump"],
+  Zeek: ["zeek", "bro ids"],
+  Snort: ["snort"],
+  Suricata: ["suricata"],
+  Nmap: ["nmap"],
+  Nessus: ["nessus", "tenable"],
+  OpenVAS: ["openvas"],
+  Qualys: ["qualys"],
+  "Burp Suite": ["burp suite", "burp"],
+  Metasploit: ["metasploit"],
+  "Kali Linux": ["kali linux", "kali"],
+  "Active Directory": ["active directory", "ad ds", "adds"],
+  "Entra ID": ["entra id", "azure ad", "azure active directory", "entra"],
+  "Group Policy": ["group policy", "gpo", "gpos"],
+  "Microsoft 365": ["microsoft 365", "office 365", "m365", "o365"],
+  Exchange: ["exchange online", "exchange server", "exchange"],
+  Intune: ["intune"],
+  SCCM: ["sccm", "mecm", "configuration manager"],
+  "Windows Server": ["windows server"],
+  "Windows 10/11": ["windows 10", "windows 11", "windows 10/11"],
+  macOS: ["macos", "mac os"],
+  Linux: ["linux", "ubuntu", "red hat", "rhel", "centos", "debian"],
+  PowerShell: ["powershell"],
+  Bash: ["bash", "shell scripting"],
+  Python: ["python"],
+  SQL: ["sql"],
+  KQL: ["kql", "kusto"],
+  YARA: ["yara"],
+  Sigma: ["sigma rules", "sigma"],
+  "Windows Event Logs": ["windows event logs", "event logs", "event viewer", "event ids", "event id"],
+  Sysmon: ["sysmon"],
+  "Log analysis": ["log analysis", "log review", "analyzed logs", "analyzing logs", "reviewed logs"],
+  "Incident response": ["incident response", "incident handling", "responded to incidents"],
+  "Alert triage": ["alert triage", "triage", "triaged"],
+  "Threat hunting": ["threat hunting", "threat hunt"],
+  "Threat intelligence": ["threat intelligence", "threat intel", "cti", "ioc", "iocs", "indicators of compromise"],
+  "Phishing analysis": ["phishing analysis", "phishing"],
+  "Malware analysis": ["malware analysis", "malware"],
+  "Vulnerability management": ["vulnerability management", "vulnerability scanning", "vulnerability assessment", "vulnerabilities"],
+  "Patch management": ["patch management", "patching", "patches"],
+  "MITRE ATT&CK": ["mitre att&ck", "mitre attack", "att&ck", "mitre"],
+  NIST: ["nist csf", "nist 800-53", "nist 800-61", "nist"],
+  "CIS Controls": ["cis controls", "cis benchmarks", "cis benchmark"],
+  "Risk assessment": ["risk assessment", "risk assessments", "risk analysis"],
+  "TCP/IP": ["tcp/ip", "tcp ip", "osi model", "tcp"],
+  DNS: ["dns"],
+  DHCP: ["dhcp"],
+  VPN: ["vpn", "vpns"],
+  Firewalls: ["firewall", "firewalls", "palo alto", "fortinet", "fortigate", "pfsense"],
+  "IDS/IPS": ["ids/ips", "intrusion detection", "intrusion prevention", "ids", "ips"],
+  VLANs: ["vlan", "vlans"],
+  Subnetting: ["subnetting", "subnets", "cidr"],
+  Cisco: ["cisco"],
+  AWS: ["aws", "amazon web services"],
+  Azure: ["microsoft azure", "azure"],
+  IAM: ["identity and access management", "iam", "access control", "least privilege"],
+  MFA: ["mfa", "multi-factor", "multifactor", "2fa", "two-factor"],
+  "Account management": ["password reset", "password resets", "account lockout", "account lockouts", "user accounts", "account management", "onboarding", "offboarding"],
+  Ticketing: ["ticketing system", "ticketing", "tickets", "ticket queue"],
+  ServiceNow: ["servicenow"],
+  Jira: ["jira"],
+  Zendesk: ["zendesk"],
+  ITIL: ["itil"],
+  "Remote support": ["remote support", "remote desktop", "rdp", "teamviewer"],
+  Troubleshooting: ["troubleshooting", "troubleshoot", "troubleshot", "diagnosed"],
+  "Customer service": ["customer service", "end users", "end-user", "end user support"],
+  Hardware: ["hardware"],
+  Virtualization: ["virtualization", "virtual machines", "virtual machine", "vms"],
+  VMware: ["vmware", "vsphere", "esxi"],
+  "Hyper-V": ["hyper-v", "hyperv"],
+  Backup: ["backup and recovery", "backups", "backup", "disaster recovery"],
+  Docker: ["docker", "containers"],
+  Git: ["github", "git"],
+  Documentation: ["documentation", "documented", "runbook", "runbooks", "playbook", "playbooks", "knowledge base"],
+  "Security+": ["comptia security+", "security+", "sec+"],
+  "A+": ["comptia a+", "a+"],
+  "Network+": ["comptia network+", "network+", "net+"],
+  "CySA+": ["cysa+"],
+  CCNA: ["ccna"],
+  BTL1: ["btl1", "blue team level 1"],
+  "Google Cybersecurity Certificate": ["google cybersecurity"],
+};
+
+const CERTS = new Set(["Security+", "A+", "Network+", "CySA+", "CCNA", "BTL1", "Google Cybersecurity Certificate"]);
+
+/** The keywords every posting for the role tends to share. The researched role brief and a pasted job description add to these. */
+export const ROLE_CORE: Record<RoleId, string[]> = {
+  "help-desk": ["Ticketing", "Troubleshooting", "Active Directory", "Account management", "Windows 10/11", "Microsoft 365", "Customer service", "Remote support", "DNS", "DHCP", "Hardware", "Documentation", "A+", "MFA"],
+  sysadmin: ["Windows Server", "Active Directory", "Group Policy", "PowerShell", "Linux", "DNS", "DHCP", "Virtualization", "Backup", "Patch management", "Microsoft 365", "TCP/IP", "Documentation", "Network+"],
+  "soc-analyst": ["SIEM", "Splunk", "Alert triage", "Incident response", "Windows Event Logs", "Log analysis", "MITRE ATT&CK", "Phishing analysis", "EDR", "Wireshark", "TCP/IP", "Threat intelligence", "Ticketing", "Documentation", "Security+"],
+  "cyber-analyst": ["Vulnerability management", "Nessus", "SIEM", "Risk assessment", "NIST", "Firewalls", "IDS/IPS", "MITRE ATT&CK", "Incident response", "Python", "Linux", "IAM", "Threat intelligence", "Security+", "CySA+"],
+  "ir-analyst": ["Incident response", "NIST", "Malware analysis", "EDR", "SIEM", "Windows Event Logs", "Sysmon", "Threat hunting", "MITRE ATT&CK", "Wireshark", "Log analysis", "PowerShell", "Documentation", "Security+", "CySA+"],
+};
+
+// ── Text helpers ─────────────────────────────────────────────────────────
+
+/** Lower case, punctuation folded to spaces, padded, so a phrase can be found as whole words. */
+export function norm(s: string): string {
+  return ` ${s
+    .toLowerCase()
+    .replace(/&amp;/g, "&")
+    .replace(/[^a-z0-9+#&]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()} `;
+}
+
+const aliasesOf = (term: string) => SKILLS[term] ?? [term];
+
+/** True when the text shows the skill under any of its names. */
+export function hasSkill(normText: string, term: string): boolean {
+  return aliasesOf(term).some((a) => {
+    const n = norm(a);
+    return n.trim().length > 0 && normText.includes(n);
+  });
+}
+
+/** Dictionary skills found in a text, in the order they first appear. */
+export function skillsIn(text: string): string[] {
+  const n = norm(text);
+  const found: { term: string; at: number }[] = [];
+  for (const term of Object.keys(SKILLS)) {
+    let at = -1;
+    for (const a of SKILLS[term]) {
+      const i = n.indexOf(norm(a));
+      if (i >= 0 && (at < 0 || i < at)) at = i;
+    }
+    if (at >= 0) found.push({ term, at });
+  }
+  // "Windows 10/11" also reads as "Windows"; keep the more specific name once.
+  return found.sort((a, b) => a.at - b.at).map((f) => f.term);
+}
+
+/** Maps a free-text tool or cert name onto the dictionary, or keeps it when it is short enough to search for. */
+export function canon(name: string): string | null {
+  const hit = skillsIn(name)[0];
+  if (hit) return hit;
+  const clean = name.replace(/\(.*?\)/g, "").trim();
+  return clean && clean.split(/\s+/).length <= 3 && clean.length <= 30 ? clean : null;
+}
+
+/**
+ * The keywords to match against. A pasted job description wins: its own
+ * skills, in the order it names them. Otherwise the role's core list plus
+ * what the researched brief found in current postings.
+ */
+export function targetKeywords(role: RoleId, opts: { jobDescription?: string; jobKeywords?: string[]; briefTools?: string[]; briefCerts?: string[] } = {}): string[] {
+  const out: string[] = [];
+  const add = (k: string | null) => {
+    if (k && !out.some((x) => norm(x) === norm(k))) out.push(k);
+  };
+  // A posting the student picked: its own requirements are the target.
+  const fromJob = jobTargets(opts.jobKeywords ?? []);
+  if (fromJob.length >= 3) return fromJob;
+  if (opts.jobDescription && opts.jobDescription.trim().length > 40) {
+    skillsIn(opts.jobDescription).forEach(add);
+    if (out.length >= 6) return out.slice(0, 20);
+  }
+  ROLE_CORE[role].forEach(add);
+  [...(opts.briefTools ?? []), ...(opts.briefCerts ?? [])].map(canon).forEach(add);
+  return out.slice(0, 20);
+}
+
+/** A posting's requirement keywords as scan targets: dictionary names where known, so "SIEM tools" matches SIEM. */
+export function jobTargets(keywords: string[]): string[] {
+  const out: string[] = [];
+  for (const k of keywords) {
+    const c = canon(k);
+    if (c && !out.some((x) => norm(x) === norm(c))) out.push(c);
+  }
+  return out.slice(0, 20);
+}
+
+/** Which of a posting's keywords a resume shows, by the same rules as the score. */
+export function jobFit(doc: ResumeDoc, keywords: string[]): { matched: string[]; missing: string[]; match: number } {
+  const n = norm(docText(doc));
+  const matched: string[] = [];
+  const missing: string[] = [];
+  for (const k of keywords) (hasSkill(n, canon(k) ?? k) ? matched : missing).push(k);
+  return { matched, missing, match: keywords.length ? Math.round((matched.length / keywords.length) * 100) : 0 };
+}
+
+// ── Reading the resume ───────────────────────────────────────────────────
+
+export function docText(doc: ResumeDoc): string {
+  const out = [doc.name, doc.contact.join(" | ")];
+  for (const sec of doc.sections) {
+    out.push(sec.heading);
+    for (const en of sec.entries) out.push([en.title, en.org, en.where, en.dates].filter(Boolean).join(" · "), ...en.bullets);
+    out.push(...sec.lines);
+  }
+  return out.join("\n");
+}
+
+const allBullets = (doc: ResumeDoc) => doc.sections.flatMap((s) => s.entries.flatMap((e) => e.bullets));
+
+const VERBS = new Set(
+  "achieved administered analyzed answered applied architected assessed audited automated built captured centralized changed cleaned closed collaborated configured contained coordinated created cut debugged decreased defined delivered deployed designed detected developed diagnosed disabled documented drafted eliminated enabled enforced engineered escalated established evaluated executed expanded hardened hunted identified implemented improved increased installed instrumented integrated investigated isolated launched led maintained managed mapped migrated mentored monitored optimized organized patched performed prioritized produced programmed protected provisioned published reduced remediated replaced reported researched resolved responded restored reviewed revoked rolled saved scanned scripted secured segmented simulated solved standardized streamlined supported tested trained triaged troubleshot tuned updated upgraded validated verified wrote".split(" "),
+);
+const WEAK_START = /^(responsible|duties|helped|assisted|worked|participated|tasked|in charge|involved)\b/i;
+const RESULT = /\b(reduc|cut|sav|improv|prevent|increas|decreas|resolv|eliminat|accelerat|lower|protect|block|contain|restor|stopp|clos|enabl|avoid|faster|fewer|zero|without)/i;
+const HOW = /\b(using|with|via|by|through|in)\b/i;
+
+/** How strong one bullet is, 0 to 1, and which of the four parts it carries. */
+export function bulletParts(b: string): { score: number; what: boolean; how: boolean; scale: boolean; impact: boolean; verb: boolean; weak: boolean } {
+  const first = b.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, "") ?? "";
+  const verb = VERBS.has(first) || (first.length > 4 && first.endsWith("ed") && !WEAK_START.test(b));
+  const weak = WEAK_START.test(b.trim());
+  const scale = /\d/.test(b) || /\b(dozens|hundreds|thousands|daily|weekly|monthly)\b/i.test(b);
+  const impact = RESULT.test(b);
+  const how = HOW.test(b) || skillsIn(b).length > 0;
+  const words = b.trim().split(/\s+/).length;
+  const fit = words >= 8 && words <= 32;
+  const score = (verb ? 0.25 : 0) + (scale ? 0.35 : 0) + (impact ? 0.2 : 0) + (how ? 0.1 : 0) + (fit ? 0.1 : 0) - (weak ? 0.15 : 0);
+  return { score: Math.max(0, Math.min(1, score)), what: verb && !weak, how, scale, impact, verb, weak };
+}
+
+const STANDARD = /^(summary|profile|professional summary|objective|career objective|skills|technical skills|core competencies|key skills|experience|work experience|professional experience|employment|employment history|relevant experience|it experience|projects|technical projects|security projects|academic projects|projects and labs|labs|home lab|education|education and training|certifications|certifications and training|licenses and certifications|certificates|training|leadership|activities|volunteer|volunteer experience|awards|honors|publications|additional information)$/i;
+const isExperience = (h: string) => /experience|employment|work|projects?|labs?/i.test(h);
+const isEdu = (h: string) => /education|academic/i.test(h);
+const isSkillsH = (h: string) => /skill|competenc|technolog|tools/i.test(h);
+
+const yearOf = (dates: string) => {
+  if (/present|current|now/i.test(dates)) return 9999;
+  const ys = dates.match(/\b(19|20)\d{2}\b/g);
+  return ys ? Math.max(...ys.map(Number)) : null;
+};
+const dateStyle = (dates: string) =>
+  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{4}/i.test(dates) ? "month" : /\b\d{1,2}\/\d{2,4}\b/.test(dates) ? "numeric" : /\d{4}/.test(dates) ? "year" : null;
+
+export const CONTACT = {
+  email: /[^\s@|]+@[^\s@|]+\.[a-z]{2,}/i,
+  phone: /(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/,
+  linkedin: /linkedin/i,
+  location: /\b[A-Z][a-zA-Z.]+(?: [A-Z][a-zA-Z.]+)*,\s?(?:[A-Z]{2}|[A-Z][a-z]+)\b|\bremote\b/,
+  link: /github\.com|purvex\.io|portfolio|\bhttps?:\/\/(?!(?:www\.)?linkedin)|\b[a-z0-9-]+\.(?:dev|io|me|site|tech)\b/i,
+};
+
+const half = (n: number) => Math.max(0, Math.min(10, Math.round(n * 2) / 2));
+
+export type ScoreOpts = { targets: string[]; pages: number | null; hasText: boolean | null; source: ResumeSource; verifiedCount?: number };
+
+/**
+ * The whole grade, from the resume's structure. Every number traces to a
+ * rule a student can read, and the notes say exactly what moved it.
+ */
+export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bullets" | "resume" | "gradedAt"> {
+  const text = docText(doc);
+  const n = norm(text);
+  const head = norm([doc.name, ...doc.contact].join(" "));
+  const contactText = doc.contact.join(" | ");
+  const bullets = allBullets(doc);
+  const parts = bullets.map(bulletParts);
+  const headings = doc.sections.map((s) => s.heading.trim());
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const pages = o.pages ?? (words > 750 ? 2 : 1);
+
+  // Keywords
+  const matched = o.targets.filter((k) => hasSkill(n, k));
+  const missing = o.targets.filter((k) => !hasSkill(n, k));
+  const share = o.targets.length ? matched.length / o.targets.length : 0;
+  const kwScore = half(Math.min(1, share / 0.8) * 10);
+
+  // Impact
+  const avg = parts.length ? parts.reduce((s, p) => s + p.score, 0) / parts.length : 0;
+  const impactScore = parts.length ? half(avg * 10) : 1;
+  const noNumber = parts.filter((p) => !p.scale).length;
+  const weak = parts.filter((p) => p.weak).length;
+  const noVerb = parts.filter((p) => !p.verb).length;
+
+  // ATS-readable
+  const standardShare = headings.length ? headings.filter((h) => STANDARD.test(h.replace(/[:&]/g, (c) => (c === "&" ? "and" : "")).trim())).length / headings.length : 0;
+  const hasExp = headings.some(isExperience);
+  const hasEdu = headings.some(isEdu);
+  const hasSkills = headings.some(isSkillsH);
+  let parseScore = o.hasText === false ? 0 : half(standardShare * 4 + (hasExp ? 2 : 0) + (hasEdu ? 1.5 : 0) + (hasSkills ? 1.5 : 0) + (pages <= 2 ? 1 : 0));
+  if (o.source === "portfolio") parseScore = 10;
+
+  // Essentials
+  const email = CONTACT.email.test(contactText) || CONTACT.email.test(head);
+  const phone = CONTACT.phone.test(contactText);
+  const linkedin = CONTACT.linkedin.test(contactText);
+  const location = CONTACT.location.test(contactText);
+  const essentialsScore = half((email ? 3 : 0) + (phone ? 3 : 0) + (location ? 2 : 0) + (linkedin ? 2 : 0));
+
+  // Proof
+  const link = CONTACT.link.test(contactText) || /purvex\.io|github\.com/i.test(text);
+  const certs = skillsIn(text).filter((s) => CERTS.has(s));
+  const labs = headings.some((h) => /project|lab/i.test(h)) || (o.verifiedCount ?? 0) > 0;
+  const evidenceScore = half((link ? 4 : 0) + (certs.length ? 3 : 0) + (labs ? 3 : 0));
+
+  const scores: Record<CareerAreaId, number> = { keywords: kwScore, impact: impactScore, parse: parseScore, essentials: essentialsScore, evidence: evidenceScore };
+
+  const notes: Record<CareerAreaId, string[]> = {
+    keywords: [
+      `${matched.length} of ${o.targets.length} target keywords found (${Math.round(share * 100)}%). Aim for 75% or more.`,
+      ...(missing.length ? [`Missing: ${missing.slice(0, 6).join(", ")}. Add the ones you have really used.`] : []),
+    ],
+    impact: [
+      ...(noNumber ? [`${noNumber} of ${bullets.length} bullets have no number. Add the scale: users, hosts, alerts, tickets or time.`] : []),
+      ...(weak ? [`${weak} ${weak === 1 ? "bullet starts" : "bullets start"} with "responsible for" or "helped". Lead with what you did.`] : []),
+      ...(noVerb && !weak ? [`${noVerb} ${noVerb === 1 ? "bullet does" : "bullets do"} not open with an action verb.`] : []),
+      ...(!bullets.length ? ["No bullets found. Add 3 to 5 under each role or project."] : []),
+    ],
+    parse: [
+      ...(o.hasText === false ? ["This PDF has no text layer, so an ATS reads it as blank. Export it from Word or Google Docs instead of scanning."] : []),
+      ...(o.hasText !== false && standardShare < 1 && o.source !== "portfolio" ? [`Rename nonstandard headings (${headings.filter((h) => !STANDARD.test(h.trim())).slice(0, 3).join(", ")}) to ones an ATS knows: Experience, Projects, Education, Skills.`] : []),
+      ...(!hasExp ? ["Add an Experience or Projects section."] : []),
+      ...(!hasEdu ? ["Add an Education section."] : []),
+      ...(!hasSkills ? ["Add a Skills section listing your tools by name."] : []),
+      ...(pages > 2 ? [`It runs ${pages} pages. Keep it to one, two at most.`] : []),
+    ],
+    essentials: [
+      ...(!email ? ["Add your email to the top."] : []),
+      ...(!phone ? ["Add your phone number to the top."] : []),
+      ...(!location ? ["Add your city and state, or Remote."] : []),
+      ...(!linkedin ? ["Add your LinkedIn URL."] : []),
+    ],
+    evidence: [
+      ...(!link ? ["Add your PurveX portfolio or GitHub link, so a hiring manager can check your work."] : []),
+      ...(!certs.length ? ["List your certifications, with the date earned or expected."] : []),
+      ...(!labs ? ["Add a Projects section for your hands-on lab work."] : []),
+    ],
+  };
+
+  const areas = CAREER_AREAS.map((a) => ({ id: a.id, label: a.label, weight: a.weight, score: scores[a.id], notes: notes[a.id].slice(0, 3) }));
+  const total = Math.round(areas.reduce((s, a) => s + (a.score / 10) * a.weight, 0));
+
+  // Harvard format
+  const entriesWithDates = doc.sections.flatMap((s) => s.entries.map((e) => e.dates).filter(Boolean));
+  const styles = new Set(entriesWithDates.map(dateStyle).filter(Boolean));
+  const chronoOk = doc.sections.every((s) => {
+    const ys = s.entries.map((e) => yearOf(e.dates)).filter((y): y is number => y !== null);
+    return ys.every((y, i) => i === 0 || y <= ys[i - 1]);
+  });
+  const eduAt = headings.findIndex(isEdu);
+  const pronoun = /\b(I|me|my|I'm|I've)\b/.test([...bullets, ...doc.sections.flatMap((s) => s.lines)].join(" "));
+  const harvardPass: Record<HarvardCheckId, boolean | null> = {
+    onePage: pages === 1,
+    reverseChron: entriesWithDates.length > 1 ? chronoOk : null,
+    educationTop: eduAt < 0 ? false : eduAt <= 1,
+    actionVerbs: bullets.length ? weak === 0 && noVerb / bullets.length <= 0.2 : null,
+    noPronouns: !pronoun,
+    consistent: entriesWithDates.length > 1 ? styles.size <= 1 : null,
+  };
+  const harvardNote: Record<HarvardCheckId, string> = {
+    onePage: `It runs ${pages} pages. Cut the oldest and least relevant lines until it fits on one.`,
+    reverseChron: "Put the most recent role first in every section.",
+    educationTop: eduAt < 0 ? "Add an Education section." : "Move Education near the top while you are a student or recent graduate.",
+    actionVerbs: "Open every bullet with an action verb, never “responsible for”.",
+    noPronouns: "Drop I, me and my. Start with the verb.",
+    consistent: "Write every date the same way, for example May 2025 - Present.",
+  };
+  const harvard = HARVARD_CHECKS.map((c) => ({ id: c.id, label: c.label, pass: harvardPass[c.id], note: harvardPass[c.id] === false ? harvardNote[c.id] : "" }));
+
+  // The fixes worth the most points, most valuable first.
+  const fixes: { gain: number; text: string }[] = [];
+  const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (CAREER_AREAS.find((a) => a.id === id)?.weight ?? 0);
+  if (missing.length && lost("keywords") > 0) fixes.push({ gain: lost("keywords"), text: `Add the keywords you have really used: ${missing.slice(0, 4).join(", ")}. Name each in Skills and show it in a bullet.` });
+  if (noNumber && lost("impact") > 0) fixes.push({ gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result. Open the Bullets tab and apply the rewrites.` });
+  if (lost("parse") > 0) fixes.push({ gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read." });
+  if (lost("essentials") > 0) fixes.push({ gain: lost("essentials"), text: notes.essentials.join(" ") });
+  if (lost("evidence") > 0) fixes.push({ gain: lost("evidence"), text: notes.evidence[0] ?? "" });
+  const fixFirst = fixes
+    .filter((f) => f.text)
+    .sort((a, b) => b.gain - a.gain)
+    .slice(0, 3)
+    .map((f) => f.text);
+
+  const band: CareerGrade["band"] = total >= 85 ? "Ready to send" : total >= 70 ? "Close" : total >= 50 ? "Needs work" : "Rebuild first";
+  const headline =
+    band === "Ready to send"
+      ? "Recruiter-ready. Tailor the keywords to each posting and apply in its first days."
+      : band === "Close"
+        ? `Close. ${fixFirst.length ? "The fixes below take it over the line." : "Tighten the bullets and send it."}`
+        : band === "Needs work"
+          ? "A recruiter's search may skip it today. The fixes below are worth the most points."
+          : "Rebuild the core first: keywords, bullets with numbers, and standard headings.";
+
+  return {
+    total,
+    band,
+    headline,
+    areas,
+    harvard,
+    fixFirst,
+    keywords: { have: [...new Set([...matched, ...skillsIn(text)])].slice(0, 24), missing },
+    targets: o.targets,
+    pages: o.pages,
+    source: o.source,
+  };
+}
+
+/** The weakest bullets, worth rewriting first. */
+export function weakestBullets(doc: ResumeDoc, max = 6): string[] {
+  return allBullets(doc)
+    .map((b) => ({ b, s: bulletParts(b).score }))
+    .filter((x) => x.s < 0.9)
+    .sort((a, b) => a.s - b.s)
+    .slice(0, max)
+    .map((x) => x.b);
+}

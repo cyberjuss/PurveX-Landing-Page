@@ -5,12 +5,11 @@ import { createPortal } from "react-dom";
 import { Gauge } from "lucide-react";
 import type { RoleId } from "@/lib/academy-certs";
 import { CareerCheck } from "@/components/academy/career-check";
-import { PanelCard, SidePanel } from "@/components/academy/side-panel";
+import { SidePanel } from "@/components/academy/side-panel";
 
-// The resume check opens in the editor's side panel, from a card in the page
-// and from a floating button that stays one click away while scrolling. The
-// panel stays mounted once opened, so closing it to edit a bullet keeps the
-// grade and the job list.
+// The resume check opens in the editor's side panel from a floating button
+// that stays one click away while scrolling. The panel stays mounted once
+// opened, so closing it to edit a bullet keeps the grade and the job list.
 
 type Props = {
   role: RoleId | null;
@@ -35,8 +34,6 @@ export function CareerPanel({ role, hasResume, onSaveResume }: Props) {
 
   return (
     <>
-      <PanelCard icon={Gauge} title="Resume check and job match" sub="Upload your resume, get a grade and fixes, then find fresh roles that fit" onOpen={() => setOpen(true)} />
-
       {/* On <body>, so no transformed ancestor in the editor can pull it off the corner. */}
       {ready &&
         createPortal(
@@ -48,7 +45,6 @@ export function CareerPanel({ role, hasResume, onSaveResume }: Props) {
         )}
 
       <SidePanel open={open} title="Resume check" wide onClose={close}>
-        <p>Grade your resume the way recruiters screen it, fix what matters most, then find open roles that fit.</p>
         <CareerCheck role={role} hasResume={hasResume} onSaveResume={onSaveResume} />
       </SidePanel>
     </>

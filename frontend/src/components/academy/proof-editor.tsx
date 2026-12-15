@@ -780,13 +780,8 @@ export function ProofEditor() {
             </div>
           </section>
 
-          <section className="pf-sec">
-            <CareerPanel
-              role={data.role ?? null}
-              hasResume={Boolean(settings.resumePath)}
-              onSaveResume={(file) => uploadFile("resume", file)}
-            />
-          </section>
+          {/* Only a floating button on the page; the tool opens in the side panel. */}
+          <CareerPanel role={data.role ?? null} hasResume={Boolean(settings.resumePath)} onSaveResume={(file) => uploadFile("resume", file)} />
 
           <section className="pf-sec">
             <PanelCard icon={FileText} title="Resume bullets" count={items.length} sub="Ready-to-copy bullets from your verified lab work, with the change and its impact" onOpen={() => setPanel("bullets")} />

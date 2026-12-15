@@ -49,6 +49,8 @@ export type CareerGrade = {
   harvard: { id: HarvardCheckId; label: string; pass: boolean | null; note: string }[];
   fixFirst: string[];
   keywords: { have: string[]; missing: string[] };
+  /** The keywords matched against: the posting's, or the role's. */
+  targets: string[];
   bullets: CareerBullet[];
   /** Null when the layout could not be read; the rewrites still work, applied by hand. */
   resume: ResumeDoc | null;
@@ -77,6 +79,10 @@ export type CareerJob = {
   /** Share of the posting's requirement keywords the resume shows, 0 to 100. */
   match: number;
   tip: string;
+  /** Every requirement keyword read from the posting: the scan's target when the student aims at it. */
+  keywords: string[];
+  /** Where it came from: the official USAJOBS listing, or a page the web search returned. */
+  source: "usajobs" | "web";
 };
 
 export function postedLabel(daysAgo: number): string {

@@ -3,13 +3,15 @@
  *
  *   npm run check:career
  *
- * Pure logic only, no model calls: the 100-point total is computed from the
- * area scores (never taken from the model), a PDF with no text layer scores 0
- * on ATS-readable, keywords are deduplicated, and a job only shows when its
+ * Pure logic only, no model calls: the score is computed by rule from the
+ * resume's structure, so the same resume always gets the same number; a PDF
+ * with no text layer scores 0 on ATS-readable; and a job only shows when its
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, covers, docFrom, gradeFrom, guardRewrite, jobsFrom, normKey, pdfFacts } from "@/lib/career-check";
+import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, jobsFrom, normKey, pdfFacts } from "@/lib/career-check";
+import { bulletParts, jobFit, jobTargets, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
+import { usaJobsFrom } from "@/lib/career-usajobs";
 import { applyChanges, findBullet, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
 
 let failures = 0;
@@ -18,32 +20,60 @@ const t = (name: string, ok: boolean, detail = "") => {
   console.log(`${ok ? "\x1b[32mok  \x1b[0m" : "\x1b[31mFAIL\x1b[0m"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
 
-const areas = (k: number, i: number, p: number, e: number, v: number) => ({
-  keywords: { score: k, notes: ["Add Splunk"] },
-  impact: { score: i, notes: [] },
-  parse: { score: p, notes: [] },
-  essentials: { score: e, notes: [] },
-  evidence: { score: v, notes: [] },
-});
+const weakDoc: ResumeDoc = {
+  name: "Sam Rivera",
+  contact: ["sam@example.com"],
+  sections: [
+    { heading: "My Journey", entries: [{ title: "IT Help Desk", org: "Acme", where: "", dates: "2024 - Present", bullets: ["Responsible for resetting passwords.", "Helped staff with computers.", "I fixed printers."] }], lines: [] },
+  ],
+};
+const strongDoc: ResumeDoc = {
+  name: "Sam Rivera",
+  contact: ["sam@example.com", "(512) 555-0142", "Austin, TX", "linkedin.com/in/samrivera", "purvex.io/p/sam"],
+  sections: [
+    { heading: "Education", entries: [{ title: "B.S. Information Technology", org: "State University", where: "Austin, TX", dates: "May 2026", bullets: [] }], lines: [] },
+    {
+      heading: "Experience",
+      entries: [
+        { title: "IT Help Desk", org: "Acme", where: "Austin, TX", dates: "May 2024 - Present", bullets: ["Resolved 40 tickets a week in ServiceNow, cutting average wait time for 300 staff", "Reset 25 Active Directory accounts a week using PowerShell, reducing lockout calls"] },
+      ],
+      lines: [],
+    },
+    { heading: "Projects", entries: [{ title: "SOC Home Lab", org: "PurveX", where: "", dates: "Mar 2025", bullets: ["Built a Splunk SIEM lab with 3 Windows hosts, detecting 12 simulated attacks"] }], lines: [] },
+    { heading: "Certifications", entries: [], lines: ["CompTIA Security+ (2025)"] },
+    { heading: "Technical Skills", entries: [], lines: ["Windows 10/11, Microsoft 365, Active Directory, account management, MFA, DNS, DHCP, PowerShell, ServiceNow ticketing, troubleshooting, hardware, remote support, documentation, customer service, Splunk", "CompTIA A+"] },
+  ],
+};
+const targets = targetKeywords("help-desk");
+const weak = scoreResume(weakDoc, { targets, pages: 1, hasText: true, source: "file" });
+const strong = scoreResume(strongDoc, { targets, pages: 1, hasText: true, source: "file" });
+t("targets come from the role when no posting is pasted", targets.length >= 6 && targets.length <= 20, targets.join(", "));
+t("the total is the weighted sum of the areas", strong.total === Math.round(strong.areas.reduce((s, x) => s + (x.score / 10) * x.weight, 0)));
+t("a strong resume outscores a weak one by far", strong.total >= 75 && weak.total < 40, `${strong.total} vs ${weak.total}`);
+t("the same resume always gets the same score", scoreResume(strongDoc, { targets, pages: 1, hasText: true, source: "file" }).total === strong.total);
+t("missing contact details are named", weak.areas.find((x) => x.id === "essentials")!.notes.join(" ").includes("phone"));
+t("a nonstandard heading is flagged", weak.areas.find((x) => x.id === "parse")!.notes.join(" ").includes("My Journey"));
+t("weak openings fail the action-verb check", weak.harvard.find((h) => h.id === "actionVerbs")?.pass === false);
+t("I and my fail the pronoun check", weak.harvard.find((h) => h.id === "noPronouns")?.pass === false && strong.harvard.find((h) => h.id === "noPronouns")?.pass === true);
+t("Education near the top passes", strong.harvard.find((h) => h.id === "educationTop")?.pass === true);
+t("the weak resume gets fixes ranked by points", weak.fixFirst.length > 0 && weak.fixFirst.length <= 3);
+t("missing keywords are the targets not found", weak.keywords.missing.length > strong.keywords.missing.length);
+const scan = scoreResume(strongDoc, { targets, pages: 3, hasText: false, source: "file" });
+t("no text layer scores 0 on ATS-readable", scan.areas.find((x) => x.id === "parse")?.score === 0 && /no text layer/.test(scan.areas.find((x) => x.id === "parse")!.notes[0] ?? ""));
+t("three pages fails one page", scan.harvard.find((h) => h.id === "onePage")?.pass === false);
+const jdTargets = targetKeywords("help-desk", { jobDescription: "We need Splunk, Python, AWS, Azure, Linux and Wireshark experience, plus Security+ and strong ticketing in ServiceNow." });
+t("a pasted posting sets its own keywords", jdTargets.includes("AWS") || jdTargets.some((k) => /aws/i.test(k)), jdTargets.join(", "));
 
-// Total = sum of score/10 * weight (30, 30, 20, 10, 10).
-const g = gradeFrom({ areas: areas(8, 6, 10, 7, 5), total: 99, keywords: { have: ["Splunk", "splunk", "Active Directory (AD)"], missing: ["active directory", "SIEM"] } }, { source: "file", pages: 1, hasText: true });
-t("total is computed, not copied from the model", g?.total === 74, String(g?.total));
-t("band follows the total", g?.band === "Close", g?.band);
-t("duplicate keywords collapse", g?.keywords.have.length === 2, JSON.stringify(g?.keywords.have));
-t("a missing keyword already on the resume is dropped", JSON.stringify(g?.keywords.missing) === JSON.stringify(["SIEM"]), JSON.stringify(g?.keywords.missing));
+const bp = bulletParts("Resolved 40 tickets a week in ServiceNow, cutting wait time");
+t("a strong bullet carries all four parts", bp.what && bp.how && bp.scale && bp.impact, JSON.stringify(bp));
+t("a weak opening is caught", bulletParts("Responsible for resetting passwords").weak && !bulletParts("Responsible for resetting passwords").what);
+t("weakest bullets come first", weakestBullets(strongDoc, 1).length <= 1 && weakestBullets(weakDoc)[0] !== undefined);
 
-const scan = gradeFrom({ areas: areas(8, 8, 9, 8, 8) }, { source: "file", pages: 3, hasText: false });
-const parse = scan?.areas.find((a) => a.id === "parse");
-t("no text layer scores 0 on ATS-readable", parse?.score === 0 && /no text layer/.test(parse.notes[0] ?? ""));
-t("three pages earns a length note", Boolean(scan?.areas.find((a) => a.id === "essentials")?.notes[0]?.includes("3 pages")));
-t("scores clamp to 0..10", gradeFrom({ areas: areas(14, -3, 10, 10, 10) }, { source: "portfolio", pages: null, hasText: null })?.total === 70);
-t("an empty grade is refused", gradeFrom({ areas: areas(0, 0, 0, 0, 0) }, { source: "file", pages: 1, hasText: true }) === null);
-
-const bullets = gradeFrom({ areas: areas(5, 5, 5, 5, 5), bullets: [{ original: "Did IT", rewrite: "Resolved [number] tickets", what: true, impact: "yes" }, { original: "x" }] }, { source: "file", pages: 1, hasText: true })?.bullets;
-t("bullets need original and rewrite; flags are strict booleans", bullets?.length === 1 && bullets[0].what === true && bullets[0].impact === false);
-const fab = gradeFrom({ areas: areas(5, 5, 5, 5, 5), bullets: [{ original: "Monitored alerts", rewrite: "Triaged 500 alerts a week in Splunk" }] }, { source: "file", pages: 1, hasText: true, verified: [] })?.bullets?.[0];
-t("the grade runs every rewrite through the guard", fab?.guarded === true && fab.rewrite === "Triaged [number] alerts a week in Splunk", fab?.rewrite);
+const originals = ["Monitored alerts", "Reset passwords for 200 users"];
+const rb = bulletsFrom({ bullets: [{ i: 0, rewrite: "Triaged 500 alerts a week in Splunk", why: "Adds tool" }, { i: 0, rewrite: "dup" }, { i: 9, rewrite: "out of range" }, { i: 1, rewrite: "Reset passwords for 200 users in Active Directory" }] }, originals, []);
+t("rewrites pair by index; repeats and bad indexes are dropped", rb.length === 2 && rb[0].original === "Monitored alerts" && rb[1].original === originals[1]);
+t("every rewrite runs through the guard", rb[0].guarded && rb[0].rewrite === "Triaged [number] alerts a week in Splunk" && !rb[1].guarded, rb[0].rewrite);
+t("no reply means no bullets, not a crash", bulletsFrom(null, originals, []).length === 0);
 
 // The honesty guard: a number the student never wrote becomes a blank.
 const g1 = guardRewrite("Helped fix computers for staff", "Resolved 150+ hardware and software tickets for 40 staff, cutting wait time 30%", []);
@@ -54,12 +84,6 @@ const g3 = guardRewrite("Built a lab", "Built a Windows Server 2022 lab with 3 h
 t("verified lab numbers and names like 802.1X stay", !g3.guarded && g3.text.includes("3 hosts") && g3.text.includes("802.1X"), g3.text);
 const g4 = guardRewrite("Wrote scripts", "Wrote 1,200 lines of PowerShell, saving [hours saved] a week", []);
 t("comma numbers are caught too", g4.guarded && g4.text.startsWith("Wrote [number] lines"), g4.text);
-
-// Harvard checks: the page count read from the file outranks the model.
-const hv = gradeFrom({ areas: areas(5, 5, 5, 5, 5), harvard: { onePage: { pass: true }, actionVerbs: { pass: false, note: "Drop responsible for" }, noPronouns: true } }, { source: "file", pages: 2, hasText: true })?.harvard;
-t("page count decides one page", hv?.find((h) => h.id === "onePage")?.pass === false, JSON.stringify(hv?.[0]));
-t("a failed check keeps its note", hv?.find((h) => h.id === "actionVerbs")?.note === "Drop responsible for");
-t("a check the model skipped is unknown, not passed", hv?.find((h) => h.id === "consistent")?.pass === null && hv?.find((h) => h.id === "noPronouns")?.pass === true);
 
 t("normKey folds case, punctuation and parentheses", normKey("Active Directory (AD)") === "active directory");
 t("covers matches containment both ways", covers(["Splunk Enterprise"], "Splunk") && covers(["SIEM"], "SIEM tools") && !covers(["Linux"], "Windows Server"));
@@ -100,6 +124,36 @@ const day = jobsFrom({ jobs: [{ title: "A", url: "https://jobs.example.com/a", p
 t("the 24-hour window keeps only today and yesterday", day.length === 1 && day[0].title === "E");
 t("ageDays rejects junk", ageDays("last week", NOW) === null && ageDays("2026-12-15", NOW) === 0 && ageDays("2026-11-14", NOW) === 30);
 t("missing lists what the resume lacks", JSON.stringify(jobs.find((j) => j.company === "Acme")?.missing) === JSON.stringify(["Security+", "Python"]));
+
+// USAJOBS: official listings, entry-level only, dated and linked.
+const gov = usaJobsFrom(
+  {
+    SearchResult: {
+      SearchResultItems: [
+        { MatchedObjectDescriptor: { PositionTitle: "IT Specialist (INFOSEC)", PositionURI: "https://www.usajobs.gov/job/111", OrganizationName: "Army", PositionLocationDisplay: "Fort Meade, MD", PublicationStartDate: "2026-12-12T00:00:00.0000", QualificationSummary: "Experience with SIEM tools, Splunk, incident response and Windows Event Logs. Security+ required.", UserArea: { Details: { LowGrade: "7" } } } },
+        { MatchedObjectDescriptor: { PositionTitle: "Supervisory IT Specialist", PositionURI: "https://www.usajobs.gov/job/222", PublicationStartDate: "2026-12-12", QualificationSummary: "SIEM", UserArea: { Details: { LowGrade: "14" } } } },
+        { MatchedObjectDescriptor: { PositionTitle: "Old posting", PositionURI: "https://www.usajobs.gov/job/333", PublicationStartDate: "2026-10-01", QualificationSummary: "SIEM" } },
+        { MatchedObjectDescriptor: { PositionTitle: "Off-site link", PositionURI: "https://evil.example.com/job", PublicationStartDate: "2026-12-12", QualificationSummary: "SIEM" } },
+        { MatchedObjectDescriptor: { PositionTitle: "No date", PositionURI: "https://www.usajobs.gov/job/444", QualificationSummary: "SIEM" } },
+      ],
+    },
+  },
+  ["Splunk"],
+  { days: 7, now: NOW },
+);
+t("USAJOBS keeps the dated, entry-level, usajobs.gov posting only", gov.length === 1 && gov[0].url.endsWith("/111"), gov.map((j) => j.title).join(","));
+t("USAJOBS keywords come from the posting's own text", ["SIEM", "Splunk", "Incident response", "Security+"].every((k) => gov[0]?.keywords.includes(k)), gov[0]?.keywords.join(", "));
+t("USAJOBS jobs are tagged and matched", gov[0]?.source === "usajobs" && gov[0].matched.includes("Splunk") && gov[0].daysAgo === 2);
+t("a junk USAJOBS reply is empty, not a crash", usaJobsFrom(null, [], { days: 7, now: NOW }).length === 0 && usaJobsFrom({ SearchResult: {} }, [], { days: 7, now: NOW }).length === 0);
+t("web jobs carry their keywords and source", jobs[0]?.source === "web" && jobs[0].keywords.length > 0);
+
+// Aiming the scan at one posting.
+const jt = jobTargets(["SIEM tools", "Splunk Enterprise", "siem", "Security+", "an extremely long requirement phrase nobody searches for"]);
+t("a posting's keywords map onto known skills, once each", jt.includes("SIEM") && jt.includes("Splunk") && jt.filter((k) => k === "SIEM").length === 1 && jt.length === 3, jt.join(", "));
+t("a picked posting sets the scan targets", JSON.stringify(targetKeywords("help-desk", { jobKeywords: ["SIEM", "Splunk", "EDR", "Python"] })) === JSON.stringify(jobTargets(["SIEM", "Splunk", "EDR", "Python"])));
+t("too few posting keywords fall back to the role", targetKeywords("help-desk", { jobKeywords: ["Python"] }).length >= 6);
+const fit = jobFit(strongDoc, ["Splunk", "SIEM tools", "Kubernetes"]);
+t("job fit reads the resume as it stands", fit.matched.includes("Splunk") && fit.matched.includes("SIEM tools") && fit.missing.includes("Kubernetes") && fit.match === 67, JSON.stringify(fit));
 
 const textPdf = Buffer.from("%PDF-1.4\n1 0 obj << /Type /Pages /Kids [2 0 R] >>\n2 0 obj << /Type /Page /Resources << /Font << /F1 3 0 R >> >> >>\n");
 const scanPdf = Buffer.from("%PDF-1.4\n<< /Type /Page >> << /Type /Page >> << /XObject << /Im1 4 0 R >> >>");

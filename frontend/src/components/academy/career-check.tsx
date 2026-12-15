@@ -1,22 +1,27 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type Ref } from "react";
-import { ArrowRight, ArrowUpRight, Check, Clock, Copy, Download, FileUp, Loader2, MapPin, Minus, Plus, Search, Undo2, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
+import { ArrowRight, ArrowUpRight, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
-import { applyChanges, CAREER_AREAS, JOB_WINDOWS, postedLabel, resumeText, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { applyChanges, CAREER_AREAS, JOB_WINDOWS, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { docText, hasSkill, jobFit, jobTargets, norm, scoreResume } from "@/lib/career-ats";
 import "./career-check.css";
 
-// Resume check and job match, inside the portfolio editor. One quiet form, then
-// a grade, the fixes that matter most, bullet rewrites, keywords and live jobs.
+// Resume check and job match. Drop a PDF, watch it scanned the way an ATS reads
+// it, get a score in seconds, then raise it live: every applied rewrite and
+// confirmed skill re-scores the resume on the spot.
 
 type View = "fix" | "bullets" | "keywords" | "resume" | "jobs";
+type Stage = "idle" | "reading" | "rewriting" | "done";
 
 const SOURCES: { id: ResumeSource; label: string }[] = [
-  { id: "file", label: "Upload PDF" },
-  { id: "uploaded", label: "Saved resume" },
-  { id: "portfolio", label: "From portfolio" },
+  { id: "file", label: "Upload a PDF" },
+  { id: "uploaded", label: "Use my saved resume" },
+  { id: "portfolio", label: "Build from my portfolio" },
 ];
+
+const STEPS = ["Reading your resume like an ATS", "Matching recruiter keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
 const MAX_PDF = 4 * 1024 * 1024;
 
 const PARTS = [
@@ -26,6 +31,32 @@ const PARTS = [
   { id: "impact", label: "Impact" },
 ] as const;
 
+
+/** Reads a response of one JSON object per line, handing each to onMsg as it lands. */
+async function readLines(res: Response, onMsg: (msg: Record<string, unknown>) => void) {
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let nl = buf.indexOf("\n");
+    while (nl >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      nl = buf.indexOf("\n");
+      if (line) onMsg(JSON.parse(line) as Record<string, unknown>);
+    }
+  }
+}
+
+/** Newest jobs list: new finds merged in by link, best match first, newer first on a tie. */
+const mergeJobs = (list: CareerJob[], more: CareerJob[]) => {
+  const seen = new Set(list.map((j) => j.url));
+  return [...list, ...more.filter((j) => !seen.has(j.url))].sort((a, b) => b.match - a.match || a.daysAgo - b.daysAgo).slice(0, 14);
+};
 
 /** A rewrite split into text and the [blanks] only the student can fill. */
 const BLANK = /(\[[^\]]{1,40}\])/g;
@@ -142,6 +173,71 @@ function printResume(node: HTMLElement, name: string) {
   window.setTimeout(() => frame.remove(), 60_000);
 }
 
+/** Counts up to a number, so a score change is something you see happen. */
+function useCountUp(target: number) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const begin = from.current;
+    let raf = 0;
+    const step = (t: number) => {
+      const k = still ? 1 : Math.min(1, (t - start) / 900);
+      const v = Math.round(begin + (target - begin) * (1 - Math.pow(1 - k, 3)));
+      from.current = v;
+      setShown(v);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return shown;
+}
+
+/** The resume text as an ATS stores it, with each matched keyword lit up. */
+function AtsView({ text, keywords }: { text: string; keywords: string[] }) {
+  const lines = text.split("\n").filter((l) => l.trim());
+  return (
+    <div className="cc-ats" aria-label="Your resume as an ATS reads it">
+      {lines.map((l, i) => {
+        const found = keywords.filter((k) => hasSkill(norm(l), k));
+        return (
+          <p key={i} className={found.length ? "is-hit" : undefined}>
+            {l}
+            {found.length > 0 && (
+              <span className="cc-ats__tags">
+                {found.slice(0, 3).map((k) => (
+                  <em key={k}>{k}</em>
+                ))}
+              </span>
+            )}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+const SCAN_LINES = [90, 76, 84, 60, 88, 70, 80, 55];
+
+/** A page being scanned, for the seconds the read takes. */
+function ScanVisual() {
+  return (
+    <div className="cc-scan" aria-hidden>
+      <div className="cc-scan__page">
+        <span className="cc-scan__name" />
+        <span className="cc-scan__line cc-scan__line--short" />
+        <span className="cc-scan__rule" />
+        {SCAN_LINES.map((w, i) => (
+          <span key={i} className="cc-scan__line" style={{ width: `${w}%` }} />
+        ))}
+        <span className="cc-scan__beam" />
+      </div>
+    </div>
+  );
+}
+
 function Ring({ value, size = 92 }: { value: number; size?: number }) {
   const r = (size - 8) / 2;
   const c = 2 * Math.PI * r;
@@ -196,7 +292,7 @@ export function CareerCheck({
   const [role, setRole] = useState<RoleId>(initialRole ?? "soc-analyst");
   const [file, setFile] = useState<File | null>(null);
   const [jd, setJd] = useState("");
-  const [grading, setGrading] = useState(false);
+  const [stage, setStage] = useState<Stage>("idle");
   const [grade, setGrade] = useState<CareerGrade | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [left, setLeft] = useState<number | undefined>(undefined);
@@ -213,8 +309,13 @@ export function CareerCheck({
   const [searching, setSearching] = useState(false);
   const [jobs, setJobs] = useState<CareerJob[] | null>(null);
   const [jobError, setJobError] = useState<string | null>(null);
+  // The posting the scan aims at. Before a scan it sets the targets the server
+  // scores against; after one, the live score re-targets on the spot.
+  const [aim, setAim] = useState<CareerJob | null>(null);
+  const [finder, setFinder] = useState(false);
 
-  const canGrade = !grading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file));
+  const reading = stage === "reading";
+  const canGrade = !reading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file));
 
   function pick(f: File | null | undefined) {
     if (!f) return;
@@ -226,34 +327,53 @@ export function CareerCheck({
 
   async function runGrade() {
     if (!canGrade) return;
-    setGrading(true);
+    setStage("reading");
     setError(null);
+    setGrade(null);
+    setFills({});
+    setApplied({});
+    setAddSkills([]);
+    setJobs(null);
+    setView("fix");
     // Saved first, so the portfolio has it even if the grade fails.
     if (source === "file" && file && saveToo && onSaveResume) await onSaveResume(file);
     const form = new FormData();
     form.set("source", source);
     form.set("role", role);
     form.set("day", localDay());
-    if (jd.trim()) form.set("jobDescription", jd.trim());
+    if (jd.trim() && !aim) form.set("jobDescription", jd.trim());
+    if (aim) {
+      form.set("jobTitle", `${aim.title}${aim.company ? ` at ${aim.company}` : ""}`);
+      form.set("jobKeywords", JSON.stringify(aim.keywords));
+    }
     if (source === "file" && file) form.set("file", file);
+    let got = false;
     try {
       const res = await academyFetch("/academy/api/career?op=grade", { method: "POST", body: form });
-      const body = (await res.json().catch(() => ({}))) as { grade?: CareerGrade; left?: number; error?: string };
-      if (!res.ok || !body.grade) {
+      if (!res.ok || !res.body) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
         setError(body.error ?? "Could not grade it this time · Try again");
-      } else {
-        setGrade(body.grade);
-        setLeft(body.left);
-        setView("fix");
-        setFills({});
-        setApplied({});
-        setAddSkills([]);
-        setJobs(null);
+        setStage("idle");
+        return;
       }
+      // One JSON object per line: the grade first, then the rewrites.
+      await readLines(res, (msg) => {
+        if (msg.type === "grade" && msg.grade) {
+          got = true;
+          setGrade(msg.grade as CareerGrade);
+          setLeft(msg.left as number | undefined);
+          setStage("rewriting");
+        } else if (msg.type === "bullets") {
+          setGrade((g) => (g ? { ...g, bullets: (msg.bullets as CareerBullet[]) ?? [] } : g));
+          setStage("done");
+        } else if (msg.type === "error") {
+          setError((msg.error as string) ?? "Could not grade it this time · Try again");
+        }
+      });
+      setStage(got ? "done" : "idle");
     } catch {
-      setError("Could not reach the grader · Check your connection");
-    } finally {
-      setGrading(false);
+      setError(got ? "The rewrites did not finish · Your score is below" : "Could not reach the grader · Check your connection");
+      setStage(got ? "done" : "idle");
     }
   }
 
@@ -261,20 +381,30 @@ export function CareerCheck({
     if (searching) return;
     setSearching(true);
     setJobError(null);
+    setJobs(null);
+    let got = false;
     try {
       const res = await academyFetch("/academy/api/career?op=jobs", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ role, location, remote, days, day: localDay(), have: grade?.keywords.have ?? [] }),
       });
-      const body = (await res.json().catch(() => ({}))) as { jobs?: CareerJob[]; left?: number; error?: string };
-      if (!res.ok || !body.jobs) setJobError(body.error ?? "Could not search jobs this time · Try again");
-      else {
-        setJobs(body.jobs);
-        setLeft(body.left);
+      if (!res.ok || !res.body) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        setJobError(body.error ?? "Could not search jobs this time · Try again");
+        return;
       }
+      // Each source arrives on its own line: federal listings first, then the web's finds.
+      await readLines(res, (msg) => {
+        if (msg.type === "left") setLeft(msg.left as number);
+        else if (msg.type === "jobs") {
+          got = true;
+          setJobs((list) => mergeJobs(list ?? [], (msg.jobs as CareerJob[]) ?? []));
+        } else if (msg.type === "error") setJobError((msg.error as string) ?? "Could not search jobs this time · Try again");
+      });
+      if (!got) setJobs((list) => list ?? []);
     } catch {
-      setJobError("Could not reach the job search · Check your connection");
+      if (!got) setJobError("Could not reach the job search · Check your connection");
     } finally {
       setSearching(false);
     }
@@ -282,24 +412,52 @@ export function CareerCheck({
 
   const changes = Object.keys(applied).length + (addSkills.length ? 1 : 0);
   const educationFirst = grade?.harvard.find((h) => h.id === "educationTop")?.pass === false;
+
   const updated = useMemo(() => {
     if (!grade?.resume) return null;
     const list = Object.entries(applied).map(([i, text]) => ({ original: grade.bullets[Number(i)]?.original ?? "", text }));
     return applyChanges(grade.resume, list, addSkills, { educationFirst });
   }, [grade, applied, addSkills, educationFirst]);
 
+  // Aimed at a posting, the score is against that posting's own requirements.
+  const targets = useMemo(() => {
+    const fromJob = aim ? jobTargets(aim.keywords) : [];
+    return fromJob.length >= 3 ? fromJob : (grade?.targets ?? []);
+  }, [aim, grade]);
+
+  // The live score: the resume as it stands with the student's changes, scored by the same rules as the server.
+  const live = useMemo(() => {
+    if (!grade || !updated) return grade;
+    const hasText = grade.source !== "portfolio" && grade.areas.find((a) => a.id === "parse")?.score === 0 ? false : null;
+    return { ...grade, ...scoreResume(updated.doc, { targets, pages: grade.pages, hasText, source: grade.source }) };
+  }, [grade, updated, targets]);
+
+  // What it reaches with every rewrite applied and every missing keyword the student has.
+  const potential = useMemo(() => {
+    if (!grade?.resume || !grade.bullets.length) return null;
+    const hasText = grade.source !== "portfolio" && grade.areas.find((a) => a.id === "parse")?.score === 0 ? false : null;
+    const all = grade.bullets.map((b) => ({ original: b.original, text: b.rewrite.replace(/\[[^\]]+\]/g, "12") }));
+    const text = norm(docText(grade.resume));
+    const missing = targets.filter((k) => !hasSkill(text, k));
+    return scoreResume(applyChanges(grade.resume, all, missing, { educationFirst }).doc, { targets, pages: grade.pages, hasText, source: grade.source }).total;
+  }, [grade, educationFirst, targets]);
+
+  const total = live?.total ?? 0;
+  const shown = useCountUp(total);
+  const gain = grade && live ? live.total - grade.total : 0;
+
   function applyOne(i: number) {
     const b = grade?.bullets[i];
     const text = b ? filled(b.rewrite, fills[i] ?? []) : null;
     if (text) setApplied((a) => ({ ...a, [i]: text }));
   }
-  const ready = grade ? grade.bullets.map((b, i) => i).filter((i) => !(i in applied) && filled(grade.bullets[i].rewrite, fills[i] ?? []) !== null) : [];
+  const ready = grade ? grade.bullets.map((_, i) => i).filter((i) => !(i in applied) && filled(grade.bullets[i].rewrite, fills[i] ?? []) !== null) : [];
 
   const applyBar =
     changes > 0 ? (
       <div className="cc-applybar">
         <span>
-          <Check className="h-4 w-4" aria-hidden /> {changes} {changes === 1 ? "change" : "changes"} applied
+          <TrendingUp className="h-4 w-4" aria-hidden /> {changes} {changes === 1 ? "change" : "changes"} applied{gain > 0 ? ` · +${gain} points` : ""}
         </span>
         <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView("resume")}>
           See updated resume <ArrowRight className="h-4 w-4" aria-hidden />
@@ -307,377 +465,564 @@ export function CareerCheck({
       </div>
     ) : null;
 
-  return (
-    <div className="cc">
-      <div className="cc-form">
-        <div className="cc-field">
-          <span className="cc-label" id={`${ids}-src`}>Resume to grade</span>
-          <div className="pf-seg cc-seg" role="group" aria-labelledby={`${ids}-src`}>
-            {SOURCES.map((s) => (
-              <button key={s.id} type="button" aria-pressed={source === s.id} disabled={s.id === "uploaded" && !hasResume} onClick={() => setSource(s.id)}>
-                {s.label}
-              </button>
-            ))}
-          </div>
-          {source === "file" && (
-            <>
-              <label
-                className={`cc-drop${dragging ? " is-over" : ""}${file ? " has-file" : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragging(false);
-                  pick(e.dataTransfer.files?.[0]);
-                }}
-              >
-                <FileUp className="h-5 w-5" aria-hidden />
-                {file ? (
-                  <span className="cc-drop__text">
-                    <b>{file.name}</b>
-                    <small>{Math.max(1, Math.round(file.size / 1024))} KB · Click to choose another</small>
-                  </span>
-                ) : (
-                  <span className="cc-drop__text">
-                    <b>Drop your resume here, or click to choose</b>
-                    <small>PDF, under 4 MB. Export it from Word or Google Docs, not a scan</small>
-                  </span>
-                )}
-                <input type="file" accept="application/pdf" onChange={(e) => pick(e.target.files?.[0])} />
-              </label>
-              {onSaveResume && (
-                <label className="cc-check">
-                  <input type="checkbox" checked={saveToo} onChange={(e) => setSaveToo(e.target.checked)} />
-                  {hasResume ? "Also replace the resume on my portfolio" : "Also add it to my portfolio, so employers can download it"}
-                </label>
-              )}
-            </>
-          )}
-          {source === "portfolio" && <small className="cc-help">Uses your verified lab work, skills and certifications</small>}
-        </div>
+  function aimAt(j: CareerJob | null) {
+    setAim(j);
+    if (j && grade) setView("keywords");
+  }
 
-        <label className="cc-field" htmlFor={`${ids}-role`}>
-          <span className="cc-label">Target role</span>
-          <select id={`${ids}-role`} className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)}>
-            {ROLES.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label}
+  // Fit against the resume as it stands now, once there is one.
+  const fitOf = (j: CareerJob) => (updated ? jobFit(updated.doc, j.keywords) : grade ? { matched: j.matched, missing: j.missing, match: j.match } : null);
+
+  const jobForm = (
+    <>
+      <div className="cc-jobform">
+        <label className="cc-loc">
+          <MapPin className="h-4 w-4" aria-hidden />
+          <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={60} placeholder="City or state" aria-label="Location" onKeyDown={(e) => e.key === "Enter" && runJobs()} />
+        </label>
+        <label className="cc-when">
+          <Clock className="h-4 w-4" aria-hidden />
+          <select value={days} onChange={(e) => setDays(Number(e.target.value) as JobWindow)} aria-label="Posted within">
+            {JOB_WINDOWS.map((w) => (
+              <option key={w.days} value={w.days}>
+                {w.label}
               </option>
             ))}
           </select>
         </label>
+        <label className="cc-check">
+          <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)} />
+          Include remote
+        </label>
+        <button type="button" className="pf-btn pf-btn--primary" disabled={searching} onClick={runJobs}>
+          {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
+          {searching ? "Searching" : jobs ? "Search again" : "Find jobs"}
+        </button>
+      </div>
+      <small className="cc-help">
+        {searching
+          ? jobs?.length
+            ? `${jobs.length} found so far · Still checking more job sites`
+            : "Checking federal listings and job sites for fresh postings"
+          : `Fresh entry-level ${ROLES.find((r) => r.id === role)?.label} postings with direct links. Apply early: newer postings get read first · Uses 1 Coach chat`}
+      </small>
+      {jobError && (
+        <p className="cc-error" role="alert">
+          {jobError}
+        </p>
+      )}
+      {jobs && jobs.length === 0 && !searching && <p className="cc-help">No dated postings found in this window. Widen it, try a nearby city or include remote.</p>}
+    </>
+  );
 
-        <details className="cc-jd">
-          <summary>Applying to one posting? Paste its description for an exact match</summary>
-          <textarea value={jd} onChange={(e) => setJd(e.target.value)} rows={6} maxLength={8000} placeholder="Paste the full job description" aria-label="Job description" />
-        </details>
+  const jobList = jobs && jobs.length > 0 && (
+    <ul className="cc-jobs">
+      {jobs.map((j) => {
+        const fit = fitOf(j);
+        const aimed = aim?.url === j.url;
+        return (
+          <li key={j.url} className={`cc-job${aimed ? " is-aimed" : ""}`}>
+            <div className="cc-job__head">
+              {fit && <span className={`cc-match${fit.match >= 75 ? " is-good" : fit.match >= 50 ? " is-mid" : ""}`}>{fit.match}%</span>}
+              <div className="cc-job__title">
+                <b>{j.title}</b>
+                <small>
+                  {[j.company, j.location].filter(Boolean).join(" · ")}
+                  <span className={`cc-age${j.daysAgo <= 2 ? " is-new" : ""}`}>{postedLabel(j.daysAgo)}</span>
+                  {j.source === "usajobs" && <span className="cc-src">USAJOBS</span>}
+                </small>
+              </div>
+            </div>
+            {fit ? (
+              fit.missing.length > 0 && (
+                <div className="cc-job__gap">
+                  <span>Add to match</span>
+                  <div className="cc-chips">
+                    {fit.missing.slice(0, 6).map((k) => (
+                      <span key={k} className="cc-chip cc-chip--miss">
+                        {k}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )
+            ) : (
+              j.keywords.length > 0 && (
+                <div className="cc-job__gap">
+                  <span>Asks for</span>
+                  <div className="cc-chips">
+                    {j.keywords.slice(0, 6).map((k) => (
+                      <span key={k} className="cc-chip">
+                        {k}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )
+            )}
+            {j.tip && <p className="cc-job__tip">{j.tip}</p>}
+            <div className="cc-job__actions">
+              {j.keywords.length >= 3 && (
+                <button type="button" className={`pf-btn${aimed ? "" : " pf-btn--primary"}`} aria-pressed={aimed} onClick={() => aimAt(aimed ? null : j)}>
+                  {aimed ? <Check className="h-4 w-4" aria-hidden /> : <Crosshair className="h-4 w-4" aria-hidden />}
+                  {aimed ? "Aiming at this job" : grade ? "Score for this job" : "Aim my scan here"}
+                </button>
+              )}
+              <a className="pf-btn" href={j.url} target="_blank" rel="noreferrer">
+                View posting <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
-        <div className="cc-actions">
-          <button type="button" className="pf-btn pf-btn--primary" disabled={!canGrade} onClick={runGrade}>
-            {grading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            {grading ? "Grading" : grade ? "Grade again" : "Grade my resume"}
+  const aimCard = aim && (
+    <div className="cc-aim">
+      <Crosshair className="h-4 w-4" aria-hidden />
+      <span>
+        <small>{grade ? "Scored for" : "Scanning for"}</small>
+        <b>
+          {aim.title}
+          {aim.company ? ` · ${aim.company}` : ""}
+        </b>
+      </span>
+      <a href={aim.url} target="_blank" rel="noreferrer" aria-label="View posting">
+        <ArrowUpRight className="h-4 w-4" aria-hidden />
+      </a>
+      <button type="button" onClick={() => setAim(null)} aria-label="Stop aiming at this job">
+        <X className="h-4 w-4" aria-hidden />
+      </button>
+    </div>
+  );
+
+  // ── Before a grade: one clear thing to do ──
+  if (!grade && !reading) {
+    return (
+      <div className="cc">
+        <div className="cc-start">
+          {source === "file" ? (
+            <label
+              className={`cc-hero-drop${dragging ? " is-over" : ""}${file ? " has-file" : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                pick(e.dataTransfer.files?.[0]);
+              }}
+            >
+              <span className="cc-hero-drop__icon">{file ? <FileText className="h-7 w-7" aria-hidden /> : <FileUp className="h-7 w-7" aria-hidden />}</span>
+              {file ? (
+                <>
+                  <b>{file.name}</b>
+                  <small>{Math.max(1, Math.round(file.size / 1024))} KB · Ready to scan · Click to choose another</small>
+                </>
+              ) : (
+                <>
+                  <b>Drop your resume here</b>
+                  <small>or click to choose a PDF, under 4 MB</small>
+                </>
+              )}
+              <input type="file" accept="application/pdf" onChange={(e) => pick(e.target.files?.[0])} />
+            </label>
+          ) : (
+            <div className="cc-hero-drop is-static">
+              <span className="cc-hero-drop__icon">{source === "uploaded" ? <FileText className="h-7 w-7" aria-hidden /> : <Sparkles className="h-7 w-7" aria-hidden />}</span>
+              <b>{source === "uploaded" ? "Your saved resume" : "A resume built from your portfolio"}</b>
+              <small>{source === "uploaded" ? "The PDF on your portfolio" : "Your verified lab work, skills and certifications"}</small>
+            </div>
+          )}
+
+          <div className="cc-sources" role="group" aria-labelledby={`${ids}-src`}>
+            <span id={`${ids}-src`} className="sr-only">
+              Resume to scan
+            </span>
+            {SOURCES.filter((x) => x.id !== source && (x.id !== "uploaded" || hasResume)).map((x) => (
+              <button key={x.id} type="button" onClick={() => setSource(x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+
+          {source === "file" && file && onSaveResume && (
+            <label className="cc-check">
+              <input type="checkbox" checked={saveToo} onChange={(e) => setSaveToo(e.target.checked)} />
+              {hasResume ? "Also replace the resume on my portfolio" : "Also add it to my portfolio, so employers can download it"}
+            </label>
+          )}
+
+          <div className="cc-target">
+            <label className="cc-field" htmlFor={`${ids}-role`}>
+              <span className="cc-label">Target role</span>
+              <select id={`${ids}-role`} className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)}>
+                {ROLES.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {aimCard ?? (
+              <button type="button" className="cc-findjobs" aria-expanded={finder} onClick={() => setFinder((f) => !f)}>
+                <Briefcase className="h-4 w-4" aria-hidden /> Find fresh jobs and aim the scan at one
+              </button>
+            )}
+            {finder && !aim && (
+              <div className="cc-finder">
+                {jobForm}
+                {jobList}
+                <details className="cc-jd">
+                  <summary>Have a posting already? Paste its description</summary>
+                  <textarea value={jd} onChange={(e) => setJd(e.target.value)} rows={6} maxLength={8000} placeholder="Paste the full job description" aria-label="Job description" />
+                </details>
+              </div>
+            )}
+          </div>
+
+          <button type="button" className="cc-go" disabled={!canGrade} onClick={runGrade}>
+            <ScanLine className="h-5 w-5" aria-hidden /> Scan my resume
           </button>
-          <small className="cc-help">{grading ? "Reading it like a recruiter would · About 30 seconds" : left !== undefined ? `Uses 1 Coach chat · ${left} left today` : "Uses 1 Coach chat · About 30 seconds"}</small>
+          <small className="cc-help cc-center">Score in seconds · Uses 1 Coach chat{left !== undefined ? ` · ${left} left today` : ""}</small>
+          {error && (
+            <p className="cc-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
+      </div>
+    );
+  }
+
+  // ── Reading: show the work happening ──
+  if (!grade || !live) {
+    return (
+      <div className="cc">
+        <div className="cc-scanning" aria-live="polite">
+          <ScanVisual />
+          <ol className="cc-steps">
+            {STEPS.map((step, i) => (
+              <li key={step} className={i === 0 ? "is-active" : undefined}>
+                {i === 0 ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <span className="cc-steps__dot" aria-hidden />}
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    );
+  }
+
+  const tone = total >= 85 ? "good" : total >= 70 ? "accent" : total >= 50 ? "warn" : "bad";
+  const kwHave = live.targets.length - live.keywords.missing.length;
+  const kwPct = live.targets.length ? Math.round((kwHave / live.targets.length) * 100) : 0;
+  const tabs: [View, string, typeof Wand2, string | number | undefined][] = [
+    ["fix", "Fixes", ListChecks, live.fixFirst.length || undefined],
+    ["bullets", "Bullets", Wand2, grade.bullets.length || undefined],
+    ["keywords", "Keywords", KeyRound, `${kwPct}%`],
+    ["resume", "Resume", FileText, changes || undefined],
+    ["jobs", "Jobs", Briefcase, jobs?.length || undefined],
+  ];
+
+  return (
+    <div className="cc">
+      <div className="cc-result" aria-live="polite">
+        <div className={`cc-hero cc-hero--${tone}`}>
+          <Ring value={shown} size={132} />
+          <div className="cc-hero__text">
+            <span className="cc-kicker">{aim ? "ATS score for this job" : "ATS score"}</span>
+            <span className="cc-band">{live.band}</span>
+            <p>{live.headline}</p>
+            <div className="cc-hero__meta">
+              {gain > 0 && (
+                <span className="cc-gain">
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden /> +{gain} from your fixes
+                </span>
+              )}
+              {potential !== null && potential > total && (
+                <span className="cc-potential">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden /> Can reach {potential}
+                </span>
+              )}
+            </div>
+            <div className="cc-hero__actions">
+              <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView("bullets")}>
+                <Wand2 className="h-4 w-4" aria-hidden /> Optimize it
+              </button>
+              <button
+                type="button"
+                className="pf-btn"
+                onClick={() => {
+                  setGrade(null);
+                  setStage("idle");
+                }}
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden /> New scan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {aimCard}
+
+        <ul className="cc-areas">
+          {live.areas.map((a) => (
+            <li key={a.id}>
+              <div className="cc-areas__label">
+                <b>{a.label}</b>
+                <small>{CAREER_AREAS.find((x) => x.id === a.id)?.hint}</small>
+              </div>
+              <div className={`cc-bar cc-bar--${a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low"}`} aria-hidden>
+                <span style={{ width: `${a.score * 10}%` }} />
+              </div>
+              <span className="cc-areas__score">{a.score}/10</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="cc-tabs" role="tablist" aria-label="Results">
+          {tabs.map(([id, label, Icon, badge]) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>
+              <Icon className="h-4 w-4" aria-hidden />
+              {label}
+              {badge !== undefined && <span className="cc-tabs__badge">{badge}</span>}
+            </button>
+          ))}
+        </div>
+
         {error && (
           <p className="cc-error" role="alert">
             {error}
           </p>
         )}
-      </div>
 
-      {grade && (
-        <div className="cc-result" aria-live="polite">
-          <div className="cc-summary">
-            <Ring value={grade.total} />
-            <div className="cc-summary__text">
-              <span className="cc-band">{grade.band}</span>
-              {grade.headline && <p>{grade.headline}</p>}
-              <small>{grade.source === "portfolio" ? "Graded from your portfolio" : grade.pages ? `Graded from your PDF · ${grade.pages} ${grade.pages === 1 ? "page" : "pages"}` : "Graded from your PDF"}</small>
-            </div>
-          </div>
-
-          <ul className="cc-areas">
-            {grade.areas.map((a) => (
-              <li key={a.id}>
-                <div className="cc-areas__label">
-                  <b>{a.label}</b>
-                  <small>{CAREER_AREAS.find((x) => x.id === a.id)?.hint}</small>
-                </div>
-                <div className="cc-bar" aria-hidden>
-                  <span style={{ width: `${a.score * 10}%` }} />
-                </div>
-                <span className="cc-areas__score">{a.score}/10</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="pf-seg cc-tabs" role="group" aria-label="Results">
-            <button type="button" aria-pressed={view === "fix"} onClick={() => setView("fix")}>Fix first</button>
-            <button type="button" aria-pressed={view === "bullets"} onClick={() => setView("bullets")}>Bullets{grade.bullets.length ? ` · ${grade.bullets.length}` : ""}</button>
-            <button type="button" aria-pressed={view === "keywords"} onClick={() => setView("keywords")}>Keywords</button>
-            <button type="button" aria-pressed={view === "resume"} onClick={() => setView("resume")}>Resume{changes ? ` · ${changes}` : ""}</button>
-            <button type="button" aria-pressed={view === "jobs"} onClick={() => setView("jobs")}>Jobs</button>
-          </div>
-
-          {view === "fix" && (
-            <div className="cc-panel">
-              {grade.fixFirst.length > 0 && (
-                <ol className="cc-fix">
-                  {grade.fixFirst.map((f, i) => (
-                    <li key={i}>{f}</li>
-                  ))}
-                </ol>
-              )}
-              {grade.harvard.length > 0 && (
-                <div className="cc-harvard">
-                  <h4>
-                    Harvard format
-                    <small>
-                      {grade.harvard.filter((h) => h.pass).length} of {grade.harvard.length} met
-                    </small>
-                  </h4>
-                  <ul>
-                    {grade.harvard.map((h) => (
-                      <li key={h.id} className={h.pass ? "is-pass" : h.pass === false ? "is-fail" : "is-unknown"}>
-                        {h.pass ? <Check className="h-3.5 w-3.5" aria-hidden /> : h.pass === false ? <X className="h-3.5 w-3.5" aria-hidden /> : <Minus className="h-3.5 w-3.5" aria-hidden />}
-                        <span>
-                          {h.label}
-                          <span className="sr-only">{h.pass ? ": met" : h.pass === false ? ": not met" : ": could not tell"}</span>
-                          {h.note && <small>{h.note}</small>}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <details className="cc-notes">
-                <summary>Every note, by area</summary>
-                {grade.areas
-                  .filter((a) => a.notes.length)
-                  .map((a) => (
-                    <div key={a.id}>
-                      <b>{a.label}</b>
-                      <ul>
-                        {a.notes.map((n, i) => (
-                          <li key={i}>{n}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-              </details>
-            </div>
-          )}
-
-          {view === "bullets" && (
-            <div className="cc-panel">
-              <p className="cc-formula">
-                A strong bullet answers four things: <b>what</b> you did, <b>how</b> you did it, at what <b>scale</b>, and the <b>impact</b>. Fill each highlighted blank with your real number.
-              </p>
-              <p className="cc-honest">Rewrites use the words employers search for, but only for work you did. Any number not already in your resume or verified lab work is left blank. Keep a line only if you can explain it in an interview.</p>
-              {grade.bullets.length === 0 && <p className="cc-help">No bullets to rewrite. They already carry all four.</p>}
-              {ready.length > 1 && (
-                <button type="button" className="pf-btn cc-applyall" onClick={() => ready.forEach(applyOne)}>
-                  <Check className="h-4 w-4" aria-hidden /> Apply all {ready.length} ready
-                </button>
-              )}
-              <ul className="cc-bullets">
-                {grade.bullets.map((b, i) => {
-                  const done = i in applied;
-                  const text = filled(b.rewrite, fills[i] ?? []);
-                  const blanks = blankCount(b.rewrite);
-                  return (
-                    <li key={i} className={`cc-bullet${done ? " is-applied" : ""}`}>
-                      <p className="cc-bullet__was">{b.original}</p>
-                      <div className="cc-parts">
-                        {PARTS.map((p) => (
-                          <span key={p.id} className={`cc-part${b[p.id] ? " is-on" : ""}`}>
-                            {b[p.id] ? <Check className="h-3 w-3" aria-hidden /> : null}
-                            {p.label}
-                            <span className="sr-only">{b[p.id] ? " present" : " missing"}</span>
-                          </span>
-                        ))}
-                      </div>
-                      <BlankLine text={b.rewrite} values={fills[i] ?? []} locked={done} onChange={(v) => setFills((f) => ({ ...f, [i]: v }))} />
-                      {(b.why || b.guarded) && <small className="cc-bullet__why">{[b.why, b.guarded ? "A number you never wrote was removed. Fill in the real one" : ""].filter(Boolean).join(" · ")}</small>}
-                      <div className="cc-bullet__foot">
-                        {done ? (
-                          <>
-                            <span className="cc-done">
-                              <Check className="h-4 w-4" aria-hidden /> Applied
-                            </span>
-                            <button
-                              type="button"
-                              className="cc-copy"
-                              onClick={() =>
-                                setApplied((a) => {
-                                  const next = { ...a };
-                                  delete next[i];
-                                  return next;
-                                })
-                              }
-                            >
-                              <Undo2 className="h-3.5 w-3.5" aria-hidden /> Undo
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <small className="cc-help">{text ? "Ready to apply" : `Fill ${blanks === 1 ? "the blank" : `the ${blanks} blanks`} with your real numbers to apply`}</small>
-                            {text && <CopyLine text={text} />}
-                            <button type="button" className="pf-btn pf-btn--primary cc-apply" disabled={!text} onClick={() => applyOne(i)}>
-                              <Check className="h-4 w-4" aria-hidden /> Apply
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
+        {view === "fix" && (
+          <div className="cc-panel">
+            {live.fixFirst.length > 0 ? (
+              <ol className="cc-fix">
+                {live.fixFirst.map((f, i) => (
+                  <li key={i}>{f}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="cc-help">Nothing big left to fix. Tailor the keywords to each posting you apply to.</p>
+            )}
+            <div className="cc-harvard">
+              <h4>
+                Harvard format
+                <small>
+                  {live.harvard.filter((h) => h.pass).length} of {live.harvard.length} met
+                </small>
+              </h4>
+              <ul>
+                {live.harvard.map((h) => (
+                  <li key={h.id} className={h.pass ? "is-pass" : h.pass === false ? "is-fail" : "is-unknown"}>
+                    {h.pass ? <Check className="h-3.5 w-3.5" aria-hidden /> : h.pass === false ? <X className="h-3.5 w-3.5" aria-hidden /> : <Minus className="h-3.5 w-3.5" aria-hidden />}
+                    <span>
+                      {h.label}
+                      <span className="sr-only">{h.pass ? ": met" : h.pass === false ? ": not met" : ": could not tell"}</span>
+                      {h.note && <small>{h.note}</small>}
+                    </span>
+                  </li>
+                ))}
               </ul>
-              {applyBar}
             </div>
-          )}
-
-          {view === "keywords" && (
-            <div className="cc-panel cc-kw">
-              <div>
-                <h4>Missing for this target</h4>
-                {grade.keywords.missing.length ? (
-                  <div className="cc-chips">
-                    {grade.keywords.missing.map((k) => {
-                      const on = addSkills.includes(k);
-                      return (
-                        <button key={k} type="button" className={`cc-chip cc-chip--miss cc-chip--btn${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => setAddSkills((list) => (on ? list.filter((x) => x !== k) : [...list, k]))}>
-                          {on ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
-                          {k}
-                        </button>
-                      );
-                    })}
+            <details className="cc-notes">
+              <summary>Every note, by area</summary>
+              {live.areas
+                .filter((a) => a.notes.length)
+                .map((a) => (
+                  <div key={a.id}>
+                    <b>{a.label}</b>
+                    <ul>
+                      {a.notes.map((n, i) => (
+                        <li key={i}>{n}</li>
+                      ))}
+                    </ul>
                   </div>
-                ) : (
-                  <p className="cc-help">Nothing important is missing.</p>
-                )}
-                <p className="cc-help">Tap the ones you have really used to add them to your Skills. Then show each one in a bullet, in the posting&apos;s exact words.</p>
-                {applyBar}
+                ))}
+            </details>
+          </div>
+        )}
+
+        {view === "bullets" && (
+          <div className="cc-panel">
+            <p className="cc-formula">
+              Each rewrite says <b>what</b> you did, <b>how</b>, at what <b>scale</b> and the <b>impact</b>. Type your real numbers into the highlighted boxes, then apply. Your score updates as you go.
+            </p>
+            {stage === "rewriting" && (
+              <div className="cc-writing">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Writing stronger bullets · A few seconds
               </div>
+            )}
+            {stage !== "rewriting" && grade.bullets.length === 0 && <p className="cc-help">No bullets to rewrite. Every bullet already carries the four parts.</p>}
+            {ready.length > 1 && (
+              <button type="button" className="pf-btn cc-applyall" onClick={() => ready.forEach(applyOne)}>
+                <Check className="h-4 w-4" aria-hidden /> Apply all {ready.length} ready
+              </button>
+            )}
+            <ul className="cc-bullets">
+              {grade.bullets.map((b, i) => {
+                const done = i in applied;
+                const text = filled(b.rewrite, fills[i] ?? []);
+                const blanks = blankCount(b.rewrite);
+                return (
+                  <li key={i} className={`cc-bullet${done ? " is-applied" : ""}`}>
+                    <div className="cc-bullet__was">
+                      <span className="cc-tag">Before</span>
+                      {b.original}
+                    </div>
+                    <div className="cc-parts">
+                      {PARTS.map((p) => (
+                        <span key={p.id} className={`cc-part${b[p.id] ? " is-on" : ""}`}>
+                          {b[p.id] ? <Check className="h-3 w-3" aria-hidden /> : <X className="h-3 w-3" aria-hidden />}
+                          {p.label}
+                          <span className="sr-only">{b[p.id] ? " present" : " missing"}</span>
+                        </span>
+                      ))}
+                    </div>
+                    <div className="cc-bullet__after">
+                      <span className="cc-tag cc-tag--after">After</span>
+                      <BlankLine text={b.rewrite} values={fills[i] ?? []} locked={done} onChange={(v) => setFills((f) => ({ ...f, [i]: v }))} />
+                    </div>
+                    {(b.why || b.guarded) && <small className="cc-bullet__why">{[b.why, b.guarded ? "A number you never wrote was removed. Fill in the real one" : ""].filter(Boolean).join(" · ")}</small>}
+                    <div className="cc-bullet__foot">
+                      {done ? (
+                        <>
+                          <span className="cc-done">
+                            <Check className="h-4 w-4" aria-hidden /> Applied
+                          </span>
+                          <button
+                            type="button"
+                            className="cc-copy"
+                            onClick={() =>
+                              setApplied((a) => {
+                                const next = { ...a };
+                                delete next[i];
+                                return next;
+                              })
+                            }
+                          >
+                            <Undo2 className="h-3.5 w-3.5" aria-hidden /> Undo
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <small className="cc-help">{text ? "Ready to apply" : blanks ? `Fill ${blanks === 1 ? "the blank" : `the ${blanks} blanks`} with your real numbers` : "Ready to apply"}</small>
+                          {text && <CopyLine text={text} />}
+                          <button type="button" className="pf-btn pf-btn--primary cc-apply" disabled={!text} onClick={() => applyOne(i)}>
+                            <Check className="h-4 w-4" aria-hidden /> Apply
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {grade.bullets.length > 0 && <p className="cc-honest">Rewrites use the words employers search for, only for work you did. A number you never wrote is left blank for you to fill. Keep a line only if you can explain it in an interview.</p>}
+            {applyBar}
+          </div>
+        )}
+
+        {view === "keywords" && (
+          <div className="cc-panel cc-kw">
+            <div className="cc-kwmeter">
+              <div className="cc-kwmeter__head">
+                <b>
+                  {kwHave} of {live.targets.length} keywords matched
+                </b>
+                <span className={kwPct >= 75 ? "is-good" : undefined}>{kwPct}%</span>
+              </div>
+              <div className="cc-kwmeter__bar">
+                <span style={{ width: `${kwPct}%` }} />
+                <i title="75% target" />
+              </div>
+              <small className="cc-help">Recruiters filter by these first. Aim for 75% or more on each posting.</small>
+            </div>
+            {(live.keywords.missing.length > 0 || addSkills.length > 0) && (
               <div>
-                <h4>Already on your resume</h4>
+                <h4>Missing · tap the ones you have really used</h4>
                 <div className="cc-chips">
-                  {grade.keywords.have.map((k) => (
-                    <span key={k} className="cc-chip">{k}</span>
-                  ))}
+                  {[...live.keywords.missing, ...addSkills.filter((k) => !live.keywords.missing.includes(k))].map((k) => {
+                    const on = addSkills.includes(k);
+                    return (
+                      <button key={k} type="button" className={`cc-chip cc-chip--miss cc-chip--btn${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => setAddSkills((list) => (on ? list.filter((x) => x !== k) : [...list, k]))}>
+                        {on ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+                        {k}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="cc-help">Added ones join your Skills section. Show each one in a bullet too, in the posting&apos;s exact words.</p>
+              </div>
+            )}
+            {kwHave > 0 && (
+              <div>
+                <h4>Matched</h4>
+                <div className="cc-chips">
+                  {live.targets
+                    .filter((k) => !live.keywords.missing.includes(k))
+                    .map((k) => (
+                      <span key={k} className="cc-chip cc-chip--have">
+                        <Check className="h-3.5 w-3.5" aria-hidden />
+                        {k}
+                      </span>
+                    ))}
                 </div>
               </div>
-            </div>
-          )}
+            )}
+            {applyBar}
+            {updated && (
+              <details className="cc-atswrap">
+                <summary>
+                  <ScanLine className="h-4 w-4" aria-hidden /> See your resume the way an ATS reads it
+                </summary>
+                <AtsView text={docText(updated.doc)} keywords={live.targets} />
+              </details>
+            )}
+          </div>
+        )}
 
-          {view === "resume" && (
-            <div className="cc-panel">
-              {updated ? (
-                <>
-                  <div className="cc-doc__bar">
-                    <small className="cc-help">
-                      {changes ? `${changes} ${changes === 1 ? "change" : "changes"} applied, highlighted below` : "Apply rewrites on the Bullets tab and skills on the Keywords tab, and they show up here"}
-                      {educationFirst ? " · Education moved to the top" : ""}
-                    </small>
-                    <div className="cc-doc__actions">
-                      <CopyLine text={resumeText(updated.doc)} />
-                      <button type="button" className="pf-btn pf-btn--primary" onClick={() => docRef.current && printResume(docRef.current, updated.doc.name)}>
-                        <Download className="h-4 w-4" aria-hidden /> Download PDF
-                      </button>
-                    </div>
+        {view === "resume" && (
+          <div className="cc-panel">
+            {updated ? (
+              <>
+                <div className="cc-doc__bar">
+                  <small className="cc-help">
+                    {changes ? `${changes} ${changes === 1 ? "change" : "changes"} applied, highlighted below` : "Apply rewrites and skills, and they show up here"}
+                    {educationFirst ? " · Education moved to the top" : ""}
+                  </small>
+                  <div className="cc-doc__actions">
+                    <CopyLine text={resumeText(updated.doc)} />
+                    <button type="button" className="pf-btn pf-btn--primary" onClick={() => docRef.current && printResume(docRef.current, updated.doc.name)}>
+                      <Download className="h-4 w-4" aria-hidden /> Download PDF
+                    </button>
                   </div>
-                  {updated.missed > 0 && <p className="cc-help">{updated.missed === 1 ? "One change" : `${updated.missed} changes`} could not be matched to a line. Copy {updated.missed === 1 ? "it" : "them"} from the Bullets tab instead.</p>}
-                  <div className="cc-doc">
-                    <HarvardDoc doc={updated.doc} changed={updated.changed} innerRef={docRef} />
-                  </div>
-                  <p className="cc-help">Download PDF opens your print dialog: choose Save as PDF. The file is one column of real text, which every ATS can read. Check it, then upload it on your portfolio.</p>
-                </>
-              ) : (
-                <p className="cc-help">The layout of this resume could not be read, so changes cannot be applied for you. Copy each rewrite from the Bullets tab into your resume.</p>
-              )}
-            </div>
-          )}
+                </div>
+                {updated.missed > 0 && <p className="cc-help">{updated.missed === 1 ? "One change" : `${updated.missed} changes`} could not be matched to a line. Copy {updated.missed === 1 ? "it" : "them"} from the Bullets tab instead.</p>}
+                <div className="cc-doc">
+                  <HarvardDoc doc={updated.doc} changed={updated.changed} innerRef={docRef} />
+                </div>
+                <p className="cc-help">Download PDF opens your print dialog: choose Save as PDF. One column of real text, which every ATS can read.</p>
+              </>
+            ) : (
+              <p className="cc-help">This resume&apos;s layout could not be read, so changes cannot be applied for you. Copy each rewrite from the Bullets tab.</p>
+            )}
+          </div>
+        )}
 
-          {view === "jobs" && (
-            <div className="cc-panel">
-              <div className="cc-jobform">
-                <label className="cc-loc">
-                  <MapPin className="h-4 w-4" aria-hidden />
-                  <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={60} placeholder="City or state" aria-label="Location" onKeyDown={(e) => e.key === "Enter" && runJobs()} />
-                </label>
-                <label className="cc-when">
-                  <Clock className="h-4 w-4" aria-hidden />
-                  <select value={days} onChange={(e) => setDays(Number(e.target.value) as JobWindow)} aria-label="Posted within">
-                    {JOB_WINDOWS.map((w) => (
-                      <option key={w.days} value={w.days}>
-                        {w.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="cc-check">
-                  <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)} />
-                  Include remote
-                </label>
-                <button type="button" className="pf-btn pf-btn--primary" disabled={searching} onClick={runJobs}>
-                  {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
-                  {searching ? "Searching" : jobs ? "Search again" : "Find jobs"}
-                </button>
-              </div>
-              <small className="cc-help">
-                {searching ? "Reading current postings · Up to a minute" : `Entry-level ${ROLES.find((r) => r.id === role)?.label} postings with a posted date, matched to your resume. Apply early: newer postings get read first${left !== undefined ? ` · Uses 1 Coach chat, ${left} left today` : " · Uses 1 Coach chat"}`}
-              </small>
-              {jobError && (
-                <p className="cc-error" role="alert">
-                  {jobError}
-                </p>
-              )}
-              {jobs && jobs.length === 0 && <p className="cc-help">No dated postings found in this window. Widen it, try a nearby city or include remote.</p>}
-              {jobs && jobs.length > 0 && (
-                <ul className="cc-jobs">
-                  {jobs.map((j) => (
-                    <li key={j.url} className="cc-job">
-                      <div className="cc-job__head">
-                        <span className={`cc-match${j.match >= 75 ? " is-good" : j.match >= 50 ? " is-mid" : ""}`}>{j.match}%</span>
-                        <div className="cc-job__title">
-                          <b>{j.title}</b>
-                          <small>
-                            {[j.company, j.location].filter(Boolean).join(" · ")}
-                            <span className={`cc-age${j.daysAgo <= 2 ? " is-new" : ""}`}>{postedLabel(j.daysAgo)}</span>
-                          </small>
-                        </div>
-                        <a className="pf-btn cc-job__go" href={j.url} target="_blank" rel="noreferrer">
-                          View posting <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                        </a>
-                      </div>
-                      {j.missing.length > 0 && (
-                        <div className="cc-job__gap">
-                          <span>Add to match</span>
-                          <div className="cc-chips">
-                            {j.missing.slice(0, 6).map((k) => (
-                              <span key={k} className="cc-chip cc-chip--miss">{k}</span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {j.tip && <p className="cc-job__tip">{j.tip}</p>}
-                      {/* On a phone the link moves under the details, where a thumb ends up. */}
-                      <a className="pf-btn cc-job__go cc-job__go--end" href={j.url} target="_blank" rel="noreferrer">
-                        View posting <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-        </div>
-      )}
+        {view === "jobs" && (
+          <div className="cc-panel">
+            {jobForm}
+            {jobList}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
