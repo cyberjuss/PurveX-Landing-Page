@@ -529,6 +529,7 @@ export const SHIFT_JOB: Record<string, string> = {
   "never-expires": "password-hygiene",
   "rogue-admin": "least-privilege",
   "domain-admins": "least-privilege",
+  "server-admins": "least-privilege",
 };
 const SHIFT_JOBS = new Set(Object.values(SHIFT_JOB));
 

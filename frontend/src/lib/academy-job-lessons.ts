@@ -83,6 +83,7 @@ const INCIDENT_JOBS: Record<string, string> = {
   "reversible-enc": "password-hygiene",
   kerberoast: "harden-account",
   "domain-admins": "least-privilege",
+  "server-admins": "least-privilege",
   "backdoor-account": "contain-account",
   "targeted-bruteforce": "lockout-policy",
   "admin-pso": "admin-password-policy",
