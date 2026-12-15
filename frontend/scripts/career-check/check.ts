@@ -59,10 +59,17 @@ t("Education near the top passes", strong.harvard.find((h) => h.id === "educatio
 t("the weak resume gets fixes ranked by points", weak.fixFirst.length > 0 && weak.fixFirst.length <= 3);
 t("missing keywords are the targets not found", weak.keywords.missing.length > strong.keywords.missing.length);
 const scan = scoreResume(strongDoc, { targets, pages: 3, hasText: false, source: "file" });
-t("no text layer scores 0 on ATS-readable", scan.areas.find((x) => x.id === "parse")?.score === 0 && /no text layer/.test(scan.areas.find((x) => x.id === "parse")!.notes[0] ?? ""));
+t("no text layer scores 0 on ATS-readable", scan.areas.find((x) => x.id === "parse")?.score === 0 && /no text layer/i.test(scan.areas.find((x) => x.id === "parse")!.notes[0] ?? ""));
 t("three pages fails one page", scan.harvard.find((h) => h.id === "onePage")?.pass === false);
 const jdTargets = targetKeywords("help-desk", { jobDescription: "We need Splunk, Python, AWS, Azure, Linux and Wireshark experience, plus Security+ and strong ticketing in ServiceNow." });
 t("a pasted posting sets its own keywords", jdTargets.includes("AWS") || jdTargets.some((k) => /aws/i.test(k)), jdTargets.join(", "));
+
+const harvardDoc: ResumeDoc = { ...strongDoc, sections: [...strongDoc.sections.filter((x) => x.heading !== "Technical Skills"), { heading: "ADDITIONAL", entries: [], lines: ["Technical: Splunk, PowerShell, Active Directory", "Interests: CTFs"] }] };
+const hs = scoreResume(harvardDoc, { targets, pages: 1, hasText: true, source: "file" });
+t("Harvard's ADDITIONAL heading is standard and counts as Skills", !hs.areas.find((x) => x.id === "parse")!.notes.join(" ").match(/ADDITIONAL|Skills section/), hs.areas.find((x) => x.id === "parse")!.notes.join(" | "));
+const certNotes = scoreResume(weakDoc, { targets: ["Splunk", "GIAC GCIH", "Certified Ethical Hacker", "Security+"], pages: 1, hasText: true, source: "file" }).areas.find((x) => x.id === "keywords")!.notes;
+t("missing certifications are listed apart from skills to add", certNotes.some((n) => n.startsWith("Add if") && n.includes("Splunk") && !n.includes("GCIH")) && certNotes.some((n) => n.includes("GIAC GCIH") && n.includes("Certified Ethical Hacker") && n.includes("Security+")), certNotes.join(" | "));
+t("area notes end with no period", strong.areas.concat(weak.areas).every((x) => x.notes.every((n) => !/\.$/.test(n))));
 
 const bp = bulletParts("Resolved 40 tickets a week in ServiceNow, cutting wait time");
 t("a strong bullet carries all four parts", bp.what && bp.how && bp.scale && bp.impact, JSON.stringify(bp));

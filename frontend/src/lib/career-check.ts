@@ -217,7 +217,15 @@ export function bulletsFrom(raw: Record<string, unknown> | null, originals: stri
 // is held to a window of 1, 7 or 30 days, and a posting with no readable date
 // is left out rather than guessed.
 
-function jobsSystem(today: string, days: JobWindow) {
+// Two searches run side by side, each over its own sites, so a search returns
+// 10 or more postings in the time one takes.
+export const JOB_SITES = {
+  employers: "employer career pages (Workday, Greenhouse, Lever, iCIMS, SmartRecruiters) and LinkedIn",
+  boards: "Indeed, ZipRecruiter, Glassdoor, Dice, ClearanceJobs and SimplyHired",
+} as const;
+export type JobSites = keyof typeof JOB_SITES;
+
+function jobsSystem(today: string, days: JobWindow, sites: JobSites) {
   const window = days === 1 ? "the last 24 hours" : days === 7 ? "the last 7 days" : "the last 30 days";
   return `Today is ${today}. You find real, open, entry-level job postings in the United States for a student who is applying now. Search the web for postings published in ${window}, preferring the employer's own careers page, then large job boards that show a posted date. Skip anything that asks for more than 2 years of experience, senior or lead roles, staffing-agency spam, and postings that are clearly closed.
 
@@ -229,7 +237,7 @@ ${RULES}
 
 Return only JSON, no other text:
 {"jobs":[{"title":"","company":"","location":"City, ST or Remote","url":"https://...","postedDate":"YYYY-MM-DD","keywords":["up to 12 requirement keywords, most important first"],"tip":"one line: the single most useful, honest change to the resume for this posting"}]}
-Return 8 to 10 jobs from different employers: company career pages, LinkedIn, Indeed, Glassdoor, ZipRecruiter and similar boards.`;
+Search ${JOB_SITES[sites]}. Return 8 to 10 jobs, each from a different employer.`;
 }
 
 // Words that only describe a skill. "SIEM tools" asks for SIEM, so a resume
@@ -298,7 +306,7 @@ export function jobsFrom(raw: Record<string, unknown>, seen: Map<string, string>
     });
   }
   // Best match first; between equal matches, the newer posting.
-  return out.sort(byFit).slice(0, 10);
+  return out.sort(byFit).slice(0, 12);
 }
 
 /** The address with no hash, tracking tags or trailing slash, for comparing links. */
@@ -323,21 +331,21 @@ export function seenUrl(seen: Map<string, string>, url: string): string {
   return "";
 }
 
-export async function findJobs(apiKey: string, opts: { role: RoleId; location: string; remote: boolean; have: string[]; days: JobWindow; budgetMs?: number }): Promise<CareerJob[] | null> {
+export async function findJobs(apiKey: string, opts: { role: RoleId; location: string; remote: boolean; have: string[]; days: JobWindow; budgetMs?: number; sites?: JobSites }): Promise<CareerJob[] | null> {
   const now = new Date();
-  const system = jobsSystem(now.toISOString().slice(0, 10), opts.days);
+  const system = jobsSystem(now.toISOString().slice(0, 10), opts.days, opts.sites ?? "employers");
   const where = opts.remote ? (opts.location ? `remote, or near ${opts.location}` : "remote in the US") : opts.location ? `near ${opts.location}` : "anywhere in the US";
   const user = `Role: ${roleLabel(opts.role)}, entry level. Location: ${where}.\nThe student's resume already shows: ${opts.have.slice(0, 24).join(", ") || "(not graded yet)"}.\nFind postings now.`;
   // The fast model with a few searches, under a hard deadline so the answer
   // always lands inside the function's time limit.
   const deadline = Date.now() + (opts.budgetMs ?? 48_000);
-  for (const tool of [webSearchTool(COACH_HAIKU_MODEL, 4), { type: "web_search_20250305", name: "web_search", max_uses: 4 }]) {
+  for (const tool of [webSearchTool(COACH_HAIKU_MODEL, 5), { type: "web_search_20250305", name: "web_search", max_uses: 5 }]) {
     const messages: { role: "user" | "assistant"; content: unknown }[] = [{ role: "user", content: user }];
     const all: Block[] = [];
     for (let round = 0; round < 3; round++) {
       const left = deadline - Date.now();
       if (left < 6_000) return all.length ? [] : null;
-      const res = await callClaude(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: 3000, system, tools: [tool], messages }, left);
+      const res = await callClaude(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: 4000, system, tools: [tool], messages }, left);
       if (res.status === 400 && round === 0) break;
       if (!res.ok) {
         console.error("career jobs: request failed", res.status);

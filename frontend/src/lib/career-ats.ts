@@ -112,6 +112,8 @@ export const SKILLS: Record<string, string[]> = {
 };
 
 const CERTS = new Set(["Security+", "A+", "Network+", "CySA+", "CCNA", "BTL1", "Google Cybersecurity Certificate"]);
+/** A certification, by name: the dictionary's plus the families job research turns up (GIAC, CEH, CISSP and the like). */
+export const isCert = (k: string) => CERTS.has(k) || /\b(certifi|giac|gcih|gsec|gcia|gpen|ceh|ethical hacker|cissp|cism|cisa|ccna|ccnp|comptia|pentest\+|sscp|oscp|az-\d{3}|sc-\d{3})|\+$/i.test(k);
 
 /** The keywords every posting for the role tends to share. The researched role brief and a pasted job description add to these. */
 export const ROLE_CORE: Record<RoleId, string[]> = {
@@ -244,10 +246,10 @@ export function bulletParts(b: string): { score: number; what: boolean; how: boo
   return { score: Math.max(0, Math.min(1, score)), what: verb && !weak, how, scale, impact, verb, weak };
 }
 
-const STANDARD = /^(summary|profile|professional summary|objective|career objective|skills|technical skills|core competencies|key skills|experience|work experience|professional experience|employment|employment history|relevant experience|it experience|projects|technical projects|security projects|academic projects|projects and labs|labs|home lab|education|education and training|certifications|certifications and training|licenses and certifications|certificates|training|leadership|activities|volunteer|volunteer experience|awards|honors|publications|additional information)$/i;
+const STANDARD = /^(summary|profile|professional summary|objective|career objective|skills|technical skills|core competencies|key skills|experience|work experience|professional experience|employment|employment history|relevant experience|it experience|projects|technical projects|security projects|academic projects|projects and labs|labs|home lab|education|education and training|certifications|certifications and training|licenses and certifications|certificates|training|leadership|activities|volunteer|volunteer experience|awards|honors|publications|additional|additional information|skills and interests|skills and activities|technical skills and interests|interests)$/i;
 const isExperience = (h: string) => /experience|employment|work|projects?|labs?/i.test(h);
 const isEdu = (h: string) => /education|academic/i.test(h);
-const isSkillsH = (h: string) => /skill|competenc|technolog|tools/i.test(h);
+const isSkillsH = (h: string) => /skill|competenc|technolog|tools|additional|interests/i.test(h);
 
 const yearOf = (dates: string) => {
   if (/present|current|now/i.test(dates)) return 9999;
@@ -301,7 +303,8 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const standardShare = headings.length ? headings.filter((h) => STANDARD.test(h.replace(/[:&]/g, (c) => (c === "&" ? "and" : "")).trim())).length / headings.length : 0;
   const hasExp = headings.some(isExperience);
   const hasEdu = headings.some(isEdu);
-  const hasSkills = headings.some(isSkillsH);
+  // Harvard puts skills under ADDITIONAL as "Technical: ..." lines; any section with a skills line counts.
+  const hasSkills = headings.some(isSkillsH) || doc.sections.some((s) => s.lines.some((l) => /^(technical|skills?|tools|software|languages|technologies)\b/i.test(l.trim())));
   let parseScore = o.hasText === false ? 0 : half(standardShare * 4 + (hasExp ? 2 : 0) + (hasEdu ? 1.5 : 0) + (hasSkills ? 1.5 : 0) + (pages <= 2 ? 1 : 0));
   if (o.source === "portfolio") parseScore = 10;
 
@@ -320,35 +323,40 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
 
   const scores: Record<CareerAreaId, number> = { keywords: kwScore, impact: impactScore, parse: parseScore, essentials: essentialsScore, evidence: evidenceScore };
 
+  // A certification cannot be added on a whim, so it is listed apart from the skills to add.
+  const missingSkills = missing.filter((k) => !isCert(k));
+  const missingCerts = missing.filter(isCert);
+  const badHeads = headings.filter((h) => !STANDARD.test(h.replace(/[:&]/g, (c) => (c === "&" ? "and" : "")).trim()));
   const notes: Record<CareerAreaId, string[]> = {
     keywords: [
-      `${matched.length} of ${o.targets.length} target keywords found (${Math.round(share * 100)}%). Aim for 75% or more.`,
-      ...(missing.length ? [`Missing: ${missing.slice(0, 6).join(", ")}. Add the ones you have really used.`] : []),
+      `${matched.length} of ${o.targets.length} keywords found · ${Math.round(share * 100)}% · Aim for 75%`,
+      ...(missingSkills.length ? [`Add if you have used them: ${missingSkills.slice(0, 6).join(" · ")}`] : []),
+      ...(missingCerts.length ? [`Postings also ask for ${missingCerts.slice(0, 3).join(" · ")} · List only once earned or scheduled`] : []),
     ],
     impact: [
-      ...(noNumber ? [`${noNumber} of ${bullets.length} bullets have no number. Add the scale: users, hosts, alerts, tickets or time.`] : []),
-      ...(weak ? [`${weak} ${weak === 1 ? "bullet starts" : "bullets start"} with "responsible for" or "helped". Lead with what you did.`] : []),
-      ...(noVerb && !weak ? [`${noVerb} ${noVerb === 1 ? "bullet does" : "bullets do"} not open with an action verb.`] : []),
-      ...(!bullets.length ? ["No bullets found. Add 3 to 5 under each role or project."] : []),
+      ...(noNumber ? [`${noNumber} of ${bullets.length} bullets have no number · Add users, hosts, alerts, tickets or time`] : []),
+      ...(weak ? [`${weak} ${weak === 1 ? "bullet opens" : "bullets open"} with “responsible for” or “helped” · Lead with the action`] : []),
+      ...(noVerb && !weak ? [`${noVerb} ${noVerb === 1 ? "bullet does" : "bullets do"} not open with an action verb`] : []),
+      ...(!bullets.length ? ["No bullets found · Add 3 to 5 under each job or project"] : []),
     ],
     parse: [
-      ...(o.hasText === false ? ["This PDF has no text layer, so an ATS reads it as blank. Export it from Word or Google Docs instead of scanning."] : []),
-      ...(o.hasText !== false && standardShare < 1 && o.source !== "portfolio" ? [`Rename nonstandard headings (${headings.filter((h) => !STANDARD.test(h.trim())).slice(0, 3).join(", ")}) to ones an ATS knows: Experience, Projects, Education, Skills.`] : []),
-      ...(!hasExp ? ["Add an Experience or Projects section."] : []),
-      ...(!hasEdu ? ["Add an Education section."] : []),
-      ...(!hasSkills ? ["Add a Skills section listing your tools by name."] : []),
-      ...(pages > 2 ? [`It runs ${pages} pages. Keep it to one, two at most.`] : []),
+      ...(o.hasText === false ? ["No text layer · An ATS reads this PDF as blank · Export it from Word or Google Docs"] : []),
+      ...(o.hasText !== false && badHeads.length && o.source !== "portfolio" ? [`Rename ${badHeads.slice(0, 3).join(" · ")} · Use Experience, Projects, Education or Skills`] : []),
+      ...(!hasExp ? ["Add an Experience or Projects section"] : []),
+      ...(!hasEdu ? ["Add an Education section"] : []),
+      ...(!hasSkills ? ["Add a Skills section that names your tools"] : []),
+      ...(pages > 2 ? [`Runs ${pages} pages · Keep it to one, two at most`] : []),
     ],
     essentials: [
-      ...(!email ? ["Add your email to the top."] : []),
-      ...(!phone ? ["Add your phone number to the top."] : []),
-      ...(!location ? ["Add your city and state, or Remote."] : []),
-      ...(!linkedin ? ["Add your LinkedIn URL."] : []),
+      ...(!email ? ["Add your email at the top"] : []),
+      ...(!phone ? ["Add your phone number at the top"] : []),
+      ...(!location ? ["Add your city and state, or Remote"] : []),
+      ...(!linkedin ? ["Add your LinkedIn URL"] : []),
     ],
     evidence: [
-      ...(!link ? ["Add your PurveX portfolio or GitHub link, so a hiring manager can check your work."] : []),
-      ...(!certs.length ? ["List your certifications, with the date earned or expected."] : []),
-      ...(!labs ? ["Add a Projects section for your hands-on lab work."] : []),
+      ...(!link ? ["Add your PurveX portfolio or GitHub link"] : []),
+      ...(!certs.length ? ["List certifications with the date earned or expected"] : []),
+      ...(!labs ? ["Add a Projects section for your lab work"] : []),
     ],
   };
 
@@ -386,10 +394,10 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   // The fixes worth the most points, most valuable first.
   const fixes: { gain: number; text: string }[] = [];
   const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (CAREER_AREAS.find((a) => a.id === id)?.weight ?? 0);
-  if (missing.length && lost("keywords") > 0) fixes.push({ gain: lost("keywords"), text: `Add the keywords you have really used: ${missing.slice(0, 4).join(", ")}. Name each in Skills and show it in a bullet.` });
-  if (noNumber && lost("impact") > 0) fixes.push({ gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result. Open the Bullets tab and apply the rewrites.` });
-  if (lost("parse") > 0) fixes.push({ gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read." });
-  if (lost("essentials") > 0) fixes.push({ gain: lost("essentials"), text: notes.essentials.join(" ") });
+  if (missing.length && lost("keywords") > 0) fixes.push({ gain: lost("keywords"), text: `Add the keywords you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")} · Name each in Skills and in a bullet` });
+  if (noNumber && lost("impact") > 0) fixes.push({ gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result · Apply them from the Bullets tab` });
+  if (lost("parse") > 0) fixes.push({ gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read" });
+  if (lost("essentials") > 0) fixes.push({ gain: lost("essentials"), text: notes.essentials.join(" · ") });
   if (lost("evidence") > 0) fixes.push({ gain: lost("evidence"), text: notes.evidence[0] ?? "" });
   const fixFirst = fixes
     .filter((f) => f.text)
