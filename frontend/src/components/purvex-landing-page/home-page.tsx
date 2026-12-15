@@ -212,26 +212,22 @@ type ReviewSlide = {
   href?: string;
 };
 
-// The partner's review sits on the left; the student reviews sit beside it
-// in a column that scrolls on its own, so every review is one scroll away.
-function ReviewCard({ review, featured = false }: { review: ReviewSlide; featured?: boolean }) {
+// Every review in one row that drifts sideways on its own. The row is drawn
+// twice so the loop has no seam; the copy is hidden from screen readers and
+// the keyboard. Hovering or focusing pauses it, and reduced motion turns the
+// drift into a row you scroll by hand.
+function ReviewCard({ review, featured = false, copy = false }: { review: ReviewSlide; featured?: boolean; copy?: boolean }) {
   return (
     <figure className={`pz-rv${featured ? " pz-rv--lead" : ""}`}>
-      {featured ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="pz-rv__photo" src={review.photo} alt="" />
-      ) : null}
       <span className="pz-rv__stars" aria-label={`${review.rating} out of 5 stars`}>
         {Array.from({ length: review.rating }).map((_, i) => (
-          <Star key={i} size={featured ? 16 : 14} fill="currentColor" strokeWidth={0} />
+          <Star key={i} size={14} fill="currentColor" strokeWidth={0} />
         ))}
       </span>
       <blockquote>{review.quote}</blockquote>
       <figcaption>
-        {featured ? null : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="pz-rv__avatar" src={review.photo} alt="" />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="pz-rv__avatar" src={review.photo} alt="" />
         <span className="pz-rv__who">
           <strong>{review.name}</strong>
           {review.role || review.href ? (
@@ -240,7 +236,7 @@ function ReviewCard({ review, featured = false }: { review: ReviewSlide; feature
               {review.href ? (
                 <>
                   {review.role ? <i aria-hidden> · </i> : null}
-                  <a href={review.href} target="_blank" rel="noreferrer">
+                  <a href={review.href} target="_blank" rel="noreferrer" tabIndex={copy ? -1 : undefined}>
                     <Linkedin size={12} /> LinkedIn
                   </a>
                 </>
@@ -254,36 +250,45 @@ function ReviewCard({ review, featured = false }: { review: ReviewSlide; feature
 }
 
 function ReviewsWall({ liveReviews }: { liveReviews: LiveReview[] }) {
-  const lead: ReviewSlide[] = REVIEWS.map((review) => ({
-    id: review.name,
-    name: review.name,
-    role: review.role,
-    rating: review.stars,
-    quote: review.quote,
-    photo: review.photo,
-    href: review.href,
-  }));
-  const students: ReviewSlide[] = liveReviews.map((review) => ({
-    id: review.id,
-    name: review.name,
-    role: review.role,
-    rating: review.rating,
-    quote: review.quote,
-    photo: initialsAvatar(review.name),
-  }));
+  const reviews: (ReviewSlide & { featured: boolean })[] = [
+    ...REVIEWS.map((review) => ({
+      id: review.name,
+      name: review.name,
+      role: review.role,
+      rating: review.stars,
+      quote: review.quote,
+      photo: review.photo,
+      href: review.href,
+      featured: true,
+    })),
+    ...liveReviews.map((review) => ({
+      id: review.id,
+      name: review.name,
+      role: review.role,
+      rating: review.rating,
+      quote: review.quote,
+      photo: initialsAvatar(review.name),
+      featured: false,
+    })),
+  ];
+  if (!reviews.length) return null;
+  const moving = reviews.length > 1;
+  // About 14 seconds per card keeps the drift slow enough to read.
+  const style = { "--pz-loop": `${reviews.length * 14}s` } as React.CSSProperties;
   return (
-    <div className={`pz-wall${students.length ? "" : " is-solo"}`}>
-      {lead.map((review) => (
-        <ReviewCard key={review.id} review={review} featured />
-      ))}
-      {students.length ? (
-        // Focusable so keyboard users can scroll it too.
-        <div className="pz-wall__list" tabIndex={0} role="region" aria-label="Student reviews">
-          {students.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
-        </div>
-      ) : null}
+    <div className={`pz-wall${moving ? " is-moving" : ""}`} role="region" aria-label="Reviews" tabIndex={moving ? 0 : undefined}>
+      <div className="pz-wall__track" style={style}>
+        {reviews.map((review) => (
+          <ReviewCard key={review.id} review={review} featured={review.featured} />
+        ))}
+        {moving ? (
+          <div className="pz-wall__copy" aria-hidden>
+            {reviews.map((review) => (
+              <ReviewCard key={`copy-${review.id}`} review={review} featured={review.featured} copy />
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -836,21 +841,32 @@ const HP_CSS = `
 .pz-stats dt span { margin-left: 4px; font-size: .58em; line-height: 1; color: #f5b544 }
 .pz-stats dd { margin: 8px 0 0; font-size: .84rem; color: var(--muted) }
 
-.pz-wall { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; max-width: 980px; margin: 14px auto 0 }
-.pz-wall.is-solo { grid-template-columns: 1fr }
-/* the student column scrolls on its own, as tall as the partner card */
-.pz-wall__list { position: relative; display: flex; flex-direction: column; gap: 12px; height: 0; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 0 6px 28px 0; mask-image: linear-gradient(180deg, #000 calc(100% - 44px), transparent); scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent }
-.pz-wall__list:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px }
-.pz-wall__list .pz-rv { flex-shrink: 0; scroll-snap-align: start }
-.pz-rv { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 22px 24px; background: #fff; border: 1px solid var(--border); border-radius: 10px; transition: border-color .25s var(--ease), box-shadow .25s var(--ease) }
+.pz-wall { max-width: 980px; margin: 14px auto 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) }
+.pz-wall:not(.is-moving) { mask-image: none }
+.pz-wall:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px }
+.pz-wall__track, .pz-wall__copy { display: flex; gap: 14px }
+.pz-wall__track { width: max-content; padding: 2px 0 }
+.pz-wall:not(.is-moving) .pz-wall__track { width: auto; justify-content: center }
+.pz-wall.is-moving .pz-wall__track { animation: pz-drift var(--pz-loop, 42s) linear infinite }
+/* the copy starts one gap after the last card, so -50% lands exactly on it */
+.pz-wall__copy { padding-left: 0 }
+.pz-wall:hover .pz-wall__track, .pz-wall:focus-within .pz-wall__track { animation-play-state: paused }
+@keyframes pz-drift { to { transform: translateX(calc(-50% - 7px)) } }
+@media (prefers-reduced-motion: reduce) {
+  .pz-wall { overflow-x: auto; mask-image: none }
+  .pz-wall.is-moving .pz-wall__track { animation: none }
+  .pz-wall__copy { display: none }
+}
+.pz-rv { display: flex; flex-direction: column; gap: 14px; flex: 0 0 360px; margin: 0; padding: 24px 24px 22px; background: #fff; border: 1px solid var(--border); border-radius: 10px; transition: border-color .25s var(--ease), box-shadow .25s var(--ease) }
 .pz-rv:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm) }
+.pz-rv--lead { border-left: 3px solid var(--accent); background: linear-gradient(160deg, #fff 55%, var(--surface-alt)) }
 .pz-rv__stars { display: inline-flex; gap: 2px; color: #f5b544 }
-.pz-rv blockquote { margin: 0; color: var(--ink); font: 400 .96rem/1.6 var(--font-body); text-wrap: pretty }
+.pz-rv blockquote { margin: 0; color: var(--ink); font: 400 .95rem/1.6 var(--font-body); text-wrap: pretty }
 .pz-rv blockquote::before { content: "“" }
 .pz-rv blockquote::after { content: "”" }
 .pz-rv mark { background: linear-gradient(transparent 62%, rgba(106,92,255,.2) 62%); color: inherit; padding: 0 1px }
 .pz-rv figcaption { display: flex; align-items: center; gap: 11px; margin-top: auto; padding-top: 2px }
-.pz-rv__avatar { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; object-fit: cover }
+.pz-rv__avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; object-fit: cover; object-position: center 18% }
 .pz-rv__who { display: grid; gap: 2px; min-width: 0 }
 .pz-rv__who strong { font-family: var(--font-display); font-size: .93rem; font-weight: 600; letter-spacing: -.015em; color: var(--ink) }
 .pz-rv__who > span { color: var(--muted); font-size: .8rem }
@@ -859,30 +875,18 @@ const HP_CSS = `
 .pz-rv__who a:hover { text-decoration: underline; text-underline-offset: 3px }
 .pz-rv__who a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px }
 
-/* the partner's review: photo on top, larger quote, accent edge */
-.pz-rv--lead { gap: 18px; padding: 32px 32px 30px; background: linear-gradient(160deg, #fff 55%, var(--surface-alt)); border-left: 3px solid var(--accent) }
-.pz-rv--lead .pz-rv__photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: center 18%; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--border) }
-.pz-rv--lead blockquote { font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.55 var(--font-body); letter-spacing: -.006em }
-
 .pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 36px; max-width: 980px; margin: 34px auto 0; padding: 0 }
 .pz-partners__label { font-family: var(--font-mono); font-size: .66rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
 .pz-partners__chip { display: grid; place-items: center; height: 44px }
 .pz-partners__chip img { height: 40px; width: auto; max-width: 160px; object-fit: contain; display: block; filter: grayscale(1); opacity: .8; transition: filter .3s var(--ease), opacity .3s var(--ease) }
 .pz-partners__chip:hover img { filter: none; opacity: 1 }
 
-@media (max-width: 860px) {
-  .pz-wall { grid-template-columns: 1fr }
-  .pz-wall__list { flex-direction: row; height: auto; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 0 0 10px; mask-image: none }
-  .pz-wall__list .pz-rv { width: min(86%, 380px); scroll-snap-align: start }
-}
 @media (max-width: 640px) {
   .pz-stats { gap: 8px }
   .pz-stats > div { padding: 16px 6px 14px }
   .pz-stats dt { font-size: 1.6rem }
   .pz-stats dd { font-size: .74rem }
-  .pz-rv--lead { padding: 24px 22px }
-  .pz-rv--lead .pz-rv__photo { width: 72px; height: 72px }
-  .pz-rv { padding: 20px }
+  .pz-rv { flex-basis: 290px; padding: 20px }
 }
 
 /* faq */
