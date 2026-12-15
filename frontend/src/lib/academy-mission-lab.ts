@@ -400,6 +400,11 @@ export const PLANTED_TICKETS = [
   "INC-1088",
   "INC-1089",
   "INC-1095",
+  // The failed sign-ins themselves, planted after their tickets: a lab built
+  // before they existed has the ticket but no 4625 events to count.
+  "INC-1072-4625",
+  "INC-1073-4625",
+  "INC-1093-4625",
 ] as const;
 
 /** Which of these tickets the lab has not planted yet. */

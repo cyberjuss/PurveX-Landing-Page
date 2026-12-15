@@ -70,7 +70,7 @@ for (const f of walk(root)) {
   // path.relative uses the OS separator (backslashes on Windows), but every
   // file path in academy-content.ts is written with forward slashes.
   const rel = path.relative(root, f).split(path.sep).join("/");
-  if (rel.endsWith(".md") && !used.has(rel) && !/GUIDE/.test(rel)) add("G. Content file not in the course", rel);
+  if (rel.endsWith(".md") && !used.has(rel) && !/GUIDE|AUDIT|REVIEW/.test(rel)) add("G. Content file not in the course", rel);
 }
 // H/I. assets and links
 const pages = new Map<string, Set<string>>();
