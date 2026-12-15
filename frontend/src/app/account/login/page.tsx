@@ -9,6 +9,7 @@ import {
   AuthError,
   AuthHeading,
   AuthMinimal,
+  TEAMS_PRODUCT,
   BackButton,
   GoogleMark,
   PasswordInput,
@@ -67,7 +68,7 @@ function PortalLoginContent() {
   // "Create an account" below forwards `next` whole, which carries any plan
   // inside it -- so the plan no longer needs pulling out and re-attaching
   // separately the way it used to.
-  const product = next.startsWith("/range") ? "Range" : "";
+  const product = next.startsWith("/range") ? "Range" : TEAMS_PRODUCT;
   const [step, setStep] = useState<"email" | "password">("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

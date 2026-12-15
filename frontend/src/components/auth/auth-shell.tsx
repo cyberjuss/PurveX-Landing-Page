@@ -101,18 +101,33 @@ export function AuthShell({ title, subtitle, children, className, hideHeader = f
         // to the top-left corner, independent of the form's own width.
         // shrink-0 keeps its natural height inside the flex column below,
         // rather than being squeezed by the centering block's flex-1.
-        <Link
-          href="/"
-          aria-label="Home"
-          className={cn(
-            "relative z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition",
-            isLight
-              ? "border-[var(--pvrx-border-light)] bg-white text-slate-900 hover:bg-slate-50"
-              : "border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.06]"
+        <div className="relative z-20 flex shrink-0 items-center justify-between gap-3">
+          <Link
+            href="/"
+            aria-label="Home"
+            className={cn(
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition",
+              isLight
+                ? "border-[var(--pvrx-border-light)] bg-white text-slate-900 hover:bg-slate-50"
+                : "border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.06]"
+            )}
+          >
+            <HomeIcon className="h-5 w-5" />
+          </Link>
+          {isLight && (
+            // The light theme is only the security-teams product (/account/*,
+            // /pricing, /get-purvex, /my-license). A student who lands here
+            // from an old link gets a way to the training.
+            <p className="text-right text-xs text-slate-500 sm:text-sm">
+              <span className="font-semibold text-slate-700">PurveX for Security Teams</span>
+              <span className="hidden sm:inline"> · </span>
+              <br className="sm:hidden" />
+              <Link href="/cybersecurity-training" className="font-semibold text-[#5546e0] hover:underline">
+                Looking for analyst training?
+              </Link>
+            </p>
           )}
-        >
-          <HomeIcon className="h-5 w-5" />
-        </Link>
+        </div>
       }
 
       <div

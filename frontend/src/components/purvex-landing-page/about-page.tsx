@@ -82,7 +82,7 @@ export default function AboutPage() {
           <p className="sp-tag">Our vision</p>
           <h2>Skills should open doors</h2>
           <p>Practical experience helps teams see what people can do. A verified portfolio gives employers clear examples of your work.</p>
-          <Link href="/range" className="about-link">
+          <Link href="/range" prefetch={false} className="about-link">
             See how Range works <ArrowRight size={15} />
           </Link>
         </section>

@@ -18,13 +18,13 @@ type LiveReview = { id: string; name: string; role: string | null; rating: numbe
 const STEPS = [
   { n: "01", t: "Learn your environment", d: "Stand up your own Active Directory domain and get to know what you defend: its users, machines, and logs", tag: "Your live AD lab", Icon: Radar },
   { n: "02", t: "Clear the weekly challenge", d: "Investigate a fresh alert pulled from your own Security log, and work a new case at The Desk every day", tag: "Weekly challenge", Icon: Search },
-  { n: "03", t: "Harden the real configs", d: "Lock the domain down for real: Group Policy, access, and hardening that a check reads live, never multiple-choice", tag: "Real configurations", Icon: Wrench },
+  { n: "03", t: "Harden the configs", d: "Lock the domain down: Group Policy, access, and hardening that a check reads live, never multiple-choice", tag: "Hands-on hardening", Icon: Wrench },
   { n: "04", t: "Build your portfolio", d: "Capture screenshots and screen recordings of the work into a portfolio employers can actually watch", tag: "Screenshots & video", Icon: Camera },
 ];
 
 const PROOF = [
-  { t: "Graded by your live network", d: "Close a ticket and a check reads your real domain. Nothing passes on a guess or a screenshot", Icon: Activity },
-  { t: "The real Windows configs", d: "Group Policy, access control, and account hardening: the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
+  { t: "Graded by your live network", d: "Close a ticket and a check reads your own domain. Nothing passes on a guess or a screenshot", Icon: Activity },
+  { t: "The Windows configs a SOC runs", d: "Group Policy, access control, and account hardening: the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
   { t: "An AI coach, not an answer key", d: "It asks the questions a senior analyst would, guiding you to the fix instead of handing it over", Icon: Sparkles },
   { t: "A resume made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed", Icon: Award },
 ];
@@ -249,6 +249,9 @@ function ReviewCard({ review, featured = false, copy = false }: { review: Review
   );
 }
 
+// A real portfolio a student published, the proof employers are shown.
+const PORTFOLIO_EXAMPLE = "/p/justin";
+
 /** One honest line: the cohort count, and the rating worked out from the reviews shown. */
 function ProofLine({ liveReviews }: { liveReviews: LiveReview[] }) {
   const ratings = [...REVIEWS.map((r) => r.stars), ...liveReviews.map((r) => r.rating)];
@@ -262,6 +265,9 @@ function ProofLine({ liveReviews }: { liveReviews: LiveReview[] }) {
           <b>{avg.toFixed(1)}</b> from {ratings.length} {ratings.length === 1 ? "review" : "reviews"}
         </span>
       ) : null}
+      <span>
+        <a href={PORTFOLIO_EXAMPLE} target="_blank" rel="noreferrer">See a published portfolio <ArrowRight size={13} aria-hidden /></a>
+      </span>
     </p>
   );
 }
@@ -313,7 +319,7 @@ function ReviewsWall({ liveReviews }: { liveReviews: LiveReview[] }) {
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Do I need experience to start?",
-    a: "None is required. You begin by standing up your own Active Directory environment, learning the systems you will defend, and then working real cases that increase in difficulty as you progress. The curriculum is designed for people entering the field, not for those already working in it.",
+    a: "None is required. You begin by standing up your own Active Directory environment, learning the systems you will defend, and then working cases that increase in difficulty as you progress. The curriculum is designed for people entering the field, not for those already working in it.",
   },
   {
     q: "What do employers actually see?",
@@ -336,7 +342,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Is there always something new to work on?",
-    a: "Yes. A new case arrives at The Desk each day, and a more advanced investigation drawn from your own Security log opens each week, with live shifts running alongside. There is always real work to practice on.",
+    a: "Yes. A new case arrives at The Desk each day, and a more advanced investigation drawn from your own Security log opens each week, with live shifts running alongside. There is always new work to practice on.",
   },
 ];
 
@@ -362,22 +368,23 @@ export default function HomePage() {
         <HeroBackdrop />
         <h1>Break in by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
-          Investigate real incidents in your own Active Directory lab, prove every fix, and leave with
+          Investigate security incidents in your own Active Directory lab, prove every fix, and leave with
           evidence employers can verify.
         </p>
         <div className="pz-hero__cta">
           <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
           <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
         </div>
+        <p className="pz-hero__rr"><Check size={15} aria-hidden /> Free to start · no card needed</p>
         <ul className="pz-hero__feats" aria-label="What you get">
           <li><Radar size={15} aria-hidden /> Your own live AD lab</li>
           <li><Clock size={15} aria-hidden /> A new case every day</li>
-          <li><ShieldCheck size={15} aria-hidden /> Built for the real SOC job</li>
+          <li><ShieldCheck size={15} aria-hidden /> Built for Tier 1 SOC work</li>
         </ul>
       </section>
 
       <section className="pz-stage" aria-label="A look at the PurveX portal">
-        <span className="pz-stage__cue" aria-hidden><i /> Inside the real portal, a quick look</span>
+        <span className="pz-stage__cue" aria-hidden><i /> Inside the portal, a quick look</span>
         <PortalVideo />
       </section>
 
@@ -386,7 +393,7 @@ export default function HomePage() {
         <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
         <h2 className="pz-h2 pz-h2--center">Prove the defense<br />Train the defender</h2>
         <p className="pz-mission__lead">
-          PurveX trains you on live systems doing the real work of a SOC, so your skill is proven on the job,
+          PurveX trains you on live systems doing the day-to-day work of a SOC, so your skill is proven on the job,
           not memorized for an exam.
         </p>
         <div className="pz-why">
@@ -450,7 +457,7 @@ export default function HomePage() {
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer" data-r>
         <p className="pz-kicker">What we offer</p>
-        <h2 className="pz-h2">Training on the real work</h2>
+        <h2 className="pz-h2">Training built around the job</h2>
         <Link href={OFFERS[0].href} className="pz-band">
           <div className="pz-band__art"><OfferArtTraining /></div>
           <div className="pz-band__copy">
@@ -526,7 +533,7 @@ export default function HomePage() {
         <div className="pz-close__copy">
           <p className="pz-kicker">Get started</p>
           <h2 className="pz-h2">Start your first case today</h2>
-          <p className="pz-close__sub">Stand up your lab, work a real alert, and start building proof employers can watch.</p>
+          <p className="pz-close__sub">Stand up your lab, work your first alert, and start building proof employers can watch.</p>
           <div className="pz-close__row">
             <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
@@ -854,6 +861,9 @@ const HP_CSS = `
 .pz-stats span + span::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); transform: translateY(-50%) }
 .pz-stats b { font-family: var(--font-display); font-weight: 600; color: var(--ink) }
 .pz-stats svg { color: #f5b544 }
+.pz-stats a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-deep); font-weight: 600; text-decoration: none }
+.pz-stats a svg { color: currentColor }
+.pz-stats a:hover { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 640px) { .pz-stats { font-size: .86rem; gap: 6px 16px } .pz-stats span + span { padding-left: 16px } }
 
 .pz-wall { max-width: 980px; margin: 36px auto 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) }

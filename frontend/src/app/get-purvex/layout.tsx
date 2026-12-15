@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
-const title = "Get PurveX";
+// The security-teams product's install page, not the training: unlisted.
+const title = "Install · PurveX for Security Teams";
 const description =
-  "Get started with PurveX — set up your account and begin hands-on cybersecurity training on the Range, with proof of skill employers can verify.";
+  "Install PurveX detection validation on your own infrastructure in about five minutes.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
-  alternates: { canonical: "/get-purvex" },
+  robots: { index: false, follow: true },
   openGraph: { title, description },
   twitter: { title, description },
 };

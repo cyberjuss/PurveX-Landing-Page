@@ -202,13 +202,13 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
             <figure className="tp-proof__shot">
               <Image
                 src="/marketing/portfolio-example.png"
-                alt="Example PurveX portfolio: a SOC Analyst candidate, Security+ exam booked, and hands-on work verified in their lab"
+                alt="A published PurveX portfolio: a SOC Analyst (Tier 1) candidate with hands-on work verified in their lab"
                 width={1912}
                 height={1412}
                 sizes="(max-width: 860px) 100vw, 820px"
               />
             </figure>
-            <span className="tp-proof__view">See the full example <ArrowRight size={14} /></span>
+            <span className="tp-proof__view">See the full portfolio <ArrowRight size={14} /></span>
           </Link>
         </div>
       </section>
@@ -217,7 +217,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         <div className="tp-features__head">
           <h2>Everything inside Range</h2>
           <p>One sign-in opens the whole course, with nothing to piece together yourself.</p>
-          <Link href="/range" className="tp-link">
+          <Link href="/range" prefetch={false} className="tp-link">
             Open the portal <ArrowRight size={14} />
           </Link>
         </div>
@@ -254,7 +254,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
               <DiscordLogo size={20} /> Join the Range Discord
             </a>
           ) : (
-            <Link href="/range" className="tp-dc__cta">
+            <Link href="/range" prefetch={false} className="tp-dc__cta">
               <DiscordLogo size={20} /> Start free to join
             </Link>
           )}
@@ -358,7 +358,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
                   {t.cta} <ArrowRight size={15} />
                 </a>
               ) : (
-                <Link href={href} className="tp-tier__cta">
+                <Link href={href} prefetch={false} className="tp-tier__cta">
                   {t.cta} <ArrowRight size={15} />
                 </Link>
               )}
@@ -381,7 +381,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="pg-close__book">
               Book a cohort <ArrowRight size={16} />
             </a>
-            <Link href="/range" className="pg-close__more">
+            <Link href="/range" prefetch={false} className="pg-close__more">
               Sign in <ArrowRight size={14} />
             </Link>
           </div>

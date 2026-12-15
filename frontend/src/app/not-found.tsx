@@ -1,25 +1,26 @@
 import Link from "next/link";
-import { FileQuestion } from "lucide-react";
+import { SiteChrome } from "@/components/purvex-landing-page/chrome";
 
+// A lost visitor keeps the site's menu and gets the two places most people
+// were looking for, instead of a dead end.
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center">
-      <div className="rounded-2xl border border-border bg-card/80 backdrop-blur-sm px-10 py-12 max-w-md shadow-sm">
-        <FileQuestion className="h-12 w-12 mx-auto text-muted-foreground mb-4" aria-hidden />
-        <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">404</p>
-        <h1 className="mt-2 text-2xl font-semibold text-foreground font-[family-name:var(--font-display)]">
-          Page not found
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          The page you requested does not exist or was moved. Check the URL or return home.
+    <SiteChrome active="home">
+      <section style={{ maxWidth: 560, margin: "0 auto", padding: "120px 20px 140px", textAlign: "center" }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-mono)", fontSize: ".72rem", fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-deep)" }}>
+          404 · Page not found
         </p>
-        <Link
-          href="/"
-          className="mt-8 inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
-        >
-          Back home
-        </Link>
-      </div>
-    </div>
+        <h1 style={{ margin: "14px 0 0", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 5vw, 2.8rem)", fontWeight: 700, letterSpacing: "-.03em", lineHeight: 1.1, color: "var(--ink)" }}>
+          This page moved or never existed
+        </h1>
+        <p style={{ margin: "16px 0 0", fontSize: "1.05rem", lineHeight: 1.6, color: "var(--ink-soft)" }}>
+          Check the link, or pick up from one of these.
+        </p>
+        <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 32 }}>
+          <Link href="/" className="sp-btn sp-btn--prim sp-btn--lg">Go to the homepage</Link>
+          <Link href="/cybersecurity-training" className="sp-btn sp-btn--ghost sp-btn--lg">See the training</Link>
+        </div>
+      </section>
+    </SiteChrome>
   );
 }

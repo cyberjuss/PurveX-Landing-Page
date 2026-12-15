@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 
-const title = "Pricing";
+// The security-teams product, not the training: kept out of search so a
+// student looking for course pricing finds /cybersecurity-training instead.
+const title = "Plans · PurveX for Security Teams";
 const description =
-  "Simple pricing for PurveX — hands-on cybersecurity training on the Range and detection validation for your security operations. Start free, upgrade when you're ready.";
+  "Plans for PurveX detection validation: run Atomic Red Team tests on your own infrastructure and see which ones your SIEM catches. Start free.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
-  alternates: { canonical: "/pricing" },
+  robots: { index: false, follow: true },
   openGraph: { title, description },
   twitter: { title, description },
 };
