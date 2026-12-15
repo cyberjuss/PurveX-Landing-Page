@@ -1042,6 +1042,7 @@ export const HANDS_ON_CHALLENGES: ReadonlySet<MissionCatalogEntry["challenge"]> 
   "tuesday-after-breach",
   "network-change",
   "access-review",
+  "trace-persistence",
 ]);
 
 /** The challenge a page's "Challenge: ..." tab runs, from the page and the tab's slug. */
