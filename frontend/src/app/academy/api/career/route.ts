@@ -205,8 +205,9 @@ export async function POST(request: Request) {
               if (jobs) send({ type: "jobs", jobs });
               return jobs;
             });
-        const [gov, web] = await Promise.all([run(findUsaJobs(opts)), run(findJobs(apiKey, opts))]);
-        if (gov === null && web === null) {
+        // Federal listings plus two web searches over different sites: 10 or more postings.
+        const found = await Promise.all([run(findUsaJobs(opts)), run(findJobs(apiKey, { ...opts, sites: "employers" })), run(findJobs(apiKey, { ...opts, sites: "boards" }))]);
+        if (found.every((x) => x === null)) {
           await releaseCoachQuestion(userId, day);
           send({ type: "error", error: "Could not search jobs this time · Try again" });
         }

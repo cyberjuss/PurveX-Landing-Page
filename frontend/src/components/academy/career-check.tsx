@@ -56,7 +56,7 @@ async function readLines(res: Response, onMsg: (msg: Record<string, unknown>) =>
 /** Newest jobs list: new finds merged in by link, best match first, newer first on a tie. */
 const mergeJobs = (list: CareerJob[], more: CareerJob[]) => {
   const seen = new Set(list.map((j) => j.url));
-  return [...list, ...more.filter((j) => !seen.has(j.url))].sort(byFit).slice(0, 16);
+  return [...list, ...more.filter((j) => !seen.has(j.url))].sort(byFit).slice(0, 24);
 };
 
 /** A rewrite split into text and the [blanks] only the student can fill. */
@@ -530,7 +530,9 @@ export function CareerCheck({
           ? jobs?.length
             ? `${jobs.length} found so far · Checking more sites`
             : "Checking federal listings and job sites"
-          : "Entry-level postings with direct links · 1 Coach chat"}
+          : jobs?.length
+            ? `${jobs.length} jobs found · Best match first`
+            : "Entry-level postings with direct links · 1 Coach chat"}
       </small>
       {jobError && (
         <p className="cc-error" role="alert">
@@ -858,15 +860,20 @@ export function CareerCheck({
               </ul>
             </div>
             <details className="cc-notes">
-              <summary>Every note, by area</summary>
+              <summary>
+                Details by area <Plus className="h-4 w-4" aria-hidden />
+              </summary>
               {live.areas
                 .filter((a) => a.notes.length)
                 .map((a) => (
-                  <div key={a.id}>
-                    <b>{a.label}</b>
+                  <div key={a.id} className="cc-notes__area">
+                    <div className="cc-notes__head">
+                      <b>{a.label}</b>
+                      <span className={`cc-notes__score cc-bar--${a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low"}`}>{a.score}/10</span>
+                    </div>
                     <ul>
-                      {a.notes.map((n, i) => (
-                        <li key={i}>{n}</li>
+                      {a.notes.map((note, i) => (
+                        <li key={i}>{note}</li>
                       ))}
                     </ul>
                   </div>
