@@ -9,7 +9,7 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, jobsFrom, normKey, pdfFacts } from "@/lib/career-check";
+import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, jobsFrom, normKey, pdfFacts, seenUrl } from "@/lib/career-check";
 import { bulletParts, jobFit, jobTargets, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { usaJobsFrom } from "@/lib/career-usajobs";
 import { applyChanges, findBullet, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
@@ -117,13 +117,25 @@ t("a repeated link shows once", jobs.filter((j) => j.url.endsWith("/a")).length 
 t("match is the share of the posting's keywords covered", jobs.find((j) => j.company === "Acme")?.match === 50);
 t("best match first, newer first on a tie", jobs[0]?.company === "Gamma" && jobs[1]?.company === "Beta" && jobs[0].match === 100, jobs.map((j) => j.company).join(","));
 t("a posting older than the window is dropped", !jobs.some((j) => j.company === "Stale"));
-t("a posting with no date is dropped, not guessed", !jobs.some((j) => j.company === "Vague"));
+t("a posting with no date shows as undated, never guessed", jobs.find((j) => j.company === "Vague")?.daysAgo === null);
+t("undated postings sort after dated ones at the same match", jobs.findIndex((j) => j.company === "Vague") > jobs.findIndex((j) => j.company === "Acme" || j.match === 100));
 t("a date months ahead is dropped", !jobs.some((j) => j.company === "Future"));
 t("age is counted in days", jobs.find((j) => j.company === "Acme")?.daysAgo === 2);
 const day = jobsFrom({ jobs: [{ title: "A", url: "https://jobs.example.com/a", postedDate: "2026-12-12", keywords: [] }, { title: "E", url: "https://jobs.example.com/e", postedDate: "2026-12-14", keywords: [] }] }, seen, [], { days: 1, now: NOW });
 t("the 24-hour window keeps only today and yesterday", day.length === 1 && day[0].title === "E");
 t("ageDays rejects junk", ageDays("last week", NOW) === null && ageDays("2026-12-15", NOW) === 0 && ageDays("2026-11-14", NOW) === 30);
 t("missing lists what the resume lacks", JSON.stringify(jobs.find((j) => j.company === "Acme")?.missing) === JSON.stringify(["Security+", "Python"]));
+
+const seenMap = new Map([["https://www.linkedin.com/jobs/view/123/", "x"], ["https://jobs.example.com/a?id=7", "y"]]);
+t("a link matches despite a dropped slash, www or tracking tag", seenUrl(seenMap, "https://linkedin.com/jobs/view/123?utm_source=x") === "https://www.linkedin.com/jobs/view/123/");
+t("a different job id is not the same link", seenUrl(seenMap, "https://jobs.example.com/a?id=8") === "" && seenUrl(seenMap, "https://invented.example.com/a") === "");
+
+const chrono = (heading: string) =>
+  scoreResume({ name: "A", contact: [], sections: [{ heading, entries: [{ title: "Old", org: "X", where: "", dates: "2021 - 2022", bullets: ["Built a lab"] }, { title: "New", org: "Y", where: "", dates: "2024 - Present", bullets: ["Built a lab"] }], lines: [] }] }, { targets: [], pages: 1, hasText: true, source: "file" }).harvard.find((h) => h.id === "reverseChron")?.pass;
+t("oldest job first fails newest-first", chrono("Experience") === false);
+t("projects in any order do not fail newest-first", chrono("Projects") === null);
+t("Harvard labels carry no periods", scoreResume(strongDoc, { targets, pages: 3, hasText: true, source: "file" }).harvard.every((h) => !/\.$/.test(h.label) && !/\.$/.test(h.note)));
+t("lines under Experience count as bullets to rewrite", weakestBullets({ name: "A", contact: [], sections: [{ heading: "Experience", entries: [], lines: ["Helped staff with computer problems"] }] }).length === 1);
 
 // USAJOBS: official listings, entry-level only, dated and linked.
 const gov = usaJobsFrom(

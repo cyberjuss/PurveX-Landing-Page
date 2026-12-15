@@ -333,3 +333,21 @@
   .cc-job__actions { padding-left: 0; }
 }
 .cc-aim + .cc-areas { padding-top: 0; border-top: 0; }
+
+/* Job search form: one row of filters, one full-width action. */
+.cc-jobform { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.cc-jobform .cc-loc, .cc-jobform .cc-when, .cc-remote { height: 42px; }
+.cc-jobform .cc-when { flex: none; }
+.cc-remote { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--rd-line); background: transparent; font: inherit; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-2); cursor: pointer; }
+.cc-remote:hover { color: var(--rd-ink); border-color: color-mix(in srgb, var(--rd-ink) 30%, var(--rd-line)); }
+.cc-remote[aria-pressed="true"] { color: var(--rd-accent); border-color: color-mix(in srgb, var(--rd-accent) 55%, transparent); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
+.cc-findbtn { justify-content: center; width: 100%; height: 44px; }
+.cc-finder .cc-jd { padding-top: 12px; border-top: 1px solid var(--rd-line); }
+.cc-finder .cc-jd summary { margin: 0 auto; font-size: var(--ty-small); font-weight: 600; color: var(--rd-ink-3); }
+.cc-finder .cc-jd summary:hover { color: var(--rd-accent); }
+@media (max-width: 480px) {
+  .cc-jobform { grid-template-columns: 1fr 1fr; }
+  .cc-jobform .cc-loc { grid-column: 1 / -1; }
+}
+.cc-loc input::placeholder { color: var(--rd-ink-3); opacity: 1; }
+.cc-writing--error { justify-content: space-between; flex-wrap: wrap; border-style: solid; border-color: color-mix(in srgb, var(--rd-bad) 40%, transparent); color: var(--rd-bad); }

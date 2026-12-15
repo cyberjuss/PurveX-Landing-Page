@@ -17,11 +17,11 @@ export type HarvardCheckId = "onePage" | "reverseChron" | "educationTop" | "acti
 /** The Harvard career office's resume rules, as pass or fail checks. */
 export const HARVARD_CHECKS: { id: HarvardCheckId; label: string }[] = [
   { id: "onePage", label: "One page" },
-  { id: "reverseChron", label: "Most recent first in every section" },
+  { id: "reverseChron", label: "Newest role first" },
   { id: "educationTop", label: "Education near the top" },
-  { id: "actionVerbs", label: "Bullets start with action verbs, no “responsible for”" },
-  { id: "noPronouns", label: "No I, me or my" },
-  { id: "consistent", label: "Consistent dates, fonts and spacing" },
+  { id: "actionVerbs", label: "Bullets open with action verbs" },
+  { id: "noPronouns", label: "No first-person words" },
+  { id: "consistent", label: "Consistent date format" },
 ];
 
 export type CareerBullet = {
@@ -72,8 +72,8 @@ export type CareerJob = {
   company: string;
   location: string;
   url: string;
-  /** Days since it was posted, 0 for today. Postings with no readable date are left out. */
-  daysAgo: number;
+  /** Days since it was posted, 0 for today, or null when the page shows no date. Never guessed. */
+  daysAgo: number | null;
   matched: string[];
   missing: string[];
   /** Share of the posting's requirement keywords the resume shows, 0 to 100. */
@@ -85,8 +85,14 @@ export type CareerJob = {
   source: "usajobs" | "web";
 };
 
-export function postedLabel(daysAgo: number): string {
+export function postedLabel(daysAgo: number | null): string {
+  if (daysAgo === null) return "Date not shown";
   return daysAgo <= 0 ? "Posted today" : daysAgo === 1 ? "Posted yesterday" : `Posted ${daysAgo} days ago`;
+}
+
+/** Best match first; then dated before undated, newer first. */
+export function byFit(a: CareerJob, b: CareerJob): number {
+  return b.match - a.match || (a.daysAgo ?? 999) - (b.daysAgo ?? 999);
 }
 
 // ── Applying changes ─────────────────────────────────────────────────────
