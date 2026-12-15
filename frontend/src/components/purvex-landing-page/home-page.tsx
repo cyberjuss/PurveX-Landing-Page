@@ -249,9 +249,6 @@ function ReviewCard({ review, featured = false, copy = false }: { review: Review
   );
 }
 
-// A real portfolio a student published, the proof employers are shown.
-const PORTFOLIO_EXAMPLE = "/p/justin";
-
 /** One honest line: the cohort count, and the rating worked out from the reviews shown. */
 function ProofLine({ liveReviews }: { liveReviews: LiveReview[] }) {
   const ratings = [...REVIEWS.map((r) => r.stars), ...liveReviews.map((r) => r.rating)];
@@ -265,9 +262,6 @@ function ProofLine({ liveReviews }: { liveReviews: LiveReview[] }) {
           <b>{avg.toFixed(1)}</b> from {ratings.length} {ratings.length === 1 ? "review" : "reviews"}
         </span>
       ) : null}
-      <span>
-        <a href={PORTFOLIO_EXAMPLE} target="_blank" rel="noreferrer">See a published portfolio <ArrowRight size={13} aria-hidden /></a>
-      </span>
     </p>
   );
 }
@@ -861,9 +855,6 @@ const HP_CSS = `
 .pz-stats span + span::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); transform: translateY(-50%) }
 .pz-stats b { font-family: var(--font-display); font-weight: 600; color: var(--ink) }
 .pz-stats svg { color: #f5b544 }
-.pz-stats a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-deep); font-weight: 600; text-decoration: none }
-.pz-stats a svg { color: currentColor }
-.pz-stats a:hover { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 640px) { .pz-stats { font-size: .86rem; gap: 6px 16px } .pz-stats span + span { padding-left: 16px } }
 
 .pz-wall { max-width: 980px; margin: 36px auto 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) }
