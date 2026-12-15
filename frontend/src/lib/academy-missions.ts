@@ -123,7 +123,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     id: "tq-03",
     challenge: "ticket-queue",
     title: "New Hire Access (INC-1043)",
-    prompt: "Create Casey Reed with IT Users only and clean out anyone who is not a current IT person. Read the leftover intern Description before you delete it and report the ticket number written there.",
+    prompt: "Create Casey Reed with IT Users only and clean out anyone who is not a current IT person. Read the leftover intern Description before you disable it and report the ticket number written there.",
     skill: "accounts",
   },
   "tq-04": {
@@ -137,7 +137,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     id: "tq-05",
     challenge: "ticket-queue",
     title: "The Transfer That Did Not Happen (INC-1045)",
-    prompt: "HR transferred Taylor Osei to Compliance. Move the account and switch the groups, then report the title still on the account.",
+    prompt: "Devon Brooks in Compliance needs Taylor Osei's transfer finished. Move the account and switch the groups, then report the title still on the account.",
     skill: "troubleshooting",
   },
   "tq-11": {
