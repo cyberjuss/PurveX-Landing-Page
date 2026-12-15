@@ -225,3 +225,31 @@
 @keyframes lsx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes lsx-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lsx__bar i { transition: none; } .lsx__bar i::after, .lsx__now > i, .lsx__tip { animation: none; } .lsx__bar i::after { display: none; } }
+
+/* ═══ The side panels' finish: one framed card ═══
+   A hairline frame with the drawer's lifted shadow, a tinted header band,
+   the steps as small cards, and the footer as its own band. */
+.lsx__card { width: min(600px, 100%); gap: 0; border: 1px solid var(--ls-line); background: linear-gradient(180deg, color-mix(in srgb, var(--ls-accent) 6%, transparent), transparent 40%), color-mix(in srgb, var(--ls-ink) 2%, transparent); box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--ls-accent) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--ls-accent) 8%, transparent); }
+.ls[data-academy-theme="dark"] .lsx__card { background-color: #050507; }
+.ls[data-academy-theme="light"] .lsx__card { background-color: #fff; box-shadow: 0 30px 70px -36px rgba(85, 70, 224, 0.35); }
+.lsx__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--ls-line); background: color-mix(in srgb, var(--ls-accent) 7%, transparent); }
+.lsx__live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--ls-accent) 40%, transparent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ls-accent); }
+.lsx__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: lsx-pulse 1.4s ease-in-out infinite; }
+.lsx__body { display: grid; gap: 28px; padding: 30px 24px 26px; }
+.lsx__steps { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; margin: -4px 0 0; padding: 0; list-style: none; }
+.lsx__steps li { display: grid; gap: 8px; align-content: start; padding: 11px 12px; border: 1px solid var(--ls-line); background: var(--ls-tile); font-size: 0.75rem; line-height: 1.35; color: var(--ls-ink-3); transition: border-color 0.4s, color 0.4s, background 0.4s; }
+.lsx__steps svg { width: 16px; height: 16px; opacity: 0.6; }
+.lsx__steps li.is-done { color: var(--ls-ink-2); }
+.lsx__steps li.is-done svg { color: var(--ls-good); opacity: 1; }
+.lsx__steps li.is-now { border-color: color-mix(in srgb, var(--ls-accent) 55%, var(--ls-line)); background: color-mix(in srgb, var(--ls-accent) 10%, transparent); color: var(--ls-ink); font-weight: 600; }
+.lsx__steps li.is-now svg { color: var(--ls-accent); opacity: 1; animation: lsx-pulse 1.4s ease-in-out infinite; }
+.lsx__tip { padding: 14px 16px; border-left: 3px solid var(--ls-accent); background: color-mix(in srgb, var(--ls-accent) 7%, transparent); color: var(--ls-ink); }
+.lsx__tip span { display: grid; gap: 2px; }
+.lsx__tip small { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ls-accent); }
+.lsx__foot { padding: 14px 24px; border-top: 1px solid var(--ls-line); background: color-mix(in srgb, var(--ls-ink) 3%, transparent); }
+@media (max-width: 560px) {
+  .lsx__top, .lsx__body, .lsx__foot { padding-left: 18px; padding-right: 18px; }
+  .lsx__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lsx__hide { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .lsx__live i, .lsx__steps li.is-now svg { animation: none; } }

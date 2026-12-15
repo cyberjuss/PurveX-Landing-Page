@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Database, Lightbulb, Network, Server, ShieldCheck, Workflow, X, type LucideIcon } from "lucide-react";
+import { Check, Database, Lightbulb, Network, Server, ShieldCheck, Workflow, X, type LucideIcon } from "lucide-react";
 import { useHostedLab } from "./hosted-lab-button";
 import "./lab-setup-screen.css";
 
@@ -106,13 +106,21 @@ export function LabSetupScreen() {
 
   return createPortal(
     <div className="ls lsx" data-academy-theme={theme} role="status" aria-live="polite">
+      {/* One framed card, the side panels' finish: a tinted header band, the
+          work in the middle, the way out in a footer band. */}
       <div className="lsx__card">
-        <p className="lsx__brand">
-          <Image src="/logo.png" alt="" width={22} height={22} priority />
-          <span>PurveX</span>
-          <b>Range</b>
-        </p>
+        <div className="lsx__top">
+          <p className="lsx__brand">
+            <Image src="/logo.png" alt="" width={22} height={22} priority />
+            <span>PurveX</span>
+            <b>Range</b>
+          </p>
+          <span className="lsx__live">
+            <i aria-hidden="true" /> {firstBoot ? "First build" : "Waking up"}
+          </span>
+        </div>
 
+        <div className="lsx__body">
         <div className="lsx__head">
           <h1 className="lsx__title">{firstBoot ? "Building your lab" : "Starting your lab"}</h1>
           <p className="lsx__sub">PurveX Financial · purvexfinancial.local</p>
@@ -136,10 +144,27 @@ export function LabSetupScreen() {
           </p>
         </div>
 
+        {/* Every step at a glance: done, running, still to come. */}
+        <ol className="lsx__steps" style={{ ["--n" as string]: steps.length }}>
+          {steps.map((s, i) => {
+            const Icon = i < current ? Check : s.icon;
+            return (
+              <li key={s.label} className={i < current ? "is-done" : i === current ? "is-now" : undefined}>
+                <Icon aria-hidden="true" />
+                <span>{s.label}</span>
+              </li>
+            );
+          })}
+        </ol>
+
         <p className="lsx__tip" key={tip}>
           <Lightbulb aria-hidden="true" />
-          {tip}
+          <span>
+            <small>Desk habit</small>
+            {tip}
+          </span>
         </p>
+        </div>
 
         <div className="lsx__foot">
           <span className="lsx__eta">

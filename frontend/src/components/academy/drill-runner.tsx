@@ -12,6 +12,7 @@ import { lessonFor } from "@/lib/academy-job-lessons";
 import { currentRank } from "@/lib/academy-badges";
 import { askForProofShot } from "@/lib/academy-proof";
 import { SKILLS, type Skill } from "@/lib/academy-score";
+import "./drill.css";
 
 // A lab fix the check just confirmed can go on the Proof Profile with a screenshot.
 function offerProofShot(entry: DrillEntry) {
@@ -103,13 +104,56 @@ export function streakLine(s: DrillStatus["stats"]) {
   return "One scenario a day · About two minutes";
 }
 
-/** Who hands out a ticket on today's focus: the lead whose area it is, from PurveX's own staff. */
-function lead(focus: string | null | undefined): { requester: string; requesterRole: string } {
+// The queue's teasers change with the calendar: today's ticket by the day,
+// the weekly alert by the ISO week. Each pick holds for its whole day or week,
+// so a reload never reshuffles the desk, and the next one reads differently.
+const pick = <T,>(list: readonly T[], seed: number) => list[((seed % list.length) + list.length) % list.length];
+
+type Person = { requester: string; requesterRole: string };
+const STAFF: Record<"security" | "access" | "it", Person[]> = {
+  security: [
+    { requester: "CISO", requesterRole: "Security" },
+    { requester: "Priya Shah", requesterRole: "SOC Lead" },
+    { requester: "Marcus Lee", requesterRole: "Security Analyst" },
+  ],
+  access: [
+    { requester: "Devon Brooks", requesterRole: "Compliance Officer" },
+    { requester: "Hannah Cole", requesterRole: "Internal Audit" },
+    { requester: "Sam Ortiz", requesterRole: "HR Partner" },
+  ],
+  it: [
+    { requester: "Alex Rivera", requesterRole: "IT Systems Administrator" },
+    { requester: "Jordan Kim", requesterRole: "Help Desk Lead" },
+    { requester: "Taylor Nguyen", requesterRole: "Office Manager" },
+    { requester: "Chris Patel", requesterRole: "Finance Analyst" },
+  ],
+};
+
+/** Who hands out today's ticket: someone from PurveX's staff whose area is today's focus, a different one day to day. */
+function lead(focus: string | null | undefined, day: number): Person {
   const f = (focus ?? "").toLowerCase();
-  if (/security|log/.test(f)) return { requester: "CISO", requesterRole: "Security" };
-  if (/access|risk/.test(f)) return { requester: "Devon Brooks", requesterRole: "Compliance Officer" };
-  return { requester: "Alex Rivera", requesterRole: "IT Systems Administrator" };
+  const area = /security|log/.test(f) ? "security" : /access|risk/.test(f) ? "access" : "it";
+  return pick(STAFF[area], day);
 }
+
+const DAILY_TITLES = [
+  "New ticket waiting for triage",
+  "A user is waiting on the help desk",
+  "Unassigned ticket in the queue",
+  "Request passed up from the front desk",
+  "Call logged before you came in",
+  "Ticket reopened by the requester",
+  "Urgent ask from down the hall",
+];
+
+const WEEKLY_ALERTS: { title: string; summary: string; requester: string; requesterRole: string }[] = [
+  { title: "Escalated alert in your Security log", summary: "One hard investigation from your own lab", requester: "CISO", requesterRole: "Escalated from monitoring" },
+  { title: "Suspicious activity on your domain controller", summary: "Trace it through your lab's own events and name what happened", requester: "Priya Shah", requesterRole: "SOC Lead" },
+  { title: "Monitoring raised an alert overnight", summary: "Nobody has looked at it yet · Work out what fired and why", requester: "Microsoft Defender", requesterRole: "Automated detection" },
+  { title: "Odd pattern in this week's sign-ins", summary: "Read your Security log and find the account behind it", requester: "Marcus Lee", requesterRole: "Threat Intel" },
+  { title: "Tier 2 handed down an open alert", summary: "They want an answer before the weekly review", requester: "Riley Grant", requesterRole: "Tier 2 Lead" },
+  { title: "An alert nobody triaged since Friday", summary: "Find what it caught in your own lab before it ages out", requester: "CISO", requesterRole: "Escalated from monitoring" },
+];
 
 /** The day of the year, for the daily ticket number. Matches the Desk. */
 function dayOfYear(d = new Date()) {
@@ -800,8 +844,14 @@ export function DrillRunner() {
               <div>
                 <strong>{r.title}</strong>
                 {single && items[i]?.story && <p className="dr-review__story">{items[i].story}</p>}
-                {!r.correct && items[i]?.kind !== "change" && <p>{items[i]?.free ? "You wrote" : "You picked"}: {r.picked ?? "nothing"}.</p>}
-                <p>
+                {!r.correct && items[i]?.kind !== "change" && (
+                  <p className="dr-pick dr-pick--bad">
+                    <span>{items[i]?.free ? "You wrote" : "You picked"}</span>
+                    {r.picked ?? "Nothing"}
+                  </p>
+                )}
+                <p className={`dr-pick${r.correct ? " dr-pick--good" : " dr-pick--best"}`}>
+                  <span>
                   {items[i]?.kind === "respond"
                     ? "A strong answer"
                     : items[i]?.kind === "change"
@@ -809,7 +859,8 @@ export function DrillRunner() {
                       : items[i]?.format
                         ? items[i].format
                         : "Best answer"}
-                  : <b>{/flag/i.test(items[i]?.format ?? "") ? `gtf{${r.answer}}` : r.answer}</b>
+                  </span>
+                  <b>{/flag/i.test(items[i]?.format ?? "") ? `gtf{${r.answer}}` : r.answer}</b>
                 </p>
                 {(() => {
                   // explain is written as "Outcome: <answer>. Steps: ..." while
@@ -898,13 +949,13 @@ export function DrillRunner() {
           number: `INC-${20000 + doy}`,
           priority: 3,
           type: aimed ? "Service request" : "Incident",
-          title: s.today ? (nameOf(s.today) ?? "Today’s case") : aimed ? aimed.label : "New ticket waiting for triage",
+          title: s.today ? (nameOf(s.today) ?? "Today’s case") : aimed ? aimed.label : pick(DAILY_TITLES, doy * 3),
           summary: s.today
             ? aimed
               ? "Open that task again tomorrow for the next one"
               : streakLine(s)
             : `One case from your own lab${status.focus ? ` on ${status.focus.toLowerCase()}` : ""} · About five minutes`,
-          ...lead(status.focus),
+          ...lead(status.focus, doy),
           due: s.today ? `Closed in ${clock(s.today.seconds)}` : "Today",
           state: s.today ? { label: scoreLabel(s.today), tone: s.today.correct ? "done" : "missed" } : { label: "New", tone: "new" },
           error: errorMode === "daily" ? error : null,
@@ -924,18 +975,20 @@ export function DrillRunner() {
         }
       : null;
   const ctfEntry = status?.ctf.entry ?? null;
+  const wk = isoWeek();
+  const alert = pick(WEEKLY_ALERTS, wk * 5 + new Date().getFullYear());
   const weekly: DeskTicket | null = status
     ? {
         key: "weekly",
         tour: "ctf",
-        number: `SEC-${isoWeek()}`,
+        number: `SEC-${wk}`,
         priority: 2,
         type: "Security alert",
-        title: ctfEntry ? (nameOf(ctfEntry) ?? "This week’s investigation") : "Escalated alert in your Security log",
+        title: ctfEntry ? (nameOf(ctfEntry) ?? "This week’s investigation") : alert.title,
         summary: ctfEntry
           ? "A new alert opens Monday"
           : status.lab.events
-            ? "One hard investigation from your own lab · About twenty minutes"
+            ? `${alert.summary} · About twenty minutes`
             : ctfQuietLog
               ? "Nothing has happened in your lab to investigate yet · Work one ticket in the Ticket Queue to open this"
               : hostedLab && labState !== "ready" && labState !== "starting"
@@ -943,8 +996,8 @@ export function DrillRunner() {
                 : hostedLab
                   ? "Your lab is sending its Security log"
                   : "Waiting for your domain controller to send its Security log",
-        requester: "CISO",
-        requesterRole: "Escalated from monitoring",
+        requester: alert.requester,
+        requesterRole: alert.requesterRole,
         due: ctfEntry ? "Next Monday" : "Sunday",
         state: ctfEntry
           ? ctfEntry.correct
