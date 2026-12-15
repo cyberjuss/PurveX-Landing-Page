@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { Geist, Space_Grotesk } from "next/font/google";
 import RootClientLayout from "./root-client";
+import { SHARE_IMAGE } from "@/lib/share-image";
 
 const defaultTitle = "PurveX";
 const defaultDescription =
@@ -44,13 +45,13 @@ export const metadata: Metadata = {
     siteName: "PurveX",
     title: defaultTitle,
     description: defaultDescription,
-    images: [{ url: "/logo.png", width: 1024, height: 1024, alt: "PurveX" }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: defaultTitle,
     description: defaultDescription,
-    images: ["/logo.png"],
+    images: [SHARE_IMAGE.url],
   },
 };
 

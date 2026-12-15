@@ -222,7 +222,7 @@ export function SiteChrome({
             Get in Touch
           </a>
           <div className="sp-mobile__meta">
-            <Link href="/range" onClick={closeNav}>Range</Link>
+            <Link href="/range" prefetch={false} onClick={closeNav}>Range</Link>
             <Link href="/legal/privacy" onClick={closeNav}>Privacy</Link>
             <Link href="/legal/terms" onClick={closeNav}>Terms</Link>
           </div>
@@ -257,7 +257,7 @@ export function SiteChrome({
             <div className="sp-footer__col">
               <h4>Company</h4>
               <Link href="/cybersecurity-training">Cybersecurity Training</Link>
-              <Link href="/range">Range</Link>
+              <Link href="/range" prefetch={false}>Range</Link>
               <Link href="/about">About</Link>
             </div>
             <div className="sp-footer__col">
@@ -281,7 +281,7 @@ export function SiteChrome({
               </a>
             )}
             <a
-              href="https://www.linkedin.com/company/purvex/?viewAsMember=true"
+              href="https://www.linkedin.com/company/purvex/"
               target="_blank"
               rel="noreferrer"
             >

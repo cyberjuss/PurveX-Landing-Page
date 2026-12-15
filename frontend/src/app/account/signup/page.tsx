@@ -9,6 +9,7 @@ import {
   AuthError,
   AuthHeading,
   AuthMinimal,
+  TEAMS_PRODUCT,
   BackButton,
   GoogleMark,
   PasswordInput,
@@ -52,7 +53,7 @@ function PortalSignupContent() {
   // Two products share this screen. Someone on their way to Range should not
   // be handed a form that only says PurveX, then land somewhere branded
   // differently again.
-  const product = destination.startsWith("/range") ? "Range" : "";
+  const product = destination.startsWith("/range") ? "Range" : TEAMS_PRODUCT;
   useEffect(() => {
     router.prefetch(destination);
   }, [router, destination]);

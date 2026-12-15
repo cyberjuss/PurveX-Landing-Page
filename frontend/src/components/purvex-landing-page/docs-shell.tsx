@@ -129,7 +129,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             <Image src="/logo.png" alt="PurveX" width={26} height={26} className="ds-logo__img" />
             <span>PurveX</span>
             <span className="ds-logo__divider" />
-            <span className="ds-logo__suffix">Install Guide</span>
+            <span className="ds-logo__suffix">Install Guide for Security Teams</span>
           </Link>
           <Link href="/" className="ds-back">
             <ArrowLeft size={14} />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareImages } from "@/lib/share-image";
 import TrainingPage, { type CourseOutline } from "@/components/purvex-landing-page/training-page";
 import { phases } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
@@ -11,8 +12,8 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description },
-  twitter: { title, description },
+  openGraph: { title, description, ...shareImages.openGraph },
+  twitter: { title, description, ...shareImages.twitter },
 };
 
 // The syllabus is read from the same content the Academy portal serves, so

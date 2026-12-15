@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { shareImages } from "@/lib/share-image";
 import Link from "next/link";
 import { CHECKLIST_LEAD, CHECKLIST_SECTIONS } from "@/lib/soc-checklist";
 
-const title = "The SOC Analyst Starter Checklist — everything a Tier 1 needs";
+const title = "SOC Analyst Starter Checklist: what a Tier 1 needs on day one";
 const description =
   "Everything a Tier 1 SOC analyst needs on day one — fundamentals, networking, Windows and AD, the SIEM, how to work an alert, attacks to recognize, and more. A free PurveX resource.";
 
@@ -10,13 +11,16 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/resources/soc-starter-checklist" },
-  openGraph: { title, description },
-  twitter: { title, description },
+  openGraph: { title, description, ...shareImages.openGraph },
+  twitter: { title, description, ...shareImages.twitter },
 };
 
 export default function SocStarterChecklist() {
   return (
     <main className="rz">
+      <Link href="/" className="rz__home">
+        ← PurveX
+      </Link>
       <article className="rz__sheet">
         <p className="rz__kicker">PurveX · Free resource</p>
         <h1 className="rz__title">The SOC Analyst Starter Checklist</h1>
@@ -39,7 +43,7 @@ export default function SocStarterChecklist() {
 
         <div className="rz__cta">
           <p>Want to practice all of this in a real environment?</p>
-          <Link href="/get-purvex" className="rz__btn">Start training on the Range</Link>
+          <Link href="/cybersecurity-training" className="rz__btn">Start training free</Link>
         </div>
       </article>
       <style>{RZ_CSS}</style>
@@ -48,6 +52,8 @@ export default function SocStarterChecklist() {
 }
 
 const RZ_CSS = `
+.rz__home { display: inline-block; margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #5546e0; text-decoration: none; }
+.rz__home:hover { text-decoration: underline; }
 .rz { max-width: 820px; margin: 0 auto; padding: 56px 20px 80px; color: #0f172a; font-family: var(--font-space-grotesk, system-ui, sans-serif); }
 .rz__sheet { border: 1px solid rgba(15,23,42,0.1); border-left: 3px solid #5546e0; padding: 36px 34px 40px; background: #fff; }
 .rz__kicker { margin: 0 0 10px; font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #5546e0; }

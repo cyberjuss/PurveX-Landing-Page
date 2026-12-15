@@ -232,7 +232,7 @@ export function ProofPublicView({
           <h2>Hands-on experience</h2>
           <p className="pp-note">
             {first} completed this work in a live Active Directory environment modeled on a wealth-management firm, with each task checked automatically in their lab.
-            {data.items.some((it) => it.verified) && " Tasks marked Verified by Range were confirmed in an environment Range built, not self-reported."}
+            {data.items.some((it) => it.verified) && " Tasks marked Verified by PurveX were confirmed in a lab PurveX built, not self-reported."}
             {data.lastLabCheck && ` Last checked ${day(data.lastLabCheck)}.`}
           </p>
           <ul className="pp-jobs">
@@ -253,12 +253,12 @@ export function ProofPublicView({
                         </span>
                       )}
                       {it.verified && (
-                        <span className="pp-verified" title="From a pod Range built, not a self-report">
+                        <span className="pp-verified" title="From a lab PurveX built, not a self-report">
                           <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
                             <path d="M8.5 12l2.5 2.5 4.5-5" />
                           </svg>
-                          Verified by Range
+                          Verified by PurveX
                         </span>
                       )}
                     </h3>
@@ -397,7 +397,7 @@ export function ProofPublicView({
         )}
 
         <footer className="pp-foot">
-          <span>Issued by Range</span>
+          <span>Issued by PurveX</span>
           {settings.credentialId && (
             <span>
               Credential <code>{settings.credentialId}</code> · <a href={`/verify/${settings.credentialId}`}>Verify at purvex.io/verify</a>

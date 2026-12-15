@@ -9,16 +9,26 @@ import { Eye, EyeOff } from "lucide-react";
    time. No panels, no hero tile, no ambient glow. Shared by every sign-in,
    sign-up, passcode and password-reset screen. */
 
+// Label for the security-teams product. Its sign-in pages also get a link
+// across to the training, for a student who arrives from an old link.
+export const TEAMS_PRODUCT = "for Security Teams";
+
 export function AuthMinimal({ children, product = "" }: { children: ReactNode; product?: string }) {
   return (
     <div className={`am-page flex min-h-screen flex-col bg-white text-[#10192e]${product === "Range" ? " am-page--academy" : ""}`}>
-      <header className="flex h-16 items-center px-5 sm:px-8">
+      <header className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label="PurveX home">
           <Image src="/logo.png" alt="" width={28} height={28} priority />
-          <span className="text-[1.05rem] font-bold tracking-tight">
+          <span className="whitespace-nowrap text-[1.05rem] font-bold tracking-tight">
             PurveX{product ? <span className="font-medium text-slate-500"> {product}</span> : null}
           </span>
         </Link>
+        {product === TEAMS_PRODUCT && (
+          <Link href="/cybersecurity-training" className="text-right text-xs font-semibold text-[#5546e0] hover:underline sm:text-sm">
+            <span className="hidden sm:inline">Looking for analyst training?</span>
+            <span className="sm:hidden">Analyst training →</span>
+          </Link>
+        )}
       </header>
 
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-10 sm:items-center sm:pt-0">

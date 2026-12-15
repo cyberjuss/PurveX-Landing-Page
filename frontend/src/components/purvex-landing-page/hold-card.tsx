@@ -18,7 +18,7 @@ export function HoldCard({ source }: { source: string }) {
     const help = need.trim();
     if (!n || !mail || !help) {
       setState("error");
-      setMsg("Name, email, and what you need.");
+      setMsg("Add your name, email, and what you need.");
       return;
     }
     setState("loading");
@@ -26,7 +26,7 @@ export function HoldCard({ source }: { source: string }) {
     try {
       await sendHold({ name: n, email: mail, need: help, source });
       setState("ok");
-      setMsg("We have it. We will write back.");
+      setMsg("Thanks. We will reply by email.");
       setName("");
       setEmail("");
       setNeed("");
@@ -39,10 +39,10 @@ export function HoldCard({ source }: { source: string }) {
   return (
     <form className="hold" onSubmit={onSubmit}>
       <header>
-        <span>Hold</span>
-        <span>30 min</span>
+        <span>Contact us</span>
+        <span>We reply by email</span>
       </header>
-      <strong>Open conversation</strong>
+      <strong>Ask us anything</strong>
       <label>
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
@@ -56,7 +56,7 @@ export function HoldCard({ source }: { source: string }) {
         <textarea value={need} onChange={(e) => setNeed(e.target.value)} rows={3} />
       </label>
       <button type="submit" disabled={state === "loading"}>
-        {state === "loading" ? "Sending..." : <>Send hold <ArrowRight size={14} /></>}
+        {state === "loading" ? "Sending..." : <>Send message <ArrowRight size={14} /></>}
       </button>
       {msg && <p className={`hold__msg hold__msg--${state}`}>{msg}</p>}
       <style>{HOLD_CSS}</style>

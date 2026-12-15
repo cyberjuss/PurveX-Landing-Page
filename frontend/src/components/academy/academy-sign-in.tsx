@@ -173,7 +173,7 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
           <AuthHeading
             sub={
               mode === "signup"
-                ? "One account for your course and your labs"
+                ? "Free to start, no card needed · One account for your course and your labs"
                 : "Sign in with the email you use for Range"
             }
           >
