@@ -15,6 +15,13 @@ import type { RoleId } from "@/lib/academy-certs";
 // Imported here, not in globals.css, so the styles always arrive with the component.
 import "./proof-editor.css";
 
+const CONTACT_KEYS = ["contactEmail", "linkedinUrl", "githubUrl", "websiteUrl", "headline", "location", "availability", "workAuth", "clearance"] as const;
+type Form = { name: string; slug: string } & Record<(typeof CONTACT_KEYS)[number], string>;
+function formOf(s: { displayName: string; slug: string } & Partial<Record<(typeof CONTACT_KEYS)[number], string | null>>): Form {
+  const f = { name: s.displayName, slug: s.slug } as Form;
+  for (const k of CONTACT_KEYS) f[k] = s[k] ?? "";
+  return f;
+}
 const withScheme = (url: string) => (url ? (/^https?:\/\//i.test(url) ? url : `https://${url}`) : null);
 
 type Settings = {
@@ -180,33 +187,45 @@ export function ProofEditor() {
     return body;
   }, []);
 
-  const apply = useCallback((body: Data | string, first = false) => {
+  // The details form as last loaded from the server. A reload after an upload
+  // or a screenshot change must not wipe what the student typed but has not
+  // saved yet, so a field only takes the server value when it was untouched.
+  const savedForm = useRef<Form | null>(null);
+  const apply = useCallback((body: Data | string, mode: "first" | "reset" | "keep" = "keep") => {
     if (typeof body === "string") {
       setError(body);
       return;
     }
     setData(body);
-    setName(body.settings.displayName);
-    setSlug(body.settings.slug);
-    setContact({
-      contactEmail: body.settings.contactEmail ?? "",
-      linkedinUrl: body.settings.linkedinUrl ?? "",
-      githubUrl: body.settings.githubUrl ?? "",
-      websiteUrl: body.settings.websiteUrl ?? "",
-      headline: body.settings.headline ?? "",
-      location: body.settings.location ?? "",
-      availability: body.settings.availability ?? "",
-      workAuth: body.settings.workAuth ?? "",
-      clearance: body.settings.clearance ?? "",
+    const fresh = formOf(body.settings);
+    const before = mode === "keep" ? savedForm.current : null;
+    savedForm.current = fresh;
+    const pick = <K extends keyof Form>(k: K, cur: Form[K]) => (before && cur !== before[k] ? cur : fresh[k]);
+    setName((cur) => pick("name", cur));
+    setSlug((cur) => pick("slug", cur));
+    setContact((cur) => {
+      const next = { ...cur };
+      for (const k of CONTACT_KEYS) next[k] = pick(k, cur[k]);
+      return next;
     });
-    if (first) setTrack(body.track);
+    if (mode === "first") setTrack(body.track);
   }, []);
 
-  const load = useCallback(async () => apply(await fetchData()), [apply, fetchData]);
+  const load = useCallback(async (mode: "reset" | "keep" = "keep") => apply(await fetchData(), mode), [apply, fetchData]);
 
   useEffect(() => {
-    fetchData().then((b) => apply(b, true));
+    fetchData().then((b) => apply(b, "first"));
   }, [apply, fetchData]);
+
+  // Typed but not saved: say so by the Save button, and ask before leaving.
+  const shown = data ? formOf(data.settings) : null;
+  const unsaved = Boolean(shown) && (name !== shown!.name || slug !== shown!.slug || CONTACT_KEYS.some((k) => contact[k] !== shown![k]));
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   // Clips stream from a short-lived link the server signs for the owner.
   const [clipUrls, setClipUrls] = useState<Record<string, string>>({});
@@ -312,7 +331,7 @@ export function ProofEditor() {
       say(body.error || "Could not save · Try again", true);
       return;
     }
-    await load();
+    await load("reset");
     if (done) say(done);
   }
 
@@ -788,7 +807,7 @@ export function ProofEditor() {
               <button type="button" className="pf-btn pf-btn--primary" disabled={busy} onClick={() => save({}, "Saved")}>
                 Save details
               </button>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : unsaved && <small className="pf-unsaved">Not saved yet</small>}
             </div>
           </section>
 

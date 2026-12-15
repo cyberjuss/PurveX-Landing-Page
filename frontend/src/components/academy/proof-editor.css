@@ -191,3 +191,8 @@
 .pf-locked__list .pf-locked__more { border-style: dashed; color: var(--rd-ink-3); }
 .pf-locked__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 4px; }
 .pf-locked__cta span { font-size: var(--ty-note); color: var(--rd-ink-3); }
+
+.pf-unsaved {
+  color: #b45309;
+  font-weight: 600;
+}
