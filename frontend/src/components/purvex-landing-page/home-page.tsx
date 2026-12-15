@@ -249,6 +249,23 @@ function ReviewCard({ review, featured = false, copy = false }: { review: Review
   );
 }
 
+/** One honest line: the cohort count, and the rating worked out from the reviews shown. */
+function ProofLine({ liveReviews }: { liveReviews: LiveReview[] }) {
+  const ratings = [...REVIEWS.map((r) => r.stars), ...liveReviews.map((r) => r.rating)];
+  const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
+  return (
+    <p className="pz-stats">
+      <span><b>50+</b> analysts trained</span>
+      {ratings.length ? (
+        <span>
+          <Star size={14} fill="currentColor" strokeWidth={0} aria-hidden />
+          <b>{avg.toFixed(1)}</b> from {ratings.length} {ratings.length === 1 ? "review" : "reviews"}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
 function ReviewsWall({ liveReviews }: { liveReviews: LiveReview[] }) {
   const reviews: (ReviewSlide & { featured: boolean })[] = [
     ...REVIEWS.map((review) => ({
@@ -472,11 +489,7 @@ export default function HomePage() {
       <section className="pz-sec" id="reviews" data-r>
         <p className="pz-kicker pz-kicker--center">Proof</p>
         <h2 className="pz-h2 pz-h2--center">Proof from the work</h2>
-        <dl className="pz-stats">
-          <div><dt>50+</dt><dd>analysts trained</dd></div>
-          <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
-          <div><dt>5.0<span aria-hidden>★</span></dt><dd>student rating</dd></div>
-        </dl>
+        <ProofLine liveReviews={liveReviews} />
         <ReviewsWall liveReviews={liveReviews} />
         <div className="pz-partners">
             <span className="pz-partners__label">Trusted by</span>
@@ -835,13 +848,15 @@ const HP_CSS = `
 
 /* reviews */
 /* proof panel — stats, one voice at a time, then partners; one quiet surface */
-.pz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 980px; margin: 40px auto 0; padding: 0 }
-.pz-stats > div { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 16px 20px; background: #fff; border: 1px solid var(--border); border-radius: 10px }
-.pz-stats dt { display: flex; align-items: baseline; justify-content: center; font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--ink) }
-.pz-stats dt span { margin-left: 4px; font-size: .58em; line-height: 1; color: #f5b544 }
-.pz-stats dd { margin: 8px 0 0; font-size: .84rem; color: var(--muted) }
+.pz-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 26px; margin: 18px auto 0; color: var(--muted); font-size: .95rem }
+.pz-stats span { display: inline-flex; align-items: center; gap: 6px }
+.pz-stats span + span { position: relative; padding-left: 26px }
+.pz-stats span + span::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); transform: translateY(-50%) }
+.pz-stats b { font-family: var(--font-display); font-weight: 600; color: var(--ink) }
+.pz-stats svg { color: #f5b544 }
+@media (max-width: 640px) { .pz-stats { font-size: .86rem; gap: 6px 16px } .pz-stats span + span { padding-left: 16px } }
 
-.pz-wall { max-width: 980px; margin: 14px auto 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) }
+.pz-wall { max-width: 980px; margin: 36px auto 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) }
 .pz-wall:not(.is-moving) { mask-image: none }
 .pz-wall:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px }
 .pz-wall__track, .pz-wall__copy { display: flex; gap: 14px }
@@ -882,10 +897,6 @@ const HP_CSS = `
 .pz-partners__chip:hover img { filter: none; opacity: 1 }
 
 @media (max-width: 640px) {
-  .pz-stats { gap: 8px }
-  .pz-stats > div { padding: 16px 6px 14px }
-  .pz-stats dt { font-size: 1.6rem }
-  .pz-stats dd { font-size: .74rem }
   .pz-rv { flex-basis: 290px; padding: 20px }
 }
 
