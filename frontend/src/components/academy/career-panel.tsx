@@ -13,6 +13,8 @@ import { SidePanel } from "@/components/academy/side-panel";
 
 type Props = {
   role: RoleId | null;
+  /** The target roles from Goals, which the grade measures against. */
+  goalRoles: RoleId[];
   hasResume: boolean;
   /** Saves a PDF as the portfolio resume, the same as Your details does. */
   onSaveResume?: (file: File) => Promise<boolean>;
@@ -22,7 +24,7 @@ const noop = () => () => {};
 const onClient = () => true;
 const onServer = () => false;
 
-export function CareerPanel({ role, hasResume, onSaveResume }: Props) {
+export function CareerPanel({ role, goalRoles, hasResume, onSaveResume }: Props) {
   const [open, setOpen] = useState(false);
   const fabRef = useRef<HTMLButtonElement>(null);
   // document.body exists only in the browser.
@@ -37,7 +39,7 @@ export function CareerPanel({ role, hasResume, onSaveResume }: Props) {
       {/* On <body>, so no transformed ancestor in the editor can pull it off the corner. */}
       {ready &&
         createPortal(
-          <button ref={fabRef} type="button" className={`cc-fab${open ? " is-hidden" : ""}`} onClick={() => setOpen(true)} aria-label="Open resume check and job match" title="Resume check and job match">
+          <button ref={fabRef} type="button" className={`cc-fab${open ? " is-hidden" : ""}`} onClick={() => setOpen(true)} aria-label="Open resume grade and job scan" title="Resume grade and job scan">
             <Gauge className="h-5 w-5" aria-hidden />
             <span className="cc-fab__label">Resume check</span>
           </button>,
@@ -45,7 +47,7 @@ export function CareerPanel({ role, hasResume, onSaveResume }: Props) {
         )}
 
       <SidePanel open={open} title="Resume check" wide onClose={close}>
-        <CareerCheck role={role} hasResume={hasResume} onSaveResume={onSaveResume} />
+        <CareerCheck role={role} goalRoles={goalRoles} hasResume={hasResume} onSaveResume={onSaveResume} />
       </SidePanel>
     </>
   );

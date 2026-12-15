@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { ArrowRight, ArrowUpRight, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
-import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, LETTER_LINE, letterGrade, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type CareerMarket, type CareerMode, type JobWindow, type Letter, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import { aliasesOf, docText, hasSkill, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
 import "./career-check.css";
 
-// Resume check and job match. Drop a PDF, watch it scanned the way an ATS reads
-// it, get a score in seconds, then raise it live: every applied rewrite and
-// confirmed skill re-scores the resume on the spot.
+// Resume check, two tools on one resume:
+//   Grade: a letter, A to F, against 10 to 15 live postings for the student's
+//          goal roles, with bullet upgrades to raise it.
+//   Scan:  the ATS score, 0 to 100, for one posting they want to apply to.
+// Either way, every applied rewrite and confirmed skill re-scores on the spot.
 
 type View = "fix" | "bullets" | "keywords" | "resume" | "jobs";
 type Stage = "idle" | "reading" | "rewriting" | "done";
@@ -25,7 +27,16 @@ const SOURCES: { id: ResumeSource; label: string }[] = [
   { id: "portfolio", label: "Build from my portfolio" },
 ];
 
-const STEPS = ["Reading your resume like an ATS", "Matching recruiter keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
+const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
+const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading against the market"];
+
+const MODES: { id: CareerMode; label: string; sub: string }[] = [
+  { id: "grade", label: "Grade", sub: "A to F against live postings for your goal roles" },
+  { id: "scan", label: "Scan", sub: "ATS score for one job you want to apply to" },
+];
+
+const LETTERS: Letter[] = ["F", "D", "C", "B", "A"];
+const better = (a: Letter, b: Letter) => LETTERS.indexOf(a) > LETTERS.indexOf(b);
 const MAX_PDF = 4 * 1024 * 1024;
 
 const PARTS = [
@@ -341,6 +352,36 @@ function Ring({ value, size = 92 }: { value: number; size?: number }) {
   );
 }
 
+function LetterTile({ letter }: { letter: Letter }) {
+  return (
+    <div className={`cc-letter cc-letter--${letter}`} role="img" aria-label={`Grade ${letter}`}>
+      {letter}
+    </div>
+  );
+}
+
+/** The live steps, ticking off as each part lands. */
+function Steps({ steps, at }: { steps: string[]; at: number }) {
+  const [since] = useState(() => Date.now());
+  const [now, setNow] = useState(since);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  // Past the first step, the middle ones tick on a clock while the postings come in.
+  const shown = at === 0 ? 0 : Math.min(steps.length - 1, at + Math.floor((now - since) / 9000));
+  return (
+    <ol className="cc-steps">
+      {steps.map((step, i) => (
+        <li key={step} className={i === shown ? "is-active" : i < shown ? "is-done" : undefined}>
+          {i === shown ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : i < shown ? <Check className="h-4 w-4" aria-hidden /> : <span className="cc-steps__dot" aria-hidden />}
+          {step}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function CopyLine({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   return (
@@ -365,10 +406,13 @@ function CopyLine({ text }: { text: string }) {
 
 export function CareerCheck({
   role: initialRole,
+  goalRoles = [],
   hasResume,
   onSaveResume,
 }: {
   role: RoleId | null;
+  /** The target roles picked in Goals: what Grade measures against. */
+  goalRoles?: RoleId[];
   hasResume: boolean;
   /** Saves the chosen PDF as the portfolio resume. Returns false when it did not save. */
   onSaveResume?: (file: File) => Promise<boolean>;
@@ -377,7 +421,11 @@ export function CareerCheck({
   const [source, setSource] = useState<ResumeSource>(hasResume ? "uploaded" : "file");
   const [dragging, setDragging] = useState(false);
   const [saveToo, setSaveToo] = useState(!hasResume);
-  const [role, setRole] = useState<RoleId>(initialRole ?? "soc-analyst");
+  const [role, setRole] = useState<RoleId>(goalRoles[0] ?? initialRole ?? "soc-analyst");
+  const [mode, setMode] = useState<CareerMode>("grade");
+  // The grade's live postings and the skills they ask for; null until they land, or when none could be read.
+  const [market, setMarket] = useState<CareerMarket | null>(null);
+  const [marketWait, setMarketWait] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [jd, setJd] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
@@ -400,14 +448,15 @@ export function CareerCheck({
   // The posting the scan aims at. Before a scan it sets the targets the server
   // scores against; after one, the live score re-targets on the spot.
   const [aim, setAim] = useState<CareerJob | null>(null);
-  const [finder, setFinder] = useState(false);
   // The scan's signed request for rewrites, kept so a failed one can be retried.
   const [rewriteReq, setRewriteReq] = useState<RewriteReq | null>(null);
   const [rewriteError, setRewriteError] = useState<string | null>(null);
   const [rewriteStart, setRewriteStart] = useState(0);
 
   const reading = stage === "reading";
-  const canGrade = !reading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file));
+  const hasJob = Boolean(aim && aim.keywords.length >= 3) || jd.trim().length >= 40;
+  const canGrade = !reading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file)) && (mode === "grade" || hasJob);
+  const goalLabels = goalRoles.length ? goalRoles.slice(0, 3).map((r) => ROLES.find((x) => x.id === r)?.label ?? r) : [ROLES.find((x) => x.id === role)?.label ?? role];
 
   function pick(f: File | null | undefined) {
     if (!f) return;
@@ -426,21 +475,26 @@ export function CareerCheck({
     setApplied({});
     setAddSkills([]);
     setJobs(null);
-    setView("fix");
+    setMarket(null);
+    setMarketWait(false);
+    setView(mode === "grade" ? "bullets" : "fix");
     // Saved first, so the portfolio has it even if the grade fails.
     if (source === "file" && file && saveToo && onSaveResume) await onSaveResume(file);
     const form = new FormData();
     form.set("source", source);
+    form.set("mode", mode);
     form.set("role", role);
     form.set("day", localDay());
-    if (jd.trim() && !aim) form.set("jobDescription", jd.trim());
-    if (aim) {
+    if (mode === "scan" && jd.trim() && !aim) form.set("jobDescription", jd.trim());
+    if (mode === "scan" && aim) {
       form.set("jobTitle", `${aim.title}${aim.company ? ` at ${aim.company}` : ""}`);
       form.set("jobKeywords", JSON.stringify(aim.keywords));
     }
     if (source === "file" && file) form.set("file", file);
     let got = false;
     let req: RewriteReq | null = null;
+    // Grade: the rewrites start the moment the resume is read, while the postings come in.
+    let early: Promise<void> | null = null;
     setRewriteReq(null);
     setRewriteError(null);
     try {
@@ -458,6 +512,19 @@ export function CareerCheck({
           setGrade(msg.grade as CareerGrade);
           setLeft(msg.left as number | undefined);
           setStage(req?.bullets.length ? "rewriting" : "done");
+          if (mode === "grade") {
+            setMarketWait(true);
+            if (req?.bullets.length) {
+              setRewriteReq(req);
+              early = runRewrite(req);
+            }
+          }
+        } else if (msg.type === "market") {
+          setMarket((msg.market as CareerMarket | null) ?? null);
+          const score = msg.score as Partial<CareerGrade> | null;
+          // The same resume re-scored against the postings' skills; the bullets and the document stay.
+          if (score) setGrade((g) => (g ? { ...g, ...score } : g));
+          setMarketWait(false);
         } else if (msg.type === "error") {
           setError((msg.error as string) ?? "Could not grade it this time · Try again");
         }
@@ -465,7 +532,9 @@ export function CareerCheck({
     } catch {
       if (!got) setError("Could not reach the grader · Check your connection");
     }
+    setMarketWait(false);
     if (!got) return setStage("idle");
+    if (early) return void (await early);
     // The rewrites are a request of their own, so a slow PDF read never cuts them off.
     if (req) {
       setRewriteReq(req);
@@ -537,9 +606,9 @@ export function CareerCheck({
 
   // Aimed at a posting, the score is against that posting's own requirements.
   const targets = useMemo(() => {
-    const fromJob = aim ? jobTargets(aim.keywords) : [];
+    const fromJob = mode === "scan" && aim ? jobTargets(aim.keywords) : [];
     return fromJob.length >= 3 ? fromJob : (grade?.targets ?? []);
-  }, [aim, grade]);
+  }, [aim, grade, mode]);
 
   // The live score: the resume as it stands with the student's changes, scored by the same rules as the server.
   const live = useMemo(() => {
@@ -559,6 +628,11 @@ export function CareerCheck({
   }, [grade, educationFirst, targets]);
 
   const total = live?.total ?? 0;
+  const letter = letterGrade(total);
+  const startLetter = grade ? letterGrade(grade.total) : letter;
+  const reachLetter = potential !== null ? letterGrade(potential) : null;
+  // How many postings asked for each skill, for the grade's skill chips.
+  const demand = useMemo(() => new Map((market?.skills ?? []).map((x) => [x.skill, x.count])), [market]);
   const shown = useCountUp(total);
   const gain = grade && live ? live.total - grade.total : 0;
 
@@ -573,7 +647,8 @@ export function CareerCheck({
     changes > 0 ? (
       <div className="cc-applybar">
         <span>
-          <TrendingUp className="h-4 w-4" aria-hidden /> {changes} {changes === 1 ? "change" : "changes"} applied{gain > 0 ? ` · +${gain} points` : ""}
+          <TrendingUp className="h-4 w-4" aria-hidden /> {changes} {changes === 1 ? "change" : "changes"} applied
+          {mode === "grade" ? ` · Grade now ${letter}` : gain > 0 ? ` · +${gain} points` : ""}
         </span>
         <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView("resume")}>
           See updated resume <ArrowRight className="h-4 w-4" aria-hidden />
@@ -583,7 +658,11 @@ export function CareerCheck({
 
   function aimAt(j: CareerJob | null) {
     setAim(j);
-    if (j && grade) setView("keywords");
+    // From the grade's postings, aiming switches to the job's ATS score, no new scan needed.
+    if (j && grade) {
+      setMode("scan");
+      setView("keywords");
+    } else if (!j && grade && market) setMode("grade");
   }
 
   // Fit against the resume as it stands now, once there is one.
@@ -629,13 +708,14 @@ export function CareerCheck({
           {jobError}
         </p>
       )}
-      {jobs && jobs.length === 0 && !searching && <p className="cc-help">No dated postings found in this window. Widen it, try a nearby city or include remote.</p>}
+      {jobs && jobs.length === 0 && !searching && <p className="cc-help">No postings found · Widen the window, try a nearby city or turn on Remote</p>}
     </>
   );
 
-  const jobList = jobs && jobs.length > 0 && (
+  const jobListOf = (list: CareerJob[] | null) =>
+    list && list.length > 0 && (
     <ul className="cc-jobs">
-      {jobs.map((j) => {
+      {list.map((j) => {
         const fit = fitOf(j);
         const aimed = aim?.url === j.url;
         return (
@@ -683,7 +763,7 @@ export function CareerCheck({
               {j.keywords.length >= 3 && (
                 <button type="button" className={`pf-btn${aimed ? "" : " pf-btn--primary"}`} aria-pressed={aimed} onClick={() => aimAt(aimed ? null : j)}>
                   {aimed ? <Check className="h-4 w-4" aria-hidden /> : <Crosshair className="h-4 w-4" aria-hidden />}
-                  {aimed ? "Aiming at this job" : grade ? "Score for this job" : "Aim my scan here"}
+                  {aimed ? "Scanning for this job" : grade ? "Scan for this job" : "Scan for this job"}
                 </button>
               )}
               <a className="pf-btn" href={j.url} target="_blank" rel="noreferrer">
@@ -695,6 +775,7 @@ export function CareerCheck({
       })}
     </ul>
   );
+  const jobList = jobListOf(jobs);
 
   const aimCard = aim && (
     <div className="cc-aim">
@@ -709,7 +790,7 @@ export function CareerCheck({
       <a href={aim.url} target="_blank" rel="noreferrer" aria-label="View posting">
         <ArrowUpRight className="h-4 w-4" aria-hidden />
       </a>
-      <button type="button" onClick={() => setAim(null)} aria-label="Stop aiming at this job">
+      <button type="button" onClick={() => aimAt(null)} aria-label={grade && market ? "Back to the grade" : "Choose another job"}>
         <X className="h-4 w-4" aria-hidden />
       </button>
     </div>
@@ -720,6 +801,16 @@ export function CareerCheck({
     return (
       <div className="cc">
         <div className="cc-start">
+          <div className="cc-mode" role="tablist" aria-label="What to do">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)}>
+                {m.id === "grade" ? <Award className="h-4 w-4" aria-hidden /> : <Crosshair className="h-4 w-4" aria-hidden />}
+                <b>{m.label}</b>
+                <small>{m.sub}</small>
+              </button>
+            ))}
+          </div>
+
           {source === "file" ? (
             <label
               className={`cc-hero-drop${dragging ? " is-over" : ""}${file ? " has-file" : ""}`}
@@ -774,38 +865,64 @@ export function CareerCheck({
             </label>
           )}
 
-          <div className="cc-target">
-            <label className="cc-field" htmlFor={`${ids}-role`}>
-              <span className="cc-label">Target role</span>
-              <select id={`${ids}-role`} className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)}>
-                {ROLES.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {aimCard ?? (
-              <button type="button" className="cc-findjobs" aria-expanded={finder} onClick={() => setFinder((f) => !f)}>
-                <Briefcase className="h-4 w-4" aria-hidden /> Find a job
-              </button>
-            )}
-            {finder && !aim && (
-              <div className="cc-finder">
-                {jobForm}
-                {jobList}
-                <details className="cc-jd">
-                  <summary>Paste a job description instead</summary>
-                  <textarea value={jd} onChange={(e) => setJd(e.target.value)} rows={6} maxLength={8000} placeholder="Paste the full job description" aria-label="Job description" />
-                </details>
-              </div>
-            )}
-          </div>
+          {mode === "grade" ? (
+            <div className="cc-target">
+              <span className="cc-label">Graded for your goal roles</span>
+              {goalRoles.length ? (
+                <div className="cc-goalroles">
+                  {goalLabels.map((r) => (
+                    <span key={r} className="cc-chip cc-chip--have">
+                      <Check className="h-3.5 w-3.5" aria-hidden />
+                      {r}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <select className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)} aria-label="Target role">
+                  {ROLES.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <small className="cc-help">{goalRoles.length ? "From your Goals · Change them there to grade for other roles" : "Pick target roles in Goals to grade for all of them"}</small>
+            </div>
+          ) : (
+            <div className="cc-target">
+              <label className="cc-field" htmlFor={`${ids}-role`}>
+                <span className="cc-label">Role to search</span>
+                <select id={`${ids}-role`} className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)}>
+                  {ROLES.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="cc-label">Job to scan for</span>
+              {aimCard ?? (
+                <div className="cc-finder">
+                  {jobForm}
+                  {jobList}
+                  <details className="cc-jd" open={jd.length > 0 || undefined}>
+                    <summary>Paste a job description instead</summary>
+                    <textarea value={jd} onChange={(e) => setJd(e.target.value)} rows={6} maxLength={8000} placeholder="Paste the full job description" aria-label="Job description" />
+                  </details>
+                </div>
+              )}
+            </div>
+          )}
 
           <button type="button" className="cc-go" disabled={!canGrade} onClick={runGrade}>
-            <ScanLine className="h-5 w-5" aria-hidden /> Scan my resume
+            {mode === "grade" ? <Award className="h-5 w-5" aria-hidden /> : <ScanLine className="h-5 w-5" aria-hidden />}
+            {mode === "grade" ? "Grade my resume" : "Scan for this job"}
           </button>
-          <small className="cc-help cc-center">Score in seconds · Uses 1 Coach chat{left !== undefined ? ` · ${left} left today` : ""}</small>
+          <small className="cc-help cc-center">
+            {mode === "grade" ? "Against 10 to 15 live postings · About 30 seconds" : hasJob ? "ATS score for this job in seconds" : "Pick a job above or paste its description"}
+            {" · Uses 1 Coach chat"}
+            {left !== undefined ? ` · ${left} left today` : ""}
+          </small>
           {error && (
             <p className="cc-error" role="alert">
               {error}
@@ -817,19 +934,14 @@ export function CareerCheck({
   }
 
   // ── Reading: show the work happening ──
-  if (!grade || !live) {
+  // Grade waits for the postings too: a letter that changed a moment later would mislead.
+  if (!grade || !live || marketWait) {
     return (
       <div className="cc">
         <div className="cc-scanning" aria-live="polite">
           <ScanVisual />
-          <ol className="cc-steps">
-            {STEPS.map((step, i) => (
-              <li key={step} className={i === 0 ? "is-active" : undefined}>
-                {i === 0 ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <span className="cc-steps__dot" aria-hidden />}
-                {step}
-              </li>
-            ))}
-          </ol>
+          <Steps key={grade ? "market" : "read"} steps={mode === "grade" ? gradeSteps(goalLabels.join(", ")) : SCAN_STEPS} at={grade ? 1 : 0} />
+          {mode === "grade" && <small className="cc-help cc-center">Reading real postings takes about 30 seconds</small>}
         </div>
       </div>
     );
@@ -838,30 +950,55 @@ export function CareerCheck({
   const tone = total >= 85 ? "good" : total >= 70 ? "accent" : total >= 50 ? "warn" : "bad";
   const kwHave = live.targets.length - live.keywords.missing.length;
   const kwPct = live.targets.length ? Math.round((kwHave / live.targets.length) * 100) : 0;
-  const tabs: [View, string, typeof Wand2, string | number | undefined][] = [
-    ["fix", "Fixes", ListChecks, live.fixFirst.length || undefined],
-    ["bullets", "Bullets", Wand2, grade.bullets.length || undefined],
-    ["keywords", "Keywords", KeyRound, `${kwPct}%`],
-    ["resume", "Resume", FileText, changes || undefined],
-    ["jobs", "Jobs", Briefcase, jobs?.length || undefined],
-  ];
+  const graded = mode === "grade";
+  const tabs: [View, string, typeof Wand2, string | number | undefined][] = graded
+    ? [
+        ["bullets", "Upgrades", Wand2, grade.bullets.length || undefined],
+        ["keywords", "Skills", KeyRound, live.keywords.missing.length ? `${live.keywords.missing.length} missing` : undefined],
+        ["fix", "Fixes", ListChecks, live.fixFirst.length || undefined],
+        ["resume", "Resume", FileText, changes || undefined],
+        ["jobs", "Postings", Briefcase, market?.jobs.length || undefined],
+      ]
+    : [
+        ["fix", "Fixes", ListChecks, live.fixFirst.length || undefined],
+        ["bullets", "Bullets", Wand2, grade.bullets.length || undefined],
+        ["keywords", "Keywords", KeyRound, `${kwPct}%`],
+        ["resume", "Resume", FileText, changes || undefined],
+        ["jobs", "Jobs", Briefcase, jobs?.length || undefined],
+      ];
 
   return (
     <div className="cc">
       <div className="cc-result" aria-live="polite">
-        <div className={`cc-hero cc-hero--${tone}`}>
-          <Ring value={shown} size={132} />
+        <div className={`cc-hero cc-hero--${graded ? `letter-${letter}` : tone}`}>
+          {graded ? <LetterTile letter={letter} /> : <Ring value={shown} size={132} />}
           <div className="cc-hero__text">
-            <span className="cc-kicker">{aim ? "ATS score for this job" : "ATS score"}</span>
-            <span className="cc-band">{live.band}</span>
-            <p>{live.headline}</p>
+            <span className="cc-kicker">{graded ? "Market grade" : aim ? "ATS score for this job" : "ATS score"}</span>
+            <span className="cc-band">{graded ? LETTER_LINE[letter] : live.band}</span>
+            <p>
+              {graded
+                ? market
+                  ? `Measured against ${market.postings} live postings for ${market.roles.join(", ")}`
+                  : `Live postings could not be read this time · Graded on the core skills for ${goalLabels.join(", ")}`
+                : live.headline}
+            </p>
             <div className="cc-hero__meta">
-              {gain > 0 && (
+              {graded && better(letter, startLetter) && (
+                <span className="cc-gain">
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden /> Up from {startLetter}
+                </span>
+              )}
+              {graded && reachLetter && better(reachLetter, letter) && (
+                <span className="cc-potential">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden /> Upgrades can reach {reachLetter}
+                </span>
+              )}
+              {!graded && gain > 0 && (
                 <span className="cc-gain">
                   <TrendingUp className="h-3.5 w-3.5" aria-hidden /> +{gain} from your fixes
                 </span>
               )}
-              {potential !== null && potential > total && (
+              {!graded && potential !== null && potential > total && (
                 <span className="cc-potential">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden /> Can reach {potential}
                 </span>
@@ -869,17 +1006,18 @@ export function CareerCheck({
             </div>
             <div className="cc-hero__actions">
               <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView(grade.bullets.length || stage === "rewriting" || rewriteError ? "bullets" : "keywords")}>
-                <Wand2 className="h-4 w-4" aria-hidden /> Optimize it
+                <Wand2 className="h-4 w-4" aria-hidden /> {graded ? "Upgrade my bullets" : "Optimize it"}
               </button>
               <button
                 type="button"
                 className="pf-btn"
                 onClick={() => {
                   setGrade(null);
+                  setMarket(null);
                   setStage("idle");
                 }}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden /> New scan
+                <RotateCcw className="h-4 w-4" aria-hidden /> Start over
               </button>
             </div>
           </div>
@@ -893,10 +1031,14 @@ export function CareerCheck({
             return (
               <button key={a.id} type="button" role="listitem" className={`cc-scorecard cc-scorecard--${level}`} onClick={() => setView(AREA_VIEW[a.id])} title={CAREER_AREAS.find((x) => x.id === a.id)?.hint}>
                 <span className="cc-scorecard__label">{a.label}</span>
-                <b>
-                  {a.score}
-                  <small>/10</small>
-                </b>
+                {graded ? (
+                  <b>{letterGrade(a.score * 10)}</b>
+                ) : (
+                  <b>
+                    {a.score}
+                    <small>/10</small>
+                  </b>
+                )}
                 <span className="cc-scorecard__bar" aria-hidden>
                   <span style={{ width: `${a.score * 10}%` }} />
                 </span>
@@ -931,7 +1073,7 @@ export function CareerCheck({
                     <>
                       <span className="cc-fixplan__n">{i + 1}</span>
                       <span className="cc-fixplan__text">{f.text}</span>
-                      <span className="cc-fixplan__pts">up to +{f.points}</span>
+                      {!graded && <span className="cc-fixplan__pts">up to +{f.points}</span>}
                     </>
                   );
                   // Keywords and bullets are fixed right here; headings, contact details and links are edits in the file itself.
@@ -982,7 +1124,7 @@ export function CareerCheck({
                   <div key={a.id} className="cc-notes__area">
                     <div className="cc-notes__head">
                       <b>{a.label}</b>
-                      <span className={`cc-notes__score cc-bar--${a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low"}`}>{a.score}/10</span>
+                      <span className={`cc-notes__score cc-bar--${a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low"}`}>{graded ? letterGrade(a.score * 10) : `${a.score}/10`}</span>
                     </div>
                     <ul>
                       {a.notes.map((note, i) => (
@@ -998,7 +1140,7 @@ export function CareerCheck({
         {view === "bullets" && (
           <div className="cc-panel">
             <p className="cc-formula">
-              Every rewrite shows <b>what</b> you did, <b>how</b>, the <b>scale</b> and the <b>impact</b>. Fill the highlighted boxes with your real numbers and apply. Your score climbs as you go.
+              Every rewrite shows <b>what</b> you did, <b>how</b>, the <b>scale</b> and the <b>impact</b>. Fill the highlighted boxes with your real numbers and apply. Your {graded ? "grade" : "score"} climbs as you go.
             </p>
             {stage === "rewriting" && <RewriteWait since={rewriteStart} bullets={rewriteReq?.bullets ?? []} />}
             {stage !== "rewriting" && rewriteError && (
@@ -1088,7 +1230,7 @@ export function CareerCheck({
             <div className="cc-kwmeter">
               <div className="cc-kwmeter__head">
                 <b>
-                  {kwHave} of {live.targets.length} keywords matched
+                  {kwHave} of {live.targets.length} {graded ? "in-demand skills on your resume" : "keywords matched"}
                 </b>
                 <span className={kwPct >= 75 ? "is-good" : undefined}>{kwPct}%</span>
               </div>
@@ -1096,7 +1238,7 @@ export function CareerCheck({
                 <span style={{ width: `${kwPct}%` }} />
                 <i title="75% target" />
               </div>
-              <small className="cc-help">Recruiters filter by these first. Aim for 75% or more on each posting.</small>
+              <small className="cc-help">{graded && market ? `Ranked by how many of the ${market.postings} postings ask for each one` : "Recruiters filter by these first. Aim for 75% or more on each posting."}</small>
             </div>
             {(live.keywords.missing.length > 0 || addSkills.length > 0) && (
               <div>
@@ -1108,6 +1250,7 @@ export function CareerCheck({
                       <button key={k} type="button" className={`cc-chip cc-chip--miss cc-chip--btn${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => setAddSkills((list) => (on ? list.filter((x) => x !== k) : [...list, k]))}>
                         {on ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
                         {k}
+                        {graded && market && demand.get(k) ? <span className="cc-chip__n">{demand.get(k)}/{market.postings}</span> : null}
                       </button>
                     );
                   })}
@@ -1125,6 +1268,7 @@ export function CareerCheck({
                       <span key={k} className="cc-chip cc-chip--have">
                         <Check className="h-3.5 w-3.5" aria-hidden />
                         {k}
+                        {graded && market && demand.get(k) ? <span className="cc-chip__n">{demand.get(k)}/{market.postings}</span> : null}
                       </span>
                     ))}
                 </div>
@@ -1172,8 +1316,21 @@ export function CareerCheck({
 
         {view === "jobs" && (
           <div className="cc-panel">
-            {jobForm}
-            {jobList}
+            {graded ? (
+              market?.jobs.length ? (
+                <>
+                  <p className="cc-help">The live postings this grade was measured against. Scan for one to see your ATS score for it.</p>
+                  {jobListOf(market.jobs)}
+                </>
+              ) : (
+                <p className="cc-help">No live postings could be read this time, so the grade used the core skills for your goal roles. Grade again in a few minutes.</p>
+              )
+            ) : (
+              <>
+                {jobForm}
+                {jobList}
+              </>
+            )}
           </div>
         )}
       </div>

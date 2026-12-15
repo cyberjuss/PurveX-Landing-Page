@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
-import { ROLES, type RoleId } from "@/lib/academy-certs";
+import { roleLabel, ROLES, type RoleId } from "@/lib/academy-certs";
 import { PROOF_GROUP_ORDER, type StarPart } from "@/lib/academy-proof";
 import { loadProofData, type ProofData } from "@/lib/academy-proof-data";
 import { readFile } from "@/lib/academy-proof-store";
@@ -11,9 +11,9 @@ import { cleanDay } from "@/lib/academy-drills";
 import { claimCoachQuestion, releaseCoachQuestion } from "@/lib/academy-usage";
 import { getAcademyStudent } from "@/lib/academy-student";
 import { findJobs, pdfFacts, readResume, rewriteBullets } from "@/lib/career-check";
-import { scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
+import { marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { findUsaJobs } from "@/lib/career-usajobs";
-import { JOB_WINDOWS, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { JOB_WINDOWS, type CareerJob, type CareerMarket, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import { isRangePro, proRequired } from "@/lib/range-plan";
 
 export const runtime = "nodejs";
@@ -73,6 +73,49 @@ function portfolioDoc(data: ProofData): ResumeDoc | null {
   return { name, contact, sections: sections.filter((x) => x.lines.length || x.entries.some((e) => e.bullets.length)) };
 }
 
+// ── The market grade's postings ──────────────────────────────────────────
+// Live entry-level postings for the student's goal roles, nationwide, from the
+// past month: 10 to 15 of them, read while the resume is read, so the grade
+// waits on whichever is slower, not on both.
+
+const MARKET_MAX = 15;
+const postingKey = (url: string) => url.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+
+async function marketSearch(apiKey: string, roles: RoleId[]): Promise<CareerMarket | null> {
+  const base = { location: "", remote: false, have: [], days: 30 as JobWindow, budgetMs: 44_000 };
+  const runs: Promise<CareerJob[] | null>[] =
+    roles.length === 1
+      ? [findJobs(apiKey, { ...base, role: roles[0], sites: "employers" }), findJobs(apiKey, { ...base, role: roles[0], sites: "boards" })]
+      : roles.map((role, i) => findJobs(apiKey, { ...base, role, sites: i % 2 ? "boards" : "employers" }));
+  runs.push(findUsaJobs({ ...base, role: roles[0] }));
+  const lists = (
+    await Promise.all(
+      runs.map((p) =>
+        p.catch((err) => {
+          console.error("career market search failed", err);
+          return null;
+        }),
+      ),
+    )
+  ).filter((x): x is CareerJob[] => Array.isArray(x));
+  // Taken in turn from each search, so every goal role is in the mix.
+  const jobs: CareerJob[] = [];
+  const keys = new Set<string>();
+  for (let i = 0; jobs.length < MARKET_MAX && lists.some((l) => i < l.length); i++) {
+    for (const l of lists) {
+      const j = l[i];
+      if (!j || jobs.length >= MARKET_MAX || keys.has(postingKey(j.url))) continue;
+      keys.add(postingKey(j.url));
+      jobs.push(j);
+    }
+  }
+  // Only postings whose requirements could be read count toward the skills.
+  const counted = jobs.filter((j) => j.keywords.length >= 2);
+  console.info(`career market: ${lists.length} sources · ${jobs.length} postings · ${counted.length} with requirements`);
+  if (!counted.length) return null;
+  return { postings: counted.length, roles: roles.map(roleLabel), skills: marketSkills(counted, roles), jobs };
+}
+
 export async function POST(request: Request) {
   const a = await auth(request);
   if (a.error) return a.error;
@@ -85,6 +128,8 @@ export async function POST(request: Request) {
     const form = await request.formData().catch(() => null);
     if (!form) return NextResponse.json({ error: "Bad request" }, { status: 400 });
     const source = String(form.get("source") ?? "") as ResumeSource;
+    // Grade: a letter against live postings for the goal roles. Scan: the ATS score for one posting.
+    const mode = form.get("mode") === "scan" ? "scan" : "grade";
     const role = String(form.get("role") ?? "");
     const pasted = String(form.get("jobDescription") ?? "").replace(/\s+\n/g, "\n").trim().slice(0, 8000);
     // A posting picked from the job finder: its title and requirement keywords.
@@ -96,6 +141,7 @@ export async function POST(request: Request) {
     } catch {}
     const jobDescription = pasted || (jobKeywords.length ? `${jobTitle || "The posting"}. Requirements: ${jobKeywords.join(", ")}.` : "");
     if (!["uploaded", "file", "portfolio"].includes(source) || !ROLE_IDS.has(role)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
+    if (mode === "scan" && jobKeywords.length < 3 && pasted.length < 40) return NextResponse.json({ error: "Pick a job or paste its description first" }, { status: 400 });
 
     const data = await loadProofData(userId);
     let pdf: Buffer | undefined;
@@ -120,6 +166,9 @@ export async function POST(request: Request) {
     if (left === null) return NextResponse.json({ error: OUT_OF_CHATS }, { status: 429 });
     const verified = verifiedFacts(data);
     const roleId = role as RoleId;
+    // The goal roles from Goals, up to three; the role picked here when Goals has none.
+    const goalRoles = mode === "grade" ? (data.roles.length ? data.roles.slice(0, 3) : [roleId]) : [];
+    const marketP = mode === "grade" ? marketSearch(apiKey, goalRoles).catch(() => null) : null;
 
     // Two lines of JSON on one response: the score the moment the resume is
     // read, then the rewrites. The student sees a grade in seconds.
@@ -139,12 +188,19 @@ export async function POST(request: Request) {
             return;
           }
           const facts = pdf ? pdfFacts(pdf) : null;
-          const targets = targetKeywords(roleId, { jobDescription: pasted, jobKeywords, briefTools: brief?.tools, briefCerts: brief?.certs });
-          const base = scoreResume(doc, { targets, pages: facts?.pages ?? null, hasText: facts?.hasText ?? null, source, verifiedCount: verified.length });
+          const scoreOpts = { pages: facts?.pages ?? null, hasText: facts?.hasText ?? null, source, verifiedCount: verified.length };
+          const targets = mode === "grade" ? targetKeywords(goalRoles[0] ?? roleId, { briefTools: brief?.tools, briefCerts: brief?.certs }) : targetKeywords(roleId, { jobDescription: pasted, jobKeywords, briefTools: brief?.tools, briefCerts: brief?.certs });
+          const base = scoreResume(doc, { ...scoreOpts, targets });
           const weakest = weakestBullets(doc);
           const rewrite = { bullets: weakest, token: rewriteToken(apiKey, userId, weakest), missing: base.keywords.missing, jobDescription };
-          send({ type: "grade", grade: { ...base, bullets: [], resume: doc, gradedAt: new Date().toISOString() }, rewrite, left });
+          send({ type: "grade", grade: { ...base, bullets: [], resume: doc, gradedAt: new Date().toISOString() }, rewrite, left, roles: goalRoles.map(roleLabel) });
           graded = true;
+          // The grade proper: the same resume against the skills the postings ask for.
+          if (marketP) {
+            const market = await marketP;
+            const score = market ? scoreResume(doc, { ...scoreOpts, targets: market.skills.map((x) => x.skill) }) : null;
+            send({ type: "market", market, score });
+          }
         } catch (err) {
           console.error("career grade failed", err);
           if (!graded) await releaseCoachQuestion(userId, day);

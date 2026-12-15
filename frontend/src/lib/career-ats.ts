@@ -209,6 +209,38 @@ export function targetKeywords(role: RoleId, opts: { jobDescription?: string; jo
   return out.slice(0, 20);
 }
 
+/**
+ * What the market asks for: every skill counted once per posting it appears
+ * in, most asked first. Seen in two or more postings counts as a requirement,
+ * once there are enough postings to tell; the goal roles' core skills fill in
+ * when the postings are few.
+ */
+export function marketSkills(jobs: { keywords: string[] }[], roles: RoleId[]): { skill: string; count: number }[] {
+  const counts = new Map<string, { skill: string; count: number }>();
+  for (const j of jobs) {
+    const seen = new Set<string>();
+    for (const k of j.keywords) {
+      const c = canon(k);
+      if (!c) continue;
+      const key = norm(c);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const hit = counts.get(key);
+      if (hit) hit.count++;
+      else counts.set(key, { skill: c, count: 1 });
+    }
+  }
+  const min = jobs.length >= 6 ? 2 : 1;
+  const out = [...counts.values()].filter((x) => x.count >= min).sort((a, b) => b.count - a.count).slice(0, 16);
+  for (const r of roles) {
+    for (const k of ROLE_CORE[r]) {
+      if (out.length >= 12) break;
+      if (!out.some((x) => norm(x.skill) === norm(k))) out.push({ skill: k, count: 0 });
+    }
+  }
+  return out;
+}
+
 /** A posting's requirement keywords as scan targets: dictionary names where known, so "SIEM tools" matches SIEM. */
 export function jobTargets(keywords: string[]): string[] {
   const out: string[] = [];

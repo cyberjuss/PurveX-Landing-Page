@@ -92,6 +92,38 @@ export function postedLabel(daysAgo: number | null): string {
   return daysAgo <= 0 ? "Posted today" : daysAgo === 1 ? "Posted yesterday" : `Posted ${daysAgo} days ago`;
 }
 
+// ── The market grade ─────────────────────────────────────────────────────
+// Grade measures the resume against what live postings for the student's goal
+// roles ask for: a letter, no number. Scan is the number, for one posting.
+
+export type CareerMode = "grade" | "scan";
+
+/** A skill the postings ask for, and in how many of them. Zero means a core skill for the role that no posting named. */
+export type MarketSkill = { skill: string; count: number };
+
+export type CareerMarket = {
+  /** Postings read. */
+  postings: number;
+  roles: string[];
+  skills: MarketSkill[];
+  jobs: CareerJob[];
+};
+
+export type Letter = "A" | "B" | "C" | "D" | "F";
+
+/** The score as a school letter. A is the "Ready to send" bar. */
+export function letterGrade(total: number): Letter {
+  return total >= 85 ? "A" : total >= 72 ? "B" : total >= 60 ? "C" : total >= 45 ? "D" : "F";
+}
+
+export const LETTER_LINE: Record<Letter, string> = {
+  A: "Ready for these roles",
+  B: "Close · A few upgrades away",
+  C: "Getting there · Upgrade the bullets below",
+  D: "Needs work before you apply",
+  F: "Rebuild it before you apply",
+};
+
 /** Best match first; then dated before undated, newer first. */
 export function byFit(a: CareerJob, b: CareerJob): number {
   return b.match - a.match || (a.daysAgo ?? 999) - (b.daysAgo ?? 999);
