@@ -277,22 +277,30 @@ const allBullets = (doc: ResumeDoc) => doc.sections.flatMap((s) => s.entries.fla
 const VERBS = new Set(
   "achieved administered analyzed answered applied architected assessed audited automated built captured centralized changed cleaned closed collaborated configured contained coordinated created cut debugged decreased defined delivered deployed designed detected developed diagnosed disabled documented drafted eliminated enabled enforced engineered escalated established evaluated executed expanded hardened hunted identified implemented improved increased installed instrumented integrated investigated isolated launched led maintained managed mapped migrated mentored monitored optimized organized patched performed prioritized produced programmed protected provisioned published reduced remediated replaced reported researched resolved responded restored reviewed revoked rolled saved scanned scripted secured segmented simulated solved standardized streamlined supported tested trained triaged troubleshot tuned updated upgraded validated verified wrote".split(" "),
 );
-const WEAK_START = /^(responsible|duties|helped|assisted|worked|participated|tasked|in charge|involved)\b/i;
+const WEAK_START = /^(responsible|duties|helped|assisted|worked|participated|tasked|in charge|involved|utilized|leveraged)\b/i;
 const RESULT = /\b(reduc|cut|sav|improv|prevent|increas|decreas|resolv|eliminat|accelerat|lower|protect|block|contain|restor|stopp|clos|enabl|avoid|faster|fewer|zero|without)/i;
 const HOW = /\b(using|with|via|by|through|in)\b/i;
+// Digits that are not a count, size, time or rate: years, product versions,
+// standard names and "24/7". "Windows 10" or "2023" is not scale.
+const NOT_METRIC = /\b(?:19|20)\d{2}\b|\b(?:windows|win|office|server|microsoft|m365|o365|ipv|sha|md|tls|ssl|python|ubuntu|rhel|nist|sp|iso|cve|802|x|wd|az|sc|ms)[\s-]?\d[\d./x-]*|\b\d+\s?(?:\/|x)\s?7\b|\b365\b/gi;
+// A "result" that names no outcome a reader could check.
+const VAGUE_RESULT = /\b(?:improv|enabl|protect|increas|enhanc|ensur)\w*\s+(?:the\s+|our\s+)?(?:customer satisfaction|team success|efficiency|productivity|the company|company|organization|processes|operations|performance|security posture|security|quality|workflows?|success)\b/i;
+/** Filler recruiters skim past: it claims a trait instead of showing work. */
+export const FLUFF = /\b(?:passionate|results[- ]driven|results[- ]oriented|detail[- ]oriented|team player|self[- ]starter|hard[- ]?working|highly motivated|motivated|go[- ]getter|proven track record|track record of|think outside the box|synergy|dynamic|fast[- ]paced|excellent communication|strong communication|communication skills|people skills|various tasks|duties included|wide range of|various|numerous|a variety of|multiple tasks)\b/gi;
 
 /** How strong one bullet is, 0 to 1, and which of the four parts it carries. */
-export function bulletParts(b: string): { score: number; what: boolean; how: boolean; scale: boolean; impact: boolean; verb: boolean; weak: boolean } {
+export function bulletParts(b: string): { score: number; what: boolean; how: boolean; scale: boolean; impact: boolean; verb: boolean; weak: boolean; fluff: boolean } {
   const first = b.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, "") ?? "";
   const verb = VERBS.has(first) || (first.length > 4 && first.endsWith("ed") && !WEAK_START.test(b));
   const weak = WEAK_START.test(b.trim());
-  const scale = /\d/.test(b) || /\b(dozens|hundreds|thousands|daily|weekly|monthly)\b/i.test(b);
-  const impact = RESULT.test(b);
+  const scale = /\d/.test(b.replace(NOT_METRIC, " ")) || /\b(dozens|hundreds|thousands|daily|weekly|monthly)\b/i.test(b);
+  const impact = RESULT.test(b) && (scale || !VAGUE_RESULT.test(b));
+  const fluff = (b.match(FLUFF) ?? []).length > 0;
   const how = HOW.test(b) || skillsIn(b).length > 0;
   const words = b.trim().split(/\s+/).length;
   const fit = words >= 8 && words <= 32;
-  const score = (verb ? 0.25 : 0) + (scale ? 0.35 : 0) + (impact ? 0.2 : 0) + (how ? 0.1 : 0) + (fit ? 0.1 : 0) - (weak ? 0.15 : 0);
-  return { score: Math.max(0, Math.min(1, score)), what: verb && !weak, how, scale, impact, verb, weak };
+  const score = (verb ? 0.25 : 0) + (scale ? 0.35 : 0) + (impact ? 0.2 : 0) + (how ? 0.1 : 0) + (fit ? 0.1 : 0) - (weak ? 0.15 : 0) - (fluff ? 0.2 : 0);
+  return { score: Math.max(0, Math.min(1, score)), what: verb && !weak, how, scale, impact, verb, weak, fluff };
 }
 
 const STANDARD = /^(summary|profile|professional summary|objective|career objective|skills|technical skills|core competencies|key skills|experience|work experience|professional experience|employment|employment history|relevant experience|it experience|projects|technical projects|security projects|academic projects|projects and labs|labs|home lab|education|education and training|certifications|certifications and training|licenses and certifications|certificates|training|leadership|activities|volunteer|volunteer experience|awards|honors|publications|additional|additional information|skills and interests|skills and activities|technical skills and interests|interests)$/i;
@@ -336,16 +344,28 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const words = text.split(/\s+/).filter(Boolean).length;
   const pages = o.pages ?? (words > 750 ? 2 : 1);
 
-  // Keywords
+  // Keywords. A skill a job or project shows counts fully; one only listed in
+  // Skills counts half: an ATS finds it, but a recruiter reading the bullets
+  // sees no place the student used it.
   const matched = o.targets.filter((k) => hasSkill(n, k));
   const missing = o.targets.filter((k) => !hasSkill(n, k));
+  const workText = norm(
+    doc.sections
+      .filter((s) => isExperience(s.heading) && !isSkillsH(s.heading))
+      .flatMap((s) => [...s.entries.flatMap((e) => [e.title, e.org, ...e.bullets]), ...s.lines])
+      .join("\n"),
+  );
+  const shown = matched.filter((k) => isCert(k) || hasSkill(workText, k));
+  const listedOnly = matched.filter((k) => !shown.includes(k));
   const share = o.targets.length ? matched.length / o.targets.length : 0;
-  const kwScore = half(Math.min(1, share / 0.8) * 10);
+  const kwScore = half(Math.min(1, (o.targets.length ? (shown.length + listedOnly.length / 2) / o.targets.length : 0) / 0.8) * 10);
 
   // Impact
   const avg = parts.length ? parts.reduce((s, p) => s + p.score, 0) / parts.length : 0;
-  const impactScore = parts.length ? half(avg * 10) : 1;
+  const buzz = [...new Set((text.match(FLUFF) ?? []).map((w) => w.toLowerCase()))];
+  const impactScore = parts.length ? half(avg * 10 - (buzz.length >= 2 ? 1 : 0)) : 1;
   const noNumber = parts.filter((p) => !p.scale).length;
+  const vague = parts.filter((p) => !p.impact && RESULT.test(bullets[parts.indexOf(p)])).length;
   const weak = parts.filter((p) => p.weak).length;
   const noVerb = parts.filter((p) => !p.verb).length;
 
@@ -368,7 +388,8 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   // Proof
   const link = CONTACT.link.test(contactText) || /purvex\.io|github\.com/i.test(text);
   const certs = skillsIn(text).filter((s) => CERTS.has(s));
-  const labs = headings.some((h) => /project|lab/i.test(h)) || (o.verifiedCount ?? 0) > 0;
+  const labs = doc.sections.some((s) => /project|lab/i.test(s.heading) && (s.entries.length > 0 || s.lines.some((l) => l.trim().length > 0)));
+  const unlisted = !labs && (o.verifiedCount ?? 0) > 0 ? (o.verifiedCount ?? 0) : 0;
   const evidenceScore = half((link ? 4 : 0) + (certs.length ? 3 : 0) + (labs ? 3 : 0));
 
   const scores: Record<CareerAreaId, number> = { keywords: kwScore, impact: impactScore, parse: parseScore, essentials: essentialsScore, evidence: evidenceScore };
@@ -380,11 +401,14 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const notes: Record<CareerAreaId, string[]> = {
     keywords: [
       `${matched.length} of ${o.targets.length} keywords found · ${Math.round(share * 100)}% · Aim for 75%`,
+      ...(listedOnly.length ? [`Listed but not shown in any job or project: ${listedOnly.slice(0, 5).join(" · ")} · Add a bullet where you used each`] : []),
       ...(missingSkills.length ? [`Add if you have used them: ${missingSkills.slice(0, 6).join(" · ")}`] : []),
       ...(missingCerts.length ? [`Postings also ask for ${missingCerts.slice(0, 3).join(" · ")} · List only once earned or scheduled`] : []),
     ],
     impact: [
-      ...(noNumber ? [`${noNumber} of ${bullets.length} bullets have no number · Add users, hosts, alerts, tickets or time`] : []),
+      ...(noNumber ? [`${noNumber} of ${bullets.length} bullets have no real number · Add users, hosts, alerts, tickets or time`] : []),
+      ...(vague ? [`${vague} ${vague === 1 ? "bullet claims" : "bullets claim"} a result no one can check · Say what changed and by how much`] : []),
+      ...(buzz.length ? [`Cut filler: ${buzz.slice(0, 4).join(" · ")} · Show it with a bullet instead`] : []),
       ...(weak ? [`${weak} ${weak === 1 ? "bullet opens" : "bullets open"} with “responsible for” or “helped” · Lead with the action`] : []),
       ...(noVerb && !weak ? [`${noVerb} ${noVerb === 1 ? "bullet does" : "bullets do"} not open with an action verb`] : []),
       ...(!bullets.length ? ["No bullets found · Add 3 to 5 under each job or project"] : []),
@@ -406,13 +430,14 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
     evidence: [
       ...(!link ? ["Add your PurveX portfolio or GitHub link"] : []),
       ...(!certs.length ? ["List certifications with the date earned or expected"] : []),
-      ...(!labs ? ["Add a Projects section for your lab work"] : []),
+      ...(unlisted ? [`${unlisted} verified lab ${unlisted === 1 ? "fix is" : "fixes are"} not on your resume · Add them under Projects`] : !labs ? ["Add a Projects section with your lab work"] : []),
     ],
   };
 
   const table = o.mode === "grade" ? GRADE_AREAS : CAREER_AREAS;
   const areas = table.map((a) => ({ id: a.id, label: a.label, weight: a.weight, score: scores[a.id], notes: notes[a.id].slice(0, 3) }));
-  const total = Math.round(areas.reduce((s, a) => s + (a.score / 10) * a.weight, 0));
+  const offTarget = o.mode !== "grade" && o.targets.length >= 5 && shown.filter((k) => !isCert(k)).length === 0;
+  const total = Math.min(offTarget ? 69 : 100, Math.round(areas.reduce((s, a) => s + (a.score / 10) * a.weight, 0)));
 
   // Harvard format
   const entriesWithDates = doc.sections.flatMap((s) => s.entries.map((e) => e.dates).filter(Boolean));
@@ -445,8 +470,15 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   // The fixes worth the most points, most valuable first.
   const fixes: { gain: number; text: string; area: CareerAreaId }[] = [];
   const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (table.find((a) => a.id === id)?.weight ?? 0);
-  if (missing.length && lost("keywords") > 0) fixes.push({ area: "keywords", gain: lost("keywords"), text: `Add skills you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")}` });
-  if (noNumber && lost("impact") > 0) fixes.push({ area: "impact", gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result` });
+  if (offTarget) fixes.push({ area: "evidence", gain: 100, text: "No job or project shows the skills this role asks for · Add your lab work under Projects" });
+  // Skills the resume never names cost more than skills it lists but never shows.
+  const kwLost = lost("keywords");
+  const kwMissing = o.targets.length ? missing.length / o.targets.length : 0;
+  const kwListed = o.targets.length ? listedOnly.length / 2 / o.targets.length : 0;
+  if (missing.length && kwLost > 0) fixes.push({ area: "keywords", gain: (kwLost * kwMissing) / (kwMissing + kwListed || 1), text: `Add skills you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")}` });
+  if (listedOnly.length && kwLost > 0) fixes.push({ area: "keywords", gain: (kwLost * kwListed) / (kwMissing + kwListed || 1), text: `Show where you used ${listedOnly.slice(0, 3).join(" · ")} in a bullet` });
+  const toFix = Math.min(Math.max(noNumber, vague), 4);
+  if (toFix && lost("impact") > 0) fixes.push({ area: "impact", gain: lost("impact"), text: `Rewrite ${toFix} ${toFix === 1 ? "bullet" : "bullets"} to show scale and result` });
   if (lost("parse") > 0) fixes.push({ area: "parse", gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read" });
   if (lost("essentials") > 0) fixes.push({ area: "essentials", gain: lost("essentials"), text: notes.essentials.join(" · ") });
   if (lost("evidence") > 0) fixes.push({ area: "evidence", gain: lost("evidence"), text: notes.evidence[0] ?? "" });

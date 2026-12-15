@@ -66,6 +66,48 @@ const gNone = scoreResume(strongDoc, { targets: [], pages: 1, hasText: true, sou
 const gMany = scoreResume(strongDoc, { targets: ["Kubernetes", "Terraform", "AWS", "Go", "Rust"], pages: 1, hasText: true, source: "file", mode: "grade" });
 t("the grade has no keyword area and its weights add to 100", !gNone.areas.some((a) => a.id === "keywords") && gNone.areas.reduce((n, a) => n + a.weight, 0) === 100);
 t("keywords the resume lacks do not lower the grade", gNone.total === gMany.total, `${gNone.total} vs ${gMany.total}`);
+
+// Fluff: a stuffed skills line, buzzwords and claims with no real number must not read as ready.
+const fluffDoc: ResumeDoc = {
+  name: "Jordan Lee",
+  contact: ["jordan@example.com", "(555) 123-4567", "Dallas, TX", "linkedin.com/in/jordan", "github.com/jordan"],
+  sections: [
+    { heading: "Summary", entries: [], lines: ["Passionate, results-driven, detail-oriented team player and self-starter."] },
+    { heading: "Skills", entries: [], lines: ["Technical: SIEM, Splunk, Alert triage, Incident response, Windows Event Logs, Log analysis, MITRE ATT&CK, Phishing analysis, EDR, Wireshark, TCP/IP, Threat intelligence, Ticketing, Documentation"] },
+    {
+      heading: "Experience",
+      entries: [
+        {
+          title: "Sales Associate",
+          org: "Target",
+          where: "Dallas, TX",
+          dates: "2022 - Present",
+          bullets: [
+            "Managed various tasks in a fast-paced environment to protect the company 24/7.",
+            "Utilized Windows 10 computers with Microsoft 365 to improve customer satisfaction.",
+            "Supported staff in 2023 with excellent communication to improve team success.",
+          ],
+        },
+      ],
+      lines: [],
+    },
+    { heading: "Projects", entries: [], lines: [] },
+    { heading: "Education", entries: [{ title: "B.S. Business", org: "State University", where: "", dates: "2022", bullets: [] }], lines: [] },
+    { heading: "Certifications", entries: [], lines: ["Security+"] },
+  ],
+};
+const socTargets = targetKeywords("soc-analyst");
+const fluff = scoreResume(fluffDoc, { targets: socTargets, pages: 1, hasText: true, source: "file", verifiedCount: 4 });
+const note = (g: typeof fluff, id: string) => g.areas.find((x) => x.id === id)!.notes.join(" ");
+t("a keyword-stuffed resume with no matching work is not ready", fluff.total < 70, `${fluff.total} ${fluff.band}`);
+t("skills only listed are named as not shown in any job", /Listed but not shown/.test(note(fluff, "keywords")) && /Splunk/.test(note(fluff, "keywords")));
+t("years, versions and 24/7 are not numbers", !bulletParts("Supported Windows 10 users 24/7 since 2023 with Microsoft 365").scale && bulletParts("Resolved 40 tickets a week").scale);
+t("a result no one can check is not impact", !bulletParts("Configured printers to improve customer satisfaction").impact && bulletParts("Configured MFA for 120 users, cutting lockouts by half").impact);
+t("buzzwords are named", /Cut filler/.test(note(fluff, "impact")) && /team player/.test(note(fluff, "impact")));
+t("an empty Projects section earns no lab credit, and unlisted lab work is named", /4 verified lab fixes are not on your resume/.test(note(fluff, "evidence")));
+t("the top fix names the missing role work", /No job or project shows/.test(fluff.fixFirst[0] ?? ""), fluff.fixFirst[0]);
+const shownSkill = scoreResume(strongDoc, { targets: ["Splunk", "ServiceNow", "Kubernetes"], pages: 1, hasText: true, source: "file" });
+t("a skill used in a bullet is not called listed-only", !/Listed but not shown[^/]*Splunk/.test(note(shownSkill, "keywords")));
 t("the grade never suggests adding keywords", !gMany.fixPlan.some((f) => f.area === "keywords"));
 const sMany = scoreResume(strongDoc, { targets: ["Kubernetes", "Terraform", "AWS", "Go", "Rust"], pages: 1, hasText: true, source: "file" });
 t("scan still scores keyword match", sMany.areas.some((a) => a.id === "keywords") && sMany.total < scoreResume(strongDoc, { targets: [], pages: 1, hasText: true, source: "file" }).total + 1);
