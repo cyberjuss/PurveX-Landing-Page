@@ -8,7 +8,6 @@ import {
   Star, Wrench,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
-import { HoldCard } from "./hold-card";
 import { LeadMagnet } from "./lead-magnet";
 import { PortalVideo } from "./portal-video";
 import { initialsAvatar } from "@/lib/initials-avatar";
@@ -522,18 +521,16 @@ export default function HomePage() {
       {/* ── Lead magnet ── */}
       <LeadMagnet />
 
-      {/* ── Close ── */}
+      {/* ── Close: one ask. Starting free leads; a call is a quiet second. ── */}
       <section className="pz-close" data-r>
-        <div className="pz-close__copy">
-          <p className="pz-kicker">Get started</p>
-          <h2 className="pz-h2">Start your first case today</h2>
-          <p className="pz-close__sub">Stand up your lab, work your first alert, and start building proof employers can watch.</p>
-          <div className="pz-close__row">
-            <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
-            <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">Book 30 minutes</a>
-          </div>
-        </div>
-        <HoldCard source="home" />
+        <p className="pz-kicker pz-kicker--center">Get started</p>
+        <h2 className="pz-h2 pz-h2--center">Start your first case today</h2>
+        <p className="pz-close__sub">Stand up your lab, work your first alert, and start building proof employers can watch.</p>
+        <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training free</Link>
+        <p className="pz-close__alt">
+          Questions first? <a href={BOOKING_URL} target="_blank" rel="noreferrer">Book a 30-minute call</a> or email{" "}
+          <a href="mailto:support@purvex.io">support@purvex.io</a>
+        </p>
       </section>
 
       <style>{HP_CSS}</style>
@@ -917,12 +914,13 @@ const HP_CSS = `
 .pz-faq__item a { color: var(--accent-deep); font-weight: 650; text-decoration: underline; text-underline-offset: 2px }
 
 /* close */
-.pz-close { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-top: 112px }
-.pz-close__sub { margin: 14px 0 0; max-width: 36ch; color: var(--ink-soft); font-size: 1.04rem; line-height: 1.5 }
-.pz-close__row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px }
+.pz-close { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 112px }
+.pz-close__sub { margin: 14px auto 28px; max-width: 40ch; color: var(--ink-soft); font-size: 1.04rem; line-height: 1.5 }
+.pz-close__alt { margin: 18px 0 0; color: var(--ink-soft); font-size: .92rem }
+.pz-close__alt a { color: var(--accent-deep); font-weight: 600; text-decoration: none }
+.pz-close__alt a:hover { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 1040px) and (min-width: 641px) { .pz-steps { grid-template-columns: repeat(2, 1fr) } }
 @media (max-width: 860px) {
-  .pz-close { grid-template-columns: 1fr; gap: 32px }
   .pz-offers { grid-template-columns: 1fr }
 }
 @media (max-width: 640px) { .pz-steps { grid-template-columns: 1fr } }
