@@ -358,7 +358,8 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   // Harvard format
   const entriesWithDates = doc.sections.flatMap((s) => s.entries.map((e) => e.dates).filter(Boolean));
   const styles = new Set(entriesWithDates.map(dateStyle).filter(Boolean));
-  const chronoOk = doc.sections.every((s) => {
+  // Newest first matters in work history; projects and certifications are often grouped by topic.
+  const chronoOk = doc.sections.filter((s) => /experience|employment|work history/i.test(s.heading)).every((s) => {
     const ys = s.entries.map((e) => yearOf(e.dates)).filter((y): y is number => y !== null);
     return ys.every((y, i) => i === 0 || y <= ys[i - 1]);
   });
@@ -366,19 +367,19 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const pronoun = /\b(I|me|my|I'm|I've)\b/.test([...bullets, ...doc.sections.flatMap((s) => s.lines)].join(" "));
   const harvardPass: Record<HarvardCheckId, boolean | null> = {
     onePage: pages === 1,
-    reverseChron: entriesWithDates.length > 1 ? chronoOk : null,
+    reverseChron: doc.sections.some((s) => /experience|employment|work history/i.test(s.heading) && s.entries.filter((e) => e.dates).length > 1) ? chronoOk : null,
     educationTop: eduAt < 0 ? false : eduAt <= 1,
     actionVerbs: bullets.length ? weak === 0 && noVerb / bullets.length <= 0.2 : null,
     noPronouns: !pronoun,
     consistent: entriesWithDates.length > 1 ? styles.size <= 1 : null,
   };
   const harvardNote: Record<HarvardCheckId, string> = {
-    onePage: `It runs ${pages} pages. Cut the oldest and least relevant lines until it fits on one.`,
-    reverseChron: "Put the most recent role first in every section.",
-    educationTop: eduAt < 0 ? "Add an Education section." : "Move Education near the top while you are a student or recent graduate.",
-    actionVerbs: "Open every bullet with an action verb, never “responsible for”.",
-    noPronouns: "Drop I, me and my. Start with the verb.",
-    consistent: "Write every date the same way, for example May 2025 - Present.",
+    onePage: `Runs ${pages} pages · Cut the oldest lines to fit one`,
+    reverseChron: "Put your latest job first under Experience",
+    educationTop: eduAt < 0 ? "Add an Education section" : "Move Education up while you are a student",
+    actionVerbs: "Start each bullet with a verb like Built or Resolved",
+    noPronouns: "Drop I and my · Start with the verb",
+    consistent: "Write every date one way · May 2025 - Present",
   };
   const harvard = HARVARD_CHECKS.map((c) => ({ id: c.id, label: c.label, pass: harvardPass[c.id], note: harvardPass[c.id] === false ? harvardNote[c.id] : "" }));
 
@@ -420,11 +421,12 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   };
 }
 
-/** The weakest bullets, worth rewriting first. */
+/** The weakest bullets, worth rewriting first. Lines under work and project headings count too: some resumes read that way. */
 export function weakestBullets(doc: ResumeDoc, max = 6): string[] {
-  return allBullets(doc)
+  const lines = doc.sections.filter((s) => isExperience(s.heading) && !isSkillsH(s.heading)).flatMap((s) => s.lines.filter((l) => l.split(/\s+/).length >= 5));
+  return [...new Set([...allBullets(doc), ...lines])]
     .map((b) => ({ b, s: bulletParts(b).score }))
-    .filter((x) => x.s < 0.9)
+    .filter((x) => x.s < 1)
     .sort((a, b) => a.s - b.s)
     .slice(0, max)
     .map((x) => x.b);

@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
@@ -28,6 +29,16 @@ async function claimChat(userId: string, day: string) {
   const used = await claimCoachQuestion(userId, limit, day);
   return used === null ? null : Math.max(0, limit - used);
 }
+// A scan's rewrites run in their own request, with a full time budget of
+// their own. The scan signs the bullets it picked, so a rewrite request can
+// only rewrite bullets from the student's own scan, which already spent the chat.
+const rewriteToken = (secret: string, userId: string, bullets: string[]) => createHmac("sha256", secret).update(`career-rewrite|${userId}|${JSON.stringify(bullets)}`).digest("base64url");
+function tokenOk(secret: string, userId: string, bullets: string[], token: string) {
+  const want = Buffer.from(rewriteToken(secret, userId, bullets));
+  const got = Buffer.from(token);
+  return want.length === got.length && timingSafeEqual(want, got);
+}
+
 const OUT_OF_CHATS = "You have used today's Coach chats. A drill earns more, or try again tomorrow.";
 
 async function auth(request: Request) {
@@ -130,23 +141,38 @@ export async function POST(request: Request) {
           const facts = pdf ? pdfFacts(pdf) : null;
           const targets = targetKeywords(roleId, { jobDescription: pasted, jobKeywords, briefTools: brief?.tools, briefCerts: brief?.certs });
           const base = scoreResume(doc, { targets, pages: facts?.pages ?? null, hasText: facts?.hasText ?? null, source, verifiedCount: verified.length });
-          send({ type: "grade", grade: { ...base, bullets: [], resume: doc, gradedAt: new Date().toISOString() }, left });
+          const weakest = weakestBullets(doc);
+          const rewrite = { bullets: weakest, token: rewriteToken(apiKey, userId, weakest), missing: base.keywords.missing, jobDescription };
+          send({ type: "grade", grade: { ...base, bullets: [], resume: doc, gradedAt: new Date().toISOString() }, rewrite, left });
           graded = true;
-          const bullets = await rewriteBullets(apiKey, { bullets: weakestBullets(doc), role: roleId, missing: base.keywords.missing, verified, jobDescription }).catch((err) => {
-            console.error("career rewrite failed", err);
-            return [];
-          });
-          send({ type: "bullets", bullets });
         } catch (err) {
           console.error("career grade failed", err);
           if (!graded) await releaseCoachQuestion(userId, day);
-          send({ type: "error", error: graded ? "Could not write the rewrites this time" : "Could not grade it this time · Try again" });
+          if (!graded) send({ type: "error", error: "Could not grade it this time · Try again" });
         } finally {
           ctrl.close();
         }
       },
     });
     return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+  }
+
+  if (op === "rewrite") {
+    const body = (await request.json().catch(() => null)) as { bullets?: unknown; token?: unknown; role?: unknown; missing?: unknown; jobDescription?: unknown } | null;
+    const bullets = Array.isArray(body?.bullets) ? body.bullets.filter((x): x is string => typeof x === "string") : [];
+    const role = typeof body?.role === "string" ? body.role : "";
+    if (!bullets.length || bullets.length > 8 || bullets.some((b) => b.length > 500) || typeof body?.token !== "string" || !ROLE_IDS.has(role)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
+    if (!tokenOk(apiKey, userId, bullets, body.token)) return NextResponse.json({ error: "Scan again to get rewrites" }, { status: 403 });
+    const missing = Array.isArray(body?.missing) ? body.missing.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 50)).slice(0, 12) : [];
+    const jobDescription = typeof body?.jobDescription === "string" ? body.jobDescription.slice(0, 8000) : "";
+    try {
+      const verified = verifiedFacts(await loadProofData(userId));
+      const out = await rewriteBullets(apiKey, { bullets, role: role as RoleId, missing, verified, jobDescription });
+      return NextResponse.json({ bullets: out });
+    } catch (err) {
+      console.error("career rewrite failed", err);
+      return NextResponse.json({ error: "Could not write the rewrites · Try again" }, { status: 502 });
+    }
   }
 
   if (op === "jobs") {

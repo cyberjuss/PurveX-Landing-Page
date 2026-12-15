@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { ArrowRight, ArrowUpRight, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
-import { applyChanges, CAREER_AREAS, JOB_WINDOWS, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { applyChanges, byFit, CAREER_AREAS, JOB_WINDOWS, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import { docText, hasSkill, jobFit, jobTargets, norm, scoreResume } from "@/lib/career-ats";
 import "./career-check.css";
 
@@ -14,6 +14,7 @@ import "./career-check.css";
 
 type View = "fix" | "bullets" | "keywords" | "resume" | "jobs";
 type Stage = "idle" | "reading" | "rewriting" | "done";
+type RewriteReq = { bullets: string[]; token: string; missing: string[]; jobDescription: string };
 
 const SOURCES: { id: ResumeSource; label: string }[] = [
   { id: "file", label: "Upload a PDF" },
@@ -55,7 +56,7 @@ async function readLines(res: Response, onMsg: (msg: Record<string, unknown>) =>
 /** Newest jobs list: new finds merged in by link, best match first, newer first on a tie. */
 const mergeJobs = (list: CareerJob[], more: CareerJob[]) => {
   const seen = new Set(list.map((j) => j.url));
-  return [...list, ...more.filter((j) => !seen.has(j.url))].sort((a, b) => b.match - a.match || a.daysAgo - b.daysAgo).slice(0, 14);
+  return [...list, ...more.filter((j) => !seen.has(j.url))].sort(byFit).slice(0, 16);
 };
 
 /** A rewrite split into text and the [blanks] only the student can fill. */
@@ -313,6 +314,9 @@ export function CareerCheck({
   // scores against; after one, the live score re-targets on the spot.
   const [aim, setAim] = useState<CareerJob | null>(null);
   const [finder, setFinder] = useState(false);
+  // The scan's signed request for rewrites, kept so a failed one can be retried.
+  const [rewriteReq, setRewriteReq] = useState<RewriteReq | null>(null);
+  const [rewriteError, setRewriteError] = useState<string | null>(null);
 
   const reading = stage === "reading";
   const canGrade = !reading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file));
@@ -348,6 +352,9 @@ export function CareerCheck({
     }
     if (source === "file" && file) form.set("file", file);
     let got = false;
+    let req: RewriteReq | null = null;
+    setRewriteReq(null);
+    setRewriteError(null);
     try {
       const res = await academyFetch("/academy/api/career?op=grade", { method: "POST", body: form });
       if (!res.ok || !res.body) {
@@ -356,25 +363,44 @@ export function CareerCheck({
         setStage("idle");
         return;
       }
-      // One JSON object per line: the grade first, then the rewrites.
       await readLines(res, (msg) => {
         if (msg.type === "grade" && msg.grade) {
           got = true;
+          req = (msg.rewrite as RewriteReq | undefined) ?? null;
           setGrade(msg.grade as CareerGrade);
           setLeft(msg.left as number | undefined);
-          setStage("rewriting");
-        } else if (msg.type === "bullets") {
-          setGrade((g) => (g ? { ...g, bullets: (msg.bullets as CareerBullet[]) ?? [] } : g));
-          setStage("done");
+          setStage(req?.bullets.length ? "rewriting" : "done");
         } else if (msg.type === "error") {
           setError((msg.error as string) ?? "Could not grade it this time · Try again");
         }
       });
-      setStage(got ? "done" : "idle");
     } catch {
-      setError(got ? "The rewrites did not finish · Your score is below" : "Could not reach the grader · Check your connection");
-      setStage(got ? "done" : "idle");
+      if (!got) setError("Could not reach the grader · Check your connection");
     }
+    if (!got) return setStage("idle");
+    // The rewrites are a request of their own, so a slow PDF read never cuts them off.
+    if (req) {
+      setRewriteReq(req);
+      await runRewrite(req);
+    } else setStage("done");
+  }
+
+  async function runRewrite(req: RewriteReq) {
+    setStage("rewriting");
+    setRewriteError(null);
+    try {
+      const res = await academyFetch("/academy/api/career?op=rewrite", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...req, role }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { bullets?: CareerBullet[]; error?: string };
+      if (!res.ok || !body.bullets) setRewriteError(body.error ?? "Could not write the rewrites · Try again");
+      else setGrade((g) => (g ? { ...g, bullets: body.bullets ?? [] } : g));
+    } catch {
+      setRewriteError("Could not reach the rewriter · Check your connection");
+    }
+    setStage("done");
   }
 
   async function runJobs() {
@@ -490,21 +516,21 @@ export function CareerCheck({
             ))}
           </select>
         </label>
-        <label className="cc-check">
-          <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)} />
-          Include remote
-        </label>
-        <button type="button" className="pf-btn pf-btn--primary" disabled={searching} onClick={runJobs}>
-          {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
-          {searching ? "Searching" : jobs ? "Search again" : "Find jobs"}
+        <button type="button" className="cc-remote" aria-pressed={remote} onClick={() => setRemote((r) => !r)}>
+          {remote ? <Check className="h-4 w-4" aria-hidden /> : <Globe className="h-4 w-4" aria-hidden />}
+          Remote
         </button>
       </div>
-      <small className="cc-help">
+      <button type="button" className="pf-btn pf-btn--primary cc-findbtn" disabled={searching} onClick={runJobs}>
+        {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
+        {searching ? "Searching" : jobs ? "Search again" : "Find jobs"}
+      </button>
+      <small className="cc-help cc-center">
         {searching
           ? jobs?.length
-            ? `${jobs.length} found so far · Still checking more job sites`
-            : "Checking federal listings and job sites for fresh postings"
-          : `Fresh entry-level ${ROLES.find((r) => r.id === role)?.label} postings with direct links. Apply early: newer postings get read first · Uses 1 Coach chat`}
+            ? `${jobs.length} found so far · Checking more sites`
+            : "Checking federal listings and job sites"
+          : "Entry-level postings with direct links · 1 Coach chat"}
       </small>
       {jobError && (
         <p className="cc-error" role="alert">
@@ -528,7 +554,7 @@ export function CareerCheck({
                 <b>{j.title}</b>
                 <small>
                   {[j.company, j.location].filter(Boolean).join(" · ")}
-                  <span className={`cc-age${j.daysAgo <= 2 ? " is-new" : ""}`}>{postedLabel(j.daysAgo)}</span>
+                  <span className={`cc-age${j.daysAgo !== null && j.daysAgo <= 2 ? " is-new" : ""}`}>{postedLabel(j.daysAgo)}</span>
                   {j.source === "usajobs" && <span className="cc-src">USAJOBS</span>}
                 </small>
               </div>
@@ -669,7 +695,7 @@ export function CareerCheck({
             </label>
             {aimCard ?? (
               <button type="button" className="cc-findjobs" aria-expanded={finder} onClick={() => setFinder((f) => !f)}>
-                <Briefcase className="h-4 w-4" aria-hidden /> Find fresh jobs and aim the scan at one
+                <Briefcase className="h-4 w-4" aria-hidden /> Find a job to aim at
               </button>
             )}
             {finder && !aim && (
@@ -677,7 +703,7 @@ export function CareerCheck({
                 {jobForm}
                 {jobList}
                 <details className="cc-jd">
-                  <summary>Have a posting already? Paste its description</summary>
+                  <summary>Paste a job description instead</summary>
                   <textarea value={jd} onChange={(e) => setJd(e.target.value)} rows={6} maxLength={8000} placeholder="Paste the full job description" aria-label="Job description" />
                 </details>
               </div>
@@ -750,7 +776,7 @@ export function CareerCheck({
               )}
             </div>
             <div className="cc-hero__actions">
-              <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView("bullets")}>
+              <button type="button" className="pf-btn pf-btn--primary" onClick={() => setView(grade.bullets.length || stage === "rewriting" || rewriteError ? "bullets" : "keywords")}>
                 <Wand2 className="h-4 w-4" aria-hidden /> Optimize it
               </button>
               <button
@@ -815,7 +841,7 @@ export function CareerCheck({
               <h4>
                 Harvard format
                 <small>
-                  {live.harvard.filter((h) => h.pass).length} of {live.harvard.length} met
+                  {live.harvard.filter((h) => h.pass).length} of {live.harvard.filter((h) => h.pass !== null).length} met
                 </small>
               </h4>
               <ul>
@@ -852,14 +878,26 @@ export function CareerCheck({
         {view === "bullets" && (
           <div className="cc-panel">
             <p className="cc-formula">
-              Each rewrite says <b>what</b> you did, <b>how</b>, at what <b>scale</b> and the <b>impact</b>. Type your real numbers into the highlighted boxes, then apply. Your score updates as you go.
+              Every rewrite shows <b>what</b> you did, <b>how</b>, the <b>scale</b> and the <b>impact</b>. Fill the highlighted boxes with your real numbers and apply. Your score climbs as you go.
             </p>
             {stage === "rewriting" && (
               <div className="cc-writing">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Writing stronger bullets · A few seconds
               </div>
             )}
-            {stage !== "rewriting" && grade.bullets.length === 0 && <p className="cc-help">No bullets to rewrite. Every bullet already carries the four parts.</p>}
+            {stage !== "rewriting" && rewriteError && (
+              <div className="cc-writing cc-writing--error" role="alert">
+                <span>{rewriteError}</span>
+                {rewriteReq && (
+                  <button type="button" className="pf-btn" onClick={() => runRewrite(rewriteReq)}>
+                    <RotateCcw className="h-4 w-4" aria-hidden /> Try again
+                  </button>
+                )}
+              </div>
+            )}
+            {stage !== "rewriting" && !rewriteError && grade.bullets.length === 0 && (
+              <p className="cc-help">{rewriteReq ? "Your bullets already show what, how, scale and impact. Raise the score from the Keywords tab." : "No bullets found to rewrite. Add 3 to 5 under each job or project."}</p>
+            )}
             {ready.length > 1 && (
               <button type="button" className="pf-btn cc-applyall" onClick={() => ready.forEach(applyOne)}>
                 <Check className="h-4 w-4" aria-hidden /> Apply all {ready.length} ready
