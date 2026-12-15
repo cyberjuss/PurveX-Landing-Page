@@ -18,6 +18,35 @@ function readChrome() {
   };
 }
 
+/**
+ * The top of a panel: an icon, what the panel is, the numbers that matter and
+ * one line on what to do. Every side panel opens with one, so they read alike.
+ */
+export function PanelHero({ icon: Icon, kicker, title, sub, stats = [] }: { icon: LucideIcon; kicker: string; title: string; sub: string; stats?: { value: ReactNode; label: string; tone?: "good" | "warn" }[] }) {
+  return (
+    <div className="sp-hero">
+      <span className="sp-hero__icon" aria-hidden>
+        <Icon className="h-6 w-6" />
+      </span>
+      <div className="sp-hero__text">
+        <span className="sp-hero__kicker">{kicker}</span>
+        <b className="sp-hero__title">{title}</b>
+        <p>{sub}</p>
+      </div>
+      {stats.length > 0 && (
+        <dl className="sp-hero__stats">
+          {stats.map((s) => (
+            <div key={s.label} className={s.tone ? `is-${s.tone}` : undefined}>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 /** A short card that stands in for a section: icon, title, one line, and Open. */
 export function PanelCard({ icon: Icon, title, sub, count, onOpen }: { icon: LucideIcon; title: string; sub: string; count?: number; onOpen: () => void }) {
   return (

@@ -25,3 +25,20 @@
   .sp-card { flex-wrap: wrap; }
   .sp-card .pf-btn { width: 100%; }
 }
+
+/* ── Portfolio panels: pinned role switch, card lists, a STAR legend ── */
+.sp-panel .pf-seg { position: sticky; top: -4px; z-index: 2; display: flex; width: auto; margin: 0 -20px 14px; padding: 8px 20px; border: 0; border-bottom: 1px solid var(--rd-line); background: var(--dr-bg); gap: 4px; }
+.sp-panel .pf-seg button { flex: 1; padding: 8px 10px; border: 1px solid var(--rd-line); }
+.sp-panel .pf-seg button[aria-pressed="true"] { border-color: color-mix(in srgb, var(--rd-accent) 55%, transparent); }
+.sp-panel .pf-todo > li { padding: 14px 16px; transition: border-color 150ms, background 150ms; }
+.sp-panel .pf-todo > li:not(.pf-todo--locked):hover { border-color: color-mix(in srgb, var(--rd-accent) 45%, var(--rd-line)); background: color-mix(in srgb, var(--rd-accent) 4%, transparent); }
+.sp-panel .pf-todo > li > span { display: grid; gap: 3px; font-weight: 600; }
+.sp-panel .pf-todo > li > span small { font-weight: 400; }
+.sp-panel .pf-todo .pf-btn { flex: none; }
+.sp-panel .pf-todo > li:not(.pf-todo--locked) .pf-btn { color: #fff; border-color: transparent; background: linear-gradient(140deg, #7c6dff, #5546e0); }
+.sp-panel .pf-bullets li { padding: 14px 16px; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--rd-accent) 55%, transparent); transition: border-color 150ms, background 150ms; }
+.sp-panel .pf-bullets li:hover { border-color: color-mix(in srgb, var(--rd-accent) 45%, var(--rd-line)); background: color-mix(in srgb, var(--rd-accent) 4%, transparent); }
+.sp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: var(--ty-small); color: var(--rd-ink-3); }
+.sp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sp-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.sp-hero + .pf-seg { margin-top: -18px; }
