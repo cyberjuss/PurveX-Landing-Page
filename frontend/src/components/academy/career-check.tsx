@@ -4,8 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import { ArrowRight, ArrowUpRight, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
-import { applyChanges, byFit, CAREER_AREAS, JOB_WINDOWS, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
-import { docText, hasSkill, jobFit, jobTargets, norm, scoreResume } from "@/lib/career-ats";
+import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { aliasesOf, docText, hasSkill, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
 import "./career-check.css";
 
 // Resume check and job match. Drop a PDF, watch it scanned the way an ATS reads
@@ -14,6 +14,9 @@ import "./career-check.css";
 
 type View = "fix" | "bullets" | "keywords" | "resume" | "jobs";
 type Stage = "idle" | "reading" | "rewriting" | "done";
+// Where each part of the score gets raised.
+const AREA_VIEW: Record<CareerAreaId, View> = { keywords: "keywords", impact: "bullets", parse: "fix", essentials: "fix", evidence: "fix" };
+
 type RewriteReq = { bullets: string[]; token: string; missing: string[]; jobDescription: string };
 
 const SOURCES: { id: ResumeSource; label: string }[] = [
@@ -197,25 +200,109 @@ function useCountUp(target: number) {
 }
 
 /** The resume text as an ATS stores it, with each matched keyword lit up. */
-function AtsView({ text, keywords }: { text: string; keywords: string[] }) {
-  const lines = text.split("\n").filter((l) => l.trim());
+const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A line with every skill an ATS can read marked in place: target keywords and other known skills. */
+function marked(line: string, targets: string[]) {
+  const ranges: { from: number; to: number; target: boolean }[] = [];
+  const terms = [...targets.map((t) => ({ t, target: true })), ...skillsIn(line).filter((k) => !targets.includes(k)).map((t) => ({ t, target: false }))];
+  for (const { t, target } of terms) {
+    for (const a of aliasesOf(t)) {
+      const re = new RegExp(`(?<![A-Za-z0-9])${escapeRe(a)}(?![A-Za-z0-9])`, "gi");
+      for (const m of line.matchAll(re)) {
+        const from = m.index ?? 0;
+        const to = from + m[0].length;
+        if (!ranges.some((r) => from < r.to && to > r.from)) ranges.push({ from, to, target });
+      }
+    }
+  }
+  ranges.sort((x, y) => x.from - y.from);
+  const out: React.ReactNode[] = [];
+  let at = 0;
+  ranges.forEach((r, i) => {
+    if (r.from > at) out.push(line.slice(at, r.from));
+    out.push(
+      <mark key={i} className={r.target ? "is-target" : "is-skill"}>
+        {line.slice(r.from, r.to)}
+      </mark>,
+    );
+    at = r.to;
+  });
+  if (at < line.length) out.push(line.slice(at));
+  return { nodes: out, hits: ranges.length };
+}
+
+/** The resume laid out as an ATS stores it: one column of plain text, with what it can match marked. */
+function AtsView({ doc, keywords }: { doc: ResumeDoc; keywords: string[] }) {
+  const m = (text: string) => marked(text, keywords).nodes;
   return (
     <div className="cc-ats" aria-label="Your resume as an ATS reads it">
-      {lines.map((l, i) => {
-        const found = keywords.filter((k) => hasSkill(norm(l), k));
-        return (
-          <p key={i} className={found.length ? "is-hit" : undefined}>
-            {l}
-            {found.length > 0 && (
-              <span className="cc-ats__tags">
-                {found.slice(0, 3).map((k) => (
-                  <em key={k}>{k}</em>
-                ))}
-              </span>
-            )}
-          </p>
-        );
-      })}
+      <div className="cc-ats__legend">
+        <span>
+          <i className="is-target" /> Target keyword
+        </span>
+        <span>
+          <i className="is-skill" /> Other skill it reads
+        </span>
+      </div>
+      <div className="cc-ats__page">
+        <header className="cc-ats__top">
+          <b>{doc.name}</b>
+          {doc.contact.length > 0 && <span>{doc.contact.join("  ·  ")}</span>}
+        </header>
+        {doc.sections.map((sec, si) => (
+          <section key={si} className="cc-ats__sec">
+            <h5>{sec.heading}</h5>
+            {sec.entries.map((en, ei) => (
+              <div key={ei} className="cc-ats__entry">
+                <div className="cc-ats__row">
+                  <b>{m(en.title || en.org)}</b>
+                  {en.dates && <span>{en.dates}</span>}
+                </div>
+                {(en.title ? [en.org, en.where] : [en.where]).filter(Boolean).length > 0 && (
+                  <div className="cc-ats__org">{(en.title ? [en.org, en.where] : [en.where]).filter(Boolean).join(" · ")}</div>
+                )}
+                {en.bullets.length > 0 && (
+                  <ul>
+                    {en.bullets.map((bl, bi) => (
+                      <li key={bi}>{m(bl)}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+            {sec.lines.map((l, li) => (
+              <p key={li}>{m(l)}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The wait for rewrites: a live count of seconds and the bullets being rewritten. */
+function RewriteWait({ since, bullets }: { since: number; bullets: string[] }) {
+  const [now, setNow] = useState(since);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const secs = Math.max(0, Math.round((now - since) / 1000));
+  return (
+    <div className="cc-writing cc-writing--live" aria-live="polite">
+      <div className="cc-writing__head">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        <b>
+          Rewriting {bullets.length} {bullets.length === 1 ? "bullet" : "bullets"}
+        </b>
+        <span>{secs}s</span>
+      </div>
+      <ul>
+        {bullets.map((b) => (
+          <li key={b}>{b}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -317,6 +404,7 @@ export function CareerCheck({
   // The scan's signed request for rewrites, kept so a failed one can be retried.
   const [rewriteReq, setRewriteReq] = useState<RewriteReq | null>(null);
   const [rewriteError, setRewriteError] = useState<string | null>(null);
+  const [rewriteStart, setRewriteStart] = useState(0);
 
   const reading = stage === "reading";
   const canGrade = !reading && (source !== "uploaded" || hasResume) && (source !== "file" || Boolean(file));
@@ -388,17 +476,19 @@ export function CareerCheck({
   async function runRewrite(req: RewriteReq) {
     setStage("rewriting");
     setRewriteError(null);
+    setRewriteStart(Date.now());
     try {
       const res = await academyFetch("/academy/api/career?op=rewrite", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...req, role }),
+        signal: AbortSignal.timeout(55_000),
       });
       const body = (await res.json().catch(() => ({}))) as { bullets?: CareerBullet[]; error?: string };
       if (!res.ok || !body.bullets) setRewriteError(body.error ?? "Could not write the rewrites · Try again");
       else setGrade((g) => (g ? { ...g, bullets: body.bullets ?? [] } : g));
     } catch {
-      setRewriteError("Could not reach the rewriter · Check your connection");
+      setRewriteError("The rewrites took too long · Try again");
     }
     setStage("done");
   }
@@ -797,20 +887,23 @@ export function CareerCheck({
 
         {aimCard}
 
-        <ul className="cc-areas">
-          {live.areas.map((a) => (
-            <li key={a.id}>
-              <div className="cc-areas__label">
-                <b>{a.label}</b>
-                <small>{CAREER_AREAS.find((x) => x.id === a.id)?.hint}</small>
-              </div>
-              <div className={`cc-bar cc-bar--${a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low"}`} aria-hidden>
-                <span style={{ width: `${a.score * 10}%` }} />
-              </div>
-              <span className="cc-areas__score">{a.score}/10</span>
-            </li>
-          ))}
-        </ul>
+        <div className="cc-scorecards" role="list" aria-label="Score by area">
+          {live.areas.map((a) => {
+            const level = a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low";
+            return (
+              <button key={a.id} type="button" role="listitem" className={`cc-scorecard cc-scorecard--${level}`} onClick={() => setView(AREA_VIEW[a.id])} title={CAREER_AREAS.find((x) => x.id === a.id)?.hint}>
+                <span className="cc-scorecard__label">{a.label}</span>
+                <b>
+                  {a.score}
+                  <small>/10</small>
+                </b>
+                <span className="cc-scorecard__bar" aria-hidden>
+                  <span style={{ width: `${a.score * 10}%` }} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className="cc-tabs" role="tablist" aria-label="Results">
           {tabs.map(([id, label, Icon, badge]) => (
@@ -830,11 +923,31 @@ export function CareerCheck({
 
         {view === "fix" && (
           <div className="cc-panel">
-            {live.fixFirst.length > 0 ? (
-              <ol className="cc-fix">
-                {live.fixFirst.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
+            {live.fixPlan.length > 0 ? (
+              <ol className="cc-fixplan">
+                {live.fixPlan.map((f, i) => {
+                  const go = AREA_VIEW[f.area];
+                  const body = (
+                    <>
+                      <span className="cc-fixplan__n">{i + 1}</span>
+                      <span className="cc-fixplan__text">{f.text}</span>
+                      <span className="cc-fixplan__pts">up to +{f.points}</span>
+                    </>
+                  );
+                  // Keywords and bullets are fixed right here; headings, contact details and links are edits in the file itself.
+                  return (
+                    <li key={i}>
+                      {go === "fix" ? (
+                        <div className="cc-fixplan__row">{body}</div>
+                      ) : (
+                        <button type="button" onClick={() => setView(go)}>
+                          {body}
+                          <ArrowRight className="h-4 w-4" aria-hidden />
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
               </ol>
             ) : (
               <p className="cc-help">Nothing big left to fix. Tailor the keywords to each posting you apply to.</p>
@@ -887,11 +1000,7 @@ export function CareerCheck({
             <p className="cc-formula">
               Every rewrite shows <b>what</b> you did, <b>how</b>, the <b>scale</b> and the <b>impact</b>. Fill the highlighted boxes with your real numbers and apply. Your score climbs as you go.
             </p>
-            {stage === "rewriting" && (
-              <div className="cc-writing">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Writing stronger bullets · A few seconds
-              </div>
-            )}
+            {stage === "rewriting" && <RewriteWait since={rewriteStart} bullets={rewriteReq?.bullets ?? []} />}
             {stage !== "rewriting" && rewriteError && (
               <div className="cc-writing cc-writing--error" role="alert">
                 <span>{rewriteError}</span>
@@ -1027,7 +1136,7 @@ export function CareerCheck({
                 <summary>
                   <ScanLine className="h-4 w-4" aria-hidden /> See your resume the way an ATS reads it
                 </summary>
-                <AtsView text={docText(updated.doc)} keywords={live.targets} />
+                <AtsView doc={updated.doc} keywords={live.targets} />
               </details>
             )}
           </div>

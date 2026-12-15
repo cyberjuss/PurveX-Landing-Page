@@ -83,6 +83,23 @@ export const SKILLS: Record<string, string[]> = {
   Cisco: ["cisco"],
   AWS: ["aws", "amazon web services"],
   Azure: ["microsoft azure", "azure"],
+  "Cloud security": ["cloud security", "cspm", "cloud security posture"],
+  CloudTrail: ["cloudtrail"],
+  GuardDuty: ["guardduty"],
+  "AWS Lambda": ["aws lambda", "lambda"],
+  "Amazon S3": ["amazon s3", "aws s3", "s3"],
+  Macie: ["macie"],
+  "Security Hub": ["security hub"],
+  "Azure Logic Apps": ["logic apps"],
+  "Defender for Cloud": ["defender for cloud"],
+  Terraform: ["terraform"],
+  Kubernetes: ["kubernetes", "k8s"],
+  "Zero Trust": ["zero trust"],
+  "Data protection": ["data loss prevention", "dlp", "pii", "data protection"],
+  "CISA KEV": ["known exploited vulnerabilities", "cisa kev"],
+  SOAR: ["soar", "security orchestration"],
+  "Security automation": ["security automation", "automated tagging", "automate compliance"],
+  Compliance: ["compliance", "fedramp", "nist 800-53", "cmmc", "soc 2"],
   IAM: ["identity and access management", "iam", "access control", "least privilege"],
   MFA: ["mfa", "multi-factor", "multifactor", "2fa", "two-factor"],
   "Account management": ["password reset", "password resets", "account lockout", "account lockouts", "user accounts", "account management", "onboarding", "offboarding"],
@@ -136,7 +153,7 @@ export function norm(s: string): string {
     .trim()} `;
 }
 
-const aliasesOf = (term: string) => SKILLS[term] ?? [term];
+export const aliasesOf = (term: string) => SKILLS[term] ?? [term];
 
 /** True when the text shows the skill under any of its names. */
 export function hasSkill(normText: string, term: string): boolean {
@@ -392,18 +409,19 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const harvard = HARVARD_CHECKS.map((c) => ({ id: c.id, label: c.label, pass: harvardPass[c.id], note: harvardPass[c.id] === false ? harvardNote[c.id] : "" }));
 
   // The fixes worth the most points, most valuable first.
-  const fixes: { gain: number; text: string }[] = [];
+  const fixes: { gain: number; text: string; area: CareerAreaId }[] = [];
   const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (CAREER_AREAS.find((a) => a.id === id)?.weight ?? 0);
-  if (missing.length && lost("keywords") > 0) fixes.push({ gain: lost("keywords"), text: `Add the keywords you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")} · Name each in Skills and in a bullet` });
-  if (noNumber && lost("impact") > 0) fixes.push({ gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result · Apply them from the Bullets tab` });
-  if (lost("parse") > 0) fixes.push({ gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read" });
-  if (lost("essentials") > 0) fixes.push({ gain: lost("essentials"), text: notes.essentials.join(" · ") });
-  if (lost("evidence") > 0) fixes.push({ gain: lost("evidence"), text: notes.evidence[0] ?? "" });
-  const fixFirst = fixes
+  if (missing.length && lost("keywords") > 0) fixes.push({ area: "keywords", gain: lost("keywords"), text: `Add the keywords you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")} · Show each in Skills and a bullet` });
+  if (noNumber && lost("impact") > 0) fixes.push({ area: "impact", gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result` });
+  if (lost("parse") > 0) fixes.push({ area: "parse", gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read" });
+  if (lost("essentials") > 0) fixes.push({ area: "essentials", gain: lost("essentials"), text: notes.essentials.join(" · ") });
+  if (lost("evidence") > 0) fixes.push({ area: "evidence", gain: lost("evidence"), text: notes.evidence[0] ?? "" });
+  const ranked = fixes
     .filter((f) => f.text)
     .sort((a, b) => b.gain - a.gain)
-    .slice(0, 3)
-    .map((f) => f.text);
+    .slice(0, 3);
+  const fixFirst = ranked.map((f) => f.text);
+  const fixPlan = ranked.map((f) => ({ area: f.area, text: f.text, points: Math.max(1, Math.round(f.gain)) }));
 
   const band: CareerGrade["band"] = total >= 85 ? "Ready to send" : total >= 70 ? "Close" : total >= 50 ? "Needs work" : "Rebuild first";
   const headline =
@@ -422,6 +440,7 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
     areas,
     harvard,
     fixFirst,
+    fixPlan,
     keywords: { have: [...new Set([...matched, ...skillsIn(text)])].slice(0, 24), missing },
     targets: o.targets,
     pages: o.pages,

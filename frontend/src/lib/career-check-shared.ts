@@ -48,6 +48,8 @@ export type CareerGrade = {
   areas: { id: CareerAreaId; label: string; weight: number; score: number; notes: string[] }[];
   harvard: { id: HarvardCheckId; label: string; pass: boolean | null; note: string }[];
   fixFirst: string[];
+  /** The same fixes with the area each one raises and the points it is worth, for jumping straight to it. */
+  fixPlan: { area: CareerAreaId; text: string; points: number }[];
   keywords: { have: string[]; missing: string[] };
   /** The keywords matched against: the posting's, or the role's. */
   targets: string[];
