@@ -65,16 +65,43 @@ export function normKey(s: string): string {
     .trim();
 }
 
-function parseJson(text: string): Record<string, unknown> | null {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
+const tryJson = (t: string): Record<string, unknown> | null => {
   try {
-    const v = JSON.parse(text.slice(start, end + 1));
-    return v && typeof v === "object" ? (v as Record<string, unknown>) : null;
+    const v = JSON.parse(t);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
   } catch {
     return null;
   }
+};
+
+/**
+ * The first JSON object in a model reply. Tolerates a ```json fence, words
+ * before or after it, and a stray brace in trailing text: it tries each
+ * closing brace from the last back until one parses.
+ */
+export function parseJson(text: string): Record<string, unknown> | null {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)?.[1];
+  const src = fenced && fenced.includes("{") ? fenced : text;
+  const start = src.indexOf("{");
+  if (start < 0) return null;
+  for (let end = src.lastIndexOf("}"); end > start; end = src.lastIndexOf("}", end - 1)) {
+    const v = tryJson(src.slice(start, end + 1));
+    if (v) return v;
+  }
+  return null;
+}
+
+/** An error that names why the model call failed, for the log and the student. */
+export class ModelError extends Error {
+  constructor(public code: string, detail: string) {
+    super(`${code}: ${detail}`);
+  }
+}
+
+async function failure(res: Response, what: string): Promise<ModelError> {
+  const text = await res.text().catch(() => "");
+  console.error(`${what}: request failed`, res.status, text.slice(0, 400));
+  return new ModelError(`AI ${res.status}`, text.slice(0, 200));
 }
 
 // A bare number: not part of a name like "Windows 11", "802.1X" or "S3".
@@ -219,14 +246,15 @@ async function rewriteChunk(
   // A reply cut off mid-JSON gets one more try with more room.
   for (const max of [800, 1400]) {
     const res = await callClaudeRetry(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: max, system: REWRITE_SYSTEM, messages: [{ role: "user", content: user }] }, deadline);
-    if (!res.ok) throw new Error(`career rewrite: request failed ${res.status}`);
+    if (!res.ok) throw await failure(res, "career rewrite");
     const body = (await res.json()) as { content?: Block[]; stop_reason?: string };
-    const raw = parseJson((body.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join(""));
+    const text = (body.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+    const raw = parseJson(text);
     if (raw) return bulletsFrom(raw, opts.bullets, opts.verified);
-    console.error("career rewrite: no JSON in the reply", body.stop_reason);
+    console.error("career rewrite: no JSON in the reply", body.stop_reason, text.slice(0, 400));
     if (body.stop_reason !== "max_tokens" || deadline - Date.now() < 10_000) break;
   }
-  throw new Error("career rewrite: no JSON in the reply");
+  throw new ModelError("no JSON", "the reply had no readable JSON");
 }
 
 /** Pairs each rewrite with its original by index, guards it and marks the four parts by rule. */
