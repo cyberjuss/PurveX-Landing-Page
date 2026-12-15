@@ -31,8 +31,8 @@ const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's k
 const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading your bullets, format and proof"];
 
 const MODES: { id: CareerMode; label: string; sub: string }[] = [
-  { id: "grade", label: "Grade", sub: "A to F on the resume itself, plus the skills live postings ask for" },
-  { id: "scan", label: "Scan", sub: "ATS score for one job you want to apply to" },
+  { id: "grade", label: "Grade", sub: "A to F, plus in-demand skills" },
+  { id: "scan", label: "Scan", sub: "Your match for one job" },
 ];
 
 const LETTERS: Letter[] = ["F", "D", "C", "B", "A"];
@@ -442,7 +442,7 @@ function JobSearchProgress({ sources, found }: { sources: Record<JobSource, Sour
         </span>
         <div>
           <b>{found ? `${found} ${found === 1 ? "posting" : "postings"} found so far` : "Searching for open postings"}</b>
-          <small>Checking each link is still open · Usually 20 to 40 seconds</small>
+          <small>About 30 seconds</small>
         </div>
         <span className="cc-hunt__time">{secs}s</span>
       </div>
@@ -851,14 +851,14 @@ export function CareerCheck({
       {searching ? (
         <JobSearchProgress sources={sources} found={jobs?.length ?? 0} />
       ) : (
-        <small className="cc-help cc-center">{jobs?.length ? `${jobs.length} open postings · Best match first` : "Entry-level postings with direct links · 1 Coach chat"}</small>
+        <small className="cc-help cc-center">{jobs?.length ? `${jobs.length} open postings · Best match first` : "Entry-level · 1 Coach chat"}</small>
       )}
       {jobError && (
         <p className="cc-error" role="alert">
           {jobError}
         </p>
       )}
-      {jobs && jobs.length === 0 && !searching && <p className="cc-help">No postings found · Widen the window, try a nearby city or turn on Remote</p>}
+      {jobs && jobs.length === 0 && !searching && <p className="cc-help">No postings · Try a wider window or Remote</p>}
     </>
   );
 
@@ -979,12 +979,12 @@ export function CareerCheck({
               {file ? (
                 <>
                   <b>{file.name}</b>
-                  <small>{Math.max(1, Math.round(file.size / 1024))} KB · Ready to scan · Click to choose another</small>
+                  <small>{Math.max(1, Math.round(file.size / 1024))} KB · Click to change</small>
                 </>
               ) : (
                 <>
                   <b>Drop your resume here</b>
-                  <small>or click to choose a PDF, under 4 MB</small>
+                  <small>or click to pick a PDF</small>
                 </>
               )}
               <input type="file" accept="application/pdf" onChange={(e) => pick(e.target.files?.[0])} />
@@ -993,7 +993,7 @@ export function CareerCheck({
             <div className="cc-hero-drop is-static">
               <span className="cc-hero-drop__icon">{source === "uploaded" ? <FileText className="h-7 w-7" aria-hidden /> : <Sparkles className="h-7 w-7" aria-hidden />}</span>
               <b>{source === "uploaded" ? "Your saved resume" : "A resume built from your portfolio"}</b>
-              <small>{source === "uploaded" ? "The PDF on your portfolio" : "Your verified lab work, skills and certifications"}</small>
+              <small>{source === "uploaded" ? "The PDF on your portfolio" : "Your labs, skills and certs"}</small>
             </div>
           )}
 
@@ -1011,7 +1011,7 @@ export function CareerCheck({
           {source === "file" && file && onSaveResume && (
             <label className="cc-check">
               <input type="checkbox" checked={saveToo} onChange={(e) => setSaveToo(e.target.checked)} />
-              {hasResume ? "Also replace the resume on my portfolio" : "Also add it to my portfolio, so employers can download it"}
+              {hasResume ? "Replace my portfolio resume" : "Save to my portfolio"}
             </label>
           )}
 
@@ -1034,7 +1034,7 @@ export function CareerCheck({
                     </option>
                   ))}
                 </select>
-                <small className="cc-help">Pick target roles in Goals to grade for all of them</small>
+                <small className="cc-help">Add more roles in Goals</small>
               </div>
             )
           ) : (
@@ -1061,7 +1061,7 @@ export function CareerCheck({
                       </span>
                       <span className="cc-jd__text">
                         <b>Have a job in mind?</b>
-                        <small>Paste its description to scan against it</small>
+                        <small>Paste the description</small>
                       </span>
                       <ChevronDown className="cc-jd__chev h-4 w-4" aria-hidden />
                     </summary>
@@ -1077,7 +1077,7 @@ export function CareerCheck({
             {mode === "grade" ? "Grade my resume" : "Scan for this job"}
           </button>
           <small className="cc-help cc-center">
-            {mode === "grade" ? "Graded on bullets, format and proof · Skills from 10 to 15 live postings · About 30 seconds" : hasJob ? "ATS score for this job in seconds" : "Pick a job above or paste its description"}
+            {mode === "grade" ? "About 30 seconds" : hasJob ? "A few seconds" : "Pick or paste a job first"}
             {" · Uses 1 Coach chat"}
             {left !== undefined ? ` · ${left} left today` : ""}
           </small>
@@ -1099,7 +1099,7 @@ export function CareerCheck({
         <div className="cc-scanning" aria-live="polite">
           <ScanVisual />
           <Steps key={grade ? "market" : "read"} steps={mode === "grade" ? gradeSteps(goalLabels.join(", ")) : SCAN_STEPS} at={grade ? 1 : 0} />
-          {mode === "grade" && <small className="cc-help cc-center">Reading real postings takes about 30 seconds</small>}
+          {mode === "grade" && <small className="cc-help cc-center">About 30 seconds</small>}
         </div>
       </div>
     );
@@ -1136,8 +1136,8 @@ export function CareerCheck({
             <p>
               {graded
                 ? market
-                  ? `Graded on bullets, format, essentials and proof · Skills from ${market.postings} live postings for ${market.roles.join(", ")}`
-                  : "Graded on bullets, format, essentials and proof · Live postings could not be read this time"
+                  ? `Skills from ${market.postings} live postings`
+                  : "Live postings unavailable · Core skills used"
                 : live.headline}
             </p>
             <div className="cc-hero__meta">
@@ -1250,7 +1250,7 @@ export function CareerCheck({
                 })}
               </ol>
             ) : (
-              <p className="cc-help">Nothing big left to fix. Tailor the keywords to each posting you apply to.</p>
+              <p className="cc-help">Nothing big left to fix.</p>
             )}
             <div className="cc-harvard">
               <h4>
@@ -1304,7 +1304,7 @@ export function CareerCheck({
                 <li><b>Scale</b><span>How much or how many</span></li>
                 <li><b>Impact</b><span>What changed after</span></li>
               </ol>
-              <p>Fill the highlighted boxes with your real numbers, then apply. Your {graded ? "grade" : "score"} climbs as you go.</p>
+              <p>Fill in your real numbers, then Apply.</p>
             </div>
             {stage === "rewriting" && <RewriteWait since={rewriteStart} bullets={rewriteReq?.bullets ?? []} />}
             {stage !== "rewriting" && rewriteError && (
@@ -1318,7 +1318,7 @@ export function CareerCheck({
               </div>
             )}
             {stage !== "rewriting" && !rewriteError && grade.bullets.length === 0 && (
-              <p className="cc-help">{rewriteReq ? (graded ? "Your bullets already show what, how, scale and impact." : "Your bullets already show what, how, scale and impact. Raise the score from the Keywords tab.") : "No bullets found to rewrite. Add 3 to 5 under each job or project."}</p>
+              <p className="cc-help">{rewriteReq ? "Your bullets are already strong." : "No bullets found · Add 3 to 5 per job"}</p>
             )}
             {ready.length > 1 && (
               <button type="button" className="pf-btn cc-applyall" onClick={() => ready.forEach(applyOne)}>
@@ -1349,7 +1349,7 @@ export function CareerCheck({
                       <span className="cc-tag cc-tag--after">After</span>
                       <BlankLine text={b.rewrite} values={fills[i] ?? []} locked={done} onChange={(v) => setFills((f) => ({ ...f, [i]: v }))} />
                     </div>
-                    {(b.why || b.guarded) && <small className="cc-bullet__why">{[b.why, b.guarded ? "A number you never wrote was removed. Fill in the real one" : ""].filter(Boolean).join(" · ")}</small>}
+                    {(b.why || b.guarded) && <small className="cc-bullet__why">{[b.why, b.guarded ? "Add your real number" : ""].filter(Boolean).join(" · ")}</small>}
                     <div className="cc-bullet__foot">
                       {done ? (
                         <>
@@ -1372,7 +1372,7 @@ export function CareerCheck({
                         </>
                       ) : (
                         <>
-                          <small className="cc-help">{text ? "Ready to apply" : blanks ? `Fill ${blanks === 1 ? "the blank" : `the ${blanks} blanks`} with your real numbers` : "Ready to apply"}</small>
+                          <small className="cc-help">{text || !blanks ? "Ready" : `Fill ${blanks === 1 ? "1 blank" : `${blanks} blanks`}`}</small>
                           {text && <CopyLine text={text} />}
                           <button type="button" className="pf-btn pf-btn--primary cc-apply" disabled={!text} onClick={() => applyOne(i)}>
                             <Check className="h-4 w-4" aria-hidden /> Apply
@@ -1384,7 +1384,7 @@ export function CareerCheck({
                 );
               })}
             </ul>
-            {grade.bullets.length > 0 && <p className="cc-honest">Rewrites use the words employers search for, only for work you did. A number you never wrote is left blank for you to fill. Keep a line only if you can explain it in an interview.</p>}
+            {grade.bullets.length > 0 && <p className="cc-honest">Keep only lines you can explain in an interview.</p>}
             {applyBar}
           </div>
         )}
@@ -1402,11 +1402,11 @@ export function CareerCheck({
                 <span style={{ width: `${kwPct}%` }} />
                 <i title="75% target" />
               </div>
-              <small className="cc-help">{graded && market ? `Ranked by how many of the ${market.postings} postings ask for each one` : "Recruiters filter by these first. Aim for 75% or more on each posting."}</small>
+              <small className="cc-help">{graded && market ? `${market.postings} postings checked` : "Aim for 75%"}</small>
             </div>
             {(live.keywords.missing.length > 0 || addSkills.length > 0) && (
               <div>
-                <h4>Missing · tap the ones you have really used</h4>
+                <h4>Missing · Tap the ones you have used</h4>
                 <div className="cc-chips">
                   {[...live.keywords.missing, ...addSkills.filter((k) => !live.keywords.missing.includes(k))].map((k) => {
                     const on = addSkills.includes(k);
@@ -1419,7 +1419,7 @@ export function CareerCheck({
                     );
                   })}
                 </div>
-                <p className="cc-help">Added ones join your Skills section. Show each one in a bullet too, in the posting&apos;s exact words.</p>
+                <p className="cc-help">Tapped skills go in your Skills section.</p>
               </div>
             )}
             {kwHave > 0 && (
@@ -1442,7 +1442,7 @@ export function CareerCheck({
             {updated && (
               <details className="cc-atswrap">
                 <summary>
-                  <ScanLine className="h-4 w-4" aria-hidden /> See your resume the way an ATS reads it
+                  <ScanLine className="h-4 w-4" aria-hidden /> See what an ATS reads
                 </summary>
                 <AtsView doc={updated.doc} keywords={live.targets} />
               </details>
@@ -1456,7 +1456,7 @@ export function CareerCheck({
               <>
                 <div className="cc-doc__bar">
                   <small className="cc-help">
-                    {changes ? `${changes} ${changes === 1 ? "change" : "changes"} applied, highlighted below` : "Apply rewrites and skills, and they show up here"}
+                    {changes ? `${changes} ${changes === 1 ? "change" : "changes"} applied, highlighted below` : "Applied changes show here"}
                     {educationFirst ? " · Education moved to the top" : ""}
                   </small>
                   <div className="cc-doc__actions">
@@ -1466,14 +1466,14 @@ export function CareerCheck({
                     </button>
                   </div>
                 </div>
-                {updated.missed > 0 && <p className="cc-help">{updated.missed === 1 ? "One change" : `${updated.missed} changes`} could not be matched to a line. Copy {updated.missed === 1 ? "it" : "them"} from the Bullets tab instead.</p>}
+                {updated.missed > 0 && <p className="cc-help">{updated.missed === 1 ? "One change" : `${updated.missed} changes`} did not fit · Copy {updated.missed === 1 ? "it" : "them"} by hand</p>}
                 <div className="cc-doc">
                   <HarvardDoc doc={updated.doc} changed={updated.changed} innerRef={docRef} />
                 </div>
-                <p className="cc-help">Download PDF opens your print dialog: choose Save as PDF. One column of real text, which every ATS can read.</p>
+                <p className="cc-help">In the print window, choose Save as PDF.</p>
               </>
             ) : (
-              <p className="cc-help">This resume&apos;s layout could not be read, so changes cannot be applied for you. Copy each rewrite from the Bullets tab.</p>
+              <p className="cc-help">Could not read this layout · Copy each rewrite by hand</p>
             )}
           </div>
         )}
@@ -1483,11 +1483,11 @@ export function CareerCheck({
             {graded ? (
               market?.jobs.length ? (
                 <>
-                  <p className="cc-help">The live postings this grade was measured against. Scan for one to see your ATS score for it.</p>
+                  <p className="cc-help">Postings behind your grade · Scan one for your match</p>
                   {jobListOf(market.jobs)}
                 </>
               ) : (
-                <p className="cc-help">No live postings could be read this time, so the grade used the core skills for your goal roles. Grade again in a few minutes.</p>
+                <p className="cc-help">Postings unavailable · Try again in a few minutes</p>
               )
             ) : (
               <>
