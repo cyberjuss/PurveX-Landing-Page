@@ -105,7 +105,7 @@
 <div class="ad-mission" data-id="tq-03" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · Apply it · INC-1043 · Medium</span>
 <h4>New Hire Access</h4>
-<p><strong>IT Manager · Information Technology · 10:30 AM</strong><br>"Casey Reed starts on the help desk today and needs the same access as the rest of the IT team.<br>I also suspect a few old accounts are still sitting in IT Users."</p>
+<p><strong>Alex Rivera · IT · 10:30 AM</strong><br>"Casey Reed starts on the help desk today and needs the same access as the rest of the IT team. I also suspect a few old accounts are still sitting in IT Users. The intern's account was supposed to close under a ticket. Can you send me that ticket number so I can find out why it never did?"</p>
 <p><strong>Task:</strong> Create <code>casey.reed</code> with IT Users only, and remove anyone from <code>IT Users</code> who is not current IT staff.<br>Before you delete the leftover intern account, report the ticket number in its Description.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for New Hire Access" placeholder="ticket number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -156,7 +156,7 @@
 <div class="ad-mission" data-id="tq-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 04 · Apply it · INC-1044 · Medium</span>
 <h4>The Backup Account</h4>
-<p><strong>Compliance Audit · Auditor request · 1:05 PM</strong><br>Our review of <code>svc-backup-job</code> found no approved run window on the account so we can't sign off on it.<br>IT tells us the approved hours were recorded in the directory when the account was set up.</p>
+<p><strong>Morgan Lee · Compliance · 1:05 PM</strong><br>"Our review of <code>svc-backup-job</code> found no approved run window on the account, so we can't sign off on it. IT says the approved hours were recorded in the directory when the account was set up. Can you put them on the account and tell me what they are?"</p>
 <p><strong>Task:</strong> Find the approved run window on the folder that holds <code>svc-backup-job</code> and write it on the account's Description.<br>Type the same window here in the format 00:00-00:00.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Backup Account" placeholder="00:00-00:00" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -197,25 +197,25 @@
 <div class="ad-mission" data-id="tq-05" data-attempts="0">
 <span class="ad-mission__num">Ticket 05 · Apply it · INC-1045 · High</span>
 <h4>The Transfer That Did Not Happen</h4>
-<p><strong>Human Resources · Transfer notice · 11:20 AM</strong><br>Taylor Osei transferred from Operations to Compliance effective today.<br>Taylor reports to the Compliance manager now and starts on Compliance work this morning.</p>
-<p><strong>Task:</strong> Move Taylor's account into the Compliance Users folder and swap the department groups.<br>Report the title still written on <code>taylor.osei</code>, because an HR notice does not update every field.</p>
+<p><strong>Devon Brooks · Compliance · 11:20 AM</strong><br>"HR moved Taylor Osei from Operations to Compliance today, and Taylor starts on our work this morning. Taylor still can't open the Compliance share. Can you sort out the account, and tell me what title the directory still lists for Taylor so I can get it corrected?"</p>
+<p><strong>Task:</strong> Read the Title on <code>taylor.osei</code>, then move the account into the Compliance Users folder and swap the department groups.<br>Type that Title here, as Devon asked.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Transfer That Did Not Happen" placeholder="title on the account" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{operations-analyst}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Moving the account brings the right Group Policy with it, because policy follows the folder, but you have to change the groups yourself since they do not move with the account. The title is a separate field again, so update that too on the General tab.</p>
+<p>Moving the account brings the right Group Policy with it, because policy follows the folder, but you have to change the groups yourself since they do not move with the account. The title is a separate field that neither change touches, which is why Devon is asking about it.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Right-click <code>taylor.osei</code> and choose Move, then select Departments → Compliance → Users.</li>
 <li>Use Move rather than dragging. A dragged account can land on the folder above the one you meant.</li>
 <li>On the Member Of tab, add <code>Compliance Users</code> and remove <code>Operations Users</code>.</li>
-<li>Open the General tab and type the Title you see, not the department HR named.</li>
+<li>Open the General tab and type the Title you see there, not the department Taylor moved to.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="compliance|compliance-analyst|compliance-officer|regulatory-analyst">That is where HR says Taylor works now. Type the Title field on taylor.osei exactly as it is written.</div>
+<div class="ad-miss" data-guess="compliance|compliance-analyst|compliance-officer|regulatory-analyst">That is where Taylor works now. Type the Title field on taylor.osei exactly as it is written.</div>
 <div class="ad-miss" data-guess="operations">That is a department. Type the full Title field from the General tab.</div>
 <div class="ad-miss" data-guess="compliance-users|operations-users">That is a group. Report the Title field on the General tab.</div>
 <div class="ad-flag">
@@ -239,7 +239,7 @@
 <div class="ad-mission" data-id="tq-11" data-attempts="0">
 <span class="ad-mission__num">Ticket 06 · Apply it · INC-1047 · Medium</span>
 <h4>Contractor Offboarding</h4>
-<p><strong>Operations Manager · Operations · 4:40 PM</strong><br>"Kai Mendes was a contractor helping the settlements team and the engagement is now over.<br>We still need Kai's records for the final invoice review next month."</p>
+<p><strong>Riley Kwan · Operations · 4:40 PM</strong><br>"Kai Mendes was a contractor on the settlements team and the engagement is over, so please shut off Kai's access. We still need Kai's records for the final invoice review next month. Who sponsored Kai? Their sign-off goes on that invoice."</p>
 <p><strong>Task:</strong> Disable <code>kai.mendes</code> and remove it from <code>Operations Users</code> without deleting the account.<br>Report the sponsor named in the account's Description.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Contractor Offboarding" placeholder="first and last name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -263,7 +263,7 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="kai-mendes">That is the contractor. The sponsor is the person named in Kai's Description on the General tab.</div>
-<div class="ad-miss" data-guess="operations-manager">The manager raised the ticket. Report the sponsor named in Kai's Description by first and last name.</div>
+<div class="ad-miss" data-guess="operations-manager|riley-kwan">Riley raised the ticket. Report the sponsor named in Kai's Description by first and last name.</div>
 <div class="ad-miss" data-guess="taylor|osei">Type the sponsor's first and last name.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -328,7 +328,7 @@
 <div class="ad-mission" data-id="tq-13" data-attempts="0">
 <span class="ad-mission__num">Ticket 08 · Apply it · INC-1049 · Medium</span>
 <h4>Audit Finding</h4>
-<p><strong>Internal Audit · Quarterly access review · 2:15 PM</strong><br>Our quarterly review found a staff account whose password never expires.<br>Policy allows that setting only on service accounts.</p>
+<p><strong>Morgan Lee · Compliance · 2:15 PM</strong><br>"The quarterly access review found a staff account whose password never expires. Policy allows that only on service accounts. Can you fix it and tell me whose account it was, so I can close the finding?"</p>
 <p><strong>Task:</strong> Find the staff account with Password never expires set, and clear it without disabling the account.<br>Report its username.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Audit Finding" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -419,7 +419,7 @@
 <div class="ad-mission" data-id="tq-25" data-attempts="0">
 <span class="ad-mission__num">Ticket 10 · Apply it · INC-1063 · Low</span>
 <h4>A Workstation Nobody Uses</h4>
-<p><strong>Morgan Lee · Operations · 1:30 PM</strong><br>"We're tidying up our asset list.<br>One of the Operations machines in the directory went back to the leasing company months ago but it still looks active.<br><br>Can you close it off properly?"</p>
+<p><strong>Riley Kwan · Operations · 1:30 PM</strong><br>"We're tidying up our asset list. One of the Operations machines in the directory went back to the leasing company months ago but it still looks active. Can you close it off properly?"</p>
 <p><strong>Task:</strong> Find the dormant Operations workstation and read its Description, then disable the computer object without deleting it.<br>Report the ticket number written in the Description.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for A Workstation Nobody Uses" placeholder="a ticket number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -509,7 +509,7 @@
 <div class="ad-mission" data-id="tq-17" data-attempts="0">
 <span class="ad-mission__num">Ticket 12 · Apply it · INC-1053 · High</span>
 <h4>Vendor Remote Access Left Open</h4>
-<p><strong>Vendor Management · Vendor offboarding · 9:30 AM</strong><br>Northwind Advisory finished its support engagement last week.<br>While it ran IT opened remote access on the domain controller so their engineer could connect from home.<br>We're closing out the vendor file now.</p>
+<p><strong>Alex Rivera · IT · 9:30 AM</strong><br>"Northwind Advisory finished its support work last week. While it ran, we opened remote access on the domain controller so their engineer could connect from home. Can you close that, and tell me which port it opened so I can note it in the vendor file?"</p>
 <p><strong>Task:</strong> Find the inbound firewall rule on the domain controller that was opened for the vendor and disable it.<br>Leave the built-in Remote Desktop rules alone, and report the port the vendor rule allowed.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Vendor Remote Access Left Open" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -554,8 +554,8 @@
 <div class="ad-mission" data-id="tq-18" data-attempts="0">
 <span class="ad-mission__num">Ticket 13 · Apply it · INC-1054 · Medium</span>
 <h4>Screens That Never Lock</h4>
-<p><strong>Internal Audit · Control test · 3:40 PM</strong><br>Finance workstations are supposed to lock after ten minutes but every Finance screen we tested stayed open over lunch.<br>Operations staff mentioned their screens lock sooner than they'd like.</p>
-<p><strong>Task:</strong> Find the screen lock GPO and link it to the Finance and Accounting OU, then remove its link from the wrong department.<br>Report the name of the OU it was linked to.</p>
+<p><strong>Morgan Lee · Compliance · 3:40 PM</strong><br>"Finance screens are supposed to lock after ten minutes, but every one we tested stayed open over lunch. Operations staff say theirs lock sooner than they'd like. Can you fix it, and tell me which department the lock policy was on so I can write up the finding?"</p>
+<p><strong>Task:</strong> Find the screen lock GPO and link it to the Finance and Accounting OU, then remove its link from the wrong department.<br>Note where it was linked before you change anything, and report that OU's name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Screens That Never Lock" placeholder="OU name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{operations}">Submit</button>
@@ -690,7 +690,7 @@
 <div class="ad-mission" data-id="tq-15" data-attempts="0">
 <span class="ad-mission__num">Ticket 16 · Stretch · INC-1051 · High</span>
 <h4>Group Cannot Open the Share</h4>
-<p><strong>Finance Manager · Finance and Accounting · 11:05 AM</strong><br>"IT created a Finance Reports group last week so our team could read the reports share.<br>Jordan and Devon are both in it but neither of them can open the share."</p>
+<p><strong>Jordan Ellis · Finance and Accounting · 11:05 AM</strong><br>"IT created a Finance Reports group last week so our team could read the reports share. Devon and I are both in it, but neither of us can open the share. Can you fix it without dropping anyone, and confirm how many people the group has?"</p>
 <p><strong>Task:</strong> Find why <code>Finance Reports</code> grants no access and fix the group without changing its members.<br>Report how many members it has.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Group Cannot Open the Share" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">

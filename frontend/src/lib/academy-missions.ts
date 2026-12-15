@@ -137,7 +137,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     id: "tq-05",
     challenge: "ticket-queue",
     title: "The Transfer That Did Not Happen (INC-1045)",
-    prompt: "HR transferred Taylor Osei to Compliance. Move the account and switch the groups, then report the title still on the account.",
+    prompt: "Devon Brooks in Compliance needs Taylor Osei's transfer finished. Move the account and switch the groups, then report the title still on the account.",
     skill: "troubleshooting",
   },
   "tq-11": {

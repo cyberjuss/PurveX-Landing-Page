@@ -83,14 +83,9 @@ each one a caller and a symptom like the rest.
 | dk-15 Force It Without Touching It | X L | Quick |
 | dk-19 The Audit Comes Back to Maya | D | Quick: says "last month"; the fix was two weeks ago |
 | tq-01 Missing Announcements | P | Quick: member count does not close Jamie's problem |
-| tq-03 New Hire Access | W P | Rewrite: four jobs in one Task; answer is a side detail |
-| tq-04 The Backup Account | W | Quick |
-| tq-05 The Transfer That Did Not Happen | W | Quick |
-| tq-11 Contractor Offboarding | W P | Quick |
-| tq-13 Audit Finding | W | Quick |
-| tq-15 Group Cannot Open the Share | W P | Quick |
-| tq-17 Vendor Remote Access Left Open | W | Quick |
-| tq-18 Screens That Never Lock | W | Quick |
+| tq-03 New Hire Access | P | Rewrite: four jobs in one Task; answer is a side detail |
+| tq-11 Contractor Offboarding | P | Quick |
+| tq-15 Group Cannot Open the Share | P | Quick |
 | tq-20 Payroll Works for Some People | X M | Quick: 65 words; Task says "In this lab…" |
 | tq-21 Nothing Stops Password Guessing | P | Quick: event ID does not answer the insurer |
 | tq-25 A Workstation Nobody Uses | P | Quick |
@@ -111,8 +106,8 @@ each one a caller and a symptom like the rest.
 | w4-09 The Password Compliance Almost Missed | X | Quick: "what does one quiet exception cost…" |
 | w4-10 Name the Missing A | W M | Quick: "from earlier in this review" |
 
-Pass (45): dk-01, dk-02, dk-03, dk-04, dk-05, dk-08, dk-10, dk-13, dk-14,
-dk-16, dk-17, dk-18, dk-20, tq-02, tq-12, tq-14, tq-16, tq-19, tq-22, tq-23,
+Pass (50): dk-01, dk-02, dk-03, dk-04, dk-05, dk-08, dk-10, dk-13, dk-14,
+dk-16, dk-17, dk-18, dk-20, tq-02, tq-04, tq-05, tq-12, tq-13, tq-14, tq-16, tq-17, tq-18, tq-19, tq-22, tq-23,
 tq-24, w1-01, w1-02, w1-04, w1-07, w1-08, w2-01, w2-02, w2-03, w2-05, w2-06,
 w2-09, w2-10, w3-01, w3-02, w3-03, w3-04, w3-05, w3-08, w3-09, w3-10, w4-01,
 w4-03, w4-04, w4-06.
