@@ -15,6 +15,8 @@ export type ProofData = {
   skills: { group: string; items: string[] }[];
   role: RoleId | null;
   roleName: string | null;
+  /** Every target role the student picked in Goals, first one first. */
+  roles: RoleId[];
   /** Every target role the student picked in Goals. */
   roleNames: string[];
   /** Certifications worth showing an employer: earned, or being studied for. */
@@ -76,6 +78,7 @@ export async function loadProofData(userId: string): Promise<ProofData> {
     skills: buildSkills(items, Boolean(lab), drills.some((d) => d.mode === "ctf"), results),
     role,
     roleName: role ? roleLabel(role) : null,
+    roles: profile?.roles ?? [],
     roleNames: (profile?.roles ?? []).map(roleLabel),
     certs: certLines(profile),
     track: role ? TRACK_FOR_ROLE[role] : "soc",

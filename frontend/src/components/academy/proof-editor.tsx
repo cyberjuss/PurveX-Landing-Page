@@ -44,6 +44,8 @@ type Data = {
   skills: { group: string; items: string[] }[];
   role?: RoleId | null;
   roleName: string | null;
+  /** Goal roles, first one first: what the resume grade measures against. */
+  roles?: RoleId[];
   roleNames: string[];
   certs: { name: string; status: string }[];
   lastLabCheck: string | null;
@@ -791,7 +793,7 @@ export function ProofEditor() {
           </section>
 
           {/* Only a floating button on the page; the tool opens in the side panel. */}
-          <CareerPanel role={data.role ?? null} hasResume={Boolean(settings.resumePath)} onSaveResume={(file) => uploadFile("resume", file)} />
+          <CareerPanel role={data.role ?? null} goalRoles={data.roles ?? []} hasResume={Boolean(settings.resumePath)} onSaveResume={(file) => uploadFile("resume", file)} />
 
           <section className="pf-sec">
             <PanelCard icon={FileText} title="Resume bullets" count={items.length} sub="Ready-to-copy bullets from your verified lab work, with the change and its impact" onOpen={() => setPanel("bullets")} />

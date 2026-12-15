@@ -446,3 +446,28 @@
 .sp-root[data-academy-theme="dark"] .cc select, .academy-bg[data-academy-theme="dark"] .cc select { color-scheme: dark; }
 .sp-root:not([data-academy-theme="dark"]) .cc select { color-scheme: light; }
 .cc select option { background: var(--dr-bg, #fff); color: var(--rd-ink); }
+
+/* ── Grade or Scan ──────────────────────────────────────────────────── */
+.cc-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cc-mode button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 12px 14px; border: 1px solid var(--rd-line); background: transparent; color: var(--rd-ink-2); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.cc-mode button:hover { border-color: color-mix(in srgb, var(--rd-accent) 50%, var(--rd-line)); }
+.cc-mode button[aria-selected="true"] { border-color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); color: var(--rd-ink); box-shadow: inset 0 0 0 1px var(--rd-accent); }
+.cc-mode button svg { color: var(--rd-accent); }
+.cc-mode b { font-size: var(--ty-body, 15px); }
+.cc-mode small { grid-column: 1 / -1; font-size: var(--ty-small); line-height: 1.4; color: var(--rd-ink-3); }
+.cc-goalroles { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
+
+/* The letter: big, colored by the grade */
+.cc-hero--letter-A { --hero: var(--rd-good); }
+.cc-hero--letter-B { --hero: var(--rd-accent); }
+.cc-hero--letter-C { --hero: var(--rd-warn); }
+.cc-hero--letter-D, .cc-hero--letter-F { --hero: var(--rd-bad); }
+.cc-letter { display: grid; place-items: center; flex: none; width: 124px; height: 124px; border: 3px solid var(--hero); border-radius: 22px; background: color-mix(in srgb, var(--hero) 12%, transparent); color: var(--hero); font-size: 72px; font-weight: 800; line-height: 1; box-shadow: 0 0 32px color-mix(in srgb, var(--hero) 35%, transparent); animation: cc-pop 0.45s var(--ax-ease, ease) both; }
+.cc-hero[class*="cc-hero--letter-"] .cc-band { font-size: 21px; }
+.cc-chip__n { margin-left: 4px; padding-left: 6px; border-left: 1px solid currentColor; font-size: 11px; font-weight: 700; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.cc-steps li.is-done { color: var(--rd-ink-2); }
+.cc-steps li.is-done svg { color: var(--rd-good); }
+@media (max-width: 520px) {
+  .cc-mode { grid-template-columns: 1fr; }
+  .cc-letter { width: 92px; height: 92px; font-size: 54px; }
+}

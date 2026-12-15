@@ -1,7 +1,7 @@
 import "server-only";
 import { ANTHROPIC_MESSAGES_URL, COACH_HAIKU_MODEL, webSearchTool } from "@/lib/academy-models";
 import { roleLabel, type RoleId } from "@/lib/academy-certs";
-import { bulletParts } from "@/lib/career-ats";
+import { bulletParts, skillsIn } from "@/lib/career-ats";
 import { searchedUrls } from "@/lib/academy-role-research";
 import { byFit, type CareerBullet, type CareerJob, type JobWindow, type ResumeDoc } from "@/lib/career-check-shared";
 
@@ -343,6 +343,85 @@ export function seenUrl(seen: Map<string, string>, url: string): string {
   return "";
 }
 
+// ── Jobs straight from the search results ───────────────────────────────
+// The model's list is the best version, but it can fail: cut off by the
+// deadline, truncated JSON, or links that do not match. The search results
+// themselves carry the real link, the page title and the page's age, so a
+// search that found postings always shows them.
+
+type Hit = { url: string; title: string; age: string };
+
+/** Every web search result in a reply: link, page title and page age. */
+export function searchHits(content: readonly unknown[]): Hit[] {
+  const out: Hit[] = [];
+  for (const raw of content) {
+    const b = raw as Block;
+    if (b.type !== "web_search_tool_result" || !Array.isArray(b.content)) continue;
+    for (const r of b.content as { type?: string; url?: string; title?: string; page_age?: string }[]) {
+      if (r.type === "web_search_result" && typeof r.url === "string") out.push({ url: r.url, title: typeof r.title === "string" ? r.title : "", age: typeof r.page_age === "string" ? r.page_age : "" });
+    }
+  }
+  return out;
+}
+
+/** Days since a page_age such as "3 days ago", "2 weeks ago" or "May 4, 2026"; null when it cannot be read. */
+export function hitAge(age: string, now: Date): number | null {
+  const a = age.trim().toLowerCase();
+  if (!a) return null;
+  const rel = a.match(/^(\d+|an?|one)\s+(minute|hour|day|week|month)s?\s+ago$/);
+  if (rel) {
+    const n = /^\d+$/.test(rel[1]) ? Number(rel[1]) : 1;
+    return rel[2] === "minute" || rel[2] === "hour" ? 0 : rel[2] === "day" ? n : rel[2] === "week" ? n * 7 : n * 30;
+  }
+  if (/^(today|just now)$/.test(a)) return 0;
+  if (a === "yesterday") return 1;
+  const t = Date.parse(age);
+  if (!Number.isFinite(t)) return null;
+  const d = new Date(t);
+  return ageDays(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`, now);
+}
+
+// One posting's page, not a search page of many.
+const POSTING_URL = /linkedin\.com\/jobs\/view\/|indeed\.com\/(viewjob|rc\/clk|job\/|cmp\/[^/]+\/jobs\/)|ziprecruiter\.com\/(c\/|jobs\/[^/]+\/[^/]+)|glassdoor\.com\/job-listing\/|dice\.com\/job-detail\/|clearancejobs\.com\/jobs\/\d|simplyhired\.com\/job\/|myworkdayjobs\.com\/.+\/job\/|greenhouse\.io\/.+\/jobs\/\d|lever\.co\/[^/]+\/[0-9a-f-]{20,}|icims\.com\/jobs\/\d|smartrecruiters\.com\/[^/]+\/\d|usajobs\.gov\/job\/\d|\/careers?\/.*(job|position|opening)s?\/[^/]+|\/jobs?\/(details?\/|view\/)?[\w-]*\d{4,}/i;
+const LIST_TITLE = /\b\d[\d,]*\+?\s+.*\bjobs\b|\bjobs (in|near|at)\b|job search|jobs, employment|hiring now/i;
+const SITE_TAIL = /\s*[|·–—-]\s*(linkedin|indeed(\.com)?|ziprecruiter|glassdoor|dice|clearancejobs|simplyhired|usajobs|careers?|jobs?)\s*$/i;
+
+/** Single postings from the raw search results, dated by the page's age where shown. */
+export function jobsFromHits(hits: Hit[], have: string[], opts: { days: JobWindow; now: Date }): CareerJob[] {
+  const out: CareerJob[] = [];
+  const keys = new Set<string>();
+  for (const h of hits) {
+    const key = urlKey(h.url);
+    if (!key || keys.has(key) || !POSTING_URL.test(h.url) || LIST_TITLE.test(h.title)) continue;
+    const daysAgo = hitAge(h.age, opts.now);
+    if (daysAgo !== null && daysAgo > opts.days) continue;
+    // "SOC Analyst - Acme - Austin, TX | LinkedIn" or "Acme hiring SOC Analyst in Austin, TX | LinkedIn".
+    const clean = h.title.replace(SITE_TAIL, "").replace(SITE_TAIL, "").trim();
+    const hiring = clean.match(/^(.+?) hiring (.+?)(?: in (.+))?$/i);
+    const parts = clean.split(/\s+[|–—-]\s+/);
+    const title = (hiring ? hiring[2] : parts[0]).trim().slice(0, 120);
+    if (!title) continue;
+    const company = (hiring ? hiring[1] : parts[1] ?? "").trim().slice(0, 80);
+    const location = (hiring ? hiring[3] ?? "" : parts[2] ?? "").trim().slice(0, 80);
+    const keywords = skillsIn(clean).slice(0, 12);
+    const matched = keywords.filter((k) => covers(have, k));
+    keys.add(key);
+    out.push({ title, company, location, url: h.url, daysAgo, matched, missing: keywords.filter((k) => !covers(have, k)), match: keywords.length ? Math.round((matched.length / keywords.length) * 100) : 0, tip: "", keywords, source: "web" });
+  }
+  return out;
+}
+
+/** The model's list first, topped up from the raw results to at least ten, one entry per link. */
+function withHits(fromModel: CareerJob[], all: Block[], have: string[], opts: { days: JobWindow; now: Date }, why: string): CareerJob[] {
+  const hits = searchHits(all);
+  const seen = new Set(fromModel.map((j) => urlKey(j.url)));
+  const extra = jobsFromHits(hits, have, opts).filter((j) => !seen.has(urlKey(j.url)));
+  const out = [...fromModel, ...extra].slice(0, 14);
+  // One line per search, so an empty result can be traced in the logs.
+  console.info(`career jobs: ${why} · ${hits.length} search results · ${fromModel.length} from the model · ${extra.length} from the results · ${out.length} shown`);
+  return out;
+}
+
 export async function findJobs(apiKey: string, opts: { role: RoleId; location: string; remote: boolean; have: string[]; days: JobWindow; budgetMs?: number; sites?: JobSites }): Promise<CareerJob[] | null> {
   const now = new Date();
   const system = jobsSystem(now.toISOString().slice(0, 10), opts.days, opts.sites ?? "employers");
@@ -351,12 +430,12 @@ export async function findJobs(apiKey: string, opts: { role: RoleId; location: s
   // The fast model with a few searches, under a hard deadline so the answer
   // always lands inside the function's time limit.
   const deadline = Date.now() + (opts.budgetMs ?? 48_000);
-  for (const tool of [webSearchTool(COACH_HAIKU_MODEL, 5), { type: "web_search_20250305", name: "web_search", max_uses: 5 }]) {
+  for (const tool of [webSearchTool(COACH_HAIKU_MODEL, 4), { type: "web_search_20250305", name: "web_search", max_uses: 4 }]) {
     const messages: { role: "user" | "assistant"; content: unknown }[] = [{ role: "user", content: user }];
     const all: Block[] = [];
     for (let round = 0; round < 3; round++) {
       const left = deadline - Date.now();
-      if (left < 6_000) return all.length ? [] : null;
+      if (left < 6_000) return all.length ? withHits([], all, opts.have, { days: opts.days, now }, "deadline") : null;
       const res = await callClaude(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: 4000, system, tools: [tool], messages }, left);
       if (res.status === 400 && round === 0) break;
       if (!res.ok) {
@@ -372,7 +451,9 @@ export async function findJobs(apiKey: string, opts: { role: RoleId; location: s
       }
       const text = content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
       const raw = parseJson(text);
-      return raw ? jobsFrom(raw, searchedUrls(all), opts.have, { days: opts.days, now }) : [];
+      const listed = raw ? jobsFrom(raw, searchedUrls(all), opts.have, { days: opts.days, now }) : [];
+      const sent = Array.isArray(raw?.jobs) ? raw.jobs.length : 0;
+      return withHits(listed, all, opts.have, { days: opts.days, now }, `${body.stop_reason ?? "done"} · model listed ${sent}, kept ${listed.length}${raw ? "" : " · no JSON"}`);
     }
   }
   return null;

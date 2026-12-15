@@ -9,10 +9,10 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, jobsFrom, normKey, pdfFacts, seenUrl } from "@/lib/career-check";
-import { bulletParts, jobFit, jobTargets, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
+import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, hitAge, jobsFrom, jobsFromHits, normKey, pdfFacts, searchHits, seenUrl } from "@/lib/career-check";
+import { bulletParts, jobFit, jobTargets, marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { usaJobsFrom } from "@/lib/career-usajobs";
-import { applyChanges, findBullet, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
+import { applyChanges, findBullet, letterGrade, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
 
 let failures = 0;
 const t = (name: string, ok: boolean, detail = "") => {
@@ -132,6 +132,42 @@ const day = jobsFrom({ jobs: [{ title: "A", url: "https://jobs.example.com/a", p
 t("the 24-hour window keeps only today and yesterday", day.length === 1 && day[0].title === "E");
 t("ageDays rejects junk", ageDays("last week", NOW) === null && ageDays("2026-12-15", NOW) === 0 && ageDays("2026-11-14", NOW) === 30);
 t("missing lists what the resume lacks", JSON.stringify(jobs.find((j) => j.company === "Acme")?.missing) === JSON.stringify(["Security+", "Python"]));
+
+// Raw search results stand in when the model's list fails.
+const hitBlocks = [{ type: "web_search_tool_result", content: [
+  { type: "web_search_result", url: "https://www.linkedin.com/jobs/view/soc-analyst-at-acme-4012345678", title: "Acme hiring SOC Analyst I in Austin, TX | LinkedIn", page_age: "3 days ago" },
+  { type: "web_search_result", url: "https://www.indeed.com/q-soc-analyst-jobs.html", title: "1,204 SOC Analyst jobs in Austin, TX - Indeed", page_age: "1 day ago" },
+  { type: "web_search_result", url: "https://boards.greenhouse.io/beta/jobs/5551234", title: "Junior Security Analyst - Beta - Remote", page_age: "" },
+  { type: "web_search_result", url: "https://www.dice.com/job-detail/abc-123", title: "Cybersecurity Analyst (Splunk) - Gamma - Dallas, TX | Dice", page_age: "2 months ago" },
+  { type: "web_search_result", url: "https://example.com/blog/how-to-get-a-soc-job", title: "How to get a SOC job", page_age: "1 day ago" },
+] }];
+const hits = searchHits(hitBlocks);
+t("search results are read with link, title and age", hits.length === 5 && hits[0].age === "3 days ago");
+const fromHits = jobsFromHits(hits, ["Splunk"], { days: 7, now: NOW });
+t("single postings are kept, list pages and blogs are not", fromHits.map((j) => j.url.split("/")[2]).join(",") === "www.linkedin.com,boards.greenhouse.io", fromHits.map((j) => j.url).join(" "));
+t("a 'X hiring Y in Z' title splits into role, company and place", fromHits[0]?.title === "SOC Analyst I" && fromHits[0].company === "Acme" && fromHits[0].location === "Austin, TX", JSON.stringify(fromHits[0]));
+t("a dashed title splits the same way", fromHits[1]?.title === "Junior Security Analyst" && fromHits[1].company === "Beta" && fromHits[1].location === "Remote");
+t("page age dates the posting, missing age stays undated", fromHits[0]?.daysAgo === 3 && fromHits[1]?.daysAgo === null);
+t("a posting older than the window is dropped from the results too", !fromHits.some((j) => j.company === "Gamma"));
+t("page ages read as days", hitAge("2 weeks ago", NOW) === 14 && hitAge("an hour ago", NOW) === 0 && hitAge("Dec 10, 2026", NOW) === 4 && hitAge("soon", NOW) === null);
+
+// The market grade: skills counted across postings, then a letter.
+const postings = [
+  { keywords: ["Splunk", "SIEM tools", "Security+"] },
+  { keywords: ["splunk", "SIEM", "Python"] },
+  { keywords: ["Splunk", "Wireshark", "Security+"] },
+  { keywords: ["SIEM", "Security+", "Splunk", "Splunk"] },
+  { keywords: ["Python", "Nmap"] },
+  { keywords: ["Splunk", "Security+"] },
+];
+const market = marketSkills(postings, ["soc-analyst"]);
+const countOf = (k: string) => market.find((x) => x.skill === k)?.count;
+t("a skill counts once per posting, by its dictionary name", countOf("Splunk") === 5 && countOf("SIEM") === 3, JSON.stringify(market.slice(0, 5)));
+t("the most asked skill comes first", market[0]?.skill === "Splunk");
+t("a skill in only one of six postings is not a requirement", !countOf("Wireshark") && !countOf("Nmap"));
+t("the role's core skills fill in, marked as no posting", market.length >= 12 && market.some((x) => x.count === 0));
+t("few postings keep every skill they name", marketSkills([{ keywords: ["Wireshark"] }], ["soc-analyst"])[0]?.skill === "Wireshark");
+t("letters follow the score bands", letterGrade(92) === "A" && letterGrade(85) === "A" && letterGrade(80) === "B" && letterGrade(65) === "C" && letterGrade(50) === "D" && letterGrade(30) === "F");
 
 const seenMap = new Map([["https://www.linkedin.com/jobs/view/123/", "x"], ["https://jobs.example.com/a?id=7", "y"]]);
 t("a link matches despite a dropped slash, www or tracking tag", seenUrl(seenMap, "https://linkedin.com/jobs/view/123?utm_source=x") === "https://www.linkedin.com/jobs/view/123/");
