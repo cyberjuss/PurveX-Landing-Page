@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight, BookOpen, Check, Radar, ShieldCheck, Siren, type LucideIcon,
+  ArrowRight, BookOpen, Bot, Check, Cloud, Monitor, Radar, Radio, ShieldCheck, Siren, type LucideIcon,
 } from "lucide-react";
 import { BOOKING_URL, SiteChrome } from "./chrome";
 import { DiscordLogo } from "./discord-logo";
@@ -97,17 +97,29 @@ function Course({ outline }: { outline: CourseOutline }) {
   );
 }
 
+// The limits each plan runs on, read from the code that enforces them:
+// cloud lab hours (lib/academy-hosted.ts, HOSTED_LAB_WEEKLY_HOURS) and the
+// daily Coach allowance, which the resume check also spends (lib/academy-coach.ts).
+// A dash is "not on this plan". Change a number here when the limit changes.
+const METERS: { Icon: LucideIcon; label: string; values: [string, string, string] }[] = [
+  { Icon: BookOpen, label: "Lessons and challenges", values: ["All", "All", "All"] },
+  { Icon: Monitor, label: "Lab on your own PC", values: ["Unlimited", "Unlimited", "Unlimited"] },
+  { Icon: Cloud, label: "Cloud lab hours / week", values: ["—", "20", "20"] },
+  { Icon: Bot, label: "AI Coach messages / day", values: ["—", "20", "20"] },
+  { Icon: Radio, label: "Live shift", values: ["—", "Weekly", "Weekly"] },
+];
+
 /* Three ways in, each written for the person choosing it. Explore is for
-   someone still deciding. Pro is for someone who has decided and wants the
-   job. Custom is for whoever is answerable for a cohort. Each perk is one
-   smooth line that fits on one, with commas kept out of it, so the step up
-   between tiers reads at a glance. */
+   someone still deciding, Pro for someone who wants the job, Custom for
+   whoever answers for a cohort. The meters above carry the limits; each list
+   only names what that plan adds over the one before it. */
 const TIERS: {
   name: string;
   price: string;
   per?: string;
   trial?: string;
   forWho: string;
+  listHead: string;
   perks: string[];
   cta: string;
   href: string;
@@ -116,12 +128,13 @@ const TIERS: {
 }[] = [
   {
     name: "Explore",
-    price: "Free",
-    forWho: "The whole curriculum free for as long as you want it",
+    price: "$0",
+    per: "/month",
+    forWho: "Learn the job at your own pace, free for as long as you want",
+    listHead: "Key features",
     perks: [
-      "Every lesson including each new phase",
+      "Every lesson, including each new phase",
       "The whole Ticket Queue and every challenge",
-      "Every lab on your own Windows PC",
       "Your readiness score from day one",
       "The Range Discord community",
       "No card and no trial clock",
@@ -135,14 +148,14 @@ const TIERS: {
     per: "/month",
     trial: "Free for your first 3 days",
     forWho: "The shortest road from learning this to being hired for it",
+    listHead: "Everything in Explore, plus",
     perks: [
-      "Everything in Explore",
-      "Your own cloud lab in a browser tab",
-      "A real Windows domain built just for you",
-      "A live shift every week",
-      "An AI coach that reads your lab and never hands you the answer",
+      "A cloud lab in a browser tab, with a Windows domain built for you",
+      "An AI Coach that reads your lab and never hands you the answer",
+      "Resume check and job match",
+      "Scored mock interviews",
       "A Proof Profile any employer can verify",
-      "Private Pro channels in the Range Discord",
+      "Private Pro channels in the Discord",
       "Cancel in one click",
     ],
     cta: "Get Pro",
@@ -158,13 +171,13 @@ const TIERS: {
     name: "Custom",
     price: "Talk to us",
     forWho: "For schools and workforce programs that answer for outcomes",
+    listHead: "Everything in Pro on every seat, plus",
     perks: [
-      "Everything in Pro on every seat for 12 weeks",
       "See where every student is and who is stuck",
       "Your own classes with their own join links",
       "Labs provisioned and run for you",
       "Instructor onboarding and training",
-      "Invoicing and paperwork your finance team can sign",
+      "Invoicing your finance team can sign",
     ],
     cta: "Book a call",
     href: BOOKING_URL,
@@ -326,47 +339,62 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           </button>
         </div>
         <ul className="tp-tiers" data-r>
-          {TIERS.map((t) => {
+          {TIERS.map((t, n) => {
             const isPro = t.name === "Pro";
             const proAnnual = isPro && annual;
             const price = proAnnual ? "$29" : t.price;
             const href = proAnnual ? "/range/upgrade?checkout=1&plan=annual" : t.href;
+            const cta = (
+              <>
+                {t.cta} <ArrowRight size={15} />
+              </>
+            );
             return (
             <li key={t.name} className={t.featured ? "is-featured" : ""}>
               {t.featured && <em className="tp-tier__flag">Most popular</em>}
               <div className="tp-tier__top">
                 <strong>{t.name}</strong>
+                <p className="tp-tier__for">{t.forWho}</p>
                 <span className="tp-tier__price">
                   {proAnnual && <del className="tp-tier__was">$49</del>}
                   {price}
                   {t.per && <i>{t.per}</i>}
                 </span>
-                {proAnnual && <p className="tp-tier__bill">$348 billed yearly · save $240 a year</p>}
-                {t.trial && <p className="tp-tier__trial">{t.trial}</p>}
-                <p className="tp-tier__for">{t.forWho}</p>
+                <p className="tp-tier__bill">
+                  {proAnnual ? "$348 billed yearly · save $240 a year" : t.trial ?? (n === 0 ? "No card needed" : "Priced per seat for your cohort")}
+                </p>
+                {href.startsWith("http") ? (
+                  <a href={href} target="_blank" rel="noreferrer" className="tp-tier__cta">{cta}</a>
+                ) : (
+                  <Link href={href} prefetch={false} className="tp-tier__cta">{cta}</Link>
+                )}
+                {t.secondaryCta && !proAnnual ? (
+                  <Link href={t.secondaryCta.href} className="tp-tier__secondary">
+                    {t.secondaryCta.label}
+                  </Link>
+                ) : (
+                  <span className="tp-tier__secondary" aria-hidden="true">&nbsp;</span>
+                )}
+                <dl className="tp-meters">
+                  {METERS.map(({ Icon, label, values }) => (
+                    <div key={label} className={values[n] === "—" ? "is-off" : ""}>
+                      <dt><Icon size={16} strokeWidth={1.8} aria-hidden="true" />{label}</dt>
+                      <dd>{values[n] === "—" ? <span aria-label="Not included">—</span> : values[n]}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-              <ul className="tp-tier__list">
-                {t.perks.map((p) => (
-                  <li key={p}>
-                    <Check size={15} aria-hidden="true" />
-                    <span>{p}</span>
-                  </li>
-                ))}
-              </ul>
-              {href.startsWith("http") ? (
-                <a href={href} target="_blank" rel="noreferrer" className="tp-tier__cta">
-                  {t.cta} <ArrowRight size={15} />
-                </a>
-              ) : (
-                <Link href={href} prefetch={false} className="tp-tier__cta">
-                  {t.cta} <ArrowRight size={15} />
-                </Link>
-              )}
-              {t.secondaryCta && !proAnnual && (
-                <Link href={t.secondaryCta.href} className="tp-tier__secondary">
-                  {t.secondaryCta.label}
-                </Link>
-              )}
+              <div className="tp-tier__body">
+                <p className="tp-tier__head">{t.listHead}:</p>
+                <ul className="tp-tier__list">
+                  {t.perks.map((p) => (
+                    <li key={p}>
+                      <Check size={15} aria-hidden="true" />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </li>
           );})}
         </ul>
@@ -476,43 +504,51 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-bill__opt.is-on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px -1px rgba(16,8,64,.18) }
         .tp-bill__save { padding: 2px 8px; background: #0a7d55; color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase }
         .tp-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch }
-        .tp-tiers > li {
-          position: relative; display: flex; flex-direction: column; padding: 30px 26px 28px;
-          background: #fff; border: 1px solid var(--border-strong);
-        }
-        .tp-tiers > li.is-featured { border-color: var(--accent); box-shadow: 0 26px 52px -34px rgba(42,34,128,.45) }
+        .tp-tiers > li { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border-strong) }
+        .tp-tiers > li.is-featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 26px 52px -34px rgba(42,34,128,.45) }
         .tp-tier__flag {
           position: absolute; top: -1px; right: 22px; transform: translateY(-50%);
           padding: 4px 10px; background: var(--accent); color: #fff;
           font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
         }
-        .tp-tier__top { padding-bottom: 20px; border-bottom: 1px solid var(--border) }
-        .tp-tier__top strong { display: block; font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; letter-spacing: -.012em; color: var(--ink) }
+        .tp-tier__top { display: flex; flex-direction: column; padding: 30px 28px 26px; border-bottom: 1px solid var(--border) }
+        .tp-tier__top strong { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
+        .tp-tiers > li.is-featured .tp-tier__top strong { color: var(--accent-deep) }
+        .tp-tier__for { margin: 8px 0 0; min-height: 2.9em; font-size: .92rem; line-height: 1.45; color: var(--muted); text-wrap: balance }
         .tp-tier__price {
-          display: flex; align-items: baseline; gap: 5px; margin-top: 12px;
-          font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.5rem); font-weight: 700;
+          display: flex; align-items: baseline; gap: 6px; margin-top: 22px;
+          font-family: var(--font-display); font-size: clamp(2.1rem, 3.2vw, 2.7rem); font-weight: 700;
           letter-spacing: -.03em; line-height: 1; color: var(--ink);
         }
-        .tp-tier__price i { font-style: normal; font-size: .82rem; font-weight: 600; letter-spacing: 0; color: var(--muted) }
+        .tp-tier__price i { font-style: normal; font-size: .84rem; font-weight: 600; letter-spacing: 0; color: var(--muted) }
         .tp-tier__was { align-self: center; font-size: 1.3rem; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(16,25,46,.45) }
-        .tp-tier__bill { margin: 9px 0 0; font-size: .82rem; font-weight: 800; color: #0a7d55 }
-        .tp-tier__trial { margin: 8px 0 0; font-size: .82rem; font-weight: 650; color: var(--accent-deep) }
-        .tp-tier__for { margin: 14px 0 0; font-size: .92rem; line-height: 1.5; color: var(--muted); text-wrap: balance }
-        .tp-tier__list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 11px; flex: 1 }
-        .tp-tier__list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: .92rem; line-height: 1.45; color: var(--ink) }
-        .tp-tier__list svg { margin-top: 3px; color: var(--accent-deep) }
+        .tp-tier__bill { margin: 10px 0 0; min-height: 1.3em; font-size: .82rem; font-weight: 700; color: var(--muted) }
+        .tp-tiers > li.is-featured .tp-tier__bill { color: #0a7d55 }
         .tp-tier__cta {
-          display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px;
+          display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px;
           padding: 13px 18px; font-size: .94rem; font-weight: 650; text-decoration: none;
           border: 1px solid var(--border-strong); color: var(--ink); transition: gap .25s var(--ease)
         }
         .tp-tier__cta:hover { gap: 12px }
-        .tp-tiers > li.is-featured .tp-tier__cta { background: var(--accent); border-color: var(--accent); color: #fff }
+        .tp-tiers > li.is-featured .tp-tier__cta { background: var(--grad-accent, var(--accent)); background-color: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 14px 30px -14px rgba(85,70,224,.6) }
         .tp-tier__secondary {
-          display: inline-flex; margin-top: 10px; font-size: .82rem; font-weight: 600;
-          color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-align: center; justify-content: center;
+          display: flex; justify-content: center; min-height: 1.3em; margin-top: 8px; font-size: .8rem; font-weight: 600;
+          color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
         }
+        span.tp-tier__secondary { text-decoration: none }
         .tp-tier__secondary:hover { color: var(--ink) }
+        .tp-meters { margin: 14px 0 0; padding-top: 18px; border-top: 1px dashed var(--border); display: grid; gap: 13px }
+        .tp-meters > div { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+        .tp-meters dt { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--ink-soft) }
+        .tp-meters dt svg { flex: none; color: var(--accent-deep) }
+        .tp-meters dd { margin: 0; font-family: var(--font-display); font-size: .92rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap }
+        .tp-meters .is-off dt, .tp-meters .is-off dd { color: var(--muted); opacity: .6 }
+        .tp-meters .is-off dt svg { color: var(--muted) }
+        .tp-tier__body { flex: 1; padding: 24px 28px 30px; background: #fbfbfe }
+        .tp-tier__head { margin: 0 0 14px; font-size: .88rem; font-weight: 600; color: var(--muted) }
+        .tp-tier__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
+        .tp-tier__list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: .92rem; line-height: 1.45; color: var(--ink) }
+        .tp-tier__list svg { margin-top: 3px; color: var(--accent-deep) }
         .tp-pricing__note { margin: 22px 0 0; text-align: center; font-size: .88rem; color: var(--muted) }
         @media (max-width: 900px) { .tp-tiers { grid-template-columns: 1fr; gap: 16px } }
 
