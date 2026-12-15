@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, ArrowLeft, ArrowRight, Award, Camera, Check, Clock,
+  Activity, ArrowRight, Award, Camera, Check, Clock,
   Linkedin, Radar, Search, ShieldCheck, SlidersHorizontal, Sparkles,
   Star, Wrench,
 } from "lucide-react";
@@ -212,98 +212,94 @@ type ReviewSlide = {
   href?: string;
 };
 
-function ReviewsCarousel({ liveReviews }: { liveReviews: LiveReview[] }) {
-  const reviews: ReviewSlide[] = [
-    ...REVIEWS.map((review) => ({
-      id: review.name,
-      name: review.name,
-      role: review.role,
-      rating: review.stars,
-      quote: review.quote,
-      photo: review.photo,
-      href: review.href,
-    })),
-    ...liveReviews.map((review) => ({
-      id: review.id,
-      name: review.name,
-      role: review.role,
-      rating: review.rating,
-      quote: review.quote,
-      photo: initialsAvatar(review.name),
-    })),
-  ];
-  const [selectedReview, setSelectedReview] = useState(0);
-  const activeIndex = reviews.length ? selectedReview % reviews.length : 0;
-  // The stage takes the showing review's height (animated in CSS), so a
-  // short review doesn't sit in the space sized for the longest one.
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [stageHeight, setStageHeight] = useState<number | null>(null);
-  useEffect(() => {
-    const slide = stageRef.current?.children[activeIndex] as HTMLElement | undefined;
-    if (!slide) return;
-    const measure = () => setStageHeight(slide.offsetHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(slide);
-    return () => observer.disconnect();
-  }, [activeIndex, reviews.length]);
-  if (!reviews.length) return null;
+// Every review at once: with a handful of them, a carousel hid most of the
+// proof behind arrows. The partner's review leads; students follow as cards.
+const WALL_MAX = 6;
 
-  const move = (offset: number) => {
-    setSelectedReview((activeIndex + offset + reviews.length) % reviews.length);
-  };
-
+function ReviewCard({ review, featured = false }: { review: ReviewSlide; featured?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const long = typeof review.quote === "string" && review.quote.length > 240;
   return (
-    <div className="pz-voices" role="group" aria-roledescription="carousel" aria-label="Student and partner reviews">
-      <div className="pz-voices__stage" ref={stageRef} style={stageHeight ? { height: stageHeight } : undefined}>
-        {reviews.map((review, index) => {
-          const active = index === activeIndex;
-          return (
-            <figure
-              key={review.id}
-              className={`pz-voice${active ? " is-active" : ""}`}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`Review ${index + 1} of ${reviews.length}`}
-              aria-hidden={!active}
-            >
-              <span className="pz-voice__stars" aria-label={`${review.rating}.0 rating`}>
-                {Array.from({ length: review.rating }).map((_, i) => (
-                  <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
-                ))}
+    <figure className={`pz-rv${featured ? " pz-rv--lead" : ""}`}>
+      {featured ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="pz-rv__photo" src={review.photo} alt="" />
+      ) : null}
+      <div className="pz-rv__body">
+        <span className="pz-rv__stars" aria-label={`${review.rating} out of 5 stars`}>
+          {Array.from({ length: review.rating }).map((_, i) => (
+            <Star key={i} size={featured ? 16 : 14} fill="currentColor" strokeWidth={0} />
+          ))}
+        </span>
+        <blockquote className={long && !open ? "is-clamped" : undefined}>{review.quote}</blockquote>
+        {long ? (
+          <button type="button" className="pz-rv__more" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Show less" : "Read more"}
+          </button>
+        ) : null}
+        <figcaption>
+          {featured ? null : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="pz-rv__avatar" src={review.photo} alt="" />
+          )}
+          <span className="pz-rv__who">
+            <strong>{review.name}</strong>
+            {review.role || review.href ? (
+              <span>
+                {review.role}
+                {review.href ? (
+                  <>
+                    {review.role ? <i aria-hidden> · </i> : null}
+                    <a href={review.href} target="_blank" rel="noreferrer">
+                      <Linkedin size={12} /> LinkedIn
+                    </a>
+                  </>
+                ) : null}
               </span>
-              <blockquote>{review.quote}</blockquote>
-              <figcaption>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="pz-voice__avatar" src={review.photo} alt="" />
-                <span className="pz-voice__who">
-                  <strong>{review.name}</strong>
-                  <span>
-                    {review.role}
-                    {review.href ? (
-                      <>
-                        {review.role ? <i aria-hidden> · </i> : null}
-                        <a href={review.href} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1}>
-                          <Linkedin size={12} /> LinkedIn
-                        </a>
-                      </>
-                    ) : null}
-                  </span>
-                </span>
-              </figcaption>
-            </figure>
-          );
-        })}
+            ) : null}
+          </span>
+        </figcaption>
       </div>
-      {reviews.length > 1 ? (
-        <div className="pz-voices__nav">
-          <button className="pz-voices__arrow" type="button" aria-label="Previous review" onClick={() => move(-1)}>
-            <ArrowLeft size={16} />
-          </button>
-          <button className="pz-voices__arrow" type="button" aria-label="Next review" onClick={() => move(1)}>
-            <ArrowRight size={16} />
-          </button>
+    </figure>
+  );
+}
+
+function ReviewsWall({ liveReviews }: { liveReviews: LiveReview[] }) {
+  const [all, setAll] = useState(false);
+  const lead: ReviewSlide[] = REVIEWS.map((review) => ({
+    id: review.name,
+    name: review.name,
+    role: review.role,
+    rating: review.stars,
+    quote: review.quote,
+    photo: review.photo,
+    href: review.href,
+  }));
+  const students: ReviewSlide[] = liveReviews.map((review) => ({
+    id: review.id,
+    name: review.name,
+    role: review.role,
+    rating: review.rating,
+    quote: review.quote,
+    photo: initialsAvatar(review.name),
+  }));
+  const shown = all ? students : students.slice(0, WALL_MAX);
+  return (
+    <div className="pz-wall">
+      {lead.map((review) => (
+        <ReviewCard key={review.id} review={review} featured />
+      ))}
+      {shown.length ? (
+        <div className={`pz-wall__grid${shown.length === 1 ? " is-one" : ""}`}>
+          {shown.map((review) => (
+            <ReviewCard key={review.id} review={review} />
+          ))}
         </div>
+      ) : null}
+      {students.length > WALL_MAX ? (
+        <button type="button" className="pz-wall__all" onClick={() => setAll(!all)}>
+          {all ? "Show fewer reviews" : `Show all ${students.length} reviews`}
+        </button>
       ) : null}
     </div>
   );
@@ -488,14 +484,13 @@ export default function HomePage() {
       <section className="pz-sec" id="reviews" data-r>
         <p className="pz-kicker pz-kicker--center">Proof</p>
         <h2 className="pz-h2 pz-h2--center">Proof from the work</h2>
-        <div className="pz-proofbar">
-          <dl className="pz-stats">
-            <div><dt>50+</dt><dd>analysts trained</dd></div>
-            <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
-            <div><dt>5.0<span aria-hidden>★</span></dt><dd>student rating</dd></div>
-          </dl>
-          <ReviewsCarousel liveReviews={liveReviews} />
-          <div className="pz-partners">
+        <dl className="pz-stats">
+          <div><dt>50+</dt><dd>analysts trained</dd></div>
+          <div><dt>100%</dt><dd>hands-on, graded live</dd></div>
+          <div><dt>5.0<span aria-hidden>★</span></dt><dd>student rating</dd></div>
+        </dl>
+        <ReviewsWall liveReviews={liveReviews} />
+        <div className="pz-partners">
             <span className="pz-partners__label">Trusted by</span>
             <span className="pz-partners__chip">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -505,7 +500,6 @@ export default function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/govtech-logo.png" alt="GovTech Academy" />
             </span>
-          </div>
         </div>
       </section>
 
@@ -853,52 +847,60 @@ const HP_CSS = `
 
 /* reviews */
 /* proof panel — stats, one voice at a time, then partners; one quiet surface */
-.pz-proofbar { max-width: 860px; margin: 40px auto 0; overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-md) }
-.pz-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 36px 20px 32px }
-.pz-stats > div { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 18px }
-.pz-stats > div + div { border-left: 1px solid var(--border) }
-.pz-stats dt { display: flex; align-items: baseline; justify-content: center; height: clamp(2rem, 3.4vw, 2.6rem); font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--ink) }
+.pz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 980px; margin: 40px auto 0; padding: 0 }
+.pz-stats > div { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 16px 20px; background: #fff; border: 1px solid var(--border); border-radius: 10px }
+.pz-stats dt { display: flex; align-items: baseline; justify-content: center; font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--ink) }
 .pz-stats dt span { margin-left: 4px; font-size: .58em; line-height: 1; color: #f5b544 }
-.pz-stats dd { margin: 10px 0 0; font-size: .84rem; color: var(--muted) }
+.pz-stats dd { margin: 8px 0 0; font-size: .84rem; color: var(--muted) }
 
-.pz-voices { padding: 44px clamp(22px, 7vw, 88px) 30px; border-top: 1px solid var(--border); background: linear-gradient(180deg, var(--surface-alt), #fff 70%) }
-.pz-voices__stage { display: grid; overflow: clip; overflow-clip-margin: 8px; transition: height .5s var(--ease) }
-.pz-voice { grid-area: 1 / 1; align-self: start; display: flex; flex-direction: column; align-items: center; gap: 22px; margin: 0; text-align: center; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .55s var(--ease), transform .55s var(--ease), visibility 0s linear .55s }
-.pz-voice.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: .08s, .08s, 0s }
-.pz-voice__stars { display: inline-flex; gap: 3px; color: #f5b544 }
-.pz-voice blockquote { max-width: 620px; margin: 0; color: var(--ink); font: 400 clamp(1.1rem, 1.7vw, 1.3rem)/1.65 var(--font-body); letter-spacing: -.006em; text-wrap: pretty }
-.pz-voice blockquote::before { content: "“" }
-.pz-voice blockquote::after { content: "”" }
-.pz-voice mark { background: linear-gradient(transparent 62%, rgba(106,92,255,.2) 62%); color: inherit; padding: 0 1px }
-.pz-voice figcaption { display: flex; align-items: center; gap: 12px; text-align: left }
-.pz-voice__avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; object-fit: cover; object-position: center 18%; box-shadow: 0 0 0 1px var(--border), 0 0 0 4px #fff, 0 0 0 5px var(--border) }
-.pz-voice__who { display: grid; gap: 2px }
-.pz-voice__who strong { font-family: var(--font-display); font-size: .95rem; font-weight: 600; letter-spacing: -.015em; color: var(--ink) }
-.pz-voice__who > span { color: var(--muted); font-size: .8rem }
-.pz-voice__who i { font-style: normal }
-.pz-voice__who a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-deep); font-weight: 600; text-decoration: none }
-.pz-voice__who a:hover { text-decoration: underline; text-underline-offset: 3px }
+.pz-wall { display: grid; gap: 14px; max-width: 980px; margin: 14px auto 0 }
+.pz-wall__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px }
+.pz-wall__grid.is-one { grid-template-columns: 1fr }
+.pz-rv { display: flex; gap: 22px; margin: 0; padding: 24px 26px; background: #fff; border: 1px solid var(--border); border-radius: 10px; transition: border-color .25s var(--ease), box-shadow .25s var(--ease) }
+.pz-rv:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm) }
+.pz-rv__body { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.pz-rv__stars { display: inline-flex; gap: 2px; color: #f5b544 }
+.pz-rv blockquote { margin: 0; color: var(--ink); font: 400 .98rem/1.6 var(--font-body); text-wrap: pretty }
+.pz-rv blockquote::before { content: "“" }
+.pz-rv blockquote::after { content: "”" }
+.pz-rv blockquote.is-clamped { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
+.pz-rv mark { background: linear-gradient(transparent 62%, rgba(106,92,255,.2) 62%); color: inherit; padding: 0 1px }
+.pz-rv__more { align-self: flex-start; margin-top: -6px; padding: 0; border: 0; background: none; color: var(--accent-deep); font: 600 .84rem var(--font-body); cursor: pointer }
+.pz-rv__more:hover { text-decoration: underline; text-underline-offset: 3px }
+.pz-rv figcaption { display: flex; align-items: center; gap: 11px; margin-top: auto; padding-top: 4px }
+.pz-rv__avatar { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; object-fit: cover }
+.pz-rv__who { display: grid; gap: 2px; min-width: 0 }
+.pz-rv__who strong { font-family: var(--font-display); font-size: .93rem; font-weight: 600; letter-spacing: -.015em; color: var(--ink) }
+.pz-rv__who > span { color: var(--muted); font-size: .8rem }
+.pz-rv__who i { font-style: normal }
+.pz-rv__who a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-deep); font-weight: 600; text-decoration: none }
+.pz-rv__who a:hover { text-decoration: underline; text-underline-offset: 3px }
+.pz-rv__more:focus-visible, .pz-rv__who a:focus-visible, .pz-wall__all:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px }
 
-.pz-voices__nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 30px }
-.pz-voices__arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--ink-soft); background: #fff; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; transition: color .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease) }
-.pz-voices__arrow:hover { color: var(--accent-deep); border-color: var(--border-strong); box-shadow: var(--shadow-sm) }
-.pz-voices__arrow:focus-visible, .pz-voice__who a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px }
+/* the partner's review leads: photo beside a larger quote */
+.pz-rv--lead { align-items: center; gap: 30px; padding: 30px 34px; background: linear-gradient(135deg, #fff 55%, var(--surface-alt)); border-left: 3px solid var(--accent) }
+.pz-rv--lead .pz-rv__photo { width: 112px; height: 112px; flex-shrink: 0; border-radius: 50%; object-fit: cover; object-position: center 18%; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--border) }
+.pz-rv--lead blockquote { font: 400 clamp(1.1rem, 1.7vw, 1.3rem)/1.55 var(--font-body); letter-spacing: -.006em }
 
-.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; margin: 0; padding: 18px 20px; border-top: 1px solid var(--border); background: var(--surface-alt) }
-.pz-partners__label { font-family: var(--font-mono); font-size: .62rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
-.pz-partners__chip { display: grid; place-items: center; height: 36px }
-.pz-partners__chip img { height: 30px; width: auto; max-width: 140px; object-fit: contain; display: block; filter: grayscale(1); opacity: .75; transition: filter .3s var(--ease), opacity .3s var(--ease) }
+.pz-wall__all { justify-self: center; padding: 10px 18px; background: #fff; border: 1px solid var(--border); border-radius: 999px; color: var(--ink-soft); font: 600 .86rem var(--font-body); cursor: pointer }
+.pz-wall__all:hover { color: var(--accent-deep); border-color: var(--border-strong) }
+
+.pz-partners { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 36px; max-width: 980px; margin: 34px auto 0; padding: 0 }
+.pz-partners__label { font-family: var(--font-mono); font-size: .66rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
+.pz-partners__chip { display: grid; place-items: center; height: 44px }
+.pz-partners__chip img { height: 40px; width: auto; max-width: 160px; object-fit: contain; display: block; filter: grayscale(1); opacity: .8; transition: filter .3s var(--ease), opacity .3s var(--ease) }
 .pz-partners__chip:hover img { filter: none; opacity: 1 }
 
-@media (max-width: 560px) {
-  .pz-stats { grid-template-columns: 1fr; padding: 8px 16px }
-  .pz-stats > div { padding: 20px 12px }
-  .pz-stats > div + div { border-left: 0; border-top: 1px solid var(--border) }
-  .pz-voices { padding: 34px 20px 24px }
-  .pz-voice { gap: 18px }
-  .pz-voice blockquote { font-size: 1.04rem }
+@media (max-width: 640px) {
+  .pz-stats { gap: 8px }
+  .pz-stats > div { padding: 16px 6px 14px }
+  .pz-stats dt { font-size: 1.6rem }
+  .pz-stats dd { font-size: .74rem }
+  .pz-rv--lead { flex-direction: column; align-items: flex-start; gap: 18px; padding: 24px 22px }
+  .pz-rv--lead .pz-rv__photo { width: 72px; height: 72px }
+  .pz-rv { padding: 20px }
+  .pz-wall__grid { grid-template-columns: 1fr }
 }
-@media (prefers-reduced-motion: reduce) { .pz-voices__stage, .pz-voice, .pz-voice.is-active { transition: none } }
 
 /* faq */
 .pz-faq__list { max-width: 760px; margin: 44px auto 0; border-top: 1px solid var(--border) }
@@ -949,10 +951,12 @@ const HP_CSS = `
 .pz-sec[data-r] .pz-h2 { opacity: 0; transform: translateY(26px) scale(.985); transition: opacity .7s var(--ease), transform .7s var(--ease) }
 .pz-sec[data-r].in .pz-kicker { opacity: 1; transform: none }
 .pz-sec[data-r].in .pz-h2 { opacity: 1; transform: none; transition-delay: .08s }
-.pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-proofbar {
+.pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-stats, .pz-sec[data-r] .pz-wall, .pz-sec[data-r] .pz-partners {
   opacity: 0; transform: translateY(28px) scale(.98); transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
-.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-proofbar { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer, .pz-sec[data-r].in .pz-stats, .pz-sec[data-r].in .pz-wall, .pz-sec[data-r].in .pz-partners { opacity: 1; transform: none }
+.pz-sec[data-r].in .pz-wall { transition-delay: .12s }
+.pz-sec[data-r].in .pz-partners { transition-delay: .22s }
 .pz-sec[data-r].in .pz-step, .pz-sec[data-r].in .pz-offer { transition-delay: .16s }
 .pz-sec[data-r].in .pz-step:nth-child(2) { transition-delay: .26s }
 .pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
@@ -996,7 +1000,7 @@ const HP_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .pz-hero > *:not(.pz-hero__bg), .pz-stage,
   .pz-sec[data-r] .pz-kicker, .pz-sec[data-r] .pz-h2,
-  .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-proofbar,
+  .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-stats, .pz-sec[data-r] .pz-wall, .pz-sec[data-r] .pz-partners,
   .pz-sec[data-r] .pz-why__card, .pz-sec[data-r] .pz-why__vs,
   .pz-sec[data-r] .pz-proof__item, .pz-sec[data-r] .pz-faq__item,
   .pz-proof[data-r], .pz-close[data-r] {
