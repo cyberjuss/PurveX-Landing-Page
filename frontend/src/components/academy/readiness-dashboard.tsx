@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Lock } from "lucide-react";
 import { useCoach } from "@/components/academy/coach-context";
 import { academyFetch, RESULTS_CHANGED_EVENT, useResults } from "@/lib/academy-client";
 import { challengeHref, challengeTabHref, missionHref, MISSION_CATALOG, type MissionCatalogEntry } from "@/lib/academy-missions";
@@ -23,6 +23,7 @@ import {
   type Results,
   type Summary,
 } from "@/lib/academy-score";
+import "./readiness.css";
 
 // Every challenge a student can actually reach, in the order they meet them.
 // This used to list only three groups from before Phase 2 existed, so every
@@ -225,6 +226,8 @@ export function ReadinessDashboard() {
   const { ask } = useCoach();
   const s = summarize(results);
   const lv = LEVELS[s.level];
+  const rank = currentRank(results);
+  const earned = badges.filter((b) => b.tier).length;
   const scoreTone: Tone = s.finished === 0 ? "none" : s.level === "ready" ? "good" : s.level === "almost" ? "warn" : s.level === "practice" ? "bad" : "live";
   // The mission log used to show every row of every challenge at once, which
   // read fine back when there were three challenges and unreadable once
@@ -258,11 +261,6 @@ export function ReadinessDashboard() {
               <span>/100</span>
             </p>
             <p className={`rd-stamp rd-text-${scoreTone}`}>{lv.label}</p>
-            {s.accuracy !== null && (
-              <p className="rd-acc">
-                Accuracy <strong>{s.accuracy}%</strong> on the {s.finished} of {s.total} you finished
-              </p>
-            )}
           </div>
 
           <div className="rd-hero__verdict">
@@ -278,7 +276,7 @@ export function ReadinessDashboard() {
               <span>PurveX Coach · Senior Help Desk Lead</span>
               <button
                 type="button"
-                className="rd-cta"
+                className="rd-cta rd-cta--primary"
                 onClick={() =>
                   ask(
                     s.finished === 0
@@ -290,6 +288,30 @@ export function ReadinessDashboard() {
                 {s.finished === 0 ? "Brief me on day one" : "Build my study plan"} <ArrowRight className="h-4 w-4" />
               </button>
             </div>
+            <dl className="rd-stats">
+              <div className="rd-stat">
+                <dt>On record</dt>
+                <dd>
+                  {s.finished}
+                  <small> of {s.total}</small>
+                </dd>
+              </div>
+              <div className={`rd-stat${s.accuracy !== null && s.accuracy >= 80 ? " is-good" : ""}`}>
+                <dt>Accuracy</dt>
+                <dd>{s.accuracy === null ? "––" : `${s.accuracy}%`}</dd>
+              </div>
+              <div className="rd-stat">
+                <dt>Rank</dt>
+                <dd>{rank ? rank.title : "Not ranked"}</dd>
+              </div>
+              <div className={`rd-stat${earned > 0 ? " is-good" : ""}`}>
+                <dt>Competencies</dt>
+                <dd>
+                  {earned}
+                  <small> of {badges.length}</small>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
 
@@ -319,13 +341,14 @@ export function ReadinessDashboard() {
           <h2>Mission log</h2>
           <p>Every attempt as a hiring manager sees it</p>
         </div>
+        <div className="rd-logs">
         {CHALLENGES.map((ch) => {
           const list = Object.values(MISSION_CATALOG).filter((m) => m.challenge === ch.key);
           const done = list.filter((m) => missionPoints(results[m.id]) !== null).length;
           const locked = isLockedHref(challengeTabHref(ch.key));
           const open = logOpen(ch.key);
           return (
-            <div key={ch.key} className="rd-log">
+            <div key={ch.key} className={`rd-log${open ? " is-open" : ""}${locked ? " is-locked" : ""}${done === list.length ? " is-done" : ""}`}>
               <div className="rd-log__head">
                 {/* The heading holds the button, not the other way round: a button
                     may only contain inline content, and a heading inside one is lost
@@ -339,13 +362,20 @@ export function ReadinessDashboard() {
                     </span>
                   </button>
                 </h3>
-                <span className="rd-log__count">
-                  {done}/{list.length}
+                <span className="rd-log__prog">
+                  <span className="rd-log__count">
+                    {done}/{list.length}
+                  </span>
+                  <span className="rd-log__bar" aria-hidden>
+                    <i style={{ width: `${Math.round((done / list.length) * 100)}%` }} />
+                  </span>
                 </span>
                 {locked ? (
-                  <span className="rd-link">Locked</span>
+                  <span className="rd-link">
+                    <Lock className="h-3.5 w-3.5" aria-hidden /> Locked
+                  </span>
                 ) : (
-                  <Link href={challengeHref(ch.key, results)} className="rd-link">
+                  <Link href={challengeHref(ch.key, results)} className="rd-link is-btn">
                     {done === 0 ? "Start" : done === list.length ? "Review" : "Continue"} <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
@@ -394,7 +424,7 @@ export function ReadinessDashboard() {
           );
         })}
         {LAB_CATALOG.length > 0 && (
-        <div className="rd-log">
+        <div className={`rd-log${logOpen("labs") ? " is-open" : ""}`}>
           <div className="rd-log__head">
             <h3 className="rd-log__h">
               <button type="button" className="rd-log__toggle" onClick={() => toggleLog("labs")} aria-expanded={logOpen("labs")}>
@@ -405,8 +435,13 @@ export function ReadinessDashboard() {
                 </span>
               </button>
             </h3>
-            <span className="rd-log__count">
-              {LAB_CATALOG.filter((l) => labPoints(results[l.id]) !== null).length}/{LAB_CATALOG.length}
+            <span className="rd-log__prog">
+              <span className="rd-log__count">
+                {LAB_CATALOG.filter((l) => labPoints(results[l.id]) !== null).length}/{LAB_CATALOG.length}
+              </span>
+              <span className="rd-log__bar" aria-hidden>
+                <i style={{ width: `${Math.round((LAB_CATALOG.filter((l) => labPoints(results[l.id]) !== null).length / LAB_CATALOG.length) * 100)}%` }} />
+              </span>
             </span>
           </div>
           {logOpen("labs") && (
@@ -435,6 +470,7 @@ export function ReadinessDashboard() {
           )}
         </div>
         )}
+        </div>
       </section>
 
       <footer className="rd-foot">

@@ -1,0 +1,39 @@
+/* Drill, with the side panels' finish: answers are cards with a clear picked
+   state, the review labels what was picked against the answer, and the main
+   action is the filled gradient button used across the portal. The base
+   layout lives in globals.css (.dr-*, .dk-*); these only refine it. */
+
+/* Answer choices: one card each, the picked one unmistakable */
+.dr .dr-choices { gap: 8px; border-top: 0; }
+.dr .dr-choice { padding: 14px 16px; border: 1px solid var(--rd-line); background: color-mix(in srgb, var(--rd-ink) 2%, transparent); box-shadow: none; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; }
+.dr .dr-choice:hover { border-color: color-mix(in srgb, var(--rd-accent) 55%, var(--rd-line)); background: color-mix(in srgb, var(--rd-accent) 6%, transparent); }
+.dr .dr-choice--on, .dr .dr-choice--on:hover { border-color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 13%, transparent); box-shadow: 0 0 0 1px var(--rd-accent), 0 12px 30px -20px var(--rd-accent); }
+.dr .dr-choice b { border-radius: 4px; transition: background 0.15s, color 0.15s; }
+.dr .dr-choice--on b { background: var(--rd-accent); color: #fff; }
+
+/* The bottom bar is solid, so the answers never show through it */
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-actions { background: #000; }
+
+/* The main action: the filled gradient, the same as the side panels */
+.academy-bg .dr .dr-actions > .rd-cta,
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-actions > .rd-cta,
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-actions > .rd-cta:hover:not(:disabled) { border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); box-shadow: 0 8px 24px -10px #5546e0; }
+.academy-bg .dr .dr-actions > .rd-cta:hover:not(:disabled) { color: #fff; filter: brightness(1.12); }
+.academy-bg .dr .dr-actions > .rd-cta:disabled { opacity: 0.45; box-shadow: none; }
+.dr .dr-actions--result > .rd-cta { height: 42px; font-size: 14px; }
+.dr .dr-actions--result .dr-link { height: 42px; font-size: 14px; font-weight: 650; }
+
+/* Review: what was picked against the answer, each in a labeled block */
+.dr .dr-review p.dr-pick { display: grid; gap: 3px; margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--pick); background: color-mix(in srgb, var(--pick) 8%, transparent); color: var(--rd-ink); }
+.dr-pick > span { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pick); }
+.dr-pick--bad { --pick: var(--rd-bad); }
+.dr-pick--best, .dr-pick--good { --pick: var(--rd-good); }
+.dr .dr-review .dr-pick + .dr-pick { margin-top: 6px; }
+
+/* The Desk on a phone: the priority sits on top, the ticket takes the full width */
+@media (max-width: 720px) {
+  .dr .dk-row { grid-template-columns: minmax(0, 1fr); }
+  .dr .dk-row > .dk-pri, .dr .dk-row > .dk-ticket, .dr .dk-row > .dk-cell, .dr .dk-row > .dk-act { grid-column: 1; }
+  .dr .dk-row > .dk-pri { justify-self: start; }
+  .dr .dk-kpis dd.dk-kpis__word { white-space: normal; }
+}
