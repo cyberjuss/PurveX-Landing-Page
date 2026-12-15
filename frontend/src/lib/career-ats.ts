@@ -445,7 +445,7 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   // The fixes worth the most points, most valuable first.
   const fixes: { gain: number; text: string; area: CareerAreaId }[] = [];
   const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (table.find((a) => a.id === id)?.weight ?? 0);
-  if (missing.length && lost("keywords") > 0) fixes.push({ area: "keywords", gain: lost("keywords"), text: `Add the keywords you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")} · Show each in Skills and a bullet` });
+  if (missing.length && lost("keywords") > 0) fixes.push({ area: "keywords", gain: lost("keywords"), text: `Add skills you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")}` });
   if (noNumber && lost("impact") > 0) fixes.push({ area: "impact", gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result` });
   if (lost("parse") > 0) fixes.push({ area: "parse", gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read" });
   if (lost("essentials") > 0) fixes.push({ area: "essentials", gain: lost("essentials"), text: notes.essentials.join(" · ") });
@@ -461,15 +461,15 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const headline =
     band === "Ready to send"
       ? o.mode === "grade"
-        ? "Recruiter-ready. Scan it against each posting and apply in its first days."
-        : "Recruiter-ready. Tailor the keywords to each posting and apply in its first days."
+        ? "Ready · Scan it for each job you apply to"
+        : "Ready · Apply soon after it posts"
       : band === "Close"
-        ? `Close. ${fixFirst.length ? "The fixes below take it over the line." : "Tighten the bullets and send it."}`
+        ? fixFirst.length ? "Close · A few fixes left" : "Close · Tighten the bullets"
         : band === "Needs work"
-          ? "A recruiter's search may skip it today. The fixes below are worth the most points."
+          ? "Needs work · Start with Fixes"
           : o.mode === "grade"
-            ? "Rebuild the core first: bullets with numbers, standard headings and work a hiring manager can check."
-            : "Rebuild the core first: keywords, bullets with numbers, and standard headings.";
+            ? "Rebuild first · Numbers, headings and proof"
+            : "Rebuild first · Keywords, numbers and headings";
 
   return {
     total,
