@@ -102,6 +102,11 @@ interface AcademyProgressContextValue {
   setLastStop: (phaseSlug: string, entrySlug: string, tabLabel?: string) => void;
   completedCount: number;
   totalCount: number;
+  /** Steps in one week or Home Lab: each quiz and challenge, or the page itself when it has neither. */
+  steps: (phaseSlug: string, entrySlug: string) => { done: number; total: number };
+  /** Steps across every open phase, so one finished challenge moves the number. */
+  stepsDone: number;
+  stepsTotal: number;
 }
 
 const AcademyProgressContext = createContext<AcademyProgressContextValue | null>(null);
@@ -317,6 +322,13 @@ export function AcademyProgressProvider({ phases, children }: { phases: PhaseDef
     setLabsDone((prev) => new Set([...prev, ...marks]));
   }, [phases, results, phaseDone, labsDone, loaded]);
 
+  const stepsOf = (phaseSlug: string, entrySlug: string) => {
+    const key = entryKey(phaseSlug, entrySlug);
+    const list = reqs.get(key) ?? [];
+    if (list.length === 0) return { done: completed.has(key) ? 1 : 0, total: 1 };
+    return { done: completed.has(key) ? list.length : list.filter((r) => r.done).length, total: list.length };
+  };
+
   const value = useMemo<AcademyProgressContextValue>(
     () => ({
       isComplete: (phaseSlug, entrySlug) => completed.has(entryKey(phaseSlug, entrySlug)),
@@ -365,8 +377,24 @@ export function AcademyProgressProvider({ phases, children }: { phases: PhaseDef
       },
       completedCount: [...completed].filter((key) => !isPhaseLocked(key.split(":")[0])).length,
       totalCount,
+      steps: stepsOf,
+      ...(() => {
+        let done = 0;
+        let total = 0;
+        for (const phase of phases) {
+          if (isPhaseLocked(phase.slug)) continue;
+          for (const entry of entriesOf(phase)) {
+            const s = stepsOf(phase.slug, entry.slug);
+            done += s.done;
+            total += s.total;
+          }
+        }
+        return { stepsDone: done, stepsTotal: total };
+      })(),
     }),
-    [completed, quizPasses, reqs, phaseDone, lastStop, totalCount]
+    // stepsOf reads only completed and reqs, both listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [completed, quizPasses, reqs, phaseDone, lastStop, totalCount, phases]
   );
 
   return <AcademyProgressContext.Provider value={value}>{children}</AcademyProgressContext.Provider>;

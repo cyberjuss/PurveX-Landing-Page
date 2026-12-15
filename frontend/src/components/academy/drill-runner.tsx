@@ -100,7 +100,7 @@ export function labLine(lab: DrillStatus["lab"]) {
 export function streakLine(s: DrillStatus["stats"]) {
   if (s.today) return s.streak > 1 ? `${s.streak} days in a row · See you tomorrow` : "Done for today · Come back tomorrow to start a streak";
   if (s.streak > 0) return `${s.streak}-day streak. Do today's scenario to keep it.`;
-  if (s.total > 0) return "The streak reset · Start a new one today";
+  if (s.total > 0) return s.longest > 1 ? `Your best is ${s.longest} days · Start a new streak today` : "Start a streak today";
   return "One scenario a day · About two minutes";
 }
 

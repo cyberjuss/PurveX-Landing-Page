@@ -41,7 +41,7 @@ function pad(n: number) {
 }
 
 export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
-  const { isComplete, isPhaseComplete, completedCount, lastStop } = useAcademyProgress();
+  const { isComplete, isPhaseComplete, completedCount, lastStop, steps } = useAcademyProgress();
   const results = useResults();
   const readiness = summarize(results);
   const firstName = preferredFirstName(useAcademyAccount(), useAcademyGoals().profile);
@@ -169,7 +169,9 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
           const phase = phases.find((p) => p.slug === copy.slug);
           const entries = entriesOf(phase);
           const live = entries.filter((e) => e.sections.length > 0);
-          const done = phase ? live.filter((e) => isComplete(phase.slug, e.slug)).length : 0;
+          const tally = phase
+            ? live.reduce((t, e) => { const s = steps(phase.slug, e.slug); return { done: t.done + s.done, total: t.total + s.total }; }, { done: 0, total: 0 })
+            : { done: 0, total: 0 };
           const locked = isPhaseLocked(copy.slug);
           const soon = live.length === 0 || locked;
           const here = Boolean(pin && phase && pin.phaseSlug === phase.slug);
@@ -195,16 +197,18 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
                     repeating it; it still names the stop when there is no card. */}
                 <span className="ax-path__body">{here && pin && pin.kind !== "last" ? pin.title : copy.body}</span>
                 {!soon && phase && (
-                  <span className="ax-segs" aria-label={`${done} of ${live.length} lessons complete`}>
+                  <span className="ax-segs" aria-label={`${tally.done} of ${tally.total} steps complete`}>
                     {live.map((e) => (
                       <i
                         key={e.slug}
                         className={
                           isComplete(phase.slug, e.slug)
                             ? "rd-tone-good"
-                            : here && pin?.entrySlug === e.slug
-                              ? "rd-tone-live"
-                              : "rd-tone-none"
+                            : steps(phase.slug, e.slug).done > 0
+                              ? "rd-tone-part"
+                              : here && pin?.entrySlug === e.slug
+                                ? "rd-tone-live"
+                                : "rd-tone-none"
                         }
                         title={e.title}
                       />
@@ -213,7 +217,7 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
                 )}
               </span>
               <span className="ax-path__count">
-                {soon ? "—" : `${done}/${live.length}`}
+                {soon ? "—" : `${tally.done}/${tally.total}`}
                 {!soon && <ArrowRight className="h-4 w-4" />}
               </span>
             </>

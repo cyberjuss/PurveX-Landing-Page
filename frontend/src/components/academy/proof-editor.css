@@ -17,6 +17,8 @@
 .pf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pf-fields label { display: grid; gap: 6px; font-size: var(--ty-small); font-weight: 600; color: var(--rd-ink-3); }
 .pf-fields input { height: 40px; padding: 0 12px; border: 1px solid var(--rd-line); background: transparent; font: inherit; font-size: var(--ty-body); font-weight: 400; color: var(--rd-ink); min-width: 0; }
+/* The browser default grey all but vanished on the dark theme. */
+.pf-fields input::placeholder { color: var(--rd-ink-3); opacity: 1; }
 .pf-fields input:focus { outline: none; border-color: var(--rd-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 22%, transparent); }
 .pf-slug { display: flex; align-items: center; border: 1px solid var(--rd-line); }
 .pf-slug em { padding-left: 12px; font-style: normal; font-size: var(--ty-body); font-weight: 400; color: var(--rd-ink-3); white-space: nowrap; }

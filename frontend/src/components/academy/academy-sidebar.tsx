@@ -16,7 +16,7 @@ const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
 
 export function AcademySidebar({ phases, onNavigate, discord = false }: { phases: PhaseDef[]; onNavigate?: () => void; discord?: boolean }) {
   const pathname = usePathname();
-  const { isComplete, isPhaseComplete, requirements, completedCount, totalCount } = useAcademyProgress();
+  const { isComplete, isPhaseComplete, requirements, stepsDone, stepsTotal } = useAcademyProgress();
   // What the reader chose for each group (a phase or a Home Lab list): open
   // or closed. A group with no choice follows the page, open when you are
   // inside it. This used to store "the opposite of the default", so a phase
@@ -35,28 +35,25 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
 
   return (
     <nav className="ax-scroll flex h-full flex-col gap-6 overflow-y-auto px-5 py-6">
-      {/* One statement of the same number instead of three. The percentage, the
-          segments and "0 of 8 lessons complete" all said it, and a 30px zero
-          was the loudest thing in the rail. */}
+      {/* Counted in steps (each quiz and challenge), not whole weeks: a week
+          only counted once every part was done, so real work still read 0. */}
       <div className="ax-prog">
         <p className="ax-prog__row">
           <span>Course progress</span>
           <em>
-            {completedCount}
-            <i>/{totalCount}</i>
+            {stepsDone}
+            <i>/{stepsTotal}</i>
           </em>
         </p>
         <span
-          className="ax-prog__segs"
+          className="ax-prog__bar"
           role="progressbar"
           aria-valuemin={0}
-          aria-valuemax={totalCount}
-          aria-valuenow={completedCount}
-          aria-label={`${completedCount} of ${totalCount} lessons complete`}
+          aria-valuemax={stepsTotal}
+          aria-valuenow={stepsDone}
+          aria-label={`${stepsDone} of ${stepsTotal} steps complete`}
         >
-          {Array.from({ length: totalCount }, (_, i) => (
-            <i key={i} className={i < completedCount ? "is-on" : ""} />
-          ))}
+          <i style={{ width: `${stepsTotal ? (stepsDone / stepsTotal) * 100 : 0}%` }} />
         </span>
       </div>
 
