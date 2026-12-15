@@ -271,7 +271,11 @@ function avoidBlock(recent: Recent[]) {
 const BASE_RULES = `- Use the real names, groups, departments and computers from the lab facts. Do not invent people, groups, policies, servers or tools that are not listed, except log details such as times and IP addresses.
 - Refer to people by name or as they/them. Never guess a gender from a name.
 - Plain, direct language. No filler.
-- Never use these objects: ${OFF_LIMITS}.`;
+- Never use these objects: ${OFF_LIMITS}.
+- Build the story in this order: who (a named person and role from the lab facts, or a named detection), the symptom (what they see going wrong: an error, a wrong value, an action that fails), and the impact (what stays broken until it is fixed, only if it is real). The question then asks for the one action or fact that settles that symptom.
+- It must be something a person would really raise with the desk, or a detection that would really fire. Nobody contacts the desk to ask a fact about their own account; they contact it because something that depends on that fact broke.
+- Every name, system, number and time in the story is needed to answer, or is a decoy on purpose. Cut anything else.
+- Stay inside the job. Never mention a warm-up, practice, a quiz, a challenge, a trainee or a lesson in the story.`;
 
 export type TargetJob = { id: string; label: string } | null;
 
@@ -490,6 +494,7 @@ Rules:
 - Keep every fact identical: the same kind (alert vs ticket), the same severity, the same accounts, hosts, counts, event ids, and the same required action. Only the framing and phrasing change.
 - Make it a task the trainee can actually do at a domain controller (ADUC, Event Viewer, Group Policy) — never ask for tools or access they would not have.
 - A ticket sounds like a person who needs something; an alert sounds like a detection that fired. Keep the brief two to four sentences. Never reveal the fix or name the event id in the brief.
+- A ticket's brief states the symptom, what the person sees going wrong, before anything else, then what it is stopping them from doing. No small talk, no scene-setting, no mention of training or practice.
 - Never invent new incidents or change what the task is.
 Return only JSON: {"incidents":[{"from":"...","title":"...","brief":"..."}, ...one per incident, in the same order]}.`;
   const user = incidents

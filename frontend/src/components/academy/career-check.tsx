@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { ArrowRight, ArrowUpRight, Award, Briefcase, Check, Clock, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, Briefcase, Building2, Check, ChevronDown, Clock, Landmark, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
 import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, LETTER_LINE, letterGrade, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type CareerMarket, type CareerMode, type JobWindow, type Letter, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
@@ -318,6 +318,153 @@ function RewriteWait({ since, bullets }: { since: number; bullets: string[] }) {
   );
 }
 
+const STATES: [string, string][] = [
+  ["Alabama", "AL"], ["Alaska", "AK"], ["Arizona", "AZ"], ["Arkansas", "AR"], ["California", "CA"], ["Colorado", "CO"], ["Connecticut", "CT"], ["Delaware", "DE"],
+  ["District of Columbia", "DC"], ["Florida", "FL"], ["Georgia", "GA"], ["Hawaii", "HI"], ["Idaho", "ID"], ["Illinois", "IL"], ["Indiana", "IN"], ["Iowa", "IA"],
+  ["Kansas", "KS"], ["Kentucky", "KY"], ["Louisiana", "LA"], ["Maine", "ME"], ["Maryland", "MD"], ["Massachusetts", "MA"], ["Michigan", "MI"], ["Minnesota", "MN"],
+  ["Mississippi", "MS"], ["Missouri", "MO"], ["Montana", "MT"], ["Nebraska", "NE"], ["Nevada", "NV"], ["New Hampshire", "NH"], ["New Jersey", "NJ"], ["New Mexico", "NM"],
+  ["New York", "NY"], ["North Carolina", "NC"], ["North Dakota", "ND"], ["Ohio", "OH"], ["Oklahoma", "OK"], ["Oregon", "OR"], ["Pennsylvania", "PA"], ["Rhode Island", "RI"],
+  ["South Carolina", "SC"], ["South Dakota", "SD"], ["Tennessee", "TN"], ["Texas", "TX"], ["Utah", "UT"], ["Vermont", "VT"], ["Virginia", "VA"], ["Washington", "WA"],
+  ["West Virginia", "WV"], ["Wisconsin", "WI"], ["Wyoming", "WY"],
+];
+const CITIES = [
+  "Atlanta, GA", "Austin, TX", "Baltimore, MD", "Boston, MA", "Charlotte, NC", "Chicago, IL", "Cleveland, OH", "Colorado Springs, CO", "Columbia, MD", "Columbus, OH",
+  "Dallas, TX", "Denver, CO", "Detroit, MI", "Houston, TX", "Huntsville, AL", "Indianapolis, IN", "Jacksonville, FL", "Kansas City, MO", "Las Vegas, NV", "Los Angeles, CA",
+  "Miami, FL", "Minneapolis, MN", "Nashville, TN", "New York, NY", "Norfolk, VA", "Orlando, FL", "Philadelphia, PA", "Phoenix, AZ", "Pittsburgh, PA", "Portland, OR",
+  "Raleigh, NC", "Reston, VA", "Richmond, VA", "Sacramento, CA", "Salt Lake City, UT", "San Antonio, TX", "San Diego, CA", "San Francisco, CA", "San Jose, CA", "Seattle, WA",
+  "St. Louis, MO", "Tampa, FL", "Washington, DC",
+];
+const PLACES = [...CITIES, ...STATES.map(([name]) => name)];
+
+/** Places that start with what was typed, cities first; a state code matches its cities and the state. */
+function placesFor(text: string): string[] {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const code = STATES.find(([, c]) => c.toLowerCase() === q)?.[1];
+  const hits = PLACES.filter((p) => {
+    const l = p.toLowerCase();
+    return l !== q && (l.startsWith(q) || l.split(/[\s,]+/).some((w) => w.startsWith(q)) || (code !== undefined && (p.endsWith(`, ${code}`) || STATES.some(([n, c]) => c === code && n === p))));
+  });
+  return hits.sort((a, b) => Number(!a.toLowerCase().startsWith(q)) - Number(!b.toLowerCase().startsWith(q))).slice(0, 8);
+}
+
+function LocationField({ value, onChange, onEnter }: { value: string; onChange: (v: string) => void; onEnter: () => void }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(-1);
+  const list = open ? placesFor(value) : [];
+  const choose = (p: string) => {
+    onChange(p);
+    setOpen(false);
+    setAt(-1);
+  };
+  return (
+    <div className="cc-loc" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+      <MapPin className="h-4 w-4" aria-hidden />
+      <input
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setOpen(true);
+          setAt(-1);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" && list.length) {
+            e.preventDefault();
+            setAt((i) => (i + 1) % list.length);
+          } else if (e.key === "ArrowUp" && list.length) {
+            e.preventDefault();
+            setAt((i) => (i <= 0 ? list.length - 1 : i - 1));
+          } else if (e.key === "Escape") setOpen(false);
+          else if (e.key === "Enter") {
+            if (at >= 0 && list[at]) choose(list[at]);
+            else {
+              setOpen(false);
+              onEnter();
+            }
+          }
+        }}
+        maxLength={60}
+        placeholder="City or state"
+        aria-label="Location"
+        role="combobox"
+        aria-expanded={list.length > 0}
+        aria-controls={`${id}-places`}
+        aria-autocomplete="list"
+        aria-activedescendant={at >= 0 ? `${id}-p${at}` : undefined}
+        autoComplete="off"
+      />
+      {value && (
+        <button type="button" className="cc-loc__clear" aria-label="Clear location" onClick={() => choose("")}>
+          <X className="h-3.5 w-3.5" aria-hidden />
+        </button>
+      )}
+      {list.length > 0 && (
+        <ul id={`${id}-places`} className="cc-places" role="listbox" aria-label="Places">
+          {list.map((p, i) => (
+            <li key={p} id={`${id}-p${i}`} role="option" aria-selected={i === at} className={i === at ? "is-on" : undefined} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(p)}>
+              <MapPin className="h-3.5 w-3.5" aria-hidden />
+              <span>{p}</span>
+              <small>{p.includes(",") ? "City" : "State"}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+type JobSource = "employers" | "boards" | "federal";
+type SourceState = { done: boolean; off: boolean; count: number };
+const SOURCE_INFO: { id: JobSource; label: string; Icon: typeof Building2 }[] = [
+  { id: "employers", label: "Employer sites", Icon: Building2 },
+  { id: "boards", label: "Job boards", Icon: Briefcase },
+  { id: "federal", label: "Federal listings", Icon: Landmark },
+];
+const SOURCES_START: Record<JobSource, SourceState> = { employers: { done: false, off: false, count: 0 }, boards: { done: false, off: false, count: 0 }, federal: { done: false, off: false, count: 0 } };
+
+function JobSearchProgress({ sources, found }: { sources: Record<JobSource, SourceState>; found: number }) {
+  const [since] = useState(() => Date.now());
+  const [now, setNow] = useState(since);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const secs = Math.max(0, Math.round((now - since) / 1000));
+  const shown = SOURCE_INFO.filter((s) => !sources[s.id].off);
+  const done = shown.filter((s) => sources[s.id].done).length;
+  return (
+    <div className="cc-hunt" aria-live="polite">
+      <div className="cc-hunt__head">
+        <span className="cc-hunt__spin">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        </span>
+        <div>
+          <b>{found ? `${found} ${found === 1 ? "posting" : "postings"} found so far` : "Searching for open postings"}</b>
+          <small>Checking each link is still open · Usually 20 to 40 seconds</small>
+        </div>
+        <span className="cc-hunt__time">{secs}s</span>
+      </div>
+      <div className="cc-hunt__bar" aria-hidden>
+        <span style={{ width: `${shown.length ? Math.max(8, (done / shown.length) * 100) : 8}%` }} />
+      </div>
+      <ul className="cc-hunt__src">
+        {shown.map(({ id, label, Icon }) => {
+          const s = sources[id];
+          return (
+            <li key={id} className={s.done ? "is-done" : undefined}>
+              <Icon className="h-4 w-4" aria-hidden />
+              <span>{label}</span>
+              <small>{s.done ? `${s.count} found` : <Loader2 className="h-3.5 w-3.5 animate-spin" aria-label="Searching" />}</small>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 const SCAN_LINES = [90, 76, 84, 60, 88, 70, 80, 55];
 
 /** A page being scanned, for the seconds the read takes. */
@@ -444,6 +591,7 @@ export function CareerCheck({
   const [days, setDays] = useState<JobWindow>(7);
   const [searching, setSearching] = useState(false);
   const [jobs, setJobs] = useState<CareerJob[] | null>(null);
+  const [sources, setSources] = useState(SOURCES_START);
   const [jobError, setJobError] = useState<string | null>(null);
   // The posting the scan aims at. Before a scan it sets the targets the server
   // scores against; after one, the live score re-targets on the spot.
@@ -567,6 +715,7 @@ export function CareerCheck({
     setSearching(true);
     setJobError(null);
     setJobs(null);
+    setSources(SOURCES_START);
     let got = false;
     try {
       const res = await academyFetch("/academy/api/career?op=jobs", {
@@ -584,7 +733,13 @@ export function CareerCheck({
         if (msg.type === "left") setLeft(msg.left as number);
         else if (msg.type === "jobs") {
           got = true;
-          setJobs((list) => mergeJobs(list ?? [], (msg.jobs as CareerJob[]) ?? []));
+          const found = (msg.jobs as CareerJob[]) ?? [];
+          setJobs((list) => mergeJobs(list ?? [], found));
+          const src = msg.source as JobSource | undefined;
+          if (src && src in SOURCES_START) setSources((m) => ({ ...m, [src]: { done: true, off: false, count: found.length } }));
+        } else if (msg.type === "source") {
+          const src = msg.source as JobSource;
+          if (src in SOURCES_START) setSources((m) => ({ ...m, [src]: { done: true, off: Boolean(msg.off), count: 0 } }));
         } else if (msg.type === "error") setJobError((msg.error as string) ?? "Could not search jobs this time · Try again");
       });
       if (!got) setJobs((list) => list ?? []);
@@ -671,10 +826,7 @@ export function CareerCheck({
   const jobForm = (
     <>
       <div className="cc-jobform">
-        <label className="cc-loc">
-          <MapPin className="h-4 w-4" aria-hidden />
-          <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={60} placeholder="City or state" aria-label="Location" onKeyDown={(e) => e.key === "Enter" && runJobs()} />
-        </label>
+        <LocationField value={location} onChange={setLocation} onEnter={runJobs} />
         <label className="cc-when">
           <Clock className="h-4 w-4" aria-hidden />
           <select value={days} onChange={(e) => setDays(Number(e.target.value) as JobWindow)} aria-label="Posted within">
@@ -694,15 +846,11 @@ export function CareerCheck({
         {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
         {searching ? "Searching" : jobs ? "Search again" : "Find jobs"}
       </button>
-      <small className="cc-help cc-center">
-        {searching
-          ? jobs?.length
-            ? `${jobs.length} found so far · Checking more sites`
-            : "Checking federal listings and job sites"
-          : jobs?.length
-            ? `${jobs.length} jobs found · Best match first`
-            : "Entry-level postings with direct links · 1 Coach chat"}
-      </small>
+      {searching ? (
+        <JobSearchProgress sources={sources} found={jobs?.length ?? 0} />
+      ) : (
+        <small className="cc-help cc-center">{jobs?.length ? `${jobs.length} open postings · Best match first` : "Entry-level postings with direct links · 1 Coach chat"}</small>
+      )}
       {jobError && (
         <p className="cc-error" role="alert">
           {jobError}
@@ -866,18 +1014,17 @@ export function CareerCheck({
           )}
 
           {mode === "grade" ? (
-            <div className="cc-target">
-              <span className="cc-label">Graded for your goal roles</span>
-              {goalRoles.length ? (
-                <div className="cc-goalroles">
-                  {goalLabels.map((r) => (
-                    <span key={r} className="cc-chip cc-chip--have">
-                      <Check className="h-3.5 w-3.5" aria-hidden />
-                      {r}
-                    </span>
-                  ))}
-                </div>
-              ) : (
+            goalRoles.length ? (
+              <p className="cc-goalline">
+                <Check className="h-4 w-4" aria-hidden />
+                <span>
+                  Graded for <b>{goalLabels.join(", ")}</b>
+                </span>
+                <small>Change in Goals</small>
+              </p>
+            ) : (
+              <div className="cc-target">
+                <span className="cc-label">Role to grade for</span>
                 <select className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)} aria-label="Target role">
                   {ROLES.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -885,9 +1032,9 @@ export function CareerCheck({
                     </option>
                   ))}
                 </select>
-              )}
-              <small className="cc-help">{goalRoles.length ? "From your Goals · Change them there to grade for other roles" : "Pick target roles in Goals to grade for all of them"}</small>
-            </div>
+                <small className="cc-help">Pick target roles in Goals to grade for all of them</small>
+              </div>
+            )
           ) : (
             <div className="cc-target">
               <label className="cc-field" htmlFor={`${ids}-role`}>
@@ -905,8 +1052,17 @@ export function CareerCheck({
                 <div className="cc-finder">
                   {jobForm}
                   {jobList}
-                  <details className="cc-jd" open={jd.length > 0 || undefined}>
-                    <summary>Paste a job description instead</summary>
+                  <details className="cc-jd cc-jd--alt" open={jd.length > 0 || undefined}>
+                    <summary>
+                      <span className="cc-jd__icon">
+                        <FileText className="h-4 w-4" aria-hidden />
+                      </span>
+                      <span className="cc-jd__text">
+                        <b>Have a job in mind?</b>
+                        <small>Paste its description to scan against it</small>
+                      </span>
+                      <ChevronDown className="cc-jd__chev h-4 w-4" aria-hidden />
+                    </summary>
                     <textarea value={jd} onChange={(e) => setJd(e.target.value)} rows={6} maxLength={8000} placeholder="Paste the full job description" aria-label="Job description" />
                   </details>
                 </div>
@@ -1139,9 +1295,15 @@ export function CareerCheck({
 
         {view === "bullets" && (
           <div className="cc-panel">
-            <p className="cc-formula">
-              Every rewrite shows <b>what</b> you did, <b>how</b>, the <b>scale</b> and the <b>impact</b>. Fill the highlighted boxes with your real numbers and apply. Your {graded ? "grade" : "score"} climbs as you go.
-            </p>
+            <div className="cc-formula">
+              <ol className="cc-formula__parts" aria-label="What a strong bullet shows">
+                <li><b>What</b><span>The task you did</span></li>
+                <li><b>How</b><span>The tool or method</span></li>
+                <li><b>Scale</b><span>How much or how many</span></li>
+                <li><b>Impact</b><span>What changed after</span></li>
+              </ol>
+              <p>Fill the highlighted boxes with your real numbers, then apply. Your {graded ? "grade" : "score"} climbs as you go.</p>
+            </div>
             {stage === "rewriting" && <RewriteWait since={rewriteStart} bullets={rewriteReq?.bullets ?? []} />}
             {stage !== "rewriting" && rewriteError && (
               <div className="cc-writing cc-writing--error" role="alert">

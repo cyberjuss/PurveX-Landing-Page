@@ -2,7 +2,7 @@
    with its key numbers, and each part below is a card of its own. The base
    layout lives in globals.css (.rd-*, .rb-*); these only refine it. */
 
-.rd .rd-mast { margin-top: 4px; padding: 0 28px 22px; border: 1px solid var(--rd-line); background: radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--rd-accent) 14%, transparent), transparent 60%), color-mix(in srgb, var(--rd-ink) 2%, transparent); box-shadow: 0 24px 60px -36px color-mix(in srgb, var(--rd-accent) 55%, transparent); }
+.rd-ready .rd-mast { margin-top: 4px; padding: 0 28px 22px; border: 1px solid var(--rd-line); background: radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--rd-accent) 14%, transparent), transparent 60%), color-mix(in srgb, var(--rd-ink) 2%, transparent); box-shadow: 0 24px 60px -36px color-mix(in srgb, var(--rd-accent) 55%, transparent); }
 .rd .rd-hero { padding: 30px 0 24px; }
 .rd .rd-evidence { padding-top: 18px; border-top: 1px solid var(--rd-line); }
 
@@ -47,7 +47,7 @@
 .rd .rd-log__row:last-child { border-bottom: 0; }
 
 @media (max-width: 640px) {
-  .rd .rd-mast { padding: 0 16px 18px; }
+  .rd-ready .rd-mast { padding: 0 16px 18px; }
   .rd-stats { grid-template-columns: 1fr 1fr; }
   .rd .rd-log__head { gap: 10px; padding: 12px; }
   .rd-log__prog { width: 56px; }

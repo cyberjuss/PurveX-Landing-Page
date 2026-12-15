@@ -5972,8 +5972,8 @@ textarea.pc-dock__field {
 .pc-composer { display: flex; flex-direction: column; border: 0; border-radius: 0; background: transparent; overflow: visible; }
 .pc-composer:focus-within { box-shadow: none; }
 .pc-composer.is-blocked { opacity: 0.7; }
-.pc-composer .pc-modes { margin: 0 0 12px; padding: 0; gap: 16px; border-bottom: 0; background: transparent; justify-content: flex-start; }
-.pc-composer .pc-mode { height: auto; padding: 0; border: 0; border-bottom: 0; font-size: var(--ty-micro); letter-spacing: 0.1em; color: var(--pc-text-3); }
+.pc-composer .pc-modes { margin: 0 0 12px; padding: 0; flex-wrap: wrap; gap: 8px 14px; overflow: visible; border-bottom: 0; background: transparent; justify-content: flex-start; }
+.pc-composer .pc-mode { height: auto; padding: 0; border: 0; border-bottom: 0; font-size: var(--ty-micro); letter-spacing: 0.06em; white-space: nowrap; color: var(--pc-text-3); }
 .pc-composer .pc-mode:hover { color: var(--pc-text); }
 .pc-composer .pc-mode--on { color: var(--pc-accent); background: transparent; border: 0; }
 .pc-composer .pc-shots { margin: 0 0 10px; }

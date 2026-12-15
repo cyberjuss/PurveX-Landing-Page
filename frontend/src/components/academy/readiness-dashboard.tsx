@@ -250,7 +250,7 @@ export function ReadinessDashboard() {
   }
 
   return (
-    <div className="rd">
+    <div className="rd rd-ready">
       {/* Masthead */}
       <header className="rd-mast">
         <div className="rd-hero">

@@ -394,7 +394,7 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
       ...(!hasExp ? ["Add an Experience or Projects section"] : []),
       ...(!hasEdu ? ["Add an Education section"] : []),
       ...(!hasSkills ? ["Add a Skills section that names your tools"] : []),
-      ...(pages > 2 ? [`Runs ${pages} pages · Keep it to one, two at most`] : []),
+      ...(pages > 2 ? [`Runs ${pages} pages · Keep it to two at most`] : []),
     ],
     essentials: [
       ...(!email ? ["Add your email at the top"] : []),
@@ -423,7 +423,7 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const eduAt = headings.findIndex(isEdu);
   const pronoun = /\b(I|me|my|I'm|I've)\b/.test([...bullets, ...doc.sections.flatMap((s) => s.lines)].join(" "));
   const harvardPass: Record<HarvardCheckId, boolean | null> = {
-    onePage: pages === 1,
+    onePage: pages <= 2,
     reverseChron: doc.sections.some((s) => /experience|employment|work history/i.test(s.heading) && s.entries.filter((e) => e.dates).length > 1) ? chronoOk : null,
     educationTop: eduAt < 0 ? false : eduAt <= 1,
     actionVerbs: bullets.length ? weak === 0 && noVerb / bullets.length <= 0.2 : null,
@@ -431,7 +431,7 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
     consistent: entriesWithDates.length > 1 ? styles.size <= 1 : null,
   };
   const harvardNote: Record<HarvardCheckId, string> = {
-    onePage: `Runs ${pages} pages · Cut the oldest lines to fit one`,
+    onePage: `Runs ${pages} pages · Trim the oldest lines to fit two`,
     reverseChron: "Put your latest job first under Experience",
     educationTop: eduAt < 0 ? "Add an Education section" : "Move Education up while you are a student",
     actionVerbs: "Start each bullet with a verb like Built or Resolved",

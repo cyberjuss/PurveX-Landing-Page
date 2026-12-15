@@ -9,7 +9,7 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, hitAge, jobsFrom, jobsFromHits, normKey, pdfFacts, searchHits, seenUrl } from "@/lib/career-check";
+import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, pdfFacts, searchHits, seenUrl } from "@/lib/career-check";
 import { bulletParts, jobFit, jobTargets, marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { usaJobsFrom } from "@/lib/career-usajobs";
 import { applyChanges, findBullet, letterGrade, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
@@ -60,7 +60,8 @@ t("the weak resume gets fixes ranked by points", weak.fixFirst.length > 0 && wea
 t("missing keywords are the targets not found", weak.keywords.missing.length > strong.keywords.missing.length);
 const scan = scoreResume(strongDoc, { targets, pages: 3, hasText: false, source: "file" });
 t("no text layer scores 0 on ATS-readable", scan.areas.find((x) => x.id === "parse")?.score === 0 && /no text layer/i.test(scan.areas.find((x) => x.id === "parse")!.notes[0] ?? ""));
-t("three pages fails one page", scan.harvard.find((h) => h.id === "onePage")?.pass === false);
+t("three pages fails the page check", scan.harvard.find((h) => h.id === "onePage")?.pass === false);
+t("two pages passes the page check", scoreResume(strongDoc, { targets, pages: 2, hasText: true, source: "file" }).harvard.find((h) => h.id === "onePage")?.pass === true);
 const jdTargets = targetKeywords("help-desk", { jobDescription: "We need Splunk, Python, AWS, Azure, Linux and Wireshark experience, plus Security+ and strong ticketing in ServiceNow." });
 t("a pasted posting sets its own keywords", jdTargets.includes("AWS") || jdTargets.some((k) => /aws/i.test(k)), jdTargets.join(", "));
 
@@ -101,7 +102,7 @@ t("CompTIA Security+ counts as Security+", covers(["CompTIA Security+"], "Securi
 t("generic words around a skill still match", covers(["Python"], "Python experience") && covers(["SIEM"], "knowledge of SIEM tools"));
 
 const NOW = new Date("2026-12-14T15:00:00Z");
-const seen = new Map(["a", "b", "c", "d", "e", "f"].map((x) => [`https://jobs.example.com/${x}`, x]));
+const seen = new Map(["a", "b", "c", "d", "e", "f", "g", "h"].map((x) => [`https://jobs.example.com/${x}`, x]));
 const jobs = jobsFrom(
   {
     jobs: [
@@ -113,6 +114,8 @@ const jobs = jobsFrom(
       { title: "Undated", company: "Vague", url: "https://jobs.example.com/d", keywords: ["Splunk"] },
       { title: "Newer twin", company: "Gamma", url: "https://jobs.example.com/e", postedDate: "2026-12-14", keywords: ["Splunk", "SIEM"] },
       { title: "Bad date", company: "Future", url: "https://jobs.example.com/f", postedDate: "2027-03-01", keywords: ["Splunk"] },
+      { title: "No employer", url: "https://jobs.example.com/g", postedDate: "2026-12-13", keywords: ["Splunk"] },
+      { title: "Board as employer", company: "Indeed", url: "https://jobs.example.com/h", postedDate: "2026-12-13", keywords: ["Splunk"] },
     ],
   },
   seen,
@@ -124,11 +127,12 @@ t("a repeated link shows once", jobs.filter((j) => j.url.endsWith("/a")).length 
 t("match is the share of the posting's keywords covered", jobs.find((j) => j.company === "Acme")?.match === 50);
 t("best match first, newer first on a tie", jobs[0]?.company === "Gamma" && jobs[1]?.company === "Beta" && jobs[0].match === 100, jobs.map((j) => j.company).join(","));
 t("a posting older than the window is dropped", !jobs.some((j) => j.company === "Stale"));
-t("a posting with no date shows as undated, never guessed", jobs.find((j) => j.company === "Vague")?.daysAgo === null);
-t("undated postings sort after dated ones at the same match", jobs.findIndex((j) => j.company === "Vague") > jobs.findIndex((j) => j.company === "Acme" || j.match === 100));
+t("a posting with no date is dropped, never guessed", !jobs.some((j) => j.company === "Vague"));
+t("a posting with no employer is dropped", !jobs.some((j) => j.title === "No employer"));
+t("a job board is never shown as the employer", !jobs.some((j) => j.company === "Indeed"));
 t("a date months ahead is dropped", !jobs.some((j) => j.company === "Future"));
 t("age is counted in days", jobs.find((j) => j.company === "Acme")?.daysAgo === 2);
-const day = jobsFrom({ jobs: [{ title: "A", url: "https://jobs.example.com/a", postedDate: "2026-12-12", keywords: [] }, { title: "E", url: "https://jobs.example.com/e", postedDate: "2026-12-14", keywords: [] }] }, seen, [], { days: 1, now: NOW });
+const day = jobsFrom({ jobs: [{ title: "A", company: "Acme", url: "https://jobs.example.com/a", postedDate: "2026-12-12", keywords: [] }, { title: "E", company: "Gamma", url: "https://jobs.example.com/e", postedDate: "2026-12-14", keywords: [] }] }, seen, [], { days: 1, now: NOW });
 t("the 24-hour window keeps only today and yesterday", day.length === 1 && day[0].title === "E");
 t("ageDays rejects junk", ageDays("last week", NOW) === null && ageDays("2026-12-15", NOW) === 0 && ageDays("2026-11-14", NOW) === 30);
 t("missing lists what the resume lacks", JSON.stringify(jobs.find((j) => j.company === "Acme")?.missing) === JSON.stringify(["Security+", "Python"]));
@@ -137,18 +141,24 @@ t("missing lists what the resume lacks", JSON.stringify(jobs.find((j) => j.compa
 const hitBlocks = [{ type: "web_search_tool_result", content: [
   { type: "web_search_result", url: "https://www.linkedin.com/jobs/view/soc-analyst-at-acme-4012345678", title: "Acme hiring SOC Analyst I in Austin, TX | LinkedIn", page_age: "3 days ago" },
   { type: "web_search_result", url: "https://www.indeed.com/q-soc-analyst-jobs.html", title: "1,204 SOC Analyst jobs in Austin, TX - Indeed", page_age: "1 day ago" },
-  { type: "web_search_result", url: "https://boards.greenhouse.io/beta/jobs/5551234", title: "Junior Security Analyst - Beta - Remote", page_age: "" },
+  { type: "web_search_result", url: "https://boards.greenhouse.io/beta/jobs/5551234", title: "Junior Security Analyst - Beta - Remote", page_age: "5 days ago" },
+  { type: "web_search_result", url: "https://boards.greenhouse.io/delta/jobs/7771234", title: "SOC Analyst - Delta - Remote", page_age: "" },
   { type: "web_search_result", url: "https://www.dice.com/job-detail/abc-123", title: "Cybersecurity Analyst (Splunk) - Gamma - Dallas, TX | Dice", page_age: "2 months ago" },
   { type: "web_search_result", url: "https://example.com/blog/how-to-get-a-soc-job", title: "How to get a SOC job", page_age: "1 day ago" },
 ] }];
 const hits = searchHits(hitBlocks);
-t("search results are read with link, title and age", hits.length === 5 && hits[0].age === "3 days ago");
+t("search results are read with link, title and age", hits.length === 6 && hits[0].age === "3 days ago");
 const fromHits = jobsFromHits(hits, ["Splunk"], { days: 7, now: NOW });
 t("single postings are kept, list pages and blogs are not", fromHits.map((j) => j.url.split("/")[2]).join(",") === "www.linkedin.com,boards.greenhouse.io", fromHits.map((j) => j.url).join(" "));
 t("a 'X hiring Y in Z' title splits into role, company and place", fromHits[0]?.title === "SOC Analyst I" && fromHits[0].company === "Acme" && fromHits[0].location === "Austin, TX", JSON.stringify(fromHits[0]));
 t("a dashed title splits the same way", fromHits[1]?.title === "Junior Security Analyst" && fromHits[1].company === "Beta" && fromHits[1].location === "Remote");
-t("page age dates the posting, missing age stays undated", fromHits[0]?.daysAgo === 3 && fromHits[1]?.daysAgo === null);
+t("page age dates the posting", fromHits[0]?.daysAgo === 3 && fromHits[1]?.daysAgo === 5);
+t("a result with no page age is dropped", !fromHits.some((j) => j.company === "Delta"));
 t("a posting older than the window is dropped from the results too", !fromHits.some((j) => j.company === "Gamma"));
+t("a 404 or 410 link is closed", looksClosed(404, "", "https://x.example.com/j/1", "") && looksClosed(410, "", "https://x.example.com/j/1", ""));
+t("a posting that redirects to a search page is closed", looksClosed(200, "https://www.linkedin.com/jobs/search?keywords=soc", "https://www.linkedin.com/jobs/view/123", ""));
+t("a 'no longer accepting applications' banner is closed", looksClosed(200, "https://www.linkedin.com/jobs/view/123", "https://www.linkedin.com/jobs/view/123", "<div>No longer accepting applications</div>"));
+t("an open posting is not closed", !looksClosed(200, "https://boards.greenhouse.io/beta/jobs/5551234", "https://boards.greenhouse.io/beta/jobs/5551234", "<h1>Junior Security Analyst</h1><button>Apply</button>"));
 t("page ages read as days", hitAge("2 weeks ago", NOW) === 14 && hitAge("an hour ago", NOW) === 0 && hitAge("Dec 10, 2026", NOW) === 4 && hitAge("soon", NOW) === null);
 
 // The market grade: skills counted across postings, then a letter.
@@ -232,7 +242,7 @@ const ap = applyChanges(doc, [{ original: "Responsible for resetting passwords f
 t("the applied rewrite replaces its bullet", ap.doc.sections.find((x) => x.heading === "Experience")?.entries[0].bullets[0] === "Reset 40 passwords a week in Active Directory");
 t("other bullets are untouched", ap.doc.sections.find((x) => x.heading === "Experience")?.entries[0].bullets[1] === "Fixed computers.");
 t("a change with no matching line is counted, not guessed", ap.missed === 1);
-t("only new skills are added", ap.doc.sections.find((x) => x.heading === "Technical Skills")?.lines[1] === "Also: SIEM, Wireshark", JSON.stringify(ap.doc.sections.find((x) => x.heading === "Technical Skills")?.lines));
+t("only new skills are added", ap.doc.sections.find((x) => x.heading === "Technical Skills")?.lines[1] === "SIEM, Wireshark", JSON.stringify(ap.doc.sections.find((x) => x.heading === "Technical Skills")?.lines));
 t("Education moves to the top when asked", ap.doc.sections[0].heading === "Education");
 t("highlights follow the moved sections", ap.changed.has("1.0.0") && ap.changed.has("2.lines.1"), [...ap.changed].join(" "));
 t("the original resume is not mutated", doc.sections[0].entries[0].bullets[0].startsWith("Responsible"));

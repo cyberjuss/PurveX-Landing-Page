@@ -251,18 +251,19 @@ export async function POST(request: Request) {
       async start(ctrl) {
         const send = (o: unknown) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
         send({ type: "left", left });
-        const run = (p: Promise<CareerJob[] | null>) =>
+        // Each line names its source, so the page can show each one finishing.
+        const run = (source: "federal" | "employers" | "boards", p: Promise<CareerJob[] | null>) =>
           p
             .catch((err) => {
-              console.error("career jobs failed", err);
+              console.error("career jobs failed", source, err);
               return null;
             })
             .then((jobs) => {
-              if (jobs) send({ type: "jobs", jobs });
+              send(jobs ? { type: "jobs", source, jobs } : { type: "source", source, off: true });
               return jobs;
             });
         // Federal listings plus two web searches over different sites: 10 or more postings.
-        const found = await Promise.all([run(findUsaJobs(opts)), run(findJobs(apiKey, { ...opts, sites: "employers" })), run(findJobs(apiKey, { ...opts, sites: "boards" }))]);
+        const found = await Promise.all([run("federal", findUsaJobs(opts)), run("employers", findJobs(apiKey, { ...opts, sites: "employers" })), run("boards", findJobs(apiKey, { ...opts, sites: "boards" }))]);
         if (found.every((x) => x === null)) {
           await releaseCoachQuestion(userId, day);
           send({ type: "error", error: "Could not search jobs this time · Try again" });
