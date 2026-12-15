@@ -1038,18 +1038,21 @@ function IncidentDetail({ inc, no, age, busy, post, lead }: { inc: Incident; no:
                   <ul>
                     <li className={result.answerRight ? "is-ok" : "is-no"}>
                       {result.answerRight ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
-                      <strong>Your answer</strong> {result.answerRight ? "is right" : diagnosis.trim() ? "is not right yet" : "is blank"}
+                      <strong>Answer</strong>
+                      <span>{result.answerRight ? "Right" : diagnosis.trim() ? "Not right yet" : "Blank"}</span>
                     </li>
-                    <li className={result.needFinding ? "is-ok" : "is-no"}>
-                      {result.needFinding ? <Check className="h-3.5 w-3.5" /> : result.waiting ? <Loader2 className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
-                      <strong>Your lab</strong>{" "}
-                      {result.needFinding
-                        ? "shows the fix"
-                        : result.waiting
-                          ? "did not report back in time so nothing was marked wrong · Check again in a moment"
-                          : result.evidencePending && result.results.filter((r) => !r.ok).length === 1
-                            ? "has not received this incident yet · Check again in a moment"
-                            : "does not show the fix yet"}
+                    <li className={result.needFinding ? "is-ok" : result.waiting || result.evidencePending ? "is-wait" : "is-no"}>
+                      {result.needFinding ? <Check className="h-3.5 w-3.5" /> : result.waiting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : result.evidencePending ? <Clock className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                      <strong>Lab</strong>
+                      <span>
+                        {result.needFinding
+                          ? "Shows the fix"
+                          : result.waiting
+                            ? "Still checking · Try again in a moment"
+                            : result.evidencePending && result.results.filter((r) => !r.ok).length === 1
+                              ? "Incident not received yet · Try again in a moment"
+                              : "Does not show the fix yet"}
+                      </span>
                     </li>
                   </ul>
                   {!result.waiting && !result.needFinding && (
