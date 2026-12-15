@@ -171,8 +171,8 @@ export function LabSetupScreen() {
             {/* A first build is usually about five minutes but can run to twenty. */}
             {elapsed <= total ? `About ${left} min left` : firstBoot ? "Taking longer than usual · The first time can take 20 minutes" : "Almost there · Running the last checks"}
           </span>
-          <button type="button" className="lsx__hide" onClick={() => setHidden(true)}>
-            <X aria-hidden="true" /> Keep reading while it builds
+          <button type="button" className="lsx__hide" aria-label="Hide and keep reading while the lab builds" onClick={() => setHidden(true)}>
+            <X aria-hidden="true" /> Hide
           </button>
         </div>
       </div>
