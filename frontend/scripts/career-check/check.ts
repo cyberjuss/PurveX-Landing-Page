@@ -9,7 +9,7 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, parseJson, pdfFacts, searchHits, seenUrl } from "@/lib/career-check";
+import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, checkUrl, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, parseJson, pdfFacts, searchHits, seenUrl, trustedPosting } from "@/lib/career-check";
 import { bulletParts, jobFit, jobTargets, marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { usaJobsFrom } from "@/lib/career-usajobs";
 import { applyChanges, findBullet, letterGrade, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
@@ -134,7 +134,7 @@ t("a repeated link shows once", jobs.filter((j) => j.url.endsWith("/a")).length 
 t("match is the share of the posting's keywords covered", jobs.find((j) => j.company === "Acme")?.match === 50);
 t("best match first, newer first on a tie", jobs[0]?.company === "Gamma" && jobs[1]?.company === "Beta" && jobs[0].match === 100, jobs.map((j) => j.company).join(","));
 t("a posting older than the window is dropped", !jobs.some((j) => j.company === "Stale"));
-t("a posting with no date is dropped, never guessed", !jobs.some((j) => j.company === "Vague"));
+t("a posting with no date is kept as undated, after the dated ones", jobs.at(-1)?.company === "Vague" && jobs.at(-1)?.daysAgo === null, jobs.map((j) => j.company).join(","));
 t("a posting with no employer is dropped", !jobs.some((j) => j.title === "No employer"));
 t("a job board is never shown as the employer", !jobs.some((j) => j.company === "Indeed"));
 t("a date months ahead is dropped", !jobs.some((j) => j.company === "Future"));
@@ -156,16 +156,24 @@ const hitBlocks = [{ type: "web_search_tool_result", content: [
 const hits = searchHits(hitBlocks);
 t("search results are read with link, title and age", hits.length === 6 && hits[0].age === "3 days ago");
 const fromHits = jobsFromHits(hits, ["Splunk"], { days: 7, now: NOW });
-t("single postings are kept, list pages and blogs are not", fromHits.map((j) => j.url.split("/")[2]).join(",") === "www.linkedin.com,boards.greenhouse.io", fromHits.map((j) => j.url).join(" "));
+t("single postings are kept, list pages and blogs are not", fromHits.map((j) => j.url.split("/")[2]).join(",") === "www.linkedin.com,boards.greenhouse.io,boards.greenhouse.io", fromHits.map((j) => j.url).join(" "));
 t("a 'X hiring Y in Z' title splits into role, company and place", fromHits[0]?.title === "SOC Analyst I" && fromHits[0].company === "Acme" && fromHits[0].location === "Austin, TX", JSON.stringify(fromHits[0]));
 t("a dashed title splits the same way", fromHits[1]?.title === "Junior Security Analyst" && fromHits[1].company === "Beta" && fromHits[1].location === "Remote");
 t("page age dates the posting", fromHits[0]?.daysAgo === 3 && fromHits[1]?.daysAgo === 5);
-t("a result with no page age is dropped", !fromHits.some((j) => j.company === "Delta"));
+t("a result with no page age is kept as undated", fromHits.find((j) => j.company === "Delta")?.daysAgo === null);
 t("a posting older than the window is dropped from the results too", !fromHits.some((j) => j.company === "Gamma"));
 t("a 404 or 410 link is closed", looksClosed(404, "", "https://x.example.com/j/1", "") && looksClosed(410, "", "https://x.example.com/j/1", ""));
 t("a posting that redirects to a search page is closed", looksClosed(200, "https://www.linkedin.com/jobs/search?keywords=soc", "https://www.linkedin.com/jobs/view/123", ""));
 t("a 'no longer accepting applications' banner is closed", looksClosed(200, "https://www.linkedin.com/jobs/view/123", "https://www.linkedin.com/jobs/view/123", "<div>No longer accepting applications</div>"));
 t("an open posting is not closed", !looksClosed(200, "https://boards.greenhouse.io/beta/jobs/5551234", "https://boards.greenhouse.io/beta/jobs/5551234", "<h1>Junior Security Analyst</h1><button>Apply</button>"));
+t("a closed Greenhouse posting sent to the careers home is closed", looksClosed(200, "https://careers.airbnb.com/positions/", "https://boards.greenhouse.io/airbnb/jobs/5551234", ""));
+t("a Dice 'Job Not Found' page is closed", looksClosed(200, "https://www.dice.com/job-detail/abc", "https://www.dice.com/job-detail/abc", "<title>Job Not Found | Dice.com</title>"));
+t("a redirect that keeps the posting id is not closed", !looksClosed(200, "https://www.linkedin.com/jobs/view/soc-analyst-at-acme-4012345678", "https://www.linkedin.com/jobs/view/4012345678", ""));
+t("checkable sites are shown", ["https://www.linkedin.com/jobs/view/4012345678", "https://boards.greenhouse.io/beta/jobs/5551234", "https://job-boards.greenhouse.io/beta/jobs/5551234", "https://jobs.lever.co/acme/0a1b2c3d-4e5f-6789-abcd-ef0123456789", "https://jobs.ashbyhq.com/ramp/0a1b2c3d-4e5f-6789-abcd-ef0123456789", "https://acme.wd5.myworkdayjobs.com/en-US/External/job/Austin-TX/SOC-Analyst_JR123456", "https://jobs.smartrecruiters.com/Visa/744000012345678", "https://careers-acme.icims.com/jobs/12345/soc-analyst/job", "https://www.dice.com/job-detail/0a1b2c3d-4e5f-6789-abcd-ef0123456789", "https://www.clearancejobs.com/jobs/8123456/soc-analyst", "https://www.usajobs.gov/job/812345600"].every(trustedPosting));
+t("boards that refuse a link check are not shown", !["https://www.indeed.com/viewjob?jk=1234567890abcdef", "https://www.glassdoor.com/job-listing/soc-JV_KO0,3.htm?jl=1009", "https://www.ziprecruiter.com/c/Acme/Job/SOC/-in-Austin,TX?jid=abc", "https://www.simplyhired.com/job/abc", "https://acme.com/careers/soc-analyst-12345", "http://www.linkedin.com/jobs/view/4012345678"].some(trustedPosting));
+t("Greenhouse is checked through its API", checkUrl("https://boards.greenhouse.io/beta/jobs/5551234?gh_src=x") === "https://boards-api.greenhouse.io/v1/boards/beta/jobs/5551234");
+t("Workday is checked through its job API", checkUrl("https://acme.wd5.myworkdayjobs.com/en-US/External/job/Austin-TX/SOC-Analyst_JR123456") === "https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/External/job/Austin-TX/SOC-Analyst_JR123456");
+t("other sites are checked at the posting itself", checkUrl("https://jobs.lever.co/acme/0a1b2c3d-4e5f-6789-abcd-ef0123456789") === "https://jobs.lever.co/acme/0a1b2c3d-4e5f-6789-abcd-ef0123456789");
 t("a fenced JSON reply is read", parseJson('Here you go:\n```json\n{"bullets":[{"i":0}]}\n```')?.bullets !== undefined);
 t("a stray brace after the JSON does not break it", (parseJson('{"bullets":[]} Note: fill the {placeholders}') as { bullets?: unknown[] } | null)?.bullets?.length === 0);
 t("a reply with no JSON is null", parseJson("Sorry, I can't help with that.") === null);

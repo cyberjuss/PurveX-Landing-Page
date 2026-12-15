@@ -285,8 +285,8 @@ export function bulletsFrom(raw: Record<string, unknown> | null, originals: stri
 // Two searches run side by side, each over its own sites, so a search returns
 // 10 or more postings in the time one takes.
 export const JOB_SITES = {
-  employers: "employer career pages (Workday, Greenhouse, Lever, iCIMS, SmartRecruiters) and LinkedIn",
-  boards: "Indeed, ZipRecruiter, Glassdoor, Dice, ClearanceJobs and SimplyHired",
+  employers: "employer job pages on Greenhouse, Lever, Ashby, Workday, SmartRecruiters and iCIMS",
+  boards: "LinkedIn job postings, Dice and ClearanceJobs. Never Indeed, Glassdoor, ZipRecruiter or SimplyHired",
 } as const;
 export type JobSites = keyof typeof JOB_SITES;
 
@@ -298,10 +298,10 @@ For each posting, read what it requires and list its hard requirements as short 
 
 ${RULES}
 - Every url must be a page your search actually returned. Never guess a url.
-- postedDate is the date the result shows, worked out from "3 days ago" style text using today's date. Skip a posting that shows no date. Never guess a date.
+- postedDate is the date the result shows, worked out from "3 days ago" style text using today's date. When no date is shown, use "". Never guess a date.
 - company is the hiring employer's name, never the job board's. Skip a posting when you cannot tell who the employer is.
 
-Return only JSON, no other text:
+Return only JSON, starting with {. No other text:
 {"jobs":[{"title":"","company":"","location":"City, ST or Remote","url":"https://...","postedDate":"YYYY-MM-DD","keywords":["up to 12 requirement keywords, most important first"],"tip":"one line: the single most useful, honest change to the resume for this posting"}]}
 Search ${JOB_SITES[sites]}. Return 8 to 10 jobs, each from a different employer.`;
 }
@@ -347,11 +347,12 @@ export function jobsFrom(raw: Record<string, unknown>, seen: Map<string, string>
     if (!url || urls.has(url)) continue;
     const title = typeof j.title === "string" ? j.title.replace(/\s+/g, " ").trim().slice(0, 120) : "";
     const company = typeof j.company === "string" ? j.company.replace(/\s+/g, " ").trim().slice(0, 80) : "";
-    // Every posting shown names its employer and has a date: a student
-    // cannot judge a job, or how fresh it is, without both. A date is never guessed.
+    // Every posting shown names its employer. A date is never guessed: one the
+    // result does not show is left blank, and the card says "Date not shown".
     if (!title || !company || /^(linkedin|indeed|ziprecruiter|glassdoor|dice|simplyhired|clearancejobs|unknown|confidential|n\/a)$/i.test(company)) continue;
     const daysAgo = ageDays(j.postedDate, opts.now);
-    if (daysAgo === null || daysAgo > opts.days) continue;
+    if (typeof j.postedDate === "string" && j.postedDate.trim() && daysAgo === null) continue;
+    if (daysAgo !== null && daysAgo > opts.days) continue;
     const keywords = dedupe(lines(j.keywords, 12, 50));
     const matched = keywords.filter((k) => covers(have, k));
     const missing = keywords.filter((k) => !covers(have, k));
@@ -370,9 +371,11 @@ export function jobsFrom(raw: Record<string, unknown>, seen: Map<string, string>
       source: "web",
     });
   }
-  // Best match first; between equal matches, the newer posting.
-  return out.sort(byFit).slice(0, 12);
+  return out.sort(datedFirst).slice(0, 12);
 }
+
+/** Dated postings first, so an undated one never pushes a fresh one off the list; then best match, then newest. */
+const datedFirst = (a: CareerJob, b: CareerJob) => Number(a.daysAgo === null) - Number(b.daysAgo === null) || byFit(a, b);
 
 /** The address with no hash, tracking tags or trailing slash, for comparing links. */
 const urlKey = (u: string) => {
@@ -446,9 +449,9 @@ export function jobsFromHits(hits: Hit[], have: string[], opts: { days: JobWindo
   for (const h of hits) {
     const key = urlKey(h.url);
     if (!key || keys.has(key) || !POSTING_URL.test(h.url) || LIST_TITLE.test(h.title)) continue;
-    // Dated and named, the same bar as the model's list.
+    // Named, and inside the window when the page shows an age: the same bar as the model's list.
     const daysAgo = hitAge(h.age, opts.now);
-    if (daysAgo === null || daysAgo > opts.days) continue;
+    if (daysAgo !== null && daysAgo > opts.days) continue;
     // "SOC Analyst - Acme - Austin, TX | LinkedIn" or "Acme hiring SOC Analyst in Austin, TX | LinkedIn".
     const clean = h.title.replace(SITE_TAIL, "").replace(SITE_TAIL, "").trim();
     const hiring = clean.match(/^(.+?) hiring (.+?)(?: in (.+))?$/i);
@@ -471,9 +474,12 @@ function withHits(fromModel: CareerJob[], all: Block[], have: string[], opts: { 
   const hits = searchHits(all);
   const seen = new Set(fromModel.map((j) => urlKey(j.url)));
   const extra = jobsFromHits(hits, have, opts).filter((j) => !seen.has(urlKey(j.url)));
-  const out = [...fromModel, ...extra].slice(0, 14);
+  const listed = [...fromModel, ...extra];
+  const out = listed.filter((j) => trustedPosting(j.url)).sort(datedFirst).slice(0, 14);
   // One line per search, so an empty result can be traced in the logs.
-  console.info(`career jobs: ${why} · ${hits.length} search results · ${fromModel.length} from the model · ${extra.length} from the results · ${out.length} shown`);
+  console.info(`career jobs: ${why} · ${hits.length} search results · ${fromModel.length} from the model · ${extra.length} from the results · ${listed.length - listed.filter((j) => trustedPosting(j.url)).length} from sites we cannot check · ${out.length} to check`);
+  // An empty list names a few of the links it turned down, so the filter at fault shows in the logs.
+  if (!out.length && hits.length) console.info(`career jobs: none kept · ${hits.slice(0, 6).map((h) => `${urlKey(h.url).slice(0, 70)} [${h.age || "no age"}] ${POSTING_URL.test(h.url) ? "posting" : "not a posting"}${LIST_TITLE.test(h.title) ? " list" : ""}`).join(" | ")}`);
   return out;
 }
 
@@ -483,17 +489,41 @@ function withHits(fromModel: CareerJob[], all: Block[], have: string[], opts: { 
 // gone: a 404 or 410, a bounce to a search page, or the page saying so. A page
 // that will not answer in time stays: unknown is not closed.
 
-const CLOSED_TEXT = /no longer accepting applications|this job (has )?expired|job (posting )?is no longer (available|active|open)|position has been filled|this job (posting )?has been (closed|removed|filled)|job you are looking for (is no longer|could not be found)|this (job|position|requisition) (is )?(closed|no longer exists)/i;
+const CLOSED_TEXT = /no longer accepting applications|<title>[^<]*job not found|this job (has )?expired|job (posting )?is no longer (available|active|open)|position has been filled|this job (posting )?has been (closed|removed|filled)|job you are looking for (is no longer|could not be found)|this (job|position|requisition) (is )?(closed|no longer exists)/i;
 const SEARCH_PAGE = /linkedin\.com\/jobs\/search|indeed\.com\/(jobs|q-)|ziprecruiter\.com\/(jobs-search|candidate\/search)|glassdoor\.com\/Job\/[^/]*jobs|\/(search|jobs)\/?(\?|$)/i;
 
-/** True only when the link is clearly a closed or removed posting. */
+/** True when the link is a closed or removed posting. */
 export function looksClosed(status: number, finalUrl: string, startUrl: string, html: string): boolean {
   if (status === 404 || status === 410) return true;
-  if (finalUrl && urlKey(finalUrl) !== urlKey(startUrl) && SEARCH_PAGE.test(finalUrl)) return true;
+  if (finalUrl && urlKey(finalUrl) !== urlKey(startUrl)) {
+    if (SEARCH_PAGE.test(finalUrl)) return true;
+    // Sent somewhere that no longer names the posting, such as the company's careers home.
+    const id = startUrl.match(/[0-9a-f]{8}-[0-9a-f-]{27}|\d{5,}/i)?.[0];
+    if (id && !finalUrl.includes(id)) return true;
+  }
   return CLOSED_TEXT.test(html);
 }
 
-async function stillOpen(url: string, ms: number): Promise<boolean> {
+// ── Sites we show ────────────────────────────────────────────────────────
+// Only sites whose postings can be confirmed open from a server. Indeed,
+// Glassdoor, ZipRecruiter and SimplyHired refuse the check (401 or 403), so a
+// closed posting there would look the same as an open one: they are not shown.
+
+const TRUSTED_POSTING = /^https:\/\/((www\.)?linkedin\.com\/jobs\/view\/|(job-)?boards\.greenhouse\.io\/[^/]+\/jobs\/\d|jobs\.lever\.co\/[^/]+\/[0-9a-f-]{20,}|jobs\.ashbyhq\.com\/[^/]+\/[0-9a-f-]{20,}|jobs\.smartrecruiters\.com\/[^/]+\/\d|[\w-]+\.icims\.com\/jobs\/\d|[\w-]+\.wd\d+\.myworkdayjobs\.com\/.+\/job\/|(www\.)?dice\.com\/job-detail\/|(www\.)?clearancejobs\.com\/jobs\/\d|(www\.)?usajobs\.gov\/job\/\d)/i;
+export const trustedPosting = (url: string) => TRUSTED_POSTING.test(url);
+
+/** Where to ask whether a posting is open: the site's own API where the page cannot say (Greenhouse redirects, Workday renders in the browser). */
+export function checkUrl(url: string): string {
+  const gh = url.match(/^https:\/\/(?:job-)?boards\.greenhouse\.io\/([^/?#]+)\/jobs\/(\d+)/i);
+  if (gh) return `https://boards-api.greenhouse.io/v1/boards/${gh[1]}/jobs/${gh[2]}`;
+  const wd = url.match(/^https:\/\/([\w-]+)\.(wd\d+)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)\/(job\/[^?#]+)/);
+  if (wd) return `https://${wd[1]}.${wd[2]}.myworkdayjobs.com/wday/cxs/${wd[1]}/${wd[3]}/${wd[4]}`;
+  return url;
+}
+
+/** True only when the posting answered and is open. A site that refuses or times out is not proof, so the posting is not shown. */
+async function confirmedOpen(posting: string, ms: number): Promise<boolean> {
+  const url = checkUrl(posting);
   try {
     const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(ms), headers: { "user-agent": "Mozilla/5.0 (compatible; PurveX-LinkCheck/1.0)", accept: "text/html" } });
     // The top of the page is where a "closed" banner sits; no need for the rest.
@@ -508,18 +538,17 @@ async function stillOpen(url: string, ms: number): Promise<boolean> {
       }
       void reader.cancel().catch(() => {});
     }
-    return !looksClosed(res.status, res.url, url, html);
+    return res.status >= 200 && res.status < 300 && !looksClosed(res.status, res.url, url, html);
   } catch {
-    return true;
+    return false;
   }
 }
 
 /** The jobs whose links still lead to an open posting, checked all at once. Official listings are open by definition. */
 async function dropClosed(jobs: CareerJob[], ms: number): Promise<CareerJob[]> {
-  if (ms < 1_500) return jobs;
-  const open = await Promise.all(jobs.map((j) => (j.source === "usajobs" ? true : stillOpen(j.url, ms))));
+  const open = await Promise.all(jobs.map((j) => (j.source === "usajobs" ? true : confirmedOpen(j.url, ms))));
   const kept = jobs.filter((_, i) => open[i]);
-  if (kept.length < jobs.length) console.info(`career jobs: dropped ${jobs.length - kept.length} closed postings`);
+  console.info(`career jobs: ${kept.length} of ${jobs.length} links confirmed open`);
   return kept;
 }
 
@@ -527,8 +556,8 @@ export async function findJobs(apiKey: string, opts: { role: RoleId; location: s
   // The search gets most of the time; the link check runs in what is left.
   const started = Date.now();
   const budget = opts.budgetMs ?? 48_000;
-  const found = await searchJobs(apiKey, { ...opts, budgetMs: budget - 5_000 });
-  return found ? dropClosed(found, Math.min(5_000, budget - (Date.now() - started))) : found;
+  const found = await searchJobs(apiKey, { ...opts, budgetMs: budget - 7_000 });
+  return found ? dropClosed(found, Math.max(2_000, Math.min(6_000, budget - (Date.now() - started)))) : found;
 }
 
 async function searchJobs(apiKey: string, opts: { role: RoleId; location: string; remote: boolean; have: string[]; days: JobWindow; budgetMs?: number; sites?: JobSites }): Promise<CareerJob[] | null> {
@@ -545,7 +574,7 @@ async function searchJobs(apiKey: string, opts: { role: RoleId; location: string
     for (let round = 0; round < 3; round++) {
       const left = deadline - Date.now();
       if (left < 6_000) return all.length ? withHits([], all, opts.have, { days: opts.days, now }, "deadline") : null;
-      const res = await callClaude(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: 4000, system, tools: [tool], messages }, left);
+      const res = await callClaude(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: 8000, system, tools: [tool], messages }, left);
       if (res.status === 400 && round === 0) break;
       if (!res.ok) {
         console.error("career jobs: request failed", res.status);
