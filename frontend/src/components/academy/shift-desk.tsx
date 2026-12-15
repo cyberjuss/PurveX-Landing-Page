@@ -226,8 +226,28 @@ export type DeskReport = {
 const dur = (s: number | null) => (s === null ? "–" : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 
 /** The after-action review: the desk's numbers, the order of work, the replay, and a debrief. */
-export function DeskSummary({ r, headline, totals }: { r: DeskReport; headline: string; totals: string }) {
+/** Hands the whole shift to the Coach for a senior analyst's debrief. */
+export function DebriefButton({ r, headline, totals, className = "sdr__coach" }: { r: DeskReport; headline: string; totals: string; className?: string }) {
   const { ask } = useCoach();
+  if (!r.metrics) return null;
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() =>
+        ask(
+          `Debrief my shift like a senior analyst would. ${headline}. ${totals}. Average time to open ${dur(r.metrics.timeToAckSec)}, to fix ${dur(r.metrics.timeToResolveSec)}, ${r.metrics.breaches} left open at the end. ${
+            r.triage.misses.length ? `I opened lower-severity work while a higher one waited ${r.triage.misses.length} time(s): ${r.triage.misses.map((m) => `${m.opened} before ${m.waiting}`).join("; ")}.` : "I worked the queue in severity order."
+          } Desk: ${r.desk.map((d) => `${d.title} ${d.correct ? "handled right" : "handled wrong"}`).join("; ")}. What is the one thing I should change on my next shift, and why?`
+        )
+      }
+    >
+      <LifeBuoy aria-hidden /> Debrief with Coach
+    </button>
+  );
+}
+
+export function DeskSummary({ r, headline, totals, coach = true }: { r: DeskReport; headline: string; totals: string; coach?: boolean }) {
   if (!r.metrics) return null;
   // Nothing closed or handed up: there is no timing or order to show, only zeros.
   const worked = r.triage.worked !== false;
@@ -267,6 +287,7 @@ export function DeskSummary({ r, headline, totals }: { r: DeskReport; headline: 
 
       {r.desk.length > 0 && (
         <div className="sdr__desk">
+          <span className="sdr__k">Calls and emails</span>
           {r.desk.map((d, i) => (
             <div key={i} className={d.correct ? "is-ok" : "is-no"}>
               {d.correct ? <Check aria-hidden /> : <X aria-hidden />}
@@ -291,19 +312,7 @@ export function DeskSummary({ r, headline, totals }: { r: DeskReport; headline: 
         </ol>
       </details>
 
-      <button
-        type="button"
-        className="sdr__coach"
-        onClick={() =>
-          ask(
-            `Debrief my shift like a senior analyst would. ${headline}. ${totals}. Average time to open ${dur(r.metrics.timeToAckSec)}, to fix ${dur(r.metrics.timeToResolveSec)}, ${r.metrics.breaches} left open at the end. ${
-              r.triage.misses.length ? `I opened lower-severity work while a higher one waited ${r.triage.misses.length} time(s): ${r.triage.misses.map((m) => `${m.opened} before ${m.waiting}`).join("; ")}.` : "I worked the queue in severity order."
-            } Desk: ${r.desk.map((d) => `${d.title} ${d.correct ? "handled right" : "handled wrong"}`).join("; ")}. What is the one thing I should change on my next shift, and why?`
-          )
-        }
-      >
-        <LifeBuoy aria-hidden /> Debrief with Coach
-      </button>
+      {coach && <DebriefButton r={r} headline={headline} totals={totals} />}
     </section>
   );
 }

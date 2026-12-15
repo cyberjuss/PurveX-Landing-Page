@@ -7,30 +7,15 @@
 /* The form: one bordered card, fields stacked with air between them. */
 .cc-form { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--rd-line); }
 .cc-field { display: grid; gap: 6px; }
-.cc-seg { margin: 0; }
-.cc-seg button:disabled { opacity: 0.45; cursor: not-allowed; }
-.cc-drop { position: relative; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 18px; border: 1px dashed var(--rd-ink-3); color: var(--rd-ink-2); cursor: pointer; transition: border-color var(--ax-dur-fast, 150ms), background var(--ax-dur-fast, 150ms); }
-.cc-drop > svg { flex: none; color: var(--rd-accent); }
-.cc-drop__text { display: grid; gap: 3px; min-width: 0; }
-.cc-drop__text b { font-size: var(--ty-body); font-weight: 600; line-height: 1.4; color: var(--rd-ink); }
-.cc-drop.has-file .cc-drop__text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cc-drop__text small { font-size: var(--ty-small); color: var(--rd-ink-3); }
-.cc-drop:hover, .cc-drop:focus-within, .cc-drop.is-over { border-color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 6%, transparent); }
-.cc-drop.has-file { border-style: solid; }
-.cc-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
 .cc-select { height: 40px; max-width: 380px; padding: 0 10px; border: 1px solid var(--rd-line); background: transparent; font: inherit; font-size: var(--ty-body); color: var(--rd-ink); }
 .cc-select:focus, .cc-jd textarea:focus, .cc-loc:focus-within { outline: none; border-color: var(--rd-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 22%, transparent); }
 .cc-jd summary, .cc-notes summary, .cc-jd textarea { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--rd-line); background: transparent; font: inherit; font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink); resize: vertical; }
-.cc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.cc-actions .pf-btn--primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* The result. */
 .cc-result { display: grid; gap: 18px; padding: 20px 18px; border: 1px solid var(--rd-line); animation: cc-in 0.4s var(--ax-ease, ease) both; }
 @keyframes cc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.cc-summary { display: flex; align-items: center; gap: 18px; }
-.cc-summary__text { display: grid; gap: 4px; min-width: 0; }
-.cc-summary__text p { margin: 0; font-size: var(--ty-body); line-height: 1.5; color: var(--rd-ink); }
-.cc-summary__text small { font-size: var(--ty-small); color: var(--rd-ink-3); }
+
 .cc-band { font-family: var(--font-display); font-size: var(--ty-h4); font-weight: 600; letter-spacing: -0.02em; color: var(--rd-ink); }
 
 .cc-ring { flex: none; }
@@ -42,14 +27,8 @@
 .cc-ring--bad .cc-ring__value { stroke: var(--rd-bad); }
 .cc-ring text { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: -0.03em; fill: var(--rd-ink); }
 
-.cc-areas { display: grid; gap: 12px; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--rd-line); list-style: none; }
-.cc-areas li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 160px) 44px; align-items: center; gap: 14px; }
-.cc-areas__label { display: grid; gap: 1px; min-width: 0; }
-.cc-areas__label b { font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink); }
-.cc-areas__label small { font-size: var(--ty-small); color: var(--rd-ink-3); }
 .cc-bar { height: 6px; background: var(--rd-line); overflow: hidden; }
 .cc-bar span { display: block; height: 100%; background: var(--rd-accent); transition: width 0.8s var(--ax-ease, ease); }
-.cc-areas__score { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); color: var(--rd-ink-2); text-align: right; }
 
 .cc-tabs { margin: 0; }
 .cc-panel { display: grid; gap: 14px; }
@@ -71,7 +50,7 @@
 .cc-harvard li.is-unknown > svg { color: var(--rd-ink-3); }
 .cc-notes > div { margin-top: 12px; }
 .cc-notes b { font-size: var(--ty-note); color: var(--rd-ink); }
-.cc-notes ul, .cc-notes li, 
+.cc-notes ul, .cc-notes li { margin: 0; font-size: var(--ty-note); line-height: 1.55; color: var(--rd-ink-2); }
 .cc-formula { display: grid; gap: 10px; }
 .cc-formula > p { margin: 0; font-size: var(--ty-small); line-height: 1.55; color: var(--rd-ink-3); }
 .cc-formula__parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border: 1px solid var(--rd-line); counter-reset: part; }
@@ -165,13 +144,9 @@
 .cc-job__gap > span { font-size: var(--ty-small); font-weight: 600; color: var(--rd-ink-3); }
 .cc-job__tip { margin: 0; padding-left: 66px; font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink-2); }
 
-
 @media (max-width: 600px) {
   .cc-form, .cc-result { padding: 16px 14px; }
-  .cc-summary { align-items: flex-start; }
-  .pf-seg.cc-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-  .pf-seg.cc-seg button { padding: 8px 4px; }
-  .cc-areas li { grid-template-columns: minmax(0, 1fr) 44px; }
+
   .cc-bar { grid-column: 1 / -1; grid-row: 2; }
   .cc-job__gap, .cc-job__tip { padding-left: 0; }
   .cc-harvard ul { grid-template-columns: 1fr; }
@@ -187,7 +162,6 @@
   .cc-ring__value, .cc-bar span { transition: none; }
 }
 
-
 .cc-fab { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 30; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px 0 15px; border: 0; border-radius: 999px; background: #5546e0; color: #fff; font-size: var(--ty-note); font-weight: 650; box-shadow: 0 10px 28px -10px rgba(85, 70, 224, 0.7), 0 2px 6px rgba(15, 23, 42, 0.18); cursor: pointer; transition: transform var(--ax-dur-fast, 150ms) var(--ax-ease, ease), background var(--ax-dur-fast, 150ms), opacity var(--ax-dur-fast, 150ms); }
 .cc-fab:hover { background: #4538c9; transform: translateY(-1px); }
 .cc-fab:focus-visible { outline: 2px solid #9a8cff; outline-offset: 3px; }
@@ -201,7 +175,7 @@
   .cc-fab__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cc-fab, .cc-drop { transition: none; }
+  .cc-fab { transition: none; }
   .cc-fab:hover { transform: none; }
 }
 
@@ -298,8 +272,6 @@
 .cc-ats { display: grid; gap: 2px; max-height: 360px; margin-top: 10px; padding: 14px 16px; overflow: auto; border: 1px solid var(--rd-line); font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; line-height: 1.55; color: var(--rd-ink-3); background: color-mix(in srgb, var(--rd-ink) 3%, transparent); }
 .cc-ats p { margin: 0; }
 .cc-ats p.is-hit { color: var(--rd-ink); }
-.cc-ats__tags { margin-left: 8px; }
-.cc-ats__tags em { margin-left: 4px; padding: 0 5px; font-style: normal; font-size: 11px; font-weight: 700; color: var(--rd-good); background: color-mix(in srgb, var(--rd-good) 14%, transparent); }
 
 @media (max-width: 600px) {
   .cc-hero { flex-direction: column; align-items: flex-start; gap: 14px; margin: -16px -14px 0; padding: 20px 16px; }
@@ -316,15 +288,12 @@
 .sp-panel .cc-start, .sp-panel .cc-scanning { margin-top: 16px; }
 .sp-panel .cc-result { padding: 0 0 4px; border: 0; }
 .sp-panel .cc-hero { margin: -4px -20px 0; padding: 26px 20px 24px; }
-.cc-hero + .cc-areas { padding-top: 0; border-top: 0; }
+
 .cc-tabs button { padding: 10px 9px; gap: 6px; }
 @media (max-width: 600px) {
   .sp-panel .cc-hero { margin: -4px -20px 0; padding: 22px 20px; }
 }
 
-/* ── Job finder and the job the scan aims at ───────────────────────── */
-.cc-findjobs { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 11px 12px; border: 1px dashed color-mix(in srgb, var(--rd-accent) 50%, var(--rd-line)); background: color-mix(in srgb, var(--rd-accent) 6%, transparent); font: inherit; font-size: var(--ty-note); font-weight: 650; color: var(--rd-accent); cursor: pointer; }
-.cc-findjobs:hover, .cc-findjobs[aria-expanded="true"] { border-style: solid; background: color-mix(in srgb, var(--rd-accent) 11%, transparent); }
 .cc-finder { display: grid; gap: 12px; margin-top: 12px; }
 .cc-finder .cc-jobs { max-height: 440px; overflow-y: auto; }
 .cc-finder .cc-jd summary { margin-top: 0; font-size: var(--ty-small); }
@@ -343,7 +312,6 @@
 @media (max-width: 600px) {
   .cc-job__actions { padding-left: 0; }
 }
-.cc-aim + .cc-areas { padding-top: 0; border-top: 0; }
 
 /* Job search form: one row of filters, one full-width action. */
 .cc-jobform { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
@@ -429,6 +397,7 @@
 
 /* Score by area: five compact cards, each a shortcut to its fix */
 .cc-scorecards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cc-scorecards--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cc-scorecard { display: grid; gap: 6px; padding: 10px 10px 9px; border: 1px solid var(--rd-line); background: transparent; font: inherit; text-align: left; cursor: pointer; transition: border-color var(--ax-dur-fast, 150ms), background var(--ax-dur-fast, 150ms); }
 .cc-scorecard:hover { border-color: color-mix(in srgb, var(--rd-accent) 50%, var(--rd-line)); background: color-mix(in srgb, var(--rd-accent) 5%, transparent); }
 .cc-scorecard__label { overflow: hidden; font-size: 11.5px; font-weight: 600; color: var(--rd-ink-3); text-overflow: ellipsis; white-space: nowrap; }
@@ -442,6 +411,7 @@
 .cc-scorecard--low b { color: var(--rd-warn); }
 @media (max-width: 560px) {
   .cc-scorecards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cc-scorecards--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Fix list: each fix a button straight to where it is made, with its points */
