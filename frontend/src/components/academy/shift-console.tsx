@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
 import { startHostedLabNow, useHostedLab } from "@/components/academy/hosted-lab-button";
-import { DeskLayer, DeskSummary, type DeskEvent, type DeskReport } from "./shift-desk";
+import { DebriefButton, DeskLayer, DeskSummary, type DeskEvent, type DeskReport } from "./shift-desk";
 import { useCoach } from "./coach-context";
 import { lessonForIncident } from "@/lib/academy-job-lessons";
 import "./shift.css";
@@ -1131,9 +1131,11 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
     } catch {}
   }, []);
   const pri = (sev: string) => (sev === "P1" ? 1 : sev === "P2" ? 2 : 3);
+  const desk = report.metrics && report.triage && report.desk && report.timeline ? { metrics: report.metrics, triage: report.triage, desk: report.desk, timeline: report.timeline } : null;
+  const totals = `${report.totalScore} of ${report.maxScore} points, ${report.resolvedCount} of ${report.incidents.length} closed`;
   return (
     <div className="shift-app shift-app--center" data-academy-theme={theme}>
-      <div className="sh-report dk dk--report">
+      <div className="sh-report dk dk--report srp">
         <header className="dk-head">
           <div className="dk-head__id">
             <span className="dk-mark" aria-hidden>
@@ -1152,78 +1154,20 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
           </div>
         </header>
 
-        <dl className="dk-kpis dk-kpis--2">
-          <div>
-            <dt>Closed</dt>
-            <dd>
-              {report.resolvedCount}
-              <small className="dk-kpis__of">/{report.incidents.length}</small>
-            </dd>
-            <span className="dk-kpis__note">{report.escalatedCount ? `fixed in your lab · ${report.escalatedCount} to tier 2` : "fixed in your lab"}</span>
-          </div>
-        </dl>
+        <p className="srp-sum">
+          <b>{report.resolvedCount}</b> of {report.incidents.length} closed
+          {report.escalatedCount ? ` · ${report.escalatedCount} to tier 2` : ""}
+          <span>
+            {report.totalScore} of {report.maxScore} points
+          </span>
+        </p>
 
-        <section className="dk-queue" aria-label="Shift tickets">
-          <div className="dk-queue__bar">
-            <h2>Shift tickets</h2>
-            <span>{report.incidents.length} arrived · highest priority first</span>
-          </div>
-          <ul>
-            {[...report.incidents]
-              .sort((x, y) => pri(x.severity) - pri(y.severity))
-              .map((i, n) => {
-                const tone = i.resolved ? "done" : i.escalated ? "open" : "missed";
-                return (
-                  <li key={n} className={`dk-row dk-row--rep dk-row--p${pri(i.severity)}`}>
-                    <span className="dk-pri">
-                      <b>{SEV_WORD[i.severity as Sev] ?? i.severity}</b>
-                    </span>
-                    <span className="dk-ticket">
-                      <strong>{i.title}</strong>
-                      {i.call?.chose && (
-                        <span className={`dk-call${i.call.points === i.call.max ? " is-good" : i.call.points ? " is-near" : " is-bad"}`}>
-                          You called it {SEV_WORD[i.call.chose as Sev] ?? i.call.chose} · it was {SEV_WORD[i.call.actual as Sev] ?? i.call.actual} · {i.call.points}/{i.call.max}
-                        </span>
-                      )}
-                      <span className="dk-tags">
-                        {i.touched && !i.noHarm && <em className="is-bad">Collateral</em>}
-                        {i.resolved && !i.diagnosisRight && <em className="is-bad">Weak diagnosis</em>}
-                        {i.hintsUsed > 0 && <em>{i.hintsUsed} hint{i.hintsUsed === 1 ? "" : "s"}</em>}
-                      </span>
-                    </span>
-                    <span className="dk-cell" data-label="State">
-                      <em className={`dk-state dk-state--${tone}`}>{i.resolved ? "Solved" : i.escalated ? "Escalated" : i.touched ? "Missed" : "Not worked"}</em>
-                    </span>
-                    <span className="dk-score">
-                      {i.score}
-                      <small>/{i.max}</small>
-                    </span>
-                    {i.review && (
-                      <div className="sh-review dk-review">
-                        <p className="sh-review__head">
-                          <ArrowUpRight className="h-3.5 w-3.5" /> Tier 2 review{i.review.by === "coach" ? " from Coach" : ""}
-                          <b className={`sh-review__grade is-${i.review.score}`}>{i.review.grade}</b>
-                        </p>
-                        <p><strong>Your handoff</strong> {i.review.handoff}</p>
-                        <p><strong>What you could have done</strong> {i.review.couldHave}</p>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
+        <div className="srp-fix">
+          <span className="srp-k">Fix next time</span>
+          <p>{report.habit}</p>
+        </div>
 
-        {report.metrics && report.triage && report.desk && report.timeline && (
-          <DeskSummary
-            r={{ metrics: report.metrics, triage: report.triage, desk: report.desk, timeline: report.timeline }}
-            headline={report.headline}
-            totals={`${report.totalScore} of ${report.maxScore} points, ${report.resolvedCount} of ${report.incidents.length} closed`}
-          />
-        )}
-
-        <p className="sh-report__habit"><strong>One habit to work on</strong> {report.habit}</p>
-        <div className="sh-report__actions">
+        <div className="srp-actions">
           {weekDone ? (
             <p className="sh-report__next">Your next shift opens Monday</p>
           ) : (
@@ -1231,11 +1175,68 @@ function ShiftReport({ theme, report, onAgain, busy, error, weekDone }: { theme:
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Start another shift <ArrowRight className="h-4 w-4" />
             </button>
           )}
-          <Link href="/range/drill" className="sh-report__leave"><ArrowLeft className="h-3.5 w-3.5" /> Back to the Desk</Link>
+          {desk && <DebriefButton r={desk} headline={report.headline} totals={totals} className="srp-coach" />}
+          <Link href="/range/drill" className="sh-report__leave">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to the Desk
+          </Link>
         </div>
         {/* A new shift needs the hosted lab connected. Without this the Start
             button spun and stopped with nothing said. */}
         {error && <p className="sh-error">{error}</p>}
+
+        <section className="srp-tickets" aria-label="Shift tickets">
+          <div className="srp-tickets__bar">
+            <span className="srp-k">Tickets</span>
+            <span>Highest priority first</span>
+          </div>
+          <ul>
+            {[...report.incidents]
+              .sort((x, y) => pri(x.severity) - pri(y.severity))
+              .map((i, n) => {
+                const tone = i.resolved ? "done" : i.escalated ? "open" : "missed";
+                const callRight = i.call?.chose ? i.call.points === i.call.max : null;
+                return (
+                  <li key={n} className={`srp-t srp-t--p${pri(i.severity)}`}>
+                    <span className="srp-t__pri">{SEV_WORD[i.severity as Sev] ?? i.severity}</span>
+                    <div className="srp-t__main">
+                      <strong>{i.title}</strong>
+                      <p className="srp-t__line">
+                        <span className={`srp-state srp-state--${tone}`}>{i.resolved ? "Solved" : i.escalated ? "Escalated" : i.touched ? "Missed" : "Not worked"}</span>
+                        {i.call?.chose &&
+                          (callRight ? (
+                            <span className="is-good">
+                              <Check className="h-3 w-3" aria-hidden /> Severity call right
+                            </span>
+                          ) : (
+                            <span className="is-bad">
+                              You called it {SEV_WORD[i.call.chose as Sev] ?? i.call.chose}, it was {SEV_WORD[i.call.actual as Sev] ?? i.call.actual}
+                            </span>
+                          ))}
+                        {i.touched && !i.noHarm && <span className="is-bad">Collateral</span>}
+                        {i.resolved && !i.diagnosisRight && <span className="is-bad">Weak diagnosis</span>}
+                        {i.hintsUsed > 0 && <span>{i.hintsUsed} hint{i.hintsUsed === 1 ? "" : "s"}</span>}
+                      </p>
+                      {i.review && (
+                        <div className="sh-review srp-review">
+                          <p className="sh-review__head">
+                            <ArrowUpRight className="h-3.5 w-3.5" /> Tier 2 review{i.review.by === "coach" ? " from Coach" : ""}
+                            <b className={`sh-review__grade is-${i.review.score}`}>{i.review.grade}</b>
+                          </p>
+                          <p><strong>Your handoff</strong> {i.review.handoff}</p>
+                          <p><strong>What you could have done</strong> {i.review.couldHave}</p>
+                        </div>
+                      )}
+                    </div>
+                    <span className="srp-t__pts">
+                      {i.score}/{i.max}
+                    </span>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+
+        {desk && <DeskSummary r={desk} headline={report.headline} totals={totals} coach={false} />}
       </div>
     </div>
   );

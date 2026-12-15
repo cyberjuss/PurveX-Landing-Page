@@ -18,6 +18,7 @@ import {
   planDesk,
   shiftMetrics,
   shiftTimeline,
+  deskDef,
   toPublicDesk,
   triage,
   type PublicDesk,
@@ -745,9 +746,12 @@ function buildReport(run: ShiftRun): ShiftReport {
   const byUid = new Map(run.incidents.map((i) => [i.uid, i]));
   const order = triage(run.incidents);
   const deskRuns = run.desk ?? [];
-  const desk = deskRuns.map((d) => {
+  // Only what reached the student counts: a call still to come when they
+  // clocked out is not a miss, and its internal id must never show.
+  const desk = deskRuns.flatMap((d) => {
     const pub = toPublicDesk(d, end);
-    return { title: pub?.title ?? d.defId, correct: Boolean(pub?.verdict?.correct), score: d.score ?? 0, max: pub?.verdict?.max ?? 0, lesson: pub?.verdict?.lesson ?? "" };
+    if (!pub) return [];
+    return [{ title: pub.title, correct: Boolean(pub.verdict?.correct), score: d.score ?? 0, max: pub.verdict?.max ?? deskDef(d.defId)?.points ?? 0, lesson: pub.verdict?.lesson ?? "" }];
   });
   // Said last, so a desk mistake outranks the generic advice: these are the
   // habits that cost most on a real desk and never show up in a lab check.

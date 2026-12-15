@@ -28,7 +28,7 @@ const SOURCES: { id: ResumeSource; label: string }[] = [
 ];
 
 const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
-const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading against the market"];
+const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading your bullets, format and proof"];
 
 const MODES: { id: CareerMode; label: string; sub: string }[] = [
   { id: "grade", label: "Grade", sub: "A to F on the resume itself, plus the skills live postings ask for" },
@@ -1131,13 +1131,13 @@ export function CareerCheck({
         <div className={`cc-hero cc-hero--${graded ? `letter-${letter}` : tone}`}>
           {graded ? <LetterTile letter={letter} /> : <Ring value={shown} size={132} />}
           <div className="cc-hero__text">
-            <span className="cc-kicker">{graded ? "Market grade" : aim ? "ATS score for this job" : "ATS score"}</span>
+            <span className="cc-kicker">{graded ? "Resume grade" : aim ? "ATS score for this job" : "ATS score"}</span>
             <span className="cc-band">{graded ? LETTER_LINE[letter] : live.band}</span>
             <p>
               {graded
                 ? market
-                  ? `Measured against ${market.postings} live postings for ${market.roles.join(", ")}`
-                  : `Live postings could not be read this time · Graded on the core skills for ${goalLabels.join(", ")}`
+                  ? `Graded on bullets, format, essentials and proof · Skills from ${market.postings} live postings for ${market.roles.join(", ")}`
+                  : "Graded on bullets, format, essentials and proof · Live postings could not be read this time"
                 : live.headline}
             </p>
             <div className="cc-hero__meta">
@@ -1183,7 +1183,7 @@ export function CareerCheck({
 
         {aimCard}
 
-        <div className="cc-scorecards" role="list" aria-label="Score by area">
+        <div className={`cc-scorecards cc-scorecards--${live.areas.length}`} role="list" aria-label="Score by area">
           {live.areas.map((a) => {
             const level = a.score >= 8 ? "good" : a.score >= 5 ? "mid" : "low";
             return (
@@ -1318,7 +1318,7 @@ export function CareerCheck({
               </div>
             )}
             {stage !== "rewriting" && !rewriteError && grade.bullets.length === 0 && (
-              <p className="cc-help">{rewriteReq ? "Your bullets already show what, how, scale and impact. Raise the score from the Keywords tab." : "No bullets found to rewrite. Add 3 to 5 under each job or project."}</p>
+              <p className="cc-help">{rewriteReq ? (graded ? "Your bullets already show what, how, scale and impact." : "Your bullets already show what, how, scale and impact. Raise the score from the Keywords tab.") : "No bullets found to rewrite. Add 3 to 5 under each job or project."}</p>
             )}
             {ready.length > 1 && (
               <button type="button" className="pf-btn cc-applyall" onClick={() => ready.forEach(applyOne)}>

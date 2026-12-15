@@ -1118,3 +1118,57 @@
 .sx-panel--why .sx-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .sx-panel--why .sx-why li { position: relative; padding-left: 15px; font-size: 0.9rem; line-height: 1.5; color: var(--rd-ink-2); }
 .sx-panel--why .sx-why li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--rd-accent); }
+
+/* ── Shift report as a debrief: how it went, the one fix, then each ticket ── */
+.sh-report.srp { max-width: 760px; gap: 18px; }
+.srp .dk-head { padding-bottom: 16px; }
+.srp .dk-head h1 { font-size: clamp(26px, 3.4vw, 34px); }
+.srp-k { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rd-ink-3); }
+.srp-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 0; font-size: var(--ty-lead); color: var(--rd-ink-2); }
+.srp-sum b { font-family: var(--font-display, inherit); font-size: 1.5rem; color: var(--rd-ink); }
+.srp-sum span { margin-left: auto; font-size: var(--ty-note); color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
+.srp-fix { display: grid; gap: 6px; padding: 14px 16px; border-left: 3px solid var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 7%, transparent); }
+.srp-fix .srp-k { color: var(--rd-accent); }
+.srp-fix p { margin: 0; font-size: var(--ty-body); line-height: 1.55; color: var(--rd-ink); }
+.srp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.srp-actions .sh-go { margin-top: 0; height: 44px; }
+.srp-coach { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 1px solid var(--rd-line); background: transparent; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink); cursor: pointer; }
+.srp-coach svg { width: 16px; height: 16px; color: var(--rd-accent); }
+.srp-coach:hover { border-color: var(--rd-accent); color: var(--rd-accent); }
+.srp-tickets { display: grid; gap: 8px; margin-top: 6px; }
+.srp-tickets__bar { display: flex; align-items: baseline; justify-content: space-between; font-size: var(--ty-small); color: var(--rd-ink-3); }
+.srp-tickets ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--rd-line); }
+.srp-t { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: start; gap: 4px 14px; padding: 14px 16px; border-left: 3px solid var(--rd-line); }
+.srp-t + .srp-t { border-top: 1px solid var(--rd-line); }
+.srp-t--p1 { border-left-color: var(--rd-bad); }
+.srp-t--p2 { border-left-color: var(--rd-warn); }
+.srp-t--p3 { border-left-color: var(--rd-accent); }
+.srp-t__pri { padding-top: 2px; font-size: var(--ty-small); font-weight: 700; color: var(--rd-ink-2); }
+.srp-t--p1 .srp-t__pri { color: var(--rd-bad); }
+.srp-t--p2 .srp-t__pri { color: var(--rd-warn); }
+.srp-t--p3 .srp-t__pri { color: var(--rd-accent); }
+.srp-t__main { display: grid; gap: 4px; min-width: 0; }
+.srp-t__main strong { font-size: var(--ty-body); font-weight: 650; line-height: 1.4; color: var(--rd-ink); }
+.srp-t__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: var(--ty-small); color: var(--rd-ink-3); }
+.srp-t__line > span { display: inline-flex; align-items: center; gap: 4px; }
+.srp-t__line > span + span::before { content: "·"; margin-right: 6px; color: var(--rd-ink-3); }
+.srp-t__line .is-good { color: var(--rd-good); }
+.srp-t__line .is-bad { color: var(--rd-bad); }
+.srp-state { font-weight: 600; }
+.srp-state--done { color: var(--rd-good); }
+.srp-state--open { color: var(--rd-warn); }
+.srp-state--missed { color: var(--rd-ink-2); }
+.srp-t__pts { padding-top: 2px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
+.srp-review { margin: 6px 0 0; }
+.srp .sdr { margin-top: 6px; }
+@media (max-width: 560px) {
+  .srp-t { grid-template-columns: minmax(0, 1fr) auto; }
+  .srp-t__pri { grid-column: 1 / -1; padding: 0; }
+  .srp-sum span { margin-left: 0; width: 100%; }
+}
+.srp .sdr__k { margin-bottom: 4px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rd-ink-3); }
+@media (max-width: 560px) {
+  .srp-t__line > span + span::before { content: none; }
+  .srp-actions .sh-go, .srp-coach { width: 100%; justify-content: center; }
+  .srp-actions .sh-report__leave { margin-left: 0; }
+}
