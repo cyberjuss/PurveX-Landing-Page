@@ -441,3 +441,8 @@
 .cc-fixplan__text { font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink); }
 .cc-fixplan__pts { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 700; color: var(--rd-good); }
 .cc-fixplan__row { grid-template-columns: auto minmax(0, 1fr) auto; cursor: default; }
+
+/* Native dropdown lists follow the theme, so options never show white on white. */
+.sp-root[data-academy-theme="dark"] .cc select, .academy-bg[data-academy-theme="dark"] .cc select { color-scheme: dark; }
+.sp-root:not([data-academy-theme="dark"]) .cc select { color-scheme: light; }
+.cc select option { background: var(--dr-bg, #fff); color: var(--rd-ink); }

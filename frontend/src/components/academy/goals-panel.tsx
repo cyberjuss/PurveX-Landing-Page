@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Target, X } from "lucide-react";
+import { PanelHero } from "@/components/academy/side-panel";
 import {
   CERT_IDS,
   CERT_STATUSES,
@@ -155,6 +156,26 @@ export function GoalsPanel({
         </div>
 
         <div className="ad-drawer__body gp">
+          <PanelHero
+            icon={Target}
+            kicker="Your plan"
+            title="Goals"
+            sub="Coach, lessons and your weekly plan follow these"
+            stats={[
+              { label: "Target roles", value: roles.length || "None" },
+              { label: "Certified", value: CERT_IDS.filter((id) => certs[id].status === "earned").length, tone: "good" },
+              {
+                label: "Next exam",
+                value: (() => {
+                  const next = CERT_IDS.map((id) => certs[id])
+                    .filter((g) => g.status === "studying" && g.examDate && g.examDate >= today)
+                    .map((g) => daysUntil(g.examDate as string, today))
+                    .sort((a, b) => a - b)[0];
+                  return next === undefined ? "Not set" : `${next}d`;
+                })(),
+              },
+            ]}
+          />
 
           <section className="gp-sec">
             <h3>Target role</h3>

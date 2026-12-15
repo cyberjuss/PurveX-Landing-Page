@@ -10,7 +10,7 @@ import { groupIcon } from "@/lib/academy-proof-icons";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
 import { CareerPanel } from "@/components/academy/career-panel";
-import { PanelCard, SidePanel } from "@/components/academy/side-panel";
+import { PanelCard, PanelHero, SidePanel } from "@/components/academy/side-panel";
 import type { RoleId } from "@/lib/academy-certs";
 // Imported here, not in globals.css, so the styles always arrive with the component.
 import "./proof-editor.css";
@@ -418,7 +418,17 @@ export function ProofEditor() {
     <section className="pf-sec">
       <PanelCard icon={ListTodo} title="Tasks you can still add" count={todo.length} sub="Lab fixes that join your portfolio once your lab confirms them" onOpen={() => setPanel("tasks")} />
       <SidePanel open={panel === "tasks"} title="Tasks you can still add" onClose={closePanel}>
-        <p>Each one joins your portfolio once your lab confirms it · Locked tasks unlock in a live shift</p>
+        <PanelHero
+          icon={ListTodo}
+          kicker="Portfolio"
+          title={`${todo.length} ${todo.length === 1 ? "task" : "tasks"} to add`}
+          sub="Each one joins your portfolio once your lab confirms it"
+          stats={[
+            { label: "Ready now", value: todo.filter((t) => !t.locked).length, tone: "good" },
+            { label: "Need a live shift", value: todo.filter((t) => t.locked).length },
+            { label: "In portfolio", value: items.length },
+          ]}
+        />
         <div className="pf-seg" role="group" aria-label="Role">
           {TRACKS.map((t) => (
             <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
@@ -786,13 +796,29 @@ export function ProofEditor() {
           <section className="pf-sec">
             <PanelCard icon={FileText} title="Resume bullets" count={items.length} sub="Ready-to-copy bullets from your verified lab work, with the change and its impact" onOpen={() => setPanel("bullets")} />
             <SidePanel open={panel === "bullets"} title="Resume bullets" onClose={closePanel}>
-              <p>See the change and its impact from your verified lab work. Copy any bullet into your resume.</p>
+              <PanelHero
+                icon={FileText}
+                kicker="Lab verified"
+                title={`${items.length} ready-to-copy ${items.length === 1 ? "bullet" : "bullets"}`}
+                sub="Every bullet comes from a fix your lab confirmed · Copy any into your resume"
+                stats={[
+                  { label: "Bullets", value: items.length, tone: "good" },
+                  { label: "Skill groups", value: byGroup(items).length },
+                  { label: "Written for", value: TRACK_LABEL[track] },
+                ]}
+              />
               <div className="pf-seg" role="group" aria-label="Role">
                 {TRACKS.map((t) => (
                   <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
                     {TRACK_LABEL[t]}
                   </button>
                 ))}
+              </div>
+              <div className="sp-legend" aria-label="Bullet parts">
+                <span className="pf-s--s"><i /> Situation</span>
+                <span className="pf-s--t"><i /> Task</span>
+                <span className="pf-s--a"><i /> Action</span>
+                <span className="pf-s--r"><i /> Result</span>
               </div>
               <div key={track} className="pf-bgroups">
                 {byGroup(items).map((g) => {

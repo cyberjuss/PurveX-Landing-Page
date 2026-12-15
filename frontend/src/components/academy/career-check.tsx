@@ -787,7 +787,7 @@ export function CareerCheck({
             </label>
             {aimCard ?? (
               <button type="button" className="cc-findjobs" aria-expanded={finder} onClick={() => setFinder((f) => !f)}>
-                <Briefcase className="h-4 w-4" aria-hidden /> Find a job to aim at
+                <Briefcase className="h-4 w-4" aria-hidden /> Find a job
               </button>
             )}
             {finder && !aim && (
