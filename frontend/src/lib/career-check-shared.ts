@@ -12,6 +12,18 @@ export const CAREER_AREAS: { id: CareerAreaId; label: string; weight: number; hi
   { id: "evidence", label: "Proof", weight: 10, hint: "Work a hiring manager can check" },
 ];
 
+/**
+ * The Grade judges the resume itself. Keyword match depends on the job, so it
+ * lives in Scan; a general grade would mark a student down for tools they have
+ * not used, which no edit to the resume can fix.
+ */
+export const GRADE_AREAS: typeof CAREER_AREAS = [
+  { id: "impact", label: "Impact bullets", weight: 40, hint: "What, how, at what scale, and the result" },
+  { id: "parse", label: "ATS-readable", weight: 25, hint: "One column, real text, standard headings" },
+  { id: "essentials", label: "Essentials", weight: 15, hint: "Contact details, length, clean dates" },
+  { id: "evidence", label: "Proof", weight: 20, hint: "Work a hiring manager can check" },
+];
+
 export type HarvardCheckId = "onePage" | "reverseChron" | "educationTop" | "actionVerbs" | "noPronouns" | "consistent";
 
 /** The Harvard career office's resume rules, as pass or fail checks. */

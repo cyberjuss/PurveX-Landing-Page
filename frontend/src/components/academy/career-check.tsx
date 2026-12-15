@@ -31,7 +31,7 @@ const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's k
 const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading against the market"];
 
 const MODES: { id: CareerMode; label: string; sub: string }[] = [
-  { id: "grade", label: "Grade", sub: "A to F against live postings for your goal roles" },
+  { id: "grade", label: "Grade", sub: "A to F on the resume itself, plus the skills live postings ask for" },
   { id: "scan", label: "Scan", sub: "ATS score for one job you want to apply to" },
 ];
 
@@ -702,7 +702,9 @@ export function CareerCheck({
         signal: AbortSignal.timeout(55_000),
       });
       const body = (await res.json().catch(() => ({}))) as { bullets?: CareerBullet[]; error?: string };
-      if (!res.ok || !body.bullets) setRewriteError(body.error ?? "Could not write the rewrites · Try again");
+      // A reply that is not ours (a platform timeout page) still says what happened.
+      if (!res.ok || !body.bullets)
+        setRewriteError(body.error ?? (res.status === 504 ? "The rewrites took too long · Try again" : `Could not write the rewrites (${res.ok ? "empty reply" : res.status}) · Try again`));
       else setGrade((g) => (g ? { ...g, bullets: body.bullets ?? [] } : g));
     } catch {
       setRewriteError("The rewrites took too long · Try again");
@@ -769,8 +771,8 @@ export function CareerCheck({
   const live = useMemo(() => {
     if (!grade || !updated) return grade;
     const hasText = grade.source !== "portfolio" && grade.areas.find((a) => a.id === "parse")?.score === 0 ? false : null;
-    return { ...grade, ...scoreResume(updated.doc, { targets, pages: grade.pages, hasText, source: grade.source }) };
-  }, [grade, updated, targets]);
+    return { ...grade, ...scoreResume(updated.doc, { targets, pages: grade.pages, hasText, source: grade.source, mode }) };
+  }, [grade, updated, targets, mode]);
 
   // What it reaches with every rewrite applied and every missing keyword the student has.
   const potential = useMemo(() => {
@@ -779,8 +781,8 @@ export function CareerCheck({
     const all = grade.bullets.map((b) => ({ original: b.original, text: b.rewrite.replace(/\[[^\]]+\]/g, "12") }));
     const text = norm(docText(grade.resume));
     const missing = targets.filter((k) => !hasSkill(text, k));
-    return scoreResume(applyChanges(grade.resume, all, missing, { educationFirst }).doc, { targets, pages: grade.pages, hasText, source: grade.source }).total;
-  }, [grade, educationFirst, targets]);
+    return scoreResume(applyChanges(grade.resume, all, missing, { educationFirst }).doc, { targets, pages: grade.pages, hasText, source: grade.source, mode }).total;
+  }, [grade, educationFirst, targets, mode]);
 
   const total = live?.total ?? 0;
   const letter = letterGrade(total);
@@ -1075,7 +1077,7 @@ export function CareerCheck({
             {mode === "grade" ? "Grade my resume" : "Scan for this job"}
           </button>
           <small className="cc-help cc-center">
-            {mode === "grade" ? "Against 10 to 15 live postings · About 30 seconds" : hasJob ? "ATS score for this job in seconds" : "Pick a job above or paste its description"}
+            {mode === "grade" ? "Graded on bullets, format and proof · Skills from 10 to 15 live postings · About 30 seconds" : hasJob ? "ATS score for this job in seconds" : "Pick a job above or paste its description"}
             {" · Uses 1 Coach chat"}
             {left !== undefined ? ` · ${left} left today` : ""}
           </small>

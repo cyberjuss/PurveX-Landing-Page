@@ -10,7 +10,7 @@ import { coachAllowance } from "@/lib/academy-coach";
 import { cleanDay } from "@/lib/academy-drills";
 import { claimCoachQuestion, releaseCoachQuestion } from "@/lib/academy-usage";
 import { getAcademyStudent } from "@/lib/academy-student";
-import { findJobs, pdfFacts, readResume, rewriteBullets } from "@/lib/career-check";
+import { findJobs, ModelError, pdfFacts, readResume, rewriteBullets } from "@/lib/career-check";
 import { marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { findUsaJobs } from "@/lib/career-usajobs";
 import { JOB_WINDOWS, type CareerJob, type CareerMarket, type JobWindow, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     if (!form) return NextResponse.json({ error: "Bad request" }, { status: 400 });
     const source = String(form.get("source") ?? "") as ResumeSource;
     // Grade: a letter against live postings for the goal roles. Scan: the ATS score for one posting.
-    const mode = form.get("mode") === "scan" ? "scan" : "grade";
+    const mode: "grade" | "scan" = form.get("mode") === "scan" ? "scan" : "grade";
     const role = String(form.get("role") ?? "");
     const pasted = String(form.get("jobDescription") ?? "").replace(/\s+\n/g, "\n").trim().slice(0, 8000);
     // A posting picked from the job finder: its title and requirement keywords.
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
             return;
           }
           const facts = pdf ? pdfFacts(pdf) : null;
-          const scoreOpts = { pages: facts?.pages ?? null, hasText: facts?.hasText ?? null, source, verifiedCount: verified.length };
+          const scoreOpts = { pages: facts?.pages ?? null, hasText: facts?.hasText ?? null, source, verifiedCount: verified.length, mode };
           const targets = mode === "grade" ? targetKeywords(goalRoles[0] ?? roleId, { briefTools: brief?.tools, briefCerts: brief?.certs }) : targetKeywords(roleId, { jobDescription: pasted, jobKeywords, briefTools: brief?.tools, briefCerts: brief?.certs });
           const base = scoreResume(doc, { ...scoreOpts, targets });
           const weakest = weakestBullets(doc);
@@ -227,7 +227,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ bullets: out });
     } catch (err) {
       console.error("career rewrite failed", err);
-      return NextResponse.json({ error: "Could not write the rewrites · Try again" }, { status: 502 });
+      // Name the cause, so a screenshot of the message says what broke.
+      const code = err instanceof ModelError ? err.code : err instanceof Error && err.name === "TimeoutError" ? "timeout" : "server";
+      const busy = /^AI (429|529|503)$/.test(code);
+      return NextResponse.json({ error: busy ? "The AI is busy right now · Try again in a minute" : `Could not write the rewrites (${code}) · Try again` }, { status: 502 });
     }
   }
 

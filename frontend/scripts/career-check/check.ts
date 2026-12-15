@@ -9,7 +9,7 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, pdfFacts, searchHits, seenUrl } from "@/lib/career-check";
+import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, parseJson, pdfFacts, searchHits, seenUrl } from "@/lib/career-check";
 import { bulletParts, jobFit, jobTargets, marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
 import { usaJobsFrom } from "@/lib/career-usajobs";
 import { applyChanges, findBullet, letterGrade, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
@@ -62,6 +62,13 @@ const scan = scoreResume(strongDoc, { targets, pages: 3, hasText: false, source:
 t("no text layer scores 0 on ATS-readable", scan.areas.find((x) => x.id === "parse")?.score === 0 && /no text layer/i.test(scan.areas.find((x) => x.id === "parse")!.notes[0] ?? ""));
 t("three pages fails the page check", scan.harvard.find((h) => h.id === "onePage")?.pass === false);
 t("two pages passes the page check", scoreResume(strongDoc, { targets, pages: 2, hasText: true, source: "file" }).harvard.find((h) => h.id === "onePage")?.pass === true);
+const gNone = scoreResume(strongDoc, { targets: [], pages: 1, hasText: true, source: "file", mode: "grade" });
+const gMany = scoreResume(strongDoc, { targets: ["Kubernetes", "Terraform", "AWS", "Go", "Rust"], pages: 1, hasText: true, source: "file", mode: "grade" });
+t("the grade has no keyword area and its weights add to 100", !gNone.areas.some((a) => a.id === "keywords") && gNone.areas.reduce((n, a) => n + a.weight, 0) === 100);
+t("keywords the resume lacks do not lower the grade", gNone.total === gMany.total, `${gNone.total} vs ${gMany.total}`);
+t("the grade never suggests adding keywords", !gMany.fixPlan.some((f) => f.area === "keywords"));
+const sMany = scoreResume(strongDoc, { targets: ["Kubernetes", "Terraform", "AWS", "Go", "Rust"], pages: 1, hasText: true, source: "file" });
+t("scan still scores keyword match", sMany.areas.some((a) => a.id === "keywords") && sMany.total < scoreResume(strongDoc, { targets: [], pages: 1, hasText: true, source: "file" }).total + 1);
 const jdTargets = targetKeywords("help-desk", { jobDescription: "We need Splunk, Python, AWS, Azure, Linux and Wireshark experience, plus Security+ and strong ticketing in ServiceNow." });
 t("a pasted posting sets its own keywords", jdTargets.includes("AWS") || jdTargets.some((k) => /aws/i.test(k)), jdTargets.join(", "));
 
@@ -159,6 +166,9 @@ t("a 404 or 410 link is closed", looksClosed(404, "", "https://x.example.com/j/1
 t("a posting that redirects to a search page is closed", looksClosed(200, "https://www.linkedin.com/jobs/search?keywords=soc", "https://www.linkedin.com/jobs/view/123", ""));
 t("a 'no longer accepting applications' banner is closed", looksClosed(200, "https://www.linkedin.com/jobs/view/123", "https://www.linkedin.com/jobs/view/123", "<div>No longer accepting applications</div>"));
 t("an open posting is not closed", !looksClosed(200, "https://boards.greenhouse.io/beta/jobs/5551234", "https://boards.greenhouse.io/beta/jobs/5551234", "<h1>Junior Security Analyst</h1><button>Apply</button>"));
+t("a fenced JSON reply is read", parseJson('Here you go:\n```json\n{"bullets":[{"i":0}]}\n```')?.bullets !== undefined);
+t("a stray brace after the JSON does not break it", (parseJson('{"bullets":[]} Note: fill the {placeholders}') as { bullets?: unknown[] } | null)?.bullets?.length === 0);
+t("a reply with no JSON is null", parseJson("Sorry, I can't help with that.") === null);
 t("page ages read as days", hitAge("2 weeks ago", NOW) === 14 && hitAge("an hour ago", NOW) === 0 && hitAge("Dec 10, 2026", NOW) === 4 && hitAge("soon", NOW) === null);
 
 // The market grade: skills counted across postings, then a letter.

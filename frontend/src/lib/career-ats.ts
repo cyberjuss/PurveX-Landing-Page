@@ -8,7 +8,7 @@
 // and want bullets that say what was done, how, at what scale and the result
 // (Google's X-Y-Z). The Harvard career office's format rules are checked too.
 
-import { CAREER_AREAS, HARVARD_CHECKS, type CareerAreaId, type CareerGrade, type HarvardCheckId, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
+import { CAREER_AREAS, GRADE_AREAS, HARVARD_CHECKS, type CareerAreaId, type CareerGrade, type HarvardCheckId, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import type { RoleId } from "@/lib/academy-certs";
 
 // ── Skills dictionary ────────────────────────────────────────────────────
@@ -318,7 +318,8 @@ export const CONTACT = {
 
 const half = (n: number) => Math.max(0, Math.min(10, Math.round(n * 2) / 2));
 
-export type ScoreOpts = { targets: string[]; pages: number | null; hasText: boolean | null; source: ResumeSource; verifiedCount?: number };
+/** mode "grade" leaves keyword match out of the score; Scan (the default) keeps it. */
+export type ScoreOpts = { targets: string[]; pages: number | null; hasText: boolean | null; source: ResumeSource; verifiedCount?: number; mode?: "grade" | "scan" };
 
 /**
  * The whole grade, from the resume's structure. Every number traces to a
@@ -409,7 +410,8 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
     ],
   };
 
-  const areas = CAREER_AREAS.map((a) => ({ id: a.id, label: a.label, weight: a.weight, score: scores[a.id], notes: notes[a.id].slice(0, 3) }));
+  const table = o.mode === "grade" ? GRADE_AREAS : CAREER_AREAS;
+  const areas = table.map((a) => ({ id: a.id, label: a.label, weight: a.weight, score: scores[a.id], notes: notes[a.id].slice(0, 3) }));
   const total = Math.round(areas.reduce((s, a) => s + (a.score / 10) * a.weight, 0));
 
   // Harvard format
@@ -442,7 +444,7 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
 
   // The fixes worth the most points, most valuable first.
   const fixes: { gain: number; text: string; area: CareerAreaId }[] = [];
-  const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (CAREER_AREAS.find((a) => a.id === id)?.weight ?? 0);
+  const lost = (id: CareerAreaId) => ((10 - scores[id]) / 10) * (table.find((a) => a.id === id)?.weight ?? 0);
   if (missing.length && lost("keywords") > 0) fixes.push({ area: "keywords", gain: lost("keywords"), text: `Add the keywords you have used · ${(missingSkills.length ? missingSkills : missing).slice(0, 4).join(" · ")} · Show each in Skills and a bullet` });
   if (noNumber && lost("impact") > 0) fixes.push({ area: "impact", gain: lost("impact"), text: `Rewrite ${Math.min(noNumber, 4)} bullets to show scale and result` });
   if (lost("parse") > 0) fixes.push({ area: "parse", gain: lost("parse"), text: notes.parse[0] ?? "Use standard section headings an ATS can read" });
@@ -458,12 +460,16 @@ export function scoreResume(doc: ResumeDoc, o: ScoreOpts): Omit<CareerGrade, "bu
   const band: CareerGrade["band"] = total >= 85 ? "Ready to send" : total >= 70 ? "Close" : total >= 50 ? "Needs work" : "Rebuild first";
   const headline =
     band === "Ready to send"
-      ? "Recruiter-ready. Tailor the keywords to each posting and apply in its first days."
+      ? o.mode === "grade"
+        ? "Recruiter-ready. Scan it against each posting and apply in its first days."
+        : "Recruiter-ready. Tailor the keywords to each posting and apply in its first days."
       : band === "Close"
         ? `Close. ${fixFirst.length ? "The fixes below take it over the line." : "Tighten the bullets and send it."}`
         : band === "Needs work"
           ? "A recruiter's search may skip it today. The fixes below are worth the most points."
-          : "Rebuild the core first: keywords, bullets with numbers, and standard headings.";
+          : o.mode === "grade"
+            ? "Rebuild the core first: bullets with numbers, standard headings and work a hiring manager can check."
+            : "Rebuild the core first: keywords, bullets with numbers, and standard headings.";
 
   return {
     total,
