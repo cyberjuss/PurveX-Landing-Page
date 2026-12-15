@@ -807,7 +807,7 @@ function questionSeeds(snap: LabSnapshot | null, results: Results, entries: Dril
     labSyncedAgo: ev.lastCapturedAgo,
     seeds: picked,
     howTo:
-      "Pick a seed on the student's weakest skill. Write a two or three sentence scenario with the evidence on screen, so it can be answered from your text. Offer four choices where the wrong ones are real new-hire mistakes, or ask an open question. Do not reveal the answer until they reply. Then call record_practice_result. Raise the difficulty if they keep getting it right.",
+      "Pick a seed on the student's weakest skill. Write a two or three sentence scenario with the evidence on screen, so it can be answered from your text: who raised it, what they see going wrong, and what it is stopping, never a fact asked for its own sake. Offer four choices where the wrong ones are real new-hire mistakes, or ask an open question. Do not reveal the answer until they reply. Then call record_practice_result. Raise the difficulty if they keep getting it right.",
   };
 }
 

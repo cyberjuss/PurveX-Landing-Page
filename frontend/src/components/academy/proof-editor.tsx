@@ -158,7 +158,7 @@ export function ProofEditor() {
   }, [note]);
   const [track, setTrack] = useState<Track>("soc");
   // Tasks and resume bullets open in the side panel, so the page stays a short list.
-  const [panel, setPanel] = useState<"tasks" | "bullets" | null>(null);
+  const [panel, setPanel] = useState<"tasks" | "bullets" | "skills" | "clips" | null>(null);
   const closePanel = useCallback(() => setPanel(null), []);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -855,14 +855,19 @@ export function ProofEditor() {
 
           {data.skills.length > 0 && (
             <section className="pf-sec">
-              <div className="pf-sec__top">
-                <SecHead icon={Sparkles}>Skills section</SecHead>
-                <label className="pf-toggle">
-                  <input type="checkbox" checked={settings.showSkills} disabled={busy} onChange={(e) => save({ showSkills: e.target.checked })} />
-                  Show on profile
-                </label>
-              </div>
-              <p>Keywords hiring systems scan for from your Range work</p>
+              <PanelCard
+                icon={Sparkles}
+                title="Skills section"
+                count={data.skills.reduce((n, g) => n + g.items.length, 0)}
+                sub={`Keywords hiring systems scan for from your Range work · ${settings.showSkills ? "Shown on your profile" : "Hidden from your profile"}`}
+                onOpen={() => setPanel("skills")}
+              />
+              <SidePanel open={panel === "skills"} title="Skills section" onClose={closePanel}>
+              <PanelHero icon={Sparkles} kicker="From your Range work" title={`${data.skills.reduce((n, g) => n + g.items.length, 0)} skills in ${data.skills.length} groups`} sub="Keywords hiring systems scan for · Copy them into your resume" />
+              <label className="pf-toggle">
+                <input type="checkbox" checked={settings.showSkills} disabled={busy} onChange={(e) => save({ showSkills: e.target.checked })} />
+                Show on my profile
+              </label>
               <div className="pf-ats">
                 <dl className="pf-ats__list">
                   {data.skills.map((g) => {
@@ -879,6 +884,7 @@ export function ProofEditor() {
                   <CopyBtn text={skillsText} onDone={(ok) => say(ok ? "Skills copied" : "Select the text and copy it")} />
                 </div>
               </div>
+              </SidePanel>
             </section>
           )}
 
@@ -952,10 +958,9 @@ export function ProofEditor() {
             </ul>
           </section>
           <section className="pf-sec">
-            <SecHead icon={Video}>Challenge clips</SecHead>
-            <p>
-              Record a challenge, and once a question in it lands correct while you&apos;re recording, choose <strong>Add to my profile</strong> when you stop. The clip shows here with a Verified solve stamp.
-            </p>
+            <PanelCard icon={Video} title="Challenge clips" count={(data.clips ?? []).length} sub="Recorded solves on your profile, each with a Verified solve stamp" onOpen={() => setPanel("clips")} />
+            <SidePanel open={panel === "clips"} title="Challenge clips" onClose={closePanel}>
+            <PanelHero icon={Video} kicker="Verified solves" title={`${(data.clips ?? []).length} ${(data.clips ?? []).length === 1 ? "clip" : "clips"} on your profile`} sub="Record a challenge, get a question right while recording, then choose Add to my profile when you stop" />
             {(data.clips ?? []).length > 0 && (
               <ul className="pf-shots">
                 {(data.clips ?? []).map((c) => (
@@ -973,6 +978,7 @@ export function ProofEditor() {
                 ))}
               </ul>
             )}
+            </SidePanel>
           </section>
           {todoSection}
         </>

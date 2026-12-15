@@ -151,6 +151,58 @@ accepted answer, question id, command, code block and interactive block stays
 exactly as it was, and headings stay as they are because they name the slide
 and pick its drawing.
 
+### How a mission scenario is built
+
+Every mission scenario, written by hand or by the AI case writers, has the
+same five parts in this order. A reader should be able to point at each one.
+
+1. **Who.** A named person with a role from the lab, or a named detection.
+   `Jordan Ellis · Finance` or `Defender · Failed sign-in burst`.
+2. **Symptom.** What they see going wrong, as an observable fact: an error,
+   a wrong value, an action that fails. This is the problem.
+3. **Impact.** What stays broken for the business until it is fixed, in one
+   clause. Leave it out rather than invent one.
+4. **Task.** The one thing the student does, opening with a verb and naming
+   the tool and the object: "Use Find to open `jordan.ellis`".
+5. **Proof.** The value the student reports, and it must be the value that
+   settles the symptom. The answer closes the problem the story opened.
+
+The story is the Who, Symptom and Impact: at most three sentences and about
+50 words. The Task line carries the instruction, never the story.
+
+Check every scenario against these before it ships:
+
+- **The real-call test.** Would this person actually contact the desk about
+  it? Nobody calls to ask their own job title. They call because something
+  that reads the title broke.
+- **The symptom test.** Cover the Task line. The story alone still says what
+  is wrong.
+- **Every detail earns its place.** Each name, system, number and time in the
+  story is needed to solve it, or is a decoy put there on purpose. Delete
+  anything that is neither.
+- **No talk about the exercise.** The story stays inside the job. No
+  "warm-up", "quick one", "before Maya's calls start", "practice" or
+  "challenge".
+- **The answer follows from the symptom.** If the reported value would not
+  help the person in the story, the scenario is asking trivia.
+
+> Before: "Quick warm-up before Maya's calls start. Jordan Ellis from Finance
+> calls to confirm the job title listed on the account. A new expense system
+> imports its job titles from Active Directory, so it needs the value in
+> Jordan's Title field."
+>
+> Why it fails: a meta warm-up, a call nobody would make, and an expense
+> system that is mentioned but never matters.
+
+> After: "The new expense system won't let me approve my team's reports, and
+> it's showing the wrong job title for me. IT says it copies titles from
+> Active Directory. Can you tell me what it has?"
+>
+> Who: Jordan Ellis, Finance. Symptom: approvals blocked, title looks wrong.
+> Impact: the team's expenses are stuck. Task: use Find to open
+> `jordan.ellis` and report the Title. Proof: the Title is the value the
+> expense system copied.
+
 ### Do not pay for flow with commas
 
 Joining every pair of sentences with a comma and a conjunction fixes

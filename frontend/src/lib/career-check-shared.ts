@@ -16,7 +16,7 @@ export type HarvardCheckId = "onePage" | "reverseChron" | "educationTop" | "acti
 
 /** The Harvard career office's resume rules, as pass or fail checks. */
 export const HARVARD_CHECKS: { id: HarvardCheckId; label: string }[] = [
-  { id: "onePage", label: "One page" },
+  { id: "onePage", label: "Two pages at most" },
   { id: "reverseChron", label: "Newest role first" },
   { id: "educationTop", label: "Education near the top" },
   { id: "actionVerbs", label: "Bullets open with action verbs" },
@@ -202,7 +202,7 @@ export function applyChanges(
     const have = words(sec.lines.join(" ") + " " + sec.entries.flatMap((en) => en.bullets).join(" ")).join(" ");
     const fresh = add.filter((k) => !` ${have} `.includes(` ${words(k).join(" ")} `));
     if (fresh.length) {
-      sec.lines.push(`Also: ${fresh.join(", ")}`);
+      sec.lines.push(fresh.join(", "));
       changed.add(`${i}.lines.${sec.lines.length - 1}`);
     }
   }
