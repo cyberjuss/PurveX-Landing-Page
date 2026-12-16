@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
 import { checkGuess, hasMissionKey, missFeedback, missionReveal, needsLabForAnswer } from "@/lib/academy-answers";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { labGate } from "@/lib/academy-mission-gate";
-import type { MissionResult, Results } from "@/lib/academy-score";
+import { missesOf, REVEAL_AFTER, type MissionResult, type Results } from "@/lib/academy-score";
 import { isClassAffiliated } from "@/lib/academy-classes";
 import { challengeTitle, discordWinsConfigured, finishedChallenge, finishedChallenges, postWin } from "@/lib/academy-discord";
 import { loadLabState, loadProfile, loadProgress, ProgressBusyError, updateProgress } from "@/lib/academy-store";
@@ -13,9 +13,10 @@ export const runtime = "nodejs";
 // Challenge answers are checked and recorded here, never in the browser.
 // The Answer/Problem/Solution box is sent only once it is earned.
 
-// The answer box is withheld until the ticket is solved. A wrong guess never
-// gives the answer away, however many times it is tried -- only a solve does.
-const earned = (r: MissionResult | undefined) => Boolean(r && r.solved);
+// The answer box is withheld until the ticket is solved, or until the
+// student has missed it REVEAL_AFTER times: past that, more guessing teaches
+// nothing. Solving after the reveal scores nothing, since wrong is already 3.
+const earned = (r: MissionResult | undefined) => Boolean(r && (r.solved || missesOf(r) >= REVEAL_AFTER));
 
 async function auth(request: Request) {
   if (!(await isAcademyUnlocked())) return null;
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
       if (cur.solved) return null;
       const next: MissionResult = correct
         ? { ...cur, solved: true, at: new Date().toISOString() }
-        : { ...cur, wrong: Math.min(3, cur.wrong + 1), at: new Date().toISOString() };
+        : { ...cur, wrong: Math.min(3, cur.wrong + 1), misses: Math.min(REVEAL_AFTER, missesOf(cur) + 1), at: new Date().toISOString() };
       if (next.solved) delete next.flagged;
       graded.next = next;
       return { ...saved, [id]: next };

@@ -365,9 +365,16 @@ export type MissionResult = {
   labVerified?: boolean;
   /** Browser labs only: percent of the lab's points the first time it was finished. */
   pts?: number;
+  /** Every wrong answer, up to REVEAL_AFTER. `wrong` stops at 3 because scoring does; this keeps counting to the reveal. */
+  misses?: number;
   at?: string;
 };
 export type Results = Record<string, MissionResult>;
+
+/** Wrong answers after which a challenge shows its answer. Solving after that scores nothing, as wrong is already 3. */
+export const REVEAL_AFTER = 5;
+/** Misses on record, for results saved before `misses` existed. */
+export const missesOf = (r: MissionResult) => r.misses ?? r.wrong;
 
 export const RESULTS_STORAGE_KEY = "academy-results-v1";
 const KEY = RESULTS_STORAGE_KEY;
@@ -584,6 +591,8 @@ export function sanitizeResults(raw: unknown, trustLabOk = false): Results {
       ...(flagged ? { flagged: true } : {}),
       ...(trustLabOk && v.labOk === true ? { labOk: true } : {}),
       ...(trustLabOk && v.labOk === true && v.labVerified === true ? { labVerified: true } : {}),
+      // Server-saved only, like labOk: a browser cannot count itself to the answer.
+      ...(trustLabOk && Number(v.misses) > 0 ? { misses: Math.min(REVEAL_AFTER, Math.floor(Number(v.misses))) } : {}),
       ...((isLabPass(id) || id === READINESS_BEST_ID || id === LEVEL_BEST_ID || id === RANK_BEST_ID) && typeof v.pts === "number" && Number.isFinite(v.pts) ? { pts: Math.min(100, Math.max(0, Math.round(v.pts))) } : {}),
       ...(at ? { at } : {}),
     };

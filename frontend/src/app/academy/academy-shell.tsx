@@ -37,7 +37,7 @@ import {
   RESULTS_UPDATED_EVENT,
   saveCachedProfile,
 } from "@/lib/academy-client";
-import { clearResults, hasReadyBadge, loadResults, READY_BADGE_ID, saveResults, scorecardHtml, summarize, type MissionResult, type Results } from "@/lib/academy-score";
+import { clearResults, hasReadyBadge, loadResults, missesOf, READY_BADGE_ID, REVEAL_AFTER, saveResults, scorecardHtml, summarize, type MissionResult, type Results } from "@/lib/academy-score";
 import { LabSetupScreen } from "@/components/academy/lab-setup-screen";
 import { confettiFrom } from "@/lib/confetti";
 import { signOut } from "@/lib/portal-auth";
@@ -554,8 +554,10 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       const submit = wrap.querySelector<HTMLButtonElement>(".ad-guess__submit");
       const reveal = wrap.querySelector<HTMLElement>(".ad-flag");
       labelHintButton(wrap, false);
-      // The answer box is only ever shown once the ticket is solved.
-      if (id && r.solved) showReveal(wrap, id);
+      // The answer box is shown once the ticket is solved, or after REVEAL_AFTER misses.
+      const gaveUp = !r.solved && missesOf(r) >= REVEAL_AFTER;
+      if (id && (r.solved || gaveUp)) showReveal(wrap, id);
+      if (gaveUp) reveal?.classList.add("ad-flag--shown");
       if (r.solved) {
         if (input) input.disabled = true;
         if (submit) submit.disabled = true;
@@ -772,9 +774,12 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       const row = wrap.querySelector<HTMLElement>(".ad-guess");
       if (row) flashMiss(row, input, feedback);
       else hideLine(feedback);
-      // A known mistake gets a pointer to where the right answer is found. The
-      // answer itself is never revealed on a wrong guess, only on a solve.
-      if (reply.feedback) showTip(wrap, feedback, reply.feedback);
+      // After REVEAL_AFTER misses the server sends the answer: show it, and say
+      // so plainly. Entering it still closes the ticket, for no points.
+      if (reply.reveal) {
+        reveal.classList.add("ad-flag--shown");
+        showTip(wrap, feedback, `Here is the answer after ${REVEAL_AFTER} tries · Enter it to close the ticket`);
+      } else if (reply.feedback) showTip(wrap, feedback, reply.feedback);
       wrap.setAttribute("data-last-guess", input.value.trim().slice(0, 120));
     };
 
