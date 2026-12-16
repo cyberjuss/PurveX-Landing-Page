@@ -8,7 +8,6 @@
 <li>Settings in DNS and the firewall and Group Policy that are wrong</li>
 <li>Gaps in logging and password rules</li>
 </ul>
-<p>Each ticket closed with the right change in your lab.</p>
 </div>
 
 <div class="ad-progress">
