@@ -327,6 +327,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
       </section>
 
       <section className="pg-section tp-pricing" id="pricing">
+        <div className="tp-pricing__inner">
         <div className="pg-head">
           <h2>Start free · go Pro when you want the job</h2>
         </div>
@@ -399,6 +400,7 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           );})}
         </ul>
         <p className="tp-pricing__note">No contracts · no setup fees · Pro cancels in one click</p>
+        </div>
       </section>
 
       <section className="pg-close" data-r>
@@ -503,6 +505,16 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-bill__opt { display: inline-flex; align-items: center; gap: 9px; padding: 10px 20px; border: 0; background: none; font-family: var(--font-display); font-weight: 650; font-size: .94rem; color: var(--ink-soft); cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease) }
         .tp-bill__opt.is-on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px -1px rgba(16,8,64,.18) }
         .tp-bill__save { padding: 2px 8px; background: #0a7d55; color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase }
+        /* Wider than the page's own 1140px column: three feature-rich cards
+           read as cramped, tall columns at that width. Breaks out to the
+           viewport (safe -- the page root already clips overflow-x) and
+           recenters at a wider cap, so each card gets more room and wraps
+           less. Scoped to the 3-column breakpoint; below it the section
+           already fills the normal content column like everything else. */
+        @media (min-width: 901px) {
+          .tp-pricing { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw) }
+          .tp-pricing__inner { max-width: 1320px; margin: 0 auto; padding: 0 24px }
+        }
         .tp-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch }
         .tp-tiers > li { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border-strong) }
         .tp-tiers > li.is-featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 26px 52px -34px rgba(42,34,128,.45) }
