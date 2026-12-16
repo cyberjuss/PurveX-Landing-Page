@@ -521,17 +521,6 @@ export default function HomePage() {
       {/* ── Lead magnet ── */}
       <LeadMagnet />
 
-      {/* ── Close: one ask. Starting free leads; a call is a quiet second. ── */}
-      <section className="pz-close" data-r>
-        <p className="pz-kicker pz-kicker--center">Get started</p>
-        <h2 className="pz-h2 pz-h2--center">Start your first case today</h2>
-        <p className="pz-close__sub">Stand up your lab, work your first alert, and start building proof employers can watch.</p>
-        <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training free</Link>
-        <p className="pz-close__alt">
-          Questions first? <a href={BOOKING_URL} target="_blank" rel="noreferrer">Book a 30-minute call</a> or email{" "}
-          <a href="mailto:support@purvex.io">support@purvex.io</a>
-        </p>
-      </section>
 
       <style>{HP_CSS}</style>
     </SiteChrome>
@@ -595,8 +584,8 @@ const HP_CSS = `
 .pz-hero__sub { margin: 28px auto 0; max-width: 620px; color: var(--ink-soft); font-size: 1.18rem; line-height: 1.6 }
 .pz-hero__cta { display: flex; gap: 12px; justify-content: center; margin: 40px 0 0; flex-wrap: wrap }
 /* pin the filled primary: a cascade quirk on this page was leaving it ghost */
-.pz-hero__cta .sp-btn--prim, .pz-close .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
-.pz-hero__cta .sp-btn--prim:hover, .pz-close .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
+.pz-hero__cta .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
+.pz-hero__cta .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
 .pz-hero__rr { display: inline-flex; align-items: center; gap: 7px; margin: 16px 0 0; font-size: .84rem; font-weight: 600; color: var(--ink-soft) }
 .pz-hero__rr svg { color: var(--green, #16a34a) }
 .pz-hero__feats { display: flex; align-items: center; justify-content: center; gap: 10px 26px; margin: 44px 0 0; padding: 0; list-style: none; flex-wrap: wrap }
@@ -914,11 +903,6 @@ const HP_CSS = `
 .pz-faq__item a { color: var(--accent-deep); font-weight: 650; text-decoration: underline; text-underline-offset: 2px }
 
 /* close */
-.pz-close { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 112px }
-.pz-close__sub { margin: 14px auto 28px; max-width: 40ch; color: var(--ink-soft); font-size: 1.04rem; line-height: 1.5 }
-.pz-close__alt { margin: 18px 0 0; color: var(--ink-soft); font-size: .92rem }
-.pz-close__alt a { color: var(--accent-deep); font-weight: 600; text-decoration: none }
-.pz-close__alt a:hover { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 1040px) and (min-width: 641px) { .pz-steps { grid-template-columns: repeat(2, 1fr) } }
 @media (max-width: 860px) {
   .pz-offers { grid-template-columns: 1fr }
@@ -926,7 +910,7 @@ const HP_CSS = `
 @media (max-width: 640px) { .pz-steps { grid-template-columns: 1fr } }
 @media (max-width: 680px) {
   .pz-hero { padding-top: 48px }
-  .pz-sec, .pz-close { padding-top: 72px }
+  .pz-sec { padding-top: 72px }
   .pz-hero__cta .sp-btn { width: 100% }
 }
 
@@ -959,8 +943,8 @@ const HP_CSS = `
 .pz-sec[data-r].in .pz-step:nth-child(3) { transition-delay: .36s }
 .pz-sec[data-r].in .pz-step:nth-child(4) { transition-delay: .46s }
 .pz-sec[data-r].in .pz-offer:nth-child(2) { transition-delay: .26s }
-.pz-proof[data-r], .pz-close[data-r] { opacity: 0; transform: translateY(32px) scale(.99); transition: opacity .8s var(--ease), transform .8s var(--ease) }
-.pz-proof[data-r].in, .pz-close[data-r].in { opacity: 1; transform: none }
+.pz-proof[data-r] { opacity: 0; transform: translateY(32px) scale(.99); transition: opacity .8s var(--ease), transform .8s var(--ease) }
+.pz-proof[data-r].in { opacity: 1; transform: none }
 /* the exam-vs-live cards converge from opposite sides, the "vs" pops between them */
 .pz-sec[data-r] .pz-why__card { opacity: 0; transition: opacity .7s var(--ease), transform .7s var(--ease) }
 .pz-sec[data-r] .pz-why__card--quiz { transform: translateX(-30px) }
@@ -1000,7 +984,7 @@ const HP_CSS = `
   .pz-sec[data-r] .pz-step, .pz-sec[data-r] .pz-offer, .pz-sec[data-r] .pz-stats, .pz-sec[data-r] .pz-wall, .pz-sec[data-r] .pz-partners,
   .pz-sec[data-r] .pz-why__card, .pz-sec[data-r] .pz-why__vs,
   .pz-sec[data-r] .pz-proof__item, .pz-sec[data-r] .pz-faq__item,
-  .pz-proof[data-r], .pz-close[data-r] {
+  .pz-proof[data-r] {
     animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important;
   }
   .pz-step:hover { transform: none }

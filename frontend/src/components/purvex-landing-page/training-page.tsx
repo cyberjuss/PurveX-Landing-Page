@@ -403,8 +403,8 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
 
       <section className="pg-close" data-r>
         <div className="pg-close__copy">
-          <h2>Send graduates out ready to work</h2>
-          <p className="pg-close__sub">Book one short call to plan your cohort, or sign in to the portal if you&rsquo;re already enrolled.</p>
+          <h2>Graduates ready to work</h2>
+          <p className="pg-close__sub">Plan your cohort in one short call.</p>
           <div className="pg-close__row">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="pg-close__book">
               Book a cohort <ArrowRight size={16} />
