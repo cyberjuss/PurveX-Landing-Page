@@ -12,7 +12,7 @@ export interface LessonMeta {
   bannerImage?: string;
   /** Attribution shown small on the banner, for an image whose licence asks for it. */
   bannerCredit?: string;
-  /** "You will be able to..." items, verb first, no level tags. */
+  /** "You will be able to" items: five per week, on the Overview only. Verb first, no commas, no periods. */
   objectives?: string[];
   /** Interactive widgets shown under the objectives box, in order. */
   interactive?: LessonWidget[];
@@ -22,115 +22,39 @@ const META: Record<string, Record<string, LessonMeta>> = {
   "phase-1/week-1": {
     Overview: {
       objectives: [
-        "Frame any security question as confidentiality, integrity or availability",
-        "Tell a vulnerability, a threat and a risk apart, and see how the three combine",
-        "Rank risks by likelihood and impact so the worst ones get fixed first",
+        "Name which part of the CIA triad a security problem hits",
+        "Tell a vulnerability from a threat in a real ticket",
+        "Rank risks by likelihood and impact so the worst gets fixed first",
+        "Choose a control that keeps data private and unchanged",
+        "Trace one incident from the weakness to the damage it caused",
       ],
       interactive: ["triad"],
     },
     Confidentiality: {
       bannerImage: "/academy-img/heroes/optics.jpg",
       bannerCredit: "INESC TEC, CC BY 3.0",
-      objectives: [
-        "Say what confidentiality protects, and why a leak is not the same as a loss",
-        "Name the three controls that keep information confidential",
-        "Spot when data is exposed while it travels across a network",
-      ],
       interactive: ["triad"],
     },
     Integrity: {
       bannerImage: "/academy-img/heroes/code.jpg",
-      objectives: [
-        "Explain what integrity guarantees about a piece of data",
-        "Recognise the signs that data has been tampered with",
-        "Name a control that proves data was not changed",
-      ],
     },
     Availability: {
       bannerImage: "/academy-img/heroes/racks.jpg",
       bannerCredit: "NOIRLab/NSF/AURA/T. Slovinsky, CC BY 4.0",
-      objectives: [
-        "Explain what availability means for a system people depend on",
-        "Name the things that take a service offline",
-        "Describe a control that keeps a service running through trouble",
-      ],
-    },
-    Vulnerabilities: {
-      objectives: [
-        "Define a vulnerability in plain terms",
-        "Tell a vulnerability apart from a threat",
-        "Point to everyday weaknesses an attacker would use",
-      ],
-    },
-    Threats: {
-      objectives: [
-        "Define a threat, and who or what poses one",
-        "Tell threats apart from the weaknesses they exploit",
-        "Name the common categories of threat an analyst watches for",
-      ],
     },
     Risk: {
-      objectives: [
-        "Explain how likelihood and impact combine into risk",
-        "Rank risks so the worst ones get attention first",
-        "Say why risk, not fear, drives a security decision",
-      ],
       interactive: ["risk-matrix"],
-    },
-    "How It All Connects": {
-      objectives: [
-        "See how the six ideas of this week fit together",
-        "Trace a single incident across all of them",
-      ],
-    },
-    "Tools You'll Use": {
-      objectives: [
-        "Recognise the core tools an analyst reaches for",
-        "Know what job each tool does",
-      ],
     },
   },
 
   "phase-1/week-2": {
     Overview: {
       objectives: [
-        "Tell encoding, encryption and hashing apart by who can reverse each one",
-        "Use a hash to prove a file arrived intact, and symmetric keys from asymmetric",
-        "Judge how exposed a password breach leaves you from how the passwords were stored",
-      ],
-    },
-    "Encoding vs Encryption vs Hashing": {
-      objectives: [
-        "Recognise Base64, encryption and a hash on sight",
-        "Decode a Base64 value, including a PowerShell -enc command",
-        "Treat an encoded secret as exposed, not protected",
-      ],
-    },
-    "Hashing and Integrity": {
-      objectives: [
-        "Use a SHA-256 hash to prove a file arrived intact",
-        "Verify a hash against the vendor's own source, through a separate channel",
-        "Say what a matching hash still cannot prove about a file",
-      ],
-    },
-    "Encryption and Keys": {
-      objectives: [
-        "Tell symmetric from asymmetric encryption, and where each is used",
-        "Walk a BitLocker recovery call through verify, match and document",
-        "Spot the setup mistakes that leak encrypted data",
-      ],
-    },
-    "Storing Passwords": {
-      objectives: [
-        "Explain why a salted, slow hash is the standard for stored passwords",
-        "Judge how exposed a breach leaves you from how the passwords were stored",
-        "Read failed sign-ins to tell brute force from password spraying",
-      ],
-    },
-    "Tools You'll Use": {
-      objectives: [
-        "Decode and hash a value in CyberChef",
-        "Hash a file and force a password reset from PowerShell",
+        "Tell encoding apart from encryption and hashing",
+        "Decode a Base64 string such as a hidden PowerShell command",
+        "Prove a downloaded file is untouched by checking its SHA-256 hash",
+        "Walk a BitLocker recovery call from verification to documentation",
+        "Tell brute force from password spraying in failed sign-ins",
       ],
     },
   },
@@ -138,56 +62,11 @@ const META: Record<string, Record<string, LessonMeta>> = {
   "phase-1/week-3": {
     Overview: {
       objectives: [
-        "Break any network conversation into address, connection, port and protocol",
-        "Read an IP and mask, the three-way handshake, and the ports behind common services",
-        "Flag traffic worth a look: a remote-control port or a protocol from the wrong host",
-      ],
-    },
-    "TCP/IP": {
-      objectives: [
-        "Split the job of IP, which addresses, from TCP, which delivers reliably",
-        "Decide whether a broken capture is a routing problem or a connection one",
-      ],
-    },
-    "IP Addresses and Subnets": {
-      objectives: [
-        "Read an IPv4 address and mask into its network and host parts",
-        "Tell whether two addresses share a subnet or go through the gateway",
-        "Spot a 169.254 or wrong-gateway address behind a 'network is down' ticket",
-      ],
-    },
-    "Three-Way Handshake": {
-      objectives: [
-        "Put SYN, SYN-ACK and ACK in order and say what each confirms",
-        "Read an unanswered SYN as a down host, a firewall or a scan",
-      ],
-    },
-    "Common Ports": {
-      objectives: [
-        "Name the service behind the ports you will meet most often",
-        "Watch for remote-control ports between machines with no reason to talk",
-        "Resist reading more into a port number than it can prove",
-      ],
-    },
-    Protocols: {
-      objectives: [
-        "Say what HTTP and HTTPS, DNS, DHCP and the mail protocols each do",
-        "Use DNS logs as an early record of what a machine tried to reach",
-        "Flag a protocol coming from a host that has no business speaking it",
-      ],
-    },
-    "SSL/TLS": {
-      objectives: [
-        "Explain the two jobs TLS does for a connection",
-        "Order the TCP handshake, the TLS handshake and the data that follows",
-        "List what you can still see in an encrypted session, and what you cannot",
-      ],
-    },
-    "Tools You Will Use": {
-      objectives: [
-        "Read open, closed and filtered from an Nmap scan",
-        "Narrow a Wireshark capture with a display filter, loopback included",
-        "Resolve a name to its address from PowerShell",
+        "Read an IP address and mask to find its network",
+        "Spot the bad address behind a network is down ticket",
+        "Name the service behind the ports you meet most often",
+        "Flag a remote control port between machines that should not talk",
+        "Read an Nmap scan and filter a Wireshark capture",
       ],
     },
   },
@@ -195,36 +74,11 @@ const META: Record<string, Record<string, LessonMeta>> = {
   "phase-1/week-4": {
     Overview: {
       objectives: [
-        "Keep authentication, authorization and access control as three separate steps",
-        "Rank MFA methods, apply least privilege, and read an account's reach from its groups",
-        "Spot the access failures — IDOR, forced browsing — and point to the step that broke",
-      ],
-    },
-    Authentication: {
-      objectives: [
-        "Sort a credential into something you know, have or are",
-        "Rank MFA methods from phishable codes to phishing-resistant keys",
-        "Run a reset or MFA-change call through verify, don't skip, and document",
-      ],
-    },
-    Authorization: {
-      objectives: [
-        "Apply least privilege, need to know and separation of duties",
-        "Read an account's reach from its group memberships",
-        "Name the authorization failures an access review turns up",
-      ],
-    },
-    "Broken Access Control": {
-      objectives: [
-        "Explain why the server must check every request and never trust the client",
-        "Tell IDOR, forced browsing and parameter tampering apart",
-        "Handle a user's report without reproducing it on the live system",
-      ],
-    },
-    "Tools You'll Use": {
-      objectives: [
-        "Pull sign-in evidence from the Security log with Event Viewer",
-        "Read and fix group membership in Active Directory from PowerShell",
+        "Tell authentication from authorization when access breaks",
+        "Rank MFA methods from easy to phish to phishing resistant",
+        "Handle a password reset call without skipping identity checks",
+        "Read what an account can reach from its group memberships",
+        "Pull failed sign-in evidence from the Security log",
       ],
     },
   },
