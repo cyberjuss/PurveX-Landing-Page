@@ -104,7 +104,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 37
+$PurvexScriptVersion = 38
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -2440,6 +2440,10 @@ if ($RepairOnly) {
     $InitialPassword = ConvertTo-SecureString ("Pvx-" + (-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 16 | ForEach-Object { [char]$_ })) + "-9k") -AsPlainText -Force
     try {
         Ensure-PurvexTicketObjects -DeptOUPaths $paths -DomainDN $domainDN -AccessLevelsOU $accessLevelsOU -ServiceAccountsOU $serviceAccountsOU
+        # Also marker-gated (INC-1072 / INC-1072-4625), so this backfills the
+        # sign-in log ticket's real 4625 events on a lab built before that
+        # split existed, and is a no-op on every lab that already has them.
+        Ensure-SigninLogTickets -DeptOUPaths $paths -AccessLevelsOU $accessLevelsOU -ServiceAccountsOU $serviceAccountsOU
         Write-Host "Ticket objects repaired." -ForegroundColor Green
         if ($PurvexKey -and $PurvexUrl) {
             try { Send-PurvexLabSnapshot -Key $PurvexKey -Url $PurvexUrl -DomainDN $domainDN } catch {}
