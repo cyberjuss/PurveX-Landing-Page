@@ -462,7 +462,7 @@ export function firstBootScript(key: string, password: string, url: string): str
     // -InstallSync did and the build besides.
     //
     // The lab accounts' initial password is rolled on the machine and kept
-    // nowhere: all nine must change it at next logon and nobody signs in as one.
+    // nowhere: every lab account must change it at next logon and nobody signs in as one.
     // Shaped so it clears the domain's complexity rule every time.
     '$labPw = "Pvx-" + (-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 16 | ForEach-Object { [char]$_ })) + "-9k"',
     "try {",
@@ -1155,7 +1155,7 @@ function inPlaceResetCommand(url: string, adminPassword: string): string {
  *
  * Counting the baseline staff is not enough. The build plants the challenge
  * objects after them and the directory watch sends a snapshot as soon as the
- * first ones appear, so a count of nine users was reached while the build was
+ * first ones appear, so the baseline staff count was reached while the build was
  * still running -- and the reset reported itself finished against a lab that
  * had no challenge accounts, one computer and no infrastructure tickets.
  * Those are the last things the build does, so they are what to wait for.

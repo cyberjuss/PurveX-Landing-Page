@@ -1,6 +1,6 @@
 ### The Environment
 
-This page lists every user account and workstation the build script creates, with the totals at the end. Try to learn the roster well enough that you'd notice if someone were missing. Then, if your directory and this page ever disagree, you'll know to stop and find out why.
+This page lists the firm's baseline, every staff account and workstation PurveX Financial runs on, with the totals at the end. Try to learn the roster well enough that you'd notice if someone were missing. Then, if your directory and this page ever disagree, you'll know to stop and find out why.
 
 ### Full User Directory
 
@@ -15,8 +15,14 @@ This page lists every user account and workstation the build script creates, wit
 | Operations | Taylor Osei | Operations Analyst | taylor.osei | Operations Users |
 | Operations | Riley Kwan | Settlements Coordinator | riley.kwan | Operations Users |
 | Finance and Accounting | Jordan Ellis | Staff Accountant | jordan.ellis | Finance Accounting Users |
+| IT | Noah Pereira | Systems Support Technician | noah.pereira | IT Users |
+| IT | Elena Garcia | Desktop Support Analyst | elena.garcia | IT Users |
+| Compliance | Hana Suzuki | Compliance Analyst | hana.suzuki | Compliance Users |
+| Wealth Management | Liam Donnelly | Financial Advisor | liam.donnelly | Wealth Management Users |
+| Operations | Zoe Martin | Operations Coordinator | zoe.martin | Operations Users |
+| Finance and Accounting | Omar Haddad | Accounts Payable Clerk | omar.haddad | Finance Accounting Users |
 
-Each of the nine users sits in one standard group, with one exception: Alex Rivera also holds IT Admins. That's worth remembering, because unusual activity on Alex's account carries more risk than the same activity on Jordan's.
+Each of the fifteen users sits in one standard group, with one exception: Alex Rivera also holds IT Admins. That's worth remembering, because unusual activity on Alex's account carries more risk than the same activity on Jordan's.
 
 Notice, too, that a title isn't a group. Priya Nair is a Help Desk Technician, yet they sit in IT Users rather than Helpdesk. So when a ticket names a person, read the account's Member Of list rather than guessing their access from their title.
 
@@ -28,7 +34,7 @@ Notice, too, that a title isn't a group. Priya Nair is a Help Desk Technician, y
 | Assigned department | IT |
 | Location | Workstations folder under IT |
 
-Because there's only one, a ticket that names a different workstation is already a finding, and so is IT-WKS01 turning up under a different department.
+Because the baseline has only one, a ticket that names a different workstation is already a finding, and so is IT-WKS01 turning up under a different department.
 
 ### What Is in This Environment
 
@@ -38,14 +44,14 @@ Because there's only one, a ticket that names a different workstation is already
 | Critical departments | 3 |
 | Access levels | 3 |
 | Security groups | 8 (5 standard, 1 elevated, 2 access level groups) |
-| User accounts | 9 |
+| User accounts | 15 |
 | Client workstations | 1 |
 
 You might wonder why there are only two access level groups when there are three levels. Level 1 uses the built-in `Domain Admins` group, so the build doesn't need to create a third. Once you've built the lab, compare it with these counts. If anything differs, check the build before you trust any ticket answer.
 
 ### Ticket Queue Objects
 
-Finally, the Range download also plants the following objects for the Ticket Queue. Treat them as work to do rather than as part of the baseline:
+Finally, the Range download also plants the objects every challenge needs, so your directory will hold more accounts and computers than the baseline above. Treat them as work to do rather than as part of the baseline. The first ones you'll meet belong to the Ticket Queue:
 
 - The `All Employees` and `Finance Reports` groups in `AccessLevels`
 - `old.intern` in IT and `svc-backup-job` in `OU=ServiceAccounts`

@@ -342,12 +342,20 @@
 .ad-drawer .gp-check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--dr-accent); }
 .ad-drawer .gp-link { display: inline-block; margin-top: 12px; font-size: var(--ty-small); font-weight: 600; color: var(--dr-accent); text-decoration: underline; text-underline-offset: 3px; }
 .ad-drawer .gp-link:focus-visible { outline: 2px solid var(--dr-accent); outline-offset: 2px; }
-/* Connect Discord: the Pro role follows Range Pro once linked. */
-.ad-drawer .gp-discord { margin-top: 14px; font-size: var(--ty-note); line-height: 1.45; color: var(--dr-ink); }
-.ad-drawer .gp-discord p { margin: 0; }
-.ad-drawer .gp-discord__connect { margin-top: 10px; }
-.ad-drawer .gp-link--btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: var(--ty-small); font-weight: 600; }
-.ad-drawer .gp-link--btn:disabled { opacity: 0.6; cursor: default; }
+/* Community: one point per row, a short label, a one-line note and one action. */
+.ad-drawer .gp-points { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+.ad-drawer .gp-points > li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--dr-line); }
+.ad-drawer .gp-points > li:first-child { border-top: 0; padding-top: 4px; }
+.ad-drawer .gp-points > li > div, .ad-drawer .gp-points .gp-check > span { display: grid; gap: 2px; min-width: 0; }
+.ad-drawer .gp-points strong { font-size: var(--ty-note); font-weight: 650; line-height: 1.35; color: var(--dr-ink); }
+.ad-drawer .gp-points span span, .ad-drawer .gp-points > li > div > span { font-size: var(--ty-small); line-height: 1.4; color: var(--dr-ink-2); }
+.ad-drawer .gp-points .gp-check { margin-top: 0; }
+.ad-drawer .gp-points .gp-error { margin: 2px 0 0; }
+.ad-drawer .gp-mini { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 84px; min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--dr-accent) 55%, var(--dr-line)); background: color-mix(in srgb, var(--dr-accent) 10%, transparent); color: var(--dr-accent); font: inherit; font-size: var(--ty-small); font-weight: 650; text-decoration: none; cursor: pointer; transition: background 150ms, border-color 150ms; }
+.ad-drawer .gp-mini:hover:not(:disabled) { background: color-mix(in srgb, var(--dr-accent) 18%, transparent); border-color: var(--dr-accent); }
+.ad-drawer .gp-mini:focus-visible { outline: 2px solid var(--dr-accent); outline-offset: 2px; }
+.ad-drawer .gp-mini:disabled { opacity: 0.6; cursor: default; }
+.ad-drawer .gp-mini--quiet { border-color: var(--dr-line); background: none; color: var(--dr-ink-2); }
 
 /* ── Every side panel: one frame ──────────────────────────────────────
    Coach-style drawers (Goals, the brief, the portfolio tools) share a

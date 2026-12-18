@@ -28,7 +28,7 @@ Before a workstation can join the domain, it has to find `purvexfinancial.local`
 </figure>
 <figure class="ad-shot">
 <img src="/academy/home-lab-ad/dns.png" alt="IPv4 properties with a preferred DNS server filled in" />
-<figcaption>Step 3. Preferred DNS is the domain controller. The address in this photo belongs to a practice build. Use the IP of your domain controller.</figcaption>
+<figcaption>Step 3. Preferred DNS is the domain controller. The address in this photo belongs to a practice build. Use the IP of your domain controller, which <code>ipconfig</code> on the server shows. VMware rarely changes it, but if the workstation ever stops finding the domain, check that address first.</figcaption>
 </figure>
 </div>
 

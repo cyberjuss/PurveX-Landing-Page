@@ -41,7 +41,7 @@ export function TrainingBenefits() {
           <header>
             <span>Their company</span>
             <strong>PurveX Financial</strong>
-            <em>A wealth firm with nine people and client money to protect</em>
+            <em>A wealth firm with fifteen people and client money to protect</em>
           </header>
           <ul>
             {DEPARTMENTS.map((d, n) => (

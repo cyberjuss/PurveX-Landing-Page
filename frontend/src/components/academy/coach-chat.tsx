@@ -322,7 +322,7 @@ const FOLLOWUPS: Record<string, string[]> = {
 };
 
 export function CoachChat() {
-  const { messages, busy, enabled, locked, remaining, error, send, resetToday, mode, setMode, rate } = useCoach();
+  const { messages, busy, enabled, locked, remaining, limit, error, send, resetToday, mode, setMode, rate } = useCoach();
   const results = useResults();
   const prompts = mode === "interview" ? interviewStarters(results) : coachStarters(results);
   const [input, setInput] = useState("");
@@ -337,7 +337,7 @@ export function CoachChat() {
   const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const blocked = busy || !enabled || remaining === 0;
+  const blocked = busy || !enabled || locked || remaining === 0;
   const canSend = Boolean(input.trim() || images.length);
 
   // Interview reads each new Coach reply aloud. No toggle. Speech is on.
@@ -433,7 +433,7 @@ export function CoachChat() {
   return (
     <div className="pc flex min-h-0 flex-1 flex-col">
       <div ref={listRef} className="pc-scroll min-h-0 flex-1 overflow-y-auto">
-        {messages.length === 0 && remaining !== 0 && (
+        {!locked && messages.length === 0 && remaining !== 0 && (
           <div className="pc-open">
             <p className="pc-open__lead">
               {mode === "interview"
@@ -452,10 +452,27 @@ export function CoachChat() {
             </ul>
           </div>
         )}
-        {messages.length === 0 && remaining === 0 && (
+        {locked && (
+          <div className="pc-pro">
+            <span className="pc-pro__icon">
+              <Lock className="h-4 w-4" aria-hidden />
+            </span>
+            <p className="pc-pro__title">PurveX Coach is part of Range Pro</p>
+            <ul className="pc-pro__list">
+              <li>Knows your lab and where you got stuck</li>
+              <li>Hints that lead you to the answer, not hand it over</li>
+              <li>Scored mock interviews for Tier 1 roles</li>
+              <li>20 questions a day, more as you finish drills</li>
+            </ul>
+            <a href="/range/upgrade" className="pc-pro__cta">
+              Get Pro · $49 a month
+            </a>
+          </div>
+        )}
+        {!locked && messages.length === 0 && remaining === 0 && (
           <div className="pc-empty">
             <Moon className="h-5 w-5" aria-hidden />
-            <p>That’s all for today<br />Your 25 chats reset tomorrow</p>
+            <p>That’s all for today<br />Your {limit} chats reset tomorrow</p>
             {process.env.NODE_ENV !== "production" && (
               <button type="button" className="pc-dock__send" onClick={() => void resetToday()}>
                 Reset for testing
@@ -523,31 +540,21 @@ export function CoachChat() {
             </div>
           )}
         </div>
-        {error && <p className="pc-error">{error}</p>}
         {/* Two different reasons the box is closed, and they need different
             answers: locked means working as sold, go and buy it; !enabled
             means we have not finished setting it up. */}
-        {locked ? (
+        {!locked && error && <p className="pc-error">{error}</p>}
+        {!locked && !enabled && (
           <p className="pc-error">
-            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            PurveX Coach is part of Range Pro.{" "}
-            <a href="/range/upgrade" className="pc-error__link">
-              Get Pro for $49 a month
-            </a>
+            <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            PurveX Coach is not on yet · Email support@purvex.io
           </p>
-        ) : (
-          !enabled && (
-            <p className="pc-error">
-              <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              PurveX Coach is not on yet · Email support@purvex.io
-            </p>
-          )
         )}
       </div>
 
-      {remaining === 0 && messages.length > 0 ? (
+      {locked ? null : remaining === 0 && messages.length > 0 ? (
         <p className="pc-dock pc-dock__done">
-          That’s all for today · Your 25 chats reset tomorrow
+          That’s all for today · Your {limit} chats reset tomorrow
         </p>
       ) : remaining !== 0 ? (
         <form

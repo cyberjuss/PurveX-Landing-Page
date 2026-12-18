@@ -10,13 +10,13 @@ The lab runs as virtual machines (VMs) on your own computer. Before you touch Ac
 - **A Windows Server 2022 VM.** It becomes the domain controller.
 - **A Windows 10 VM.** It becomes the workstation you join to the domain.
 
-Both run inside VMware Workstation Pro, and every tab after this one assumes they're already up. You may have heard that Windows 10 reached end of support in October 2025. That's fine for a lab VM that never holds real data, and if you'd rather use Windows 11 Pro, it joins a domain the same way.
+Both run inside VMware Workstation Pro on a Windows PC, and every tab after this one assumes they're already up. VMware Workstation doesn't run on a Mac, and Apple Silicon Macs can't run these Windows installers, so on a Mac use the Range Pro cloud lab instead. You may have heard that Windows 10 reached end of support in October 2025. That's fine for a lab VM that never holds real data, and if you'd rather use Windows 11 Pro, it joins a domain the same way.
 
 Source: [Microsoft Learn: Windows 10 Home and Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro)
 
 ### Install VMware Workstation Pro
 
-To get started, download VMware Workstation Pro for Windows and run the installer with the default options.
+To get started, download VMware Workstation Pro for Windows and run the installer with the default options. It's free, but Broadcom, which now owns VMware, asks you to create a free account on its support portal before the download starts.
 
 <figure class="ad-shot">
 <img src="/academy/home-lab-ad/setup/vmware-download.png" alt="VMware Workstation 17 Pro download page with Windows and Linux download links" />
@@ -155,5 +155,7 @@ Before you open the next tab, check that both machines are ready:
 - The server shows Server Manager after sign-in
 - The workstation reaches the Windows 10 desktop
 - Both VMs use the same `VMnet8 (NAT)` network
+
+The server is an evaluation copy that runs for 180 days, after which it shuts itself down every hour. To see how many days are left, run `slmgr /dlv` on the server. When it gets close, `slmgr /rearm` and a restart extend it.
 
 If all three are true, you're ready to open The Domain Controller tab and turn the server into the directory.

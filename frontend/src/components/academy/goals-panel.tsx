@@ -345,14 +345,27 @@ export function GoalsPanel({
           {DISCORD_URL && discord && (
             <section className="gp-sec">
               <h3>Community</h3>
-              <label className="gp-check">
-                <input type="checkbox" checked={shareWins} onChange={(e) => setShareWins(e.target.checked)} />
-                <span>Share my finished challenges in the PurveX Discord · Only your first name and the challenge are posted</span>
-              </label>
-              <DiscordConnect />
-              <a className="gp-link" href={DISCORD_URL} target="_blank" rel="noreferrer">
-                Join the Discord
-              </a>
+              <ul className="gp-points">
+                <li>
+                  <div>
+                    <strong>Join the PurveX Discord</strong>
+                    <span>Ask questions and meet other students</span>
+                  </div>
+                  <a className="gp-mini" href={DISCORD_URL} target="_blank" rel="noreferrer">
+                    Join
+                  </a>
+                </li>
+                <DiscordConnect />
+                <li>
+                  <label className="gp-check">
+                    <input type="checkbox" checked={shareWins} onChange={(e) => setShareWins(e.target.checked)} />
+                    <span>
+                      <strong>Post my finished challenges</strong>
+                      <span>First name and challenge only</span>
+                    </span>
+                  </label>
+                </li>
+              </ul>
             </section>
           )}
         </div>
