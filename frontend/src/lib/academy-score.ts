@@ -14,7 +14,7 @@ export const SKILLS: Record<Skill, { label: string; advice: string }> = {
   },
   directory: {
     label: "Directory Navigation",
-    advice: "Find objects under Departments and AccessLevels by browsing the tree instead of using Find.",
+    advice: "Know where each object lives: staff and computers under Departments, access groups under AccessLevels, service accounts in their own folder.",
   },
   troubleshooting: {
     label: "Troubleshooting and Verification",
@@ -370,8 +370,8 @@ export const READY_BADGE_ID = "readiness-badge-ready";
  * The highest Readiness score this student has ever had, in pts. Readiness is
  * points earned out of every challenge in the course, so each new challenge
  * that ships lowers everyone's percentage though nobody did anything wrong.
- * Kept as a record. The score a student sees is what their work earns now;
- * it is the level (LEVEL_BEST_ID) and the rank (RANK_BEST_ID) that never drop.
+ * summarize floors the live score at it, so the score never drops either,
+ * the same as the level (LEVEL_BEST_ID) and the rank (RANK_BEST_ID).
  * Written by the server alone (pinReadiness, on every progress save).
  */
 export const READINESS_BEST_ID = "readiness-best";
@@ -677,9 +677,9 @@ export function sanitizeResults(raw: unknown, trustLabOk = false): Results {
 }
 
 export const LEVELS: Record<Summary["level"], { label: string; note: string }> = {
-  none: { label: "Not started", note: "Answer missions in Operation Day One, the Ticket Queue, and the Phase 2 campaigns to build your score." },
+  none: { label: "Not started", note: "Answer missions in Operation Day One, the Ticket Queue and the weekly challenges to build your score." },
   progress: { label: "In progress", note: "Readiness counts every mission, so it grows as you finish more. Accuracy shows how you did on the ones you finished." },
-  ready: { label: "Ready", note: "You met the bar on every mission and every competency, so keep going as new labs open." },
+  ready: { label: "Ready", note: "You scored 85 or more with every skill at 65 or better, so keep going as new phases open." },
   almost: { label: "Almost Ready", note: "You have a solid base, so tighten the focus areas below and retake the missions you missed." },
   practice: { label: "Keep Practicing", note: "You have made a start, so work through the focus areas below and retake the challenges." },
 };
@@ -692,7 +692,7 @@ export function scorecardHtml(s: Summary): string {
   const lv = LEVELS[s.level];
   const gap = s.finished > 0 ? s.focus[0] : undefined;
   const line = !gap
-    ? `${s.finished} of ${s.total} missions and labs finished`
+    ? `${s.finished} of ${s.total} missions finished`
     : gap.rated
       ? `Biggest gap: ${esc(gap.label)}`
       : `Next up: ${esc(gap.label)}`;
