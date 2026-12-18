@@ -729,7 +729,7 @@ function buildReport(run: ShiftRun): ShiftReport {
   const pct = run.maxScore ? (run.totalScore ?? 0) / run.maxScore : 0;
   const headline = pct >= 0.85 ? "Ready for the desk" : pct >= 0.6 ? "Solid shift" : resolvedCount ? "Getting there" : "Worth another shift";
   let habit = "Acknowledge each incident first, then investigate before you act.";
-  if (incidents.some((i) => i.resolved && !i.onTime)) habit = "You fixed the right things, but watch the clock: acknowledge and work the P1s first.";
+  if (incidents.some((i) => i.resolved && !i.onTime)) habit = "You fixed the right things, but watch the clock: open and work the Critical incidents first.";
   else if (incidents.some((i) => !i.noHarm)) habit = "Contain the real problem without touching the accounts that were fine.";
   else if (incidents.some((i) => i.resolved && !i.diagnosisRight)) habit = "Name the evidence (event IDs, accounts, times), not just the fix.";
   else if (resolvedCount === incidents.length && incidents.length) habit = "Strong. Every incident closed. Your level rises with your accuracy across drills and shifts, and the incidents get harder with it.";

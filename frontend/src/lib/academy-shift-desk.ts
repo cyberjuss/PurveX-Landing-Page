@@ -51,8 +51,8 @@ export const DESK_EVENTS: DeskDef[] = [
     kind: "email",
     minLevel: 1,
     points: 15,
-    lesson: "Urgency and inside details are what a social engineer brings. Verify through what the account already has on file, then reset, and the owner is told.",
-    source: "CISA AA23-320A · NIST SP 800-63B-4 §4.2, §4.6 · Week 2, Storing Passwords",
+    lesson: "Urgency and inside details are what a social engineer brings. Verify through what the account already has on file, then reset and tell the owner.",
+    source: "CISA AA23-320A · NIST SP 800-63B-4 §4.2, §4.6 · Week 2, Encryption: verify the caller with a callback to the number on file",
     build: (who) => ({
       from: `${who.name} <${who.sam}@purvex-mail.com>`,
       title: "Lost my phone, need MFA reset ASAP",
@@ -247,7 +247,7 @@ export const DESK_EVENTS: DeskDef[] = [
     minLevel: 1,
     points: 10,
     lesson: "A good status is one line a manager can repeat: which incident, where it stands, and what you do next.",
-    source: "Shift practice · Week 4 and Phase 2 escalation guidance",
+    source: "Shift practice: a status names the incident, where it stands and what comes next",
     build: () => ({
       from: "Desk lead <desk.lead@purvex.local>",
       title: "Status for leadership?",
@@ -300,7 +300,7 @@ export const DESK_EVENTS: DeskDef[] = [
     minLevel: 1,
     points: 15,
     lesson: "A possible infection is contained first and investigated second. Cut the machine off the network, leave it on so the evidence survives, and escalate.",
-    source: "NIST SP 800-61 Rev. 3 · Phase 2 Week 1, Working a Malware Alert",
+    source: "NIST SP 800-61 Rev. 3, Incident Response Recommendations",
     build: (who) => ({
       from: `${who.name} <${who.sam}@purvex.local>`,
       title: "Opened an invoice attachment, now my PC is acting weird",
@@ -417,7 +417,7 @@ export const DESK_EVENTS: DeskDef[] = [
     minLevel: 2,
     points: 15,
     lesson: "Ransomware is a P1 the moment it is reported. Isolate the machine to stop the spread, do not engage the attacker, and get incident response on it now.",
-    source: "CISA, #StopRansomware Guide · Phase 2 Week 1, Working a Malware Alert",
+    source: "CISA, #StopRansomware Guide",
     build: (who) => ({
       from: `${who.name} <${who.sam}@purvex.local>`,
       title: "All my files have changed names??",
@@ -499,7 +499,7 @@ export const DESK_EVENTS: DeskDef[] = [
     build: (who) => ({
       from: `${who.name} <${who.sam}@purvex.local>`,
       title: "Keep Kai's account on a bit longer?",
-      body: `"Kai Mendes's contract ended Friday, but he still needs to hand some settlement work over. Can you leave his account enabled for another two weeks? He'll just use his normal login. I'll let you know when he's done."`,
+      body: `"Kai Mendes's contract ended Friday, but Kai still needs to hand some settlement work over. Can you leave Kai's account enabled for another two weeks? Kai will just use the normal login. I'll let you know when he's done."`,
       choices: [
         {
           id: "leave",
@@ -511,7 +511,7 @@ export const DESK_EVENTS: DeskDef[] = [
           id: "share",
           text: "Disable Kai's account and give the manager Kai's password to finish the handover",
           correct: false,
-          why: "Sharing one person's password with another breaks accountability: the log would show Kai doing work he never did.",
+          why: "Sharing one person's password with another breaks accountability: the log would show Kai doing work Kai never did.",
         },
         {
           id: "approve",
