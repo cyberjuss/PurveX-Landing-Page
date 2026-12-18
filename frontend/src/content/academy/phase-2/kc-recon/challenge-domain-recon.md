@@ -303,7 +303,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <div class="ad-hint__text">
 <p>Weigh this against what's already happened, and what hasn't.</p>
 <ul>
-<li>This sits earlier in the chain than Week 6's confirmed account takeover.</li>
+<li>This sits earlier in the chain than Week 5's confirmed account takeover.</li>
 <li>Nothing has been changed, stolen, or installed yet.</li>
 <li>An unexplained foothold mapping the domain is still a real finding, not a routine one.</li>
 </ul>
@@ -319,7 +319,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 </div>
 <div>
 <span>Why it matters</span>
-<p>Reconnaissance alone hasn't changed or stolen anything, so it doesn't carry Week 6's P1 urgency. But an unexplained foothold mapping Domain Admins and other machines is exactly the finding you want surfaced before it becomes Week 10's Exploitation or Week 11's Installation. Catching the chain here is the cheapest place left to break it.</p>
+<p>Reconnaissance alone hasn't changed or stolen anything, so it doesn't carry Week 5's P1 urgency. But an unexplained foothold mapping Domain Admins and other machines is exactly the finding you want surfaced before it becomes Week 9's Exploitation or Week 10's Installation. Catching the chain here is the cheapest place left to break it.</p>
 </div>
 </div>
 </div>

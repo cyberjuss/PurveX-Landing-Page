@@ -128,9 +128,9 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Weigh this against Week 5's own escalation example.</p>
+<p>Weigh this against Week 4's own escalation example.</p>
 <ul>
-<li>Week 5's scheduled-task detection was a confirmed foothold sitting still, which earned P2, High.</li>
+<li>Week 4's scheduled-task detection was a confirmed foothold sitting still, which earned P2, High.</li>
 <li>This case has a confirmed compromise with an active forwarding rule still collecting mail right now.</li>
 </ul>
 </div>

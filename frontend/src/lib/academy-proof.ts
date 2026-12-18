@@ -648,8 +648,11 @@ const MISSION_SKILL_TAGS: { id: string; bucket: "monitoring" | "network" | "resp
   { id: "w1-02", bucket: "response", label: "File Integrity Verification" },
   { id: "bt-03", bucket: "response", label: "Access Baseline Remediation" },
   { id: "th-01", bucket: "response", label: "Fine-Grained Password Policy" },
-  { id: "mw2-02", bucket: "monitoring", label: "Sysmon" },
-  { id: "mw2-04", bucket: "response", label: "Windows Defender / EDR" },
+  // mw2-02 renamed to la2-10 2026-12-18 (Malware week removed; its
+  // process-tree challenge moved into Log Analysis Fundamentals). mw2-04
+  // earned the "Windows Defender / EDR" tag on the EICAR/signature
+  // challenge, which was removed with the week and has no replacement.
+  { id: "la2-10", bucket: "monitoring", label: "Sysmon" },
   { id: "la2-02", bucket: "monitoring", label: "Cross-Host Log Correlation" },
   { id: "w3-01", bucket: "network", label: "Scheduled Job Discovery" },
   { id: "w3-02", bucket: "network", label: "Nmap" },

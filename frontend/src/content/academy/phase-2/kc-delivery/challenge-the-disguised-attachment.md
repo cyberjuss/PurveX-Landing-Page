@@ -260,15 +260,15 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Compare this to Week 7's recon finding.</p>
+<p>Compare this to Week 6's recon finding.</p>
 <ul>
-<li>Week 7, P2: an unexplained foothold was already mapping the domain.</li>
+<li>Week 6, P2: an unexplained foothold was already mapping the domain.</li>
 <li>Here: nothing executed, and a human already stopped it by reporting instead of clicking.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="p1, critical|p1 critical">P1 suits an active breach already doing damage. Nothing executed here, and Priya already stopped it by reporting instead of opening the attachment.</div>
-<div class="ad-miss" data-guess="p2, medium|p2 medium">Week 7's P2 finding was an unexplained foothold actively mapping the domain. This one is a reported, unopened attachment with no execution and no live foothold to investigate.</div>
+<div class="ad-miss" data-guess="p2, medium|p2 medium">Week 6's P2 finding was an unexplained foothold actively mapping the domain. This one is a reported, unopened attachment with no execution and no live foothold to investigate.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

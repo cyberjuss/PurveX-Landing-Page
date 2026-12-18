@@ -155,7 +155,7 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 </div>
 <div>
 <span>Why it matters</span>
-<p>Restoring the setting an attacker disabled is containment here, the same way disabling a rogue account was containment back in Week 11. Every sign-in attempt from this point forward is recorded again.</p>
+<p>Restoring the setting an attacker disabled is containment here, the same way disabling a rogue account was containment back in Week 10. Every sign-in attempt from this point forward is recorded again.</p>
 </div>
 </div>
 </div>
@@ -262,14 +262,14 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Weigh this against Week 11's finding.</p>
+<p>Weigh this against Week 10's finding.</p>
 <ul>
-<li>Week 11's entrenched privileged access already earned P1.</li>
+<li>Week 10's entrenched privileged access already earned P1.</li>
 <li>Actively blinding logging while reaching a known-bad destination is at least as urgent.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="p2, medium|p2 medium">Entrenched privileged access alone already earned P1 in Week 11. Active logging sabotage paired with a live beacon attempt is at least that urgent.</div>
+<div class="ad-miss" data-guess="p2, medium|p2 medium">Entrenched privileged access alone already earned P1 in Week 10. Active logging sabotage paired with a live beacon attempt is at least that urgent.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

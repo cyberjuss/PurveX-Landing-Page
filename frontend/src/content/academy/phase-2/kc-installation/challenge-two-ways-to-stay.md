@@ -239,10 +239,10 @@ Add-ADGroupMember -Identity "Domain Admins" -Members "temp-sync-svc"
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Week 10's confirmed foothold on an admin account already earned P1. This finding is that same admin-level access, entrenched two separate ways.</p>
+<p>Week 9's confirmed foothold on an admin account already earned P1. This finding is that same admin-level access, entrenched two separate ways.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="p2, medium|p2 medium">A single confirmed admin-level foothold already earned P1 in Week 10. This finding is two separate, confirmed paths to that same level of access.</div>
+<div class="ad-miss" data-guess="p2, medium|p2 medium">A single confirmed admin-level foothold already earned P1 in Week 9. This finding is two separate, confirmed paths to that same level of access.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

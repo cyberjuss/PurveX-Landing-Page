@@ -28,7 +28,7 @@ $xml.Event.EventData.Data | Where-Object Name -in "Image","ParentImage","Command
 
 The query pulls every process-creation event and keeps only the ones whose command line asked for a hidden window. From there, it reads each event's raw Sysmon XML and prints the three fields that matter: what ran, what launched it and what it was told to do.
 
-<div class="ad-mission" data-id="mw2-01" data-attempts="0">
+<div class="ad-mission" data-id="la2-07" data-attempts="0">
 <span class="ad-mission__num">Hands-on · INC-1137 · Medium</span>
 <p><strong>Task:</strong> Run the query above and read the CommandLine field it returns. What remote address and port is the command trying to reach? Report it as address:port.</p>
 <div class="ad-guess">
@@ -59,7 +59,7 @@ The query pulls every process-creation event and keeps only the ones whose comma
 
 Now look at the ParentImage field your query returned. It is consistent with a launch by Task Scheduler. That points you toward the task to investigate, but it does not identify who created it or establish whether it was authorized.
 
-<div class="ad-mission" data-id="mw2-06" data-attempts="0">
+<div class="ad-mission" data-id="la2-08" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1138 · Medium</span>
 <p><strong>SOC Analyst · Alert Triage · 10:20 AM</strong><br>A second alert comes in with the exact same PowerShell command line as before, but a different ParentImage: <code>winword.exe</code>.</p>
 <p><strong>Task:</strong> How would that change your interpretation of this event? Enter the corresponding letter.<br><strong>A</strong> Nothing. The command line is identical either way, so the story is the same.<br><strong>B</strong> It would suggest the process was spawned by a document someone opened, a very different initial-access story than a pre-existing scheduled task quietly persisting.<br><strong>C</strong> Word cannot launch PowerShell under any circumstance, so this would be impossible.</p>
@@ -115,7 +115,7 @@ Get-NetFirewallRule -Direction Outbound -Action Allow -Enabled True |
     Get-NetFirewallRule | Select-Object DisplayName, Description
 ```
 
-<div class="ad-mission" data-id="mw2-07" data-attempts="0">
+<div class="ad-mission" data-id="la2-09" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1139 · High</span>
 <p><strong>SOC Analyst · Persistence Hunt · 10:35 AM</strong><br>The same command relaunches every 15 minutes with nobody typing it. Something on this box is scheduling it.</p>
 <p><strong>Task:</strong> Run the scheduled-task query above and compare the two hidden-PowerShell tasks by their Arguments. Report the name of the task with no file or owner that relaunches the command from the first step.</p>
@@ -151,7 +151,7 @@ It's tempting to delete the task outright, but that would erase the configuratio
 Disable-ScheduledTask -TaskName "WindowsDiagnosticsSync"
 ```
 
-<div class="ad-mission ad-mission--capstone" data-id="mw2-02" data-attempts="0">
+<div class="ad-mission ad-mission--capstone" data-id="la2-10" data-attempts="0">
 <span class="ad-mission__num">Ticket 04 · INC-1140 · High</span>
 <p><strong>SOC Analyst · Containment · 10:45 AM</strong><br>You have the address, the task name, and the firewall rule letting it talk. Now contain it without destroying the evidence.</p>
 <p><strong>Task:</strong> Run the command above against the task you found, then check its new state from the command line with <code>(Get-ScheduledTask -TaskName "WindowsDiagnosticsSync").State</code>. Report what it says.</p>

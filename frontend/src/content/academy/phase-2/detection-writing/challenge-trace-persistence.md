@@ -28,7 +28,7 @@
 <p>You've already named this technique twice, once while reading <code>WindowsDiagnosticsSync</code> in your own lab and again in the Credential Campaign's scheduled-task finding.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="t1110.003|t1110.001">That's a credential-guessing technique like the Password Spraying example in Week 4's ATT&CK lesson. A scheduled task with no owner that keeps relaunching is a different technique.</div>
+<div class="ad-miss" data-guess="t1110.003|t1110.001">That's a credential-guessing technique like the Password Spraying example in Week 3's ATT&CK lesson. A scheduled task with no owner that keeps relaunching is a different technique.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

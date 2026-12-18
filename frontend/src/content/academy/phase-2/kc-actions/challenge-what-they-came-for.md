@@ -169,7 +169,7 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Think back to Week 7's Reconnaissance stage.</p>
+<p>Think back to Week 6's Reconnaissance stage.</p>
 <ul>
 <li>You classified that finding before knowing what its commands returned.</li>
 <li>The same logic applies here: staging alone is enough to classify.</li>
@@ -226,14 +226,14 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 
 <div class="ad-mission ad-mission--capstone" data-id="kca-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Full Chain · INC-1223 · Critical</span>
-<p><strong>Task:</strong> Staged client data, at Actions on Objectives, is the last link in a chain. If an intrusion like this one started the way Week 7's case did, which stage caught its very first sign, before anything had been exploited, installed, or called home yet?</p>
+<p><strong>Task:</strong> Staged client data, at Actions on Objectives, is the last link in a chain. If an intrusion like this one started the way Week 6's case did, which stage caught its very first sign, before anything had been exploited, installed, or called home yet?</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the stage that catches the first sign of a chain" placeholder="a stage name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{reconnaissance}" data-accept="recon">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>This is the first of the seven stages, and the one you worked all the way back in Week 7.</p>
+<p>This is the first of the seven stages, and the one you worked all the way back in Week 6.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-flag">
@@ -244,7 +244,7 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 </div>
 <div>
 <span>Why it matters</span>
-<p>Every stage you've worked this phase, Reconnaissance through Actions on Objectives, is one chain, not seven unrelated lessons. An account that shouldn't have been enumerating Domain Admins in Week 7 and client data staged with no authorization here are the same story, read at its first page and its last.</p>
+<p>Every stage you've worked this phase, Reconnaissance through Actions on Objectives, is one chain, not seven unrelated lessons. An account that shouldn't have been enumerating Domain Admins in Week 6 and client data staged with no authorization here are the same story, read at its first page and its last.</p>
 </div>
 </div>
 </div>
