@@ -31,16 +31,17 @@ import "./readiness.css";
 // Compliance Case Files, and all four Phase 2 campaigns) never got its own
 // row here even though it already counted toward the overall score.
 const CHALLENGES: { key: MissionCatalogEntry["challenge"]; label: string; blurb: string }[] = [
-  { key: "weekend-incident-report", label: "The Weekend Incident Report", blurb: "Find and fix a CIA failure" },
-  { key: "tuesday-after-breach", label: "Tuesday After the Breach", blurb: "Decode and crack and contain on an IT desk morning" },
-  { key: "network-change", label: "The Three-Minute Job", blurb: "Trace a cron job leaking a password and shut it down" },
-  { key: "access-review", label: "The Quarterly Access Review", blurb: "Find and remove access that should not exist" },
   { key: "day-one", label: "Operation Day One", blurb: "Find the facts in the directory" },
   { key: "ticket-queue", label: "Ticket Queue", blurb: "Help desk tickets you work in the directory" },
+  { key: "new-hire-week", label: "A New Hire's First Week", blurb: "Onboard a new hire and catch what the import got wrong" },
   { key: "client-data", label: "The Client Data Review", blurb: "Review what your shares hold on clients" },
+  { key: "weekend-incident-report", label: "The Weekend Incident Report", blurb: "Find and fix a CIA failure" },
+  { key: "tuesday-after-breach", label: "Tuesday After the Breach", blurb: "Decode, crack and contain on one IT desk morning" },
+  { key: "network-change", label: "The Three-Minute Job", blurb: "Trace a cron job leaking a password and shut it down" },
+  { key: "access-review", label: "The Quarterly Access Review", blurb: "Find and remove access that should not exist" },
   { key: "credential-campaign", label: "The Credential Campaign", blurb: "A password-spray intrusion start to finish" },
   { key: "phishing-chain", label: "The Phishing Chain", blurb: "A phishing attachment start to finish" },
-  { key: "open-door", label: "The Open Door", blurb: "A forgotten firewall rule exploited and closed" },
+  { key: "open-door", label: "The Open Door", blurb: "A forgotten firewall rule, the task behind it and the staged data" },
   { key: "keys-to-the-domain", label: "The Keys to the Domain", blurb: "Kerberoasting and DCSync" },
 ];
 
@@ -318,7 +319,7 @@ export function ReadinessDashboard() {
         <div className="rd-evidence">
           <div className="rd-evidence__head">
             <span>
-              <strong>{s.finished}</strong> of {s.total} missions and labs on record
+              <strong>{s.finished}</strong> of {s.total} missions on record
             </span>
             <span className="rd-legend">
               <span><i className="rd-tone-good" />Clean</span>
