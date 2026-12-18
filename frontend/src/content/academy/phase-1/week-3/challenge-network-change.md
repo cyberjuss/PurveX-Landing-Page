@@ -178,7 +178,7 @@
 <div class="ad-mission" data-id="w3-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 05 · Apply it · Protocols · Critical · Wireshark · INC-1057</span>
 <h4>Follow the Whole Conversation</h4>
-<p><strong>Alex Rivera · IT · 9:05 AM</strong><br>"You read the password out of one field. Now show me the rest of what crosses in that bind, in order, the way the two machines actually exchanged it. Pull the whole stream and tell me the account it signs in as."</p>
+<p><strong>Alex Rivera · IT · 9:05 AM</strong><br>"You read the password out of one field. Now show me the rest of what crosses in that bind, in order, the way the two machines exchanged it. Pull the whole stream and tell me the account it signs in as."</p>
 <p><strong>Task:</strong> In the capture from the last ticket, right-click the bindRequest packet and choose Follow then TCP Stream.<br>Read the account name the bind signs in with.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the account the bind signs in as" placeholder="an account name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -342,14 +342,14 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The sudoers entry was what let this run as root with nobody typing a password. Taking it away doesn't block the command outright; it just puts an authentication step back in front of it.</p>
+<p>The sudoers entry was what let this run as root with nobody typing a password. Taking it away doesn't block the command outright. It puts an authentication step back in front of it.</p>
 <ul>
 <li>In a terminal on web01, run <code>sudo /usr/local/bin/settlement-push.sh</code> again.</li>
 <li>Read exactly what sudo prints before it asks for anything.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="command not found|no such file">The script itself is still there; only the standing permission to run it unprompted was removed. Try running it and read what sudo says.</div>
+<div class="ad-miss" data-guess="command not found|no such file">The script itself is still there. Only the standing permission to run it unprompted was removed. Try running it and read what sudo says.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -358,7 +358,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The sudoers entry was standing root access with no authentication at all, which is exactly what let the job run every three minutes with nobody watching. Taking it away doesn't delete the script, it puts a real password prompt back in front of root, which is the whole point of removing it.</p>
+<p>The sudoers entry was standing root access with no authentication at all, which is exactly what let the job run every three minutes with nobody watching. Taking it away doesn't delete the script, it puts a real password prompt back in front of root.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -371,24 +371,24 @@
 <div class="ad-mission ad-mission--capstone" data-id="w3-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 10 · Stretch · Root Cause · Report to the IT Lead · INC-1057</span>
 <h4>Name the Real Root Cause</h4>
-<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Writing up today's incident report. What was the actual root cause here?"<br><strong>A</strong> A forgotten cron job, by itself<br><strong>B</strong> The plaintext LDAP bind, by itself<br><strong>C</strong> Two separate exposures, the plaintext bind and the unencrypted file pull in the same run, where fixing only one would have left the other open</p>
+<p><strong>Alex Rivera · IT · 11:15 AM</strong><br>"Writing up today's incident report. What was the actual root cause here?"<br><strong>A</strong> Two exposures in one run: the plaintext bind and the unencrypted file pull<br><strong>B</strong> A forgotten cron job that nobody reviewed after it was set up<br><strong>C</strong> The plaintext LDAP bind, which exposed the service account's password</p>
 <p><strong>Task:</strong> Select the root cause, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Real Root Cause" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Ticket 07 found the password crossing the wire in the clear. The same ticket's own "why it matters" pointed at a second thing crossing in the same run. Name both.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">The job being forgotten is how it survived, but forgetting it isn't what exposed anything. Name what the job actually exposed each time it ran.</div>
-<div class="ad-miss" data-guess="b">The bind exposed the password, but it wasn't the only thing the job exposed in the clear. Look for what else crossed the wire in the same run.</div>
+<div class="ad-miss" data-guess="b">The job being forgotten is how it survived, but forgetting it isn't what exposed anything. Name what the job actually exposed each time it ran.</div>
+<div class="ad-miss" data-guess="c">The bind exposed the password, but it wasn't the only thing the job exposed in the clear. Look for what else crossed the wire in the same run.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{c}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

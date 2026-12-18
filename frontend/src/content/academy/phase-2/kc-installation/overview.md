@@ -7,7 +7,7 @@
 
 Installation is where an attacker turns a one-time foothold into something that survives: a backdoor account nobody authorized, or an existing account quietly handed more power than it ever needed. Either path gets them to the same place, staying in even after the exact password or ticket that got them there in the first place stops working. This week you'll build both paths yourself in your own lab, read the real events each one writes, and tell them apart from the routine account administration that looks almost identical in a log.
 
-Your best defense against this stage is routine, not detection. A new account or a privileged group change isn't suspicious on its own; your own IT team makes both constantly. What makes either one a finding is whether it's checked against what HR and change tickets actually authorized, on a fixed schedule, not only after something's already gone wrong.
+Your best defense against this stage is routine, not detection. A new account or a privileged group change isn't suspicious on its own, because your own IT team makes both constantly. What makes either one a finding is whether it's checked against what HR and change tickets actually authorized, on a fixed schedule, not only after something's already gone wrong.
 
 ### Questions Answered in This Week
 

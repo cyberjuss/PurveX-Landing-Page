@@ -63,7 +63,7 @@
 <div class="ad-mission" data-id="w1-04" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Warm-up · Vulnerabilities and Threats · INC-1090</span>
 <h4>Weakness or Threat?</h4>
-<p><strong>Alex Rivera · IT · 8:24 AM</strong><br>"I'm writing up the client export for Compliance. Which of these describes it correctly?"<br><strong>A</strong> The vulnerability is client data stored where Operations can read it and the threat is anyone using an Operations account like a curious colleague or an attacker who stole one<br><strong>B</strong> The vulnerability is the Operations staff and the threat is the client file<br><strong>C</strong> The vulnerability is the CSV file format and the threat is Wealth Management</p>
+<p><strong>Alex Rivera · IT · 8:24 AM</strong><br>"I'm writing up the client export for Compliance. Which of these describes it correctly?"<br><strong>A</strong> The vulnerability is client data stored where Operations can read it, and the threat is anyone using an Operations account<br><strong>B</strong> The vulnerability is the Operations staff who can open the share, and the threat is the client file itself<br><strong>C</strong> The vulnerability is the CSV file format, and the threat is Wealth Management, who own the data</p>
 <p><strong>Task:</strong> Select the correct description, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Weakness or Threat?" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -84,7 +84,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Getting the two apart tells you what you can actually fix, since you can't remove every curious colleague or stolen password, but you can remove the weakness by keeping client data where only its own department can reach it.</p>
+<p>Getting the two apart tells you what you can fix, since you can't remove every curious colleague or stolen password, but you can remove the weakness by keeping client data where only its own department can reach it.</p>
 </div>
 </div>
 </div>
@@ -184,7 +184,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w1-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 05 · Stretch · Risk · Report to the CISO · INC-1090</span>
 <h4>Rank the Weekend</h4>
-<p><strong>CISO · 9:30 AM</strong><br>"Looking back at 8:15 when all three tickets were open at once. Which one should have been escalated first?"<br><strong>A</strong> The client export because client data was exposed<br><strong>B</strong> The altered wire because $9,800 was due to leave the firm at noon to an account nobody approved and a sent wire is hard to get back<br><strong>C</strong> The blocked file shares because they affected the most people</p>
+<p><strong>CISO · 9:30 AM</strong><br>"Looking back at 8:15 when all three tickets were open at once. Which one should have been escalated first?"<br><strong>A</strong> The client export, because client data was exposed to a whole other department<br><strong>B</strong> The altered wire, because $9,800 was due to leave at noon to an unapproved account and is hard to recall<br><strong>C</strong> The blocked file shares, because they stopped the most people from working</p>
 <p><strong>Task:</strong> Select the ticket with the highest risk at 8:15, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Rank the Weekend" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -369,7 +369,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w1-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 10 · Stretch · Risk · Report to the CISO · INC-1081 · INC-1083</span>
 <h4>Pick the Pattern, Not the Mistake</h4>
-<p><strong>CISO · 1:00 PM</strong><br>"Looking at everything found since Monday. Which one points to a missing process that will happen again, rather than a one-off mistake?"<br><strong>A</strong> The altered wire, a single attempt to redirect one payment<br><strong>B</strong> The contractor account left enabled after the engagement ended, because nothing stops the next contractor's offboarding from being missed too<br><strong>C</strong> The blocked file share, a maintenance rule nobody remembered to remove</p>
+<p><strong>CISO · 1:00 PM</strong><br>"Looking at everything found since Monday. Which one points to a missing process that will happen again, rather than a one-off mistake?"<br><strong>A</strong> The altered wire, a single attempt to redirect one payment<br><strong>B</strong> The contractor account left enabled, because nothing stops the next offboarding being missed too<br><strong>C</strong> The blocked file share, a maintenance rule nobody remembered to remove</p>
 <p><strong>Task:</strong> Select the finding that points to a process gap rather than a one-off issue, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Pick the Pattern, Not the Mistake" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">

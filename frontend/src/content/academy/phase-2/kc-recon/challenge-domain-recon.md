@@ -118,10 +118,10 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <div class="ad-mission" data-id="kcr-04" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Alert Triage · INC-1161 · Medium</span>
 <p><strong>SOC Queue · Alert Triage · 11:00 AM</strong><br>The six commands you just ran would look the same in the log no matter who typed them or why. Suppose instead that jordan.ellis, an account in Finance with no IT role, generated this exact pattern.</p>
-<p><strong>Task:</strong> Does the Sysmon event for <code>net group "Domain Admins" /domain</code> tell you whether jordan.ellis actually learned who the Domain Admins are? Enter the corresponding letter.<br><strong>A</strong> Yes, the CommandLine field includes the list of names the command returned.<br><strong>B</strong> No, the event proves the command ran and who ran it, but it never records what the command's output showed.<br><strong>C</strong> No log of any kind can ever prove a discovery command ran.</p>
+<p><strong>Task:</strong> Does the Sysmon event for <code>net group "Domain Admins" /domain</code> tell you whether jordan.ellis actually learned who the Domain Admins are? Enter the corresponding letter.<br><strong>A</strong> Yes, the CommandLine field includes the list of names the command returned.<br><strong>B</strong> No, but the next event in the log records the output the command returned.<br><strong>C</strong> No. It proves the command ran and who ran it, but never what the output showed.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what the Sysmon event does and does not prove" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -129,12 +129,12 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">The CommandLine you already reported holds only the command itself, with no member names in it anywhere.</div>
-<div class="ad-miss" data-guess="c">You just found this exact event yourself in the missions above, so the command running is clearly provable. What's not provable is what it returned.</div>
+<div class="ad-miss" data-guess="b">Windows doesn't log a command's output in any event. The process event records the command and the account, and that's where it stops.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. The event proves the command ran, not what it returned</code></p>
+<p class="ad-flag__code"><code>C. The event proves the command ran, not what it returned</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -177,7 +177,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <div class="ad-mission" data-id="kcr-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 03 · Correlation · INC-1162 · High</span>
 <p><strong>SOC Analyst · Follow-Up · 11:10 AM</strong><br>You check for a 4624 (successful interactive logon) on the domain controller that would explain how jordan.ellis's session got there in the first place, in the few minutes before the first of the six commands ran.</p>
-<p><strong>Task:</strong> There is no matching 4624. What does that absence suggest? Enter the corresponding letter.<br><strong>A</strong> Nothing. Sysmon sometimes just fails to log the logon that came first.<br><strong>B</strong> The commands may have run through a channel other than an interactive sign-in, such as a remote execution tool, which is itself worth investigating alongside the commands.<br><strong>C</strong> Active Directory does not generate a 4624 for Finance accounts.</p>
+<p><strong>Task:</strong> There is no matching 4624. What does that absence suggest? Enter the corresponding letter.<br><strong>A</strong> Nothing important, since Sysmon already shows who ran the commands.<br><strong>B</strong> The commands may have come through a remote tool rather than an interactive sign-in.<br><strong>C</strong> That the account signed in with a cached password, which never logs a 4624.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what the missing 4624 suggests" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -187,8 +187,8 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <p>Think back to Week 2's two-machine timeline. A missing half of an expected sequence is itself evidence, not a logging failure to wave away.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">4624 is a core, well-tested Windows event. Treat its absence as a real finding to investigate, not as the log having a bad day.</div>
-<div class="ad-miss" data-guess="c">4624 records any interactive logon regardless of department. There's no account-type exemption from it.</div>
+<div class="ad-miss" data-guess="a">Sysmon shows who ran the commands, but not how that account got onto the machine. A missing logon is a gap worth explaining.</div>
+<div class="ad-miss" data-guess="c">Cached sign-ins still log a 4624, as logon type 11. The absence points to a different way in.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -236,10 +236,10 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <div class="ad-mission ad-mission--capstone" data-id="kcr-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 04 · Classification · INC-1163 · High</span>
 <p><strong>SOC Lead · Case Review · 11:20 AM</strong><br>jordan.ellis has no IT role, ran six domain-enumeration commands in ninety seconds, and has no 4624 explaining how the session reached the domain controller.</p>
-<p><strong>Task:</strong> Classify this case using the full evidence above. Enter the corresponding letter.<br><strong>A</strong> False positive. jordan.ellis may have just been curious about the directory.<br><strong>B</strong> True positive. An account with no business reason ran a cluster of enumeration commands with no logon event explaining its presence.<br><strong>C</strong> Cannot be classified, because the commands' output was never captured.</p>
+<p><strong>Task:</strong> Classify this case using the full evidence above. Enter the corresponding letter.<br><strong>A</strong> True positive. An account with no business reason ran a burst of enumeration with no logon to explain it.<br><strong>B</strong> False positive. jordan.ellis may have just been curious about the directory.<br><strong>C</strong> Cannot be classified, because the commands' output was never captured.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the overall case" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -250,13 +250,13 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Curiosity doesn't explain the missing 4624, and it rarely produces six different enumeration commands in ninety seconds with no pause to read any of them.</div>
+<div class="ad-miss" data-guess="b">Curiosity doesn't explain the missing 4624, and it rarely produces six different enumeration commands in ninety seconds with no pause to read any of them.</div>
 <div class="ad-miss" data-guess="c">The earlier ticket already established that the output doesn't need to be known to classify this. The command, account, and timing are the evidence, and all three are already in hand.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. True positive</code></p>
+<p class="ad-flag__code"><code>A. True positive</code></p>
 </div>
 <div>
 <span>Why it matters</span>

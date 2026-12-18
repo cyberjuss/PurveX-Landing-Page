@@ -78,7 +78,7 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 
 <div class="ad-mission" data-id="kca-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Task · INC-1220 · Medium</span>
-<p><strong>Task:</strong> Why would an attacker stage data into one archive first, rather than sending each file out the moment they find it? Enter the corresponding letter.<br><strong>A</strong> Staging first is pointless and only adds risk.<br><strong>B</strong> One larger transfer is easier to manage than many small ones, each of which separately risks drawing attention.<br><strong>C</strong> Archives are required by Windows before any file can be copied.</p>
+<p><strong>Task:</strong> Why would an attacker stage data into one archive first, rather than sending each file out the moment they find it? Enter the corresponding letter.<br><strong>A</strong> Compressing the files first is what lets the attacker read them on their side.<br><strong>B</strong> One transfer draws less attention than many small ones, each of which could be noticed.<br><strong>C</strong> Staging lets the attacker wait until people have finished editing the files.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for why an attacker stages data before exfiltrating" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -88,7 +88,8 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 <p>Think about how many separate, noticeable actions it would take to move a hundred files out one at a time, versus moving one archive.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="c">Windows never requires an archive before copying a file. Staging is a choice, not a technical requirement.</div>
+<div class="ad-miss" data-guess="a">The files are just as readable uncompressed. Ask how many separate, noticeable actions it would take to send a hundred files one at a time.</div>
+<div class="ad-miss" data-guess="c">Attackers aren't waiting for edits. They want the data out in as few noticeable actions as possible.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -162,10 +163,10 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 <div class="ad-mission ad-mission--capstone" data-id="kca-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 03 · Classification · INC-1222 · Critical</span>
 <p><strong>SOC Lead · Case Review · 4:00 PM</strong><br>The staged archive sits in a public location with no business reason to hold client financial data, and no ticket authorizes its presence there.</p>
-<p><strong>Task:</strong> Classify this case. Enter the corresponding letter.<br><strong>A</strong> False positive. Backups get made all the time.<br><strong>B</strong> True positive. Client financial data, staged in a location with no business reason to hold it and no authorizing ticket, has no routine explanation.<br><strong>C</strong> Cannot be classified until the archive is confirmed to have actually left the network.</p>
+<p><strong>Task:</strong> Classify this case. Enter the corresponding letter.<br><strong>A</strong> True positive. Client data staged with no business reason and no ticket has no routine explanation.<br><strong>B</strong> False positive. Backups of client data get made all the time.<br><strong>C</strong> Cannot be classified until the archive is confirmed to have actually left the network.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the staged client data" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -176,13 +177,13 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">A legitimate backup would have a ticket and a reasonable location behind it. This one has neither.</div>
+<div class="ad-miss" data-guess="b">A legitimate backup would have a ticket and a reasonable location behind it. This one has neither.</div>
 <div class="ad-miss" data-guess="c">Staged data with no authorization is already classifiable. Waiting for confirmed exfiltration would mean waiting past the point where stopping it was still possible.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. True positive</code></p>
+<p class="ad-flag__code"><code>A. True positive</code></p>
 </div>
 <div>
 <span>Why it matters</span>

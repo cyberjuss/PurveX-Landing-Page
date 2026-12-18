@@ -63,7 +63,7 @@ sudo journalctl -u ssh -n 20
 <div class="ad-mission" data-id="la2-05" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1142 · Medium</span>
 <p><strong>SOC Queue · Baseline Review · 2:00 PM</strong><br>Your DC sign-in and SSH session a few minutes later were both genuinely you. Now suppose the SOC saw that same pattern on jordan.ellis's account instead. In weeks of history, that account has never once signed in to the DC and then opened an SSH session to the Ubuntu server. Taken one at a time, neither event looks unusual.</p>
-<p><strong>Task:</strong> What does the pair of events suggest? Enter the corresponding letter.<br><strong>A</strong> Nothing, because if each event is fine on its own, the pair is fine too.<br><strong>B</strong> The pair is more worth a second look than either event alone, since it is a pattern of movement across the pod that this account has never shown before.<br><strong>C</strong> Two separate machines' logs can never be analyzed together, only one at a time.</p>
+<p><strong>Task:</strong> What does the pair of events suggest? Enter the corresponding letter.<br><strong>A</strong> That the account's password has been stolen, so it should be disabled now.<br><strong>B</strong> It's worth a second look: together they show movement this account has never made before.<br><strong>C</strong> Nothing, since each event on its own matches something the account does normally.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what an unfamiliar pattern across two machines suggests" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -73,8 +73,8 @@ sudo journalctl -u ssh -n 20
 <p>Think of a baseline as more than what one event normally looks like. It also covers what a normal sequence of events looks like for a given account.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Each event looking fine on its own is exactly why the pair needs a second look, because neither log by itself shows the unfamiliar sequence.</div>
-<div class="ad-miss" data-guess="c">You've just read both logs in this lab and lined up the timing yourself. So it is possible. It doesn't happen automatically.</div>
+<div class="ad-miss" data-guess="a">Nothing here shows a stolen password yet. An unfamiliar pattern earns a second look before anyone acts on it.</div>
+<div class="ad-miss" data-guess="c">Each event looking fine on its own is exactly why the pair needs a second look, because neither log by itself shows the unfamiliar sequence.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -94,23 +94,23 @@ sudo journalctl -u ssh -n 20
 <div class="ad-mission ad-mission--capstone" data-id="la2-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1143 · Medium</span>
 <p><strong>SOC Lead · Process Review · 2:30 PM</strong><br>A newer analyst asks why the team bothers checking both machines' logs at all when the domain controller already logs the sign-in.</p>
-<p><strong>Task:</strong> You now have two related events, a few minutes apart, on two machines that trust each other. If an analyst read only the domain controller's log, what would they miss? Enter the corresponding letter.<br><strong>A</strong> Nothing. The domain controller's log already contains everything that happens anywhere in the pod.<br><strong>B</strong> Whether the same person who signed in to the domain controller also reached the Ubuntu server around the same time, since that activity only exists in the Ubuntu server's own log.<br><strong>C</strong> The exact time of the domain controller sign-in, which only the Ubuntu log records.</p>
+<p><strong>Task:</strong> You now have two related events, a few minutes apart, on two machines that trust each other. If an analyst read only the domain controller's log, what would they miss? Enter the corresponding letter.<br><strong>A</strong> Whether the same person also reached the Ubuntu server, which only the Ubuntu log records.<br><strong>B</strong> Nothing, because the Ubuntu server forwards its sign-ins to the domain controller.<br><strong>C</strong> The exact time of the domain controller sign-in, which only the Ubuntu log records.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what reading only one machine's log would miss" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Think back to where you found the SSH sign-in. You read it in the Ubuntu server's journalctl output, not in Event Viewer on the domain controller.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">The SSH sign-in you just read exists only in the Ubuntu server's journalctl output, so the domain controller's log never saw it.</div>
+<div class="ad-miss" data-guess="b">Nothing in the pod forwards the Ubuntu server's log anywhere. The SSH sign-in you just read exists only in its own journalctl output.</div>
 <div class="ad-miss" data-guess="c">The domain controller already records the time of its own sign-ins, so it doesn't need the Ubuntu log for that.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. Whether the same person who signed in to the domain controller also reached the Ubuntu server around the same time, since that activity only exists in the Ubuntu server's own log</code></p>
+<p class="ad-flag__code"><code>A. Whether the same person also reached the Ubuntu server</code></p>
 </div>
 <div>
 <span>Why it matters</span>

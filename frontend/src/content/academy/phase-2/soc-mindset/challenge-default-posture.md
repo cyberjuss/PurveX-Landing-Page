@@ -56,7 +56,7 @@ Notice that two different answers sit side by side here, and they are meant to b
 <div class="ad-mission" data-id="sm2-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1132 · Medium</span>
 <p><strong>Detection Engineering · Design Question · 3:00 PM</strong><br>Later this phase you will find a scheduled task quietly reaching out to an address nobody approved, and nothing stops it.</p>
-<p><strong>Task:</strong> If the default changed to Block but the matching outbound Allow rule stayed enabled, would that alone stop this connection? Enter the corresponding letter.<br><strong>A</strong> No. The explicit Allow rule still permits matching traffic, so remove that rule or add a matching Block rule.<br><strong>B</strong> Yes. A default Block always overrides every Allow rule.<br><strong>C</strong> The firewall cannot restrict a scheduled task's network traffic.</p>
+<p><strong>Task:</strong> If the default changed to Block but the matching outbound Allow rule stayed enabled, would that alone stop this connection? Enter the corresponding letter.<br><strong>A</strong> No. The Allow rule still permits it, so remove that rule or add a matching Block rule.<br><strong>B</strong> Yes. Changing the default to Block also switches off the Allow rules already in place.<br><strong>C</strong> The firewall cannot restrict a scheduled task's network traffic.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for whether changing the default would stop traffic while an explicit Allow rule remains" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
@@ -87,7 +87,7 @@ Notice that two different answers sit side by side here, and they are meant to b
 <div class="ad-mission ad-mission--capstone" data-id="sm2-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1133 · Medium</span>
 <p><strong>Security Architecture Review · Policy Question · 3:30 PM</strong><br>Alex Rivera is presenting your audit finding to the architecture review board. Explain to Alex, in plain terms, why the domain controller allows outbound traffic by default but refuses inbound traffic by default.</p>
-<p><strong>Task:</strong> What trade-off does that difference create? Enter the corresponding letter.<br><strong>A</strong> Nothing, the two defaults are functionally identical.<br><strong>B</strong> Blocking inbound by default stops strangers from reaching in, while allowing outbound by default trusts the machine's own software not to call out to somewhere it should not.<br><strong>C</strong> Outbound is allowed by default because outbound traffic can never carry anything malicious.</p>
+<p><strong>Task:</strong> What trade-off does that difference create? Enter the corresponding letter.<br><strong>A</strong> Allowing outbound by default lets attackers on the internet connect in to the machine.<br><strong>B</strong> Inbound Block keeps strangers out, while outbound Allow trusts the machine's own software not to call out.<br><strong>C</strong> Outbound is allowed because Windows scans outbound traffic for malware first.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what the two defaults trade off" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -97,13 +97,13 @@ Notice that two different answers sit side by side here, and they are meant to b
 <p>A default Block stops traffic only when no Allow rule matches, so the specific exception must be reviewed as well as the profile setting.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">You just read the two settings directly from the machine: Block for inbound, Allow for outbound. They are not the same value.</div>
-<div class="ad-miss" data-guess="c">The scheduled task's beacon was outbound traffic, and it was not harmless. Outbound traffic can carry the kind of thing that question was about.</div>
+<div class="ad-miss" data-guess="a">Outbound covers connections the machine starts, not ones coming in. Inbound is still blocked by default.</div>
+<div class="ad-miss" data-guess="c">The firewall doesn't inspect traffic for malware. Allow means the connection goes out, whatever it carries.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. Blocking inbound by default stops strangers from reaching in, while allowing outbound by default trusts the machine's own software not to call out to somewhere it should not</code></p>
+<p class="ad-flag__code"><code>B. Inbound Block keeps strangers out, outbound Allow trusts the machine's own software</code></p>
 </div>
 <div>
 <span>Why it matters</span>

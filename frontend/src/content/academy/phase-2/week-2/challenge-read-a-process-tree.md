@@ -62,10 +62,10 @@ Now look at the ParentImage field your query returned. It is consistent with a l
 <div class="ad-mission" data-id="la2-08" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1138 · Medium</span>
 <p><strong>SOC Analyst · Alert Triage · 10:20 AM</strong><br>A second alert comes in with the exact same PowerShell command line as before, but a different ParentImage: <code>winword.exe</code>.</p>
-<p><strong>Task:</strong> How would that change your interpretation of this event? Enter the corresponding letter.<br><strong>A</strong> Nothing. The command line is identical either way, so the story is the same.<br><strong>B</strong> It would suggest the process was spawned by a document someone opened, a very different initial-access story than a pre-existing scheduled task quietly persisting.<br><strong>C</strong> Word cannot launch PowerShell under any circumstance, so this would be impossible.</p>
+<p><strong>Task:</strong> How would that change your interpretation of this event? Enter the corresponding letter.<br><strong>A</strong> Nothing. The command line is identical either way, so the story is the same.<br><strong>B</strong> It would prove the user chose to run the PowerShell command on purpose.<br><strong>C</strong> It suggests a document someone opened launched it, not a scheduled task already on the machine.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what a different parent process would change" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -73,12 +73,12 @@ Now look at the ParentImage field your query returned. It is consistent with a l
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">The ParentImage is a different field from CommandLine, and it answers a different question: how the process got launched, not what it was told to do.</div>
-<div class="ad-miss" data-guess="c">Office applications can launch PowerShell. That parent is a reason to inspect the document, user session, command, and related events, not proof by itself that the document was malicious.</div>
+<div class="ad-miss" data-guess="b">A Word parent means a document launched it, often without the user knowing. Opening a file isn't the same as choosing to run PowerShell.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. A document someone opened, not a pre-existing task</code></p>
+<p class="ad-flag__code"><code>C. A document someone opened, not a pre-existing task</code></p>
 </div>
 <div>
 <span>Why it matters</span>

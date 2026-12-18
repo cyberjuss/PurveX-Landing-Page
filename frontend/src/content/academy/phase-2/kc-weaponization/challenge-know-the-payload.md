@@ -65,7 +65,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Reading the exact patched version is what turns an advisory into an action. Upgrading to anything at or past this version closes the weakness the whole Weaponization stage would otherwise have depended on.</p>
+<p>Reading the exact patched version is what turns an advisory into an action. Log4j is also why you keep watching after the first fix: 2.15.0 turned out to close this flaw only partly, so a follow-up advisory (CVE-2021-45046) moved the safe version to 2.16.0, and later ones to 2.17.1.</p>
 </div>
 </div>
 </div>
@@ -75,10 +75,10 @@
 
 <div class="ad-mission" data-id="kcw-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Threat Intel · INC-1171 · Medium</span>
-<p><strong>Task:</strong> Within hours of this advisory, researchers published code online that demonstrated the flaw was real and exploitable. Was that published code, by itself, a weaponized attack tool? Enter the corresponding letter.<br><strong>A</strong> Yes. Any code that proves an exploit works is already weaponized.<br><strong>B</strong> No. It's a proof-of-concept, built to demonstrate the flaw. Turning it into something reliable against a real target, without crashing it or getting caught, is separate work.<br><strong>C</strong> No, because no code was ever published for this CVE.</p>
+<p><strong>Task:</strong> Within hours of this advisory, researchers published code online that demonstrated the flaw was real and exploitable. Was that published code, by itself, a weaponized attack tool? Enter the corresponding letter.<br><strong>A</strong> Yes. Any code that proves an exploit works is already weaponized.<br><strong>B</strong> No, because it was published by researchers rather than by attackers.<br><strong>C</strong> No. It's a proof-of-concept that shows the flaw. Making it reliable against a real target is separate work.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for proof-of-concept versus weaponized" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -86,12 +86,12 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">Proving a flaw is real and building a reliable weapon against a live target are different amounts of work, which is why this lesson draws a line between the two.</div>
-<div class="ad-miss" data-guess="c">Public proof-of-concept code for Log4Shell was published and is extensively documented. The question is what that code actually was, not whether it existed.</div>
+<div class="ad-miss" data-guess="b">Who wrote it isn't what decides it. Researchers' proof-of-concept code proves a flaw is real, and attackers reuse it all the time.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. A proof-of-concept, not yet a weapon</code></p>
+<p class="ad-flag__code"><code>C. A proof-of-concept, not yet a weapon</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -136,9 +136,9 @@
 
 <div class="ad-mission" data-id="kcw-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">SOC Response · INC-1172 · Critical</span>
-<p><strong>Task:</strong> This advisory published before any alert, any delivered payload, or any exploitation attempt reached your organization. What's the single highest-leverage action a SOC can take at this stage? Enter the corresponding letter.<br><strong>A</strong> Wait for a detection to fire before doing anything.<br><strong>B</strong> Identify every system running an affected Log4j version and upgrade to 2.15.0 or later now, before any weaponized tool has a reason to show up.<br><strong>C</strong> Nothing. This stage can't be defended against by definition.</p>
+<p><strong>Task:</strong> This advisory published before any alert, any delivered payload, or any exploitation attempt reached your organization. What's the single most effective action a SOC can take at this stage? Enter the corresponding letter.<br><strong>A</strong> Wait for a detection to fire before doing anything.<br><strong>B</strong> Find every system running an affected Log4j version and upgrade it to a fixed release now.<br><strong>C</strong> Block the researchers' published proof-of-concept code at the web proxy.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for the highest-leverage action against a published CVE" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" class="ad-guess__input" aria-label="Answer for the most effective action against a published CVE" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
@@ -147,7 +147,7 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">Waiting for a detection means waiting until Delivery or Exploitation, by which point the weakness has already been reached, not removed.</div>
-<div class="ad-miss" data-guess="c">You can't watch this stage happen, but that's not the same as having no move available. Patching removes what the stage depends on.</div>
+<div class="ad-miss" data-guess="c">Blocking one copy of the code doesn't remove the weakness, and attackers write their own. Patching removes what the stage depends on.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

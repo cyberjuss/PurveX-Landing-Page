@@ -100,7 +100,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Remember that unlocking the account is part of the task, not just something to read about.</p>
+<p>Unlocking the account is part of the task, so do it before you answer.</p>
 <ul>
 <li>Filter the Security log for event 4740 and read the Account That Was Locked Out.</li>
 <li>Open Active Directory Users and Computers and confirm the account shows as locked on its Account tab.</li>
@@ -276,29 +276,29 @@
 <div class="ad-mission ad-mission--capstone" data-id="tq-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Stage 2 · Exploitation · T1110.001 Password Guessing · INC-1046 · Critical</span>
 <h4>The First Move</h4>
-<p><strong>SIEM Alert · Part 5 of 5 · Automated detection · 2:12 AM</strong><br>It is 2:12 AM, and you believe an admin account has been compromised and is in use on a Wealth Management machine. What is the best immediate response?<br><strong>A</strong> Wipe and reimage WM-WKS07 right now.<br><strong>B</strong> Disable alex.rivera, isolate WM-WKS07 through endpoint response, preserve the logs, and begin the credential reset and incident escalation from a trusted device.<br><strong>C</strong> Email Alex and wait for an answer.<br><strong>D</strong> Clear the failed logon events so the alert stops repeating.</p>
+<p><strong>SIEM Alert · Part 5 of 5 · Automated detection · 2:12 AM</strong><br>It is 2:12 AM, and you believe an admin account has been compromised and is in use on a Wealth Management machine. What is the best immediate response?<br><strong>A</strong> Disable alex.rivera, isolate WM-WKS07, preserve the logs, and escalate from a trusted device.<br><strong>B</strong> Wipe and reimage WM-WKS07 right now.<br><strong>C</strong> Email Alex and wait for an answer.<br><strong>D</strong> Clear the failed logon events so the alert stops repeating.</p>
 <p><strong>Task:</strong> Select the best immediate response, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Your First Move" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Whatever you do first has to stop the session and keep the evidence.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Wiping the machine now would destroy the evidence before anyone reads it. Contain the account and the machine first.</div>
+<div class="ad-miss" data-guess="b">Wiping the machine now would destroy the evidence before anyone reads it. Contain the account and the machine first.</div>
 <div class="ad-miss" data-guess="c">Waiting on an email reply gives the attacker time, and the attacker may even be reading Alex's mail. Contain first.</div>
 <div class="ad-miss" data-guess="d">Clearing the log destroys evidence, and Windows records the clearing itself as Event 1102. Contain first.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>Disable the account and isolate the endpoint while preserving evidence; reset the credential from a trusted device and escalate for scope review. Containment does not undo actions taken during the twelve minutes of privileged access.</p>
+<p>Disable the account and isolate the endpoint while preserving evidence. Reset the credential from a trusted device and escalate for scope review. Containment does not undo actions taken during the twelve minutes of privileged access.</p>
 </div>
 </div>
 </div>

@@ -70,7 +70,7 @@ Now go looking for it. Open Event Viewer and go to Applications and Services Log
 <div class="ad-mission" data-id="la2-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1145 · Medium</span>
 <p><strong>SOC Analyst · Alert Review · 4:00 PM</strong><br>A process-creation event shows <code>powershell.exe -EncodedCommand &lt;base64&gt;</code>. All it records is the raw argument, still encoded.</p>
-<p><strong>Task:</strong> Which log shows the decoded, readable command PowerShell is about to run? Enter the corresponding letter.<br><strong>A</strong> The process-creation event is enough on its own. Nothing else is needed.<br><strong>B</strong> Script-block logging (4104), since it logs PowerShell's own interpretation of the command after decoding, not just the raw text it launched with.<br><strong>C</strong> Neither log ever shows decoded content under any circumstance.</p>
+<p><strong>Task:</strong> Which log shows the decoded, readable command PowerShell is about to run? Enter the corresponding letter.<br><strong>A</strong> The process-creation event, since its command line shows exactly what was run.<br><strong>B</strong> Script-block logging (4104), which records the command after PowerShell decodes it.<br><strong>C</strong> The PowerShell transcript in the user's Documents folder, which is on by default.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for which log shows the decoded command" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -81,7 +81,7 @@ Now go looking for it. Open Event Viewer and go to Applications and Services Log
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">The process-creation event in the alert shows only the encoded argument, which you can't read, so it can't be the full picture.</div>
-<div class="ad-miss" data-guess="c">PowerShell has to decode the command before it can run it, and that decoded text is what lands in the kind of event you read in the step above.</div>
+<div class="ad-miss" data-guess="c">Transcription is off by default, and nothing in this lab turned it on. Script-block logging is the one that records the decoded command.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -101,23 +101,23 @@ Now go looking for it. Open Event Viewer and go to Applications and Services Log
 <div class="ad-mission ad-mission--capstone" data-id="la2-04" data-attempts="0">
 <span class="ad-mission__num">Ticket 03 · INC-1146 · High</span>
 <p><strong>Detection Engineering · Design Question · 4:15 PM</strong><br>An attacker who knows this logging exists Base64-encodes a command before running it, hoping to keep it unreadable.</p>
-<p><strong>Task:</strong> What does script-block logging capture when PowerShell runs that command? Enter the corresponding letter.<br><strong>A</strong> Nothing useful, an encoded command defeats this logging completely.<br><strong>B</strong> The decoded, plain-text command, because script-block logging captures what the engine executes after PowerShell decodes it.<br><strong>C</strong> PowerShell refuses to run a command that is encoded.</p>
+<p><strong>Task:</strong> What does script-block logging capture when PowerShell runs that command? Enter the corresponding letter.<br><strong>A</strong> The decoded, plain-text command, as the engine runs it after decoding.<br><strong>B</strong> The encoded Base64 text, exactly as it was typed on the command line.<br><strong>C</strong> Nothing, because PowerShell refuses to run a command passed in encoded form.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what script-block logging captures when a command is encoded" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>You worked through this same logic one question ago with the EncodedCommand argument, so apply that reasoning here.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Encoding only disguises the command on its way in, so it can't stop logging from capturing what runs.</div>
+<div class="ad-miss" data-guess="b">That's what process creation shows. Script-block logging records what the engine runs, after decoding.</div>
 <div class="ad-miss" data-guess="c">PowerShell runs Base64-encoded commands all the time. It's a normal feature, not something it refuses.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. The decoded, plain-text command</code></p>
+<p class="ad-flag__code"><code>A. The decoded, plain-text command</code></p>
 </div>
 <div>
 <span>Why it matters</span>

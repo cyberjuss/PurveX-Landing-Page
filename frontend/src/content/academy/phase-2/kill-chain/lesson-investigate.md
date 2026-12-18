@@ -1,6 +1,6 @@
 ### How You Investigate
 
-You've already learned every piece of this. Week 1 gave you the 5 W's and taught you to classify an incident as a true or false positive before you escalate it. Week 3 gave you a baseline to measure against and the ATT&CK framework as a shared name for what you find. Week 4 gave you a way to turn a finding into a standing detection. What none of those weeks did yet is put the pieces in the order you actually use them, because until this week you were learning them one at a time.
+You've already learned every piece of this. Week 1 gave you the 5 W's and taught you to classify an incident as a true or false positive before you escalate it. Week 3 gave you a baseline to measure against and the ATT&CK framework as a shared name for what you find. Week 4 gave you a way to turn a finding into a standing detection. What none of those weeks did yet is put the pieces in the order you use them, because until this week you were learning them one at a time.
 
 Start with the alert or the finding, whichever brought you here. An alert comes from a detection someone already wrote, like the ones you built in Week 4. A finding comes from you going looking, the way the SPN hunt in Week 1 did. Either way, the first move is the same: establish the 5 W's from the evidence in front of you, not from what the alert's title suggests. Who is the account or host. What happened, stated as the event, not your guess about it. When, with a real timestamp. Where, meaning which machine or which part of the network. Why, meaning the reason code or context the log itself gives you, not a reason you've invented to make the story simpler.
 
@@ -11,7 +11,7 @@ If it's a true positive, place it. Which ATT&CK technique does the evidence matc
 Last, decide and document. Escalate, contain, or close, the way TRACE's Escalation step asked you to decide in advance. Then write it up so Tier 2 or the next analyst can act on it without redoing your work, the same documented account Week 1's 5 W's challenge asked you to produce. An investigation that ends in your own head helped nobody.
 
 ```order
-prompt: Put these five steps of an investigation in the order you actually run them.
+prompt: Put these five steps of an investigation in the order you run them.
 Establish the 5 W's from the evidence
 Classify: true positive or false alarm
 Place it: the ATT&CK technique and the kill chain stage

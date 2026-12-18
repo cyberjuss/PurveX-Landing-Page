@@ -20,10 +20,10 @@
 <div class="ad-mission" data-id="kc6-01" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">SIEM Case · AI-Correlated · INC-1151 · High</span>
 <p><strong>AI Case Summary · 2:14 AM</strong><br>"Likely account compromise on corey.lane. Recommend disabling the account." Three raw alerts sit underneath that summary: a sign-in from a location with no travel request on file, four minutes after a Microsoft Authenticator push corey.lane later says he never saw; a self-service password reset completed two minutes after that sign-in; and a new inbox rule, created one minute later, forwarding all mail to an external address.</p>
-<p><strong>Task:</strong> Classify this case using the evidence under the summary, not the summary's own wording. Enter the corresponding letter.<br><strong>A</strong> False positive. Employees travel and reset their own passwords all the time.<br><strong>B</strong> True positive. The denied push and the missing travel request rule out an innocent explanation for the sign-in, and everything after it follows from that sign-in.<br><strong>C</strong> Cannot be classified from a summary, only from the original raw alerts, so the case is closed as inconclusive.</p>
+<p><strong>Task:</strong> Classify this case using the evidence under the summary, not the summary's own wording. Enter the corresponding letter.<br><strong>A</strong> True positive. The denied push and the missing travel request rule out an innocent sign-in.<br><strong>B</strong> False positive. Employees travel and reset their own passwords all the time.<br><strong>C</strong> Cannot be classified from a summary, only from the original raw alerts, so the case is closed as inconclusive.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the case" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -34,13 +34,13 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">A denied MFA push and no matching travel request are exactly the kind of evidence that rules out the innocent explanation. This isn't a routine reset standing alone.</div>
+<div class="ad-miss" data-guess="b">A denied MFA push and no matching travel request are exactly the kind of evidence that rules out the innocent explanation. This isn't a routine reset standing alone.</div>
 <div class="ad-miss" data-guess="c">You weren't handed only a summary. The three raw alerts underneath it were given to you in the ticket, and they're enough to classify this.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. True positive</code></p>
+<p class="ad-flag__code"><code>A. True positive</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -54,7 +54,7 @@
 
 <div class="ad-mission" data-id="kc6-02" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">SIEM Case · AI-Correlated · INC-1152 · High</span>
-<p><strong>Task:</strong> The AI's one-line summary named the account and recommended disabling it. Which single fact, present in the raw alerts but absent from that one-line summary, is what actually rules out an innocent explanation for the sign-in? Answer in three words or fewer.</p>
+<p><strong>Task:</strong> The AI's one-line summary named the account and recommended disabling it. Which single fact, present in the raw alerts but absent from that one-line summary, is what rules out an innocent explanation for the sign-in? Answer in three words or fewer.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the fact missing from the summary" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{denied mfa push}" data-accept="the denied push|denied push|denied authenticator push|no travel request|missing travel request">Submit</button>
@@ -64,7 +64,7 @@
 <p>The summary names the account and makes a recommendation.</p>
 <ul>
 <li>It doesn't repeat the detail about the MFA push, or the detail about travel.</li>
-<li>Both of those are what actually justify the recommendation.</li>
+<li>Both of those are what justify the recommendation.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -97,7 +97,7 @@
 <ul>
 <li>The sign-in got the attacker in.</li>
 <li>The password reset kept corey.lane locked out while they worked.</li>
-<li>Neither of those is what they actually came for.</li>
+<li>Neither of those is what they came for.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -144,7 +144,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>An active breach with ongoing data exposure is exactly what P1 is reserved for. Disabling the account stops the sign-in from being reused, but it doesn't remove a forwarding rule that's already in place, so the rule itself still needs to be found and deleted before this case is actually closed.</p>
+<p>An active breach with ongoing data exposure is exactly what P1 is reserved for. Disabling the account stops the sign-in from being reused, but it doesn't remove a forwarding rule that's already in place, so the rule itself still needs to be found and deleted before this case is closed.</p>
 </div>
 </div>
 </div>

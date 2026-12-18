@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="w4-02" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 01 · Warm-up · Authentication · Executive Request · INC-1093</span>
 <h4>The MFA Exemption Request</h4>
-<p><strong>CFO · 8:45 AM</strong><br>"The MFA prompts slow me down when I'm approving payments between meetings. Can IT turn MFA off for the executive team? We're careful with our passwords."<br><strong>A</strong> Agree since executives are busy and their passwords are long<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method like number matching on the phone app or a hardware key because executives who approve payments are exactly who attackers phish<br><strong>D</strong> Keep MFA on at sign-in, but let a payment be approved from a reply-all confirmation email instead of a second prompt</p>
+<p><strong>CFO · 8:45 AM</strong><br>"The MFA prompts slow me down when I'm approving payments between meetings. Can IT turn MFA off for the executive team? We're careful with our passwords."<br><strong>A</strong> Agree, since executives are busy and their passwords are long and unique<br><strong>B</strong> Turn MFA off but make executives change their password every month instead<br><strong>C</strong> Keep MFA on and offer a faster method, like number matching or a hardware key<br><strong>D</strong> Keep MFA on at sign-in, but let a payment be approved from a reply-all confirmation email instead of a second prompt</p>
 <p><strong>Task:</strong> Select how IT should respond, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The MFA Exemption Request" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -221,25 +221,25 @@
 <div class="ad-mission ad-mission--capstone" data-id="w4-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 06 · Stretch · Broken Access Control · Client Portal · INC-1093</span>
 <h4>Change One Number in the URL</h4>
-<p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and opened their own statement at /statements?client=1042. Out of curiosity they changed the number to 1043, and the portal showed them another client's statement. What failed here, and what is the fix?<br><strong>A</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>B</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS<br><strong>D</strong> The client number is guessable so the fix is to replace it with a long random ID instead of a sequential one</p>
+<p><strong>Client complaint · 2:00 PM</strong><br>A client signed in to the PurveX client portal and opened their own statement at /statements?client=1042. Out of curiosity they changed the number to 1043, and the portal showed them another client's statement. What failed here, and what is the fix?<br><strong>A</strong> Authentication failed so the fix is to add MFA to the portal<br><strong>B</strong> Broken access control so the server must check on every request that the signed-in client owns the statement<br><strong>C</strong> Encryption failed so the fix is to turn on HTTPS<br><strong>D</strong> The client number is guessable so the fix is to replace it with a long random ID instead of a sequential one</p>
 <p><strong>Task:</strong> Select the failure and its fix, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Change One Number in the URL" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The client really was who they said they were, and the connection was private. Ask what the server forgot to check after that — and whether hiding the number would fix that missing check or just make it harder to find by accident.</p>
+<p>The client really was who they said they were, and the connection was private. Ask what the server forgot to check after that, and whether hiding the number would fix that missing check or just make it harder to find by accident.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="b">The client was correctly signed in as themselves. MFA proves identity, which wasn't the problem here.</div>
+<div class="ad-miss" data-guess="a">The client was correctly signed in as themselves. MFA proves identity, which wasn't the problem here.</div>
 <div class="ad-miss" data-guess="c">HTTPS keeps the page private between the client and the server. The server itself handed over a statement it should have refused.</div>
-<div class="ad-miss" data-guess="d">A random ID only makes the number harder to guess by accident; it does not make the server check who the statement belongs to. Anyone who got a real ID another way, including an old link or a leaked one, would still see it.</div>
+<div class="ad-miss" data-guess="d">A random ID only makes the number harder to guess by accident. It does not make the server check who the statement belongs to. Anyone who got a real ID another way, including an old link or a leaked one, would still see it.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{a}</code></p>
+<p class="ad-flag__code"><code>GTF{b}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -375,25 +375,25 @@
 <div class="ad-mission ad-mission--capstone" data-id="w4-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Finding 10 · Stretch · Risk · Accountability · INC-1093</span>
 <h4>Name the Missing A</h4>
-<p><strong>Review wrap-up · 4:00 PM</strong><br>Look back at the shared reception login from earlier in this review.<br>Three people signed in as the same account, so when something went wrong at the front desk nobody could say which of them did it.<br><strong>A</strong> Authentication was missing, because nobody proved who they were<br><strong>B</strong> Authorization was missing, because the account had too much access<br><strong>C</strong> Accounting was missing, because actions couldn't be tied back to one person<br><strong>D</strong> Encryption was missing, because the password sat on a sticky note</p>
+<p><strong>Review wrap-up · 4:00 PM</strong><br>Look back at the shared reception login from earlier in this review.<br>Three people signed in as the same account, so when something went wrong at the front desk nobody could say which of them did it.<br><strong>A</strong> Authentication was missing, because nobody proved who they were<br><strong>B</strong> Authorization was missing, because the account had too much access<br><strong>C</strong> Encryption was missing, because the password sat on a sticky note<br><strong>D</strong> Accounting was missing, because actions couldn't be tied back to one person</p>
 <p><strong>Task:</strong> Identify which part of the AAA model this finding concerns, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Missing A" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{d}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>The account did sign in successfully every time, and its access matched what reception needed. What it couldn't do, after the fact, was tell you which of the three people was the one who acted.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">The account authenticated fine each time; the sign-in itself worked. The problem showed up only when someone needed to know who was behind it.</div>
-<div class="ad-miss" data-guess="b">Reception needing front-desk access wasn't the issue. The access was appropriate; it just couldn't be pinned to a single person.</div>
-<div class="ad-miss" data-guess="d">The sticky note was how the password leaked, not why the account failed to explain who did what. Even without the sticky note, three people sharing one login still couldn't be told apart.</div>
+<div class="ad-miss" data-guess="a">The account authenticated fine each time, so the sign-in itself worked. The problem showed up only when someone needed to know who was behind it.</div>
+<div class="ad-miss" data-guess="b">Reception needing front-desk access wasn't the issue. The access was appropriate, but it couldn't be pinned to a single person.</div>
+<div class="ad-miss" data-guess="c">The sticky note was how the password leaked, not why the account failed to explain who did what. Even without the sticky note, three people sharing one login still couldn't be told apart.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{c}</code></p>
+<p class="ad-flag__code"><code>GTF{d}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

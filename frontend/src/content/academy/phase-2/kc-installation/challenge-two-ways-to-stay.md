@@ -131,7 +131,7 @@ Add-ADGroupMember -Identity "Domain Admins" -Members "temp-sync-svc"
 </div>
 <div>
 <span>Why it matters</span>
-<p>Event 4728 is the dedicated signal for a member added to a security-enabled global group, a different event entirely from 4720's new-account signal. Telling them apart is what lets you name which of the two paths you're actually looking at.</p>
+<p>Event 4728 is the dedicated signal for a member added to a security-enabled global group, a different event entirely from 4720's new-account signal. Telling them apart is what lets you name which of the two paths you're looking at.</p>
 </div>
 </div>
 </div>
@@ -165,14 +165,14 @@ Add-ADGroupMember -Identity "Domain Admins" -Members "temp-sync-svc"
 
 <div class="ad-mission" data-id="kci-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Task · INC-1201 · High</span>
-<p><strong>Task:</strong> Why might a real attacker actually prefer this second path over creating a brand new account? Enter the corresponding letter.<br><strong>A</strong> It's technically impossible to create a new account on most domains.<br><strong>B</strong> An existing account keeps its history and apparent legitimacy. There's no new name on the roster to notice, only a permission that changed.<br><strong>C</strong> There's no real advantage either way.</p>
+<p><strong>Task:</strong> Why might a real attacker prefer this second path over creating a brand new account? Enter the corresponding letter.<br><strong>A</strong> Creating a new account needs Domain Admin rights, while escalating one doesn't.<br><strong>B</strong> An existing account keeps its history and looks legitimate, so there's no new name to notice.<br><strong>C</strong> Changes to existing accounts aren't audited, so the escalation leaves no log behind.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for why escalating beats creating" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Think about what a routine review actually checks.</p>
+<p>Think about what a routine review checks.</p>
 <ul>
 <li>A list of accounts, against HR records.</li>
 <li>A list of privileged members, against authorization.</li>
@@ -180,8 +180,8 @@ Add-ADGroupMember -Identity "Domain Admins" -Members "temp-sync-svc"
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">You just created one yourself, with a single PowerShell command. It's routine, not impossible.</div>
-<div class="ad-miss" data-guess="c">The lesson draws a real difference: a new account is a new name to notice, while an escalated one keeps everything that already made it look legitimate.</div>
+<div class="ad-miss" data-guess="a">Both changes need privileged rights, and you just made one yourself with a single command. The difference is what each leaves for a reviewer to notice.</div>
+<div class="ad-miss" data-guess="c">Group changes to an existing account are logged too. The advantage is that there's no new name on the roster for anyone to notice.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -201,10 +201,10 @@ Add-ADGroupMember -Identity "Domain Admins" -Members "temp-sync-svc"
 <div class="ad-mission ad-mission--capstone" data-id="kci-07" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 03 · Classification · INC-1202 · Critical</span>
 <p><strong>SOC Lead · Weekly Access Review · 3:00 PM</strong><br>Neither temp-sync-svc's creation nor its addition to Domain Admins matches an open HR ticket or a change record.</p>
-<p><strong>Task:</strong> Classify this case. Enter the corresponding letter.<br><strong>A</strong> False positive. IT creates service accounts all the time.<br><strong>B</strong> True positive. Two separate, unauthorized changes both land on the same account and both point toward the same entrenched, privileged access.<br><strong>C</strong> Cannot be classified until the account is actually used to do something.</p>
+<p><strong>Task:</strong> Classify this case. Enter the corresponding letter.<br><strong>A</strong> True positive. Two unauthorized changes land on one account, both toward privileged access.<br><strong>B</strong> False positive. IT creates and adjusts service accounts all the time.<br><strong>C</strong> Cannot be classified until the account is actually used to do something.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the two unauthorized changes" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -214,13 +214,13 @@ Add-ADGroupMember -Identity "Domain Admins" -Members "temp-sync-svc"
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">Service accounts are routine when a ticket backs them. This one has no ticket for either change, and that's what makes it a finding rather than routine administration.</div>
+<div class="ad-miss" data-guess="b">Service accounts are routine when a ticket backs them. This one has no ticket for either change, and that's what makes it a finding rather than routine administration.</div>
 <div class="ad-miss" data-guess="c">Installation is complete and classifiable the moment the entrenchment exists. You don't need to wait for the account to be used before calling this a finding.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. True positive</code></p>
+<p class="ad-flag__code"><code>A. True positive</code></p>
 </div>
 <div>
 <span>Why it matters</span>

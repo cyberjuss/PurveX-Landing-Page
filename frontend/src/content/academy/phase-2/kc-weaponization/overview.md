@@ -12,7 +12,7 @@ What a SOC does instead is work with what becomes public once someone else finds
 ### Questions Answered in This Week
 
 - Why can't a SOC watch the Weaponization stage directly, no matter how good its tooling is?
-- What is a CVE, and what does it take to turn one into something an attacker can actually use?
+- What is a CVE, and what does it take to turn one into something an attacker can use?
 - What's the difference between a proof-of-concept exploit and a weaponized one?
 - How does ATT&CK's Resource Development tactic name what happens at this stage?
 - What should a SOC do with Weaponization-stage intelligence, if it can't detect the stage itself?

@@ -11,8 +11,8 @@ This is also the last stop in the arc this whole phase has built. Before you mov
 
 ### Questions Answered in This Week
 
-- What does ATT&CK's Collection, Exfiltration and Impact split of this stage actually cover?
+- What does ATT&CK's Collection, Exfiltration and Impact split of this stage cover?
 - Why would an attacker stage data locally before sending any of it out?
 - What specific evidence proved DCSync in the Keys to the Domain campaign, and why does it matter here?
 - Why is this stage the one where the SOC's job shifts from prevention to containment and scoping?
-- Tracing one case back through every stage you've worked this phase, where did it actually begin?
+- Tracing one case back through every stage you've worked this phase, where did it begin?

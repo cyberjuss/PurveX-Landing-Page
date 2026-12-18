@@ -19,7 +19,7 @@
 <div class="ad-mission" data-id="w2-03" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 01 · Warm-up · Encryption · Medium · INC-1091</span>
 <h4>The Recovery Key Call</h4>
-<p><strong>Phone call · 8:30 AM</strong><br>"Hi this is Sam Whitfield from Wealth Management. My laptop rebooted for an update and now a blue BitLocker screen is asking for a 48-digit key. I'm calling from my personal phone and I have a client in ten minutes. Can you read me the key?"<br><strong>A</strong> Read the key out now since the client meeting cannot wait<br><strong>B</strong> Tell Sam the data cannot be recovered and the laptop must be wiped<br><strong>C</strong> Confirm this is really Sam first by calling back on the number in the directory or checking with Sam's manager then give the key</p>
+<p><strong>Phone call · 8:30 AM</strong><br>"Hi this is Sam Whitfield from Wealth Management. My laptop rebooted for an update and now a blue BitLocker screen is asking for a 48-digit key. I'm calling from my personal phone and I have a client in ten minutes. Can you read me the key?"<br><strong>A</strong> Read the key out now, since the client meeting can't wait and Sam knows the details<br><strong>B</strong> Tell Sam the data cannot be recovered and the laptop must be wiped<br><strong>C</strong> Call Sam back on the number in the directory, or check with Sam's manager, then give the key</p>
 <p><strong>Task:</strong> Select the appropriate response, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Recovery Key Call" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -182,7 +182,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w2-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 05 · Stretch · Wrap-up · Report to the IT Lead · INC-1091</span>
 <h4>Fix the Script for Good</h4>
-<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Following up on the settlement script from this morning. Operations still needs it to run every night. What is the correct remediation?"<br><strong>A</strong> Remove the password from the script and store it in a secrets vault or run the job under a managed service account then rotate the exposed password<br><strong>B</strong> Encrypt the password with AES and keep the key in the same script so it can decrypt at run time<br><strong>C</strong> Replace the password with its SHA-256 hash so no one can read it</p>
+<p><strong>Alex Rivera · IT · 11:00 AM</strong><br>"Following up on the settlement script from this morning. Operations still needs it to run every night. What is the correct remediation?"<br><strong>A</strong> Move the password into a secrets vault or a managed service account, then rotate the exposed password<br><strong>B</strong> Encrypt the password with AES and keep the key in the same script so it can decrypt at run time<br><strong>C</strong> Replace the password with its SHA-256 hash so no one can read it</p>
 <p><strong>Task:</strong> Select the correct remediation, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Fix the Script for Good" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -337,7 +337,7 @@
 <div class="ad-mission" data-id="w2-09" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 09 · Warm-up · Social Engineering · INC-1091</span>
 <h4>Verify the Verification Email</h4>
-<p><strong>Email · 2:00 PM</strong><br>An email arrives, addressed from the breached training vendor's own domain.<br>"Your account may be affected. Click here to verify your account is secure."<br>It's the same morning as the breach notice, and the link goes to a sign-in page.<br><strong>A</strong> Click it right away, since it's probably a legitimate follow-up to this morning's breach notice<br><strong>B</strong> Forward it to everyone as a warning before checking anything about it<br><strong>C</strong> Don't click it. Check the vendor's own published security page or contact, independently of this email, before trusting anything it says</p>
+<p><strong>Email · 2:00 PM</strong><br>An email arrives, addressed from the breached training vendor's own domain.<br>"Your account may be affected. Click here to verify your account is secure."<br>It's the same morning as the breach notice, and the link goes to a sign-in page.<br><strong>A</strong> Click it right away, since it's probably a legitimate follow-up to this morning's breach notice<br><strong>B</strong> Forward it to everyone as a warning before checking anything about it<br><strong>C</strong> Don't click it. Check the vendor's own published security page, independently of this email</p>
 <p><strong>Task:</strong> Select the appropriate action for the email, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Verify the Verification Email" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -367,7 +367,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="w2-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 10 · Stretch · Documentation · Report to the IT Lead · INC-1091</span>
 <h4>What Goes in the Timeline</h4>
-<p><strong>Alex Rivera · IT · 3:00 PM</strong><br>"Closing out today's incident report. Which of these belongs in the timeline as evidence, rather than as something we just remember happening?"<br><strong>A</strong> "The team felt like something was off this morning"<br><strong>B</strong> The exact file paths, hashes and account names each ticket actually found and changed<br><strong>C</strong> A guess at how the training vendor's breach happened</p>
+<p><strong>Alex Rivera · IT · 3:00 PM</strong><br>"Closing out today's incident report. Which of these belongs in the timeline as evidence, rather than as something we just remember happening?"<br><strong>A</strong> "The team felt like something was off this morning"<br><strong>B</strong> The file paths, hashes and account names each ticket found and changed<br><strong>C</strong> A guess at how the training vendor's breach happened</p>
 <p><strong>Task:</strong> Select what belongs in the timeline, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for What Goes in the Timeline" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -375,7 +375,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Ask which of these three someone outside today's work, reading the report cold, could actually verify.</p>
+<p>Ask which of these three someone outside today's work, reading the report cold, could verify.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">A feeling isn't evidence, even when it turned out to be right. It can go in as color, but not as the record.</div>

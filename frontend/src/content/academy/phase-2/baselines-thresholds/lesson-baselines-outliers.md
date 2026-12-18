@@ -1,7 +1,7 @@
 ### Baselines and Outliers
 <!-- art: search -->
 
-A baseline is what normal looks like for a specific account, host or process. You only get that picture by watching it long enough to see its real range, and anything that falls outside that range is an outlier. Keep in mind that neither half of the definition is fixed. A login time that's an outlier for a help desk account might be completely routine for a night-shift administrator. That's why the investigation mindset from SOC Mindset asks you to check the baseline for the thing in front of you. A company-wide idea of "normal" isn't enough.
+A baseline is what normal looks like for a specific account, host or process. You only get that picture by watching it long enough to see its real range, and anything that falls outside that range is an outlier. Neither half of that definition is fixed. A login time that's an outlier for a help desk account might be completely routine for a night-shift administrator. That's why the investigation mindset from SOC Mindset asks you to check the baseline for the thing in front of you. A company-wide idea of "normal" isn't enough.
 
 Spotting an outlier isn't a single trick, either. The method changes with the kind of data, because sign-ins, file access and process launches each have their own shape of normal. So we'll practice on all three, which is what lets the skill carry over to data you haven't seen before.
 
@@ -29,7 +29,7 @@ Fits the baseline: A scheduled backup task launches its usual backup executable 
 Outlier: Microsoft Word spawns a PowerShell process that then reaches out to the internet | An unfamiliar executable launches from a temp folder right after a user opened an email attachment
 ```
 
-Did you notice the same shape in all three? First you establish what normally happens, for whom and when, and then you flag whatever breaks that pattern. That repeatable shape is the real skill, much more than any one of the examples above.
+Did you notice the same shape in all three? First you establish what normally happens, for whom and when, and then you flag whatever breaks that pattern. That shape works on any account, host or process you watch, which makes it worth more than any one of the examples above.
 
 <div class="pv-ref">
 <p class="pv-ref__term">Baseline and outlier</p>

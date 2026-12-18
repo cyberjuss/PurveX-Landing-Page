@@ -62,23 +62,23 @@ Now open Event Viewer and find the 4625 you just generated. You'll find that its
 <div class="ad-mission" data-id="sm2-05" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1129 · Medium</span>
 <p><strong>SOC Queue · Overnight Review · 1:10 AM</strong><br>PurveX Financial's SOC sees five 4625 events in one minute, all logging 0xC0000064, aimed at five different account names.</p>
-<p><strong>Task:</strong> These five events show 0xC0000064, which means the account name was not found. A wrong password on a real account instead produces 0xC000006A. What does this pattern most likely mean? Enter the corresponding letter.<br><strong>A</strong> One person repeatedly mistyping their own password.<br><strong>B</strong> Someone guessing account names that do not exist, which may be reconnaissance before a broader attack.<br><strong>C</strong> A printer or scanner misconfigured with the wrong credentials.</p>
+<p><strong>Task:</strong> These five events show 0xC0000064, which means the account name was not found. A wrong password on a real account instead produces 0xC000006A. What does this pattern most likely mean? Enter the corresponding letter.<br><strong>A</strong> One person repeatedly mistyping their own password.<br><strong>B</strong> A printer or scanner misconfigured with the wrong credentials.<br><strong>C</strong> Someone guessing account names that don't exist, possibly as reconnaissance.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what five failed sign-ins against five different account names most likely means" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Compare the event's 0xC0000064 with the 0xC000006A you generated. The first means Windows could not find the account name; the second means it found the account but rejected the password.</p>
+<p>Compare the event's 0xC0000064 with the 0xC000006A you generated. The first means Windows could not find the account name, while the second means it found the account but rejected the password.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">One person mistyping their own password would log 0xC000006A against one account name, not 0xC0000064 against five different ones.</div>
-<div class="ad-miss" data-guess="c">A misconfigured device typically hammers one account repeatedly, not five different account names in the same minute.</div>
+<div class="ad-miss" data-guess="b">A misconfigured device typically hammers one account repeatedly, not five different account names in the same minute.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. Account-name guessing, consistent with reconnaissance</code></p>
+<p class="ad-flag__code"><code>C. Account-name guessing, consistent with reconnaissance</code></p>
 </div>
 <div>
 <span>Why it matters</span>

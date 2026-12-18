@@ -67,7 +67,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>A caller describes a symptom, but it's the Account tab that shows you the cause. Keep in mind that locked out and disabled are separate settings, each with its own fix.</p>
+<p>A caller describes a symptom, but it's the Account tab that shows you the cause. Locked out and disabled are separate settings, each with its own fix.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Right-click the domain and use Find to search for <code>riley.kwan</code>.</li>
@@ -637,7 +637,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>Quarantine the shared copy without opening it. Before moving it, record its full path, timestamps, size, and SHA-256 if your procedure allows; preserve the original metadata and follow the approved evidence-handling process. Escalate the user's laptop for triage and include the file name, timestamp, hash, and who opened it. Thank Jordan for reporting it promptly; a blame-free reporting culture helps surface incidents sooner.</p>
+<p>Quarantine the shared copy without opening it. Before moving it, record its full path, timestamps, size, and SHA-256 if your procedure allows. Preserve the original metadata and follow the approved evidence-handling process. Escalate the user's laptop for triage and include the file name, timestamp, hash, and who opened it. Thank Jordan for reporting it promptly, because people who aren't blamed for reporting keep reporting.</p>
 </div>
 </div>
 </div>
@@ -678,7 +678,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>How quickly a Security log fills depends on event volume and the audit policy; 128 MB may retain very different periods on different domain controllers. Check the oldest available event and the log's actual overwrite behavior, then size local retention against expected volume. Increasing the maximum is a useful local buffer, not a substitute for centralized collection.</p>
+<p>How quickly a Security log fills depends on event volume and the audit policy, so 128 MB may retain very different periods on different domain controllers. Check the oldest available event and the log's actual overwrite behavior, then size local retention against expected volume. Increasing the maximum is a useful local buffer, not a substitute for centralized collection.</p>
 </div>
 <div>
 <span>What to do</span>

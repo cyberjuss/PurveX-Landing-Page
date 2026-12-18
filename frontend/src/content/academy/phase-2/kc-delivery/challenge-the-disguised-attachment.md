@@ -109,10 +109,10 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 <div class="ad-mission" data-id="kcd-04" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Reported Email · INC-1181 · Medium</span>
 <p><strong>SOC Queue · User-Reported Phishing · 9:40 AM</strong><br>Priya Shah forwards an email to the SOC instead of opening its attachment. The header reads: From "Accounts Payable" &lt;billing@purvexfinancial-support.com&gt;, Subject: "Invoice Overdue, Action Required," with <code>Invoice_Overdue.pdf.exe</code> attached. The company's real domain is purvexfinancial.local.</p>
-<p><strong>Task:</strong> Which single detail in the header is the strongest red flag, on its own, before even looking at the attachment? Enter the corresponding letter.<br><strong>A</strong> The subject line uses the word "Overdue."<br><strong>B</strong> The sender's domain, purvexfinancial-support.com, is not the company's real domain.<br><strong>C</strong> The display name says "Accounts Payable."</p>
+<p><strong>Task:</strong> Which single detail in the header is the strongest red flag, on its own, before even looking at the attachment? Enter the corresponding letter.<br><strong>A</strong> The subject line says "Overdue," pushing Priya to pay quickly.<br><strong>B</strong> The display name says "Accounts Payable," a team Priya knows.<br><strong>C</strong> The sender's domain, purvexfinancial-support.com, isn't the company's real domain.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the strongest header red flag" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -120,12 +120,12 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">Urgent subject lines are common in real invoices too. They're worth noticing, but they don't prove anything on their own.</div>
-<div class="ad-miss" data-guess="c">A display name is just text the sender chose to type. Anyone can set theirs to "Accounts Payable" regardless of who they actually are.</div>
+<div class="ad-miss" data-guess="b">A display name is just text the sender chose to type. Anyone can set theirs to "Accounts Payable" regardless of who they actually are.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. The sender's domain doesn't match the company's real one</code></p>
+<p class="ad-flag__code"><code>C. The sender's domain doesn't match the company's real one</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -170,7 +170,7 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 
 <div class="ad-mission" data-id="kcd-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 03 · Classification · INC-1182 · Medium</span>
-<p><strong>Task:</strong> Priya never requested an invoice, and the sender's domain isn't the company's real one. Classify this case. Enter the corresponding letter.<br><strong>A</strong> False positive. Invoices arrive by email all the time.<br><strong>B</strong> True positive. An unrequested invoice from a lookalike domain, carrying a disguised executable, has no innocent explanation that fits all three facts together.<br><strong>C</strong> Cannot classify until the attachment is actually opened and run.</p>
+<p><strong>Task:</strong> Priya never requested an invoice, and the sender's domain isn't the company's real one. Classify this case. Enter the corresponding letter.<br><strong>A</strong> False positive. Invoices from new suppliers arrive by email all the time.<br><strong>B</strong> True positive. An unrequested invoice from a lookalike domain, carrying a disguised executable.<br><strong>C</strong> Cannot classify until the attachment is actually opened and run.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the phishing attempt" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
@@ -231,7 +231,7 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>This is next week's stage: the weakness, here a person's trust, actually getting used.</p>
+<p>This is next week's stage: the weakness, here a person's trust, getting used.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-flag">
@@ -285,7 +285,7 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 
 <div class="ad-mission ad-mission--capstone" data-id="kcd-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 04 · Prevention · INC-1183 · Medium</span>
-<p><strong>Task:</strong> Beyond deleting this one message, name the single highest-leverage rule to add to the mail gateway's filtering that would catch the next attempt like this one automatically. Answer in a few words.</p>
+<p><strong>Task:</strong> Beyond deleting this one message, name the single most effective rule to add to the mail gateway's filtering that would catch the next attempt like this one automatically. Answer in a few words.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the mail gateway rule to add" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{block double extension attachments}" data-accept="flag double extensions|block executables disguised as documents|flag mismatched extensions|block files with double extensions">Submit</button>

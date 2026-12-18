@@ -288,7 +288,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Remember that an OU is a folder. Since the department folders hold people, the access groups sit in a folder of their own at the same level.</p>
+<p>An OU is a folder. Since the department folders hold people, the access groups sit in a folder of their own at the same level.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Expand <code>purvexfinancial.local</code> and look at the folders beside <code>Departments</code>.</li>

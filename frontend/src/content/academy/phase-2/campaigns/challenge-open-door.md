@@ -123,7 +123,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A broad source scope exposed SMB beyond the approved client subnet. Restricting the rule reduces that exposure while preserving required share access; investigate the period it was broad separately, because changing the rule does not establish whether the service was abused.</p>
+<p>A broad source scope exposed SMB beyond the approved client subnet. Restricting the rule reduces that exposure while preserving required share access. Investigate the period it was broad separately, because changing the rule does not establish whether the service was abused.</p>
 </div>
 </div>
 </div>
@@ -278,11 +278,11 @@
 <div class="ad-mission" data-id="od-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Stage 5 · Write-Up · Medium</span>
 <h4>No Delivery and No Problem</h4>
-<p><strong>SOC Lead · Final write-up · 11:45 AM</strong><br>This campaign never had a Delivery stage. No file or email arrived, and there was nothing to hash.<br><strong>A</strong> That means the Kill Chain model does not apply here.<br><strong>B</strong> An attacker who is already inside the network does not need to deliver anything, because the open rule itself was the way in.<br><strong>C</strong> This must be a false positive, since every real intrusion involves Delivery.</p>
+<p><strong>SOC Lead · Final write-up · 11:45 AM</strong><br>This campaign never had a Delivery stage. No file or email arrived, and there was nothing to hash.<br><strong>A</strong> That means the Kill Chain model doesn't apply to an intrusion that starts inside.<br><strong>B</strong> This must be a false positive, since every real intrusion involves Delivery.<br><strong>C</strong> An attacker already inside doesn't need to deliver anything, because the open rule was the way in.</p>
 <p><strong>Task:</strong> Select the explanation that fits, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for No Delivery and No Problem" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -290,12 +290,12 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">The model still applies. This campaign compresses some of its stages, in the same way a credential-only attack folds Delivery into Exploitation.</div>
-<div class="ad-miss" data-guess="c">An intrusion with real planted persistence and a real exfiltration attempt isn't a false positive just because one stage looks different.</div>
+<div class="ad-miss" data-guess="b">An intrusion with real planted persistence and a real exfiltration attempt isn't a false positive just because one stage looks different.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
 </div>
 <div>
 <span>Why it matters</span>

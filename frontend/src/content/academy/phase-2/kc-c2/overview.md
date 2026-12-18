@@ -5,7 +5,7 @@
 
 ### Overview
 
-Command and Control is the stage where a compromised system reaches back out to a server the attacker controls, turning a foothold they can't yet use into one they can actually steer. This week you'll do two things in your own lab: watch what happens when the exact logging you've relied on all phase gets switched off, and read a beacon attempt using the same destination address this course has used since Week 2, this time asking a sharper question about what that evidence can and can't prove.
+Command and Control is the stage where a compromised system reaches back out to a server the attacker controls, turning a foothold they can't yet use into one they can steer. This week you'll do two things in your own lab: watch what happens when the exact logging you've relied on all phase gets switched off, and read a beacon attempt using the same destination address this course has used since Week 2, this time asking a sharper question about what that evidence can and can't prove.
 
 Disabling logging is usually one of the first things an attacker does once they reach this stage, because every stage that follows, calling home, moving further in, finishing the job, works better unseen. That's worth sitting with directly: the exact 4624s and 4625s you've read all phase can be turned off by one command, and the only thing that catches that is a separate event logging the change itself.
 

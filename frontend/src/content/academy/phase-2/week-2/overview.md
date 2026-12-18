@@ -5,7 +5,7 @@
 
 ### Overview
 
-Last week you built the mindset: check the baseline before you trust the alert. This week turns to the logs that mindset actually runs on, so that when an alert fires, you read three things before anything else:
+Last week you built the mindset: check the baseline before you trust the alert. This week turns to the logs that mindset runs on, so that when an alert fires, you read three things before anything else:
 
 - the host
 - the account

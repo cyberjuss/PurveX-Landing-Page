@@ -13,7 +13,7 @@ Here are the seven stages. Each one gets its own week starting next, with the re
 6. **Week 11, Command and Control.** The compromised system reaches back out to attacker-controlled infrastructure.
 7. **Week 12, Actions on Objectives.** The attacker does what they came for.
 
-Each technique from this phase's ATT&CK lesson sits at one of these stages, and that stage's week names it. Keep in mind that a chain of incidents is more dangerous than any one of them read alone. Disable Windows Event Logging (T1562.002), for example, gains the attacker nothing by itself. Its purpose is to make every other stage harder to see.
+Each technique from this phase's ATT&CK lesson sits at one of these stages, and that stage's week names it. A chain of incidents is more dangerous than any one of them read alone. Disable Windows Event Logging (T1562.002), for example, gains the attacker nothing by itself. Its purpose is to make every other stage harder to see.
 
 Not every stage leaves the same amount behind for a SIEM to hold. The next week will show you why two of the seven leave almost nothing.
 

@@ -166,10 +166,10 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 <div class="ad-mission" data-id="kcc-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Correlation · INC-1211 · High</span>
 <p><strong>SOC Analyst · Follow-Up · 3:20 PM</strong><br>Alongside the audit-policy change, the same repeated outbound connection attempt to 203.0.113.77:4444 you first read back in Week 2's process-tree hunt shows up again, this time from a different process.</p>
-<p><strong>Task:</strong> A process-creation log shows this connection was attempted several times, a few minutes apart. Does that log, by itself, prove the destination responded and a session was established? Enter the corresponding letter.<br><strong>A</strong> Yes, a repeated attempt always means a successful connection.<br><strong>B</strong> No, the log shows an attempt was made. Whether it succeeded needs separate network evidence this log doesn't contain.<br><strong>C</strong> No, because this address has never been seen in this course before.</p>
+<p><strong>Task:</strong> A process-creation log shows this connection was attempted several times, a few minutes apart. Does that log, by itself, prove the destination responded and a session was established? Enter the corresponding letter.<br><strong>A</strong> Yes, because the attempts kept repeating, so something must have answered.<br><strong>B</strong> No, because a process-creation log never records network activity at all.<br><strong>C</strong> No. It shows an attempt was made. Whether it succeeded needs separate network evidence.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what a repeated connection attempt does and does not prove" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -177,12 +177,12 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">A connection attempt and a completed, two-way session are different claims. One doesn't automatically prove the other.</div>
-<div class="ad-miss" data-guess="c">You read this exact address and port back in Week 2's process-tree hunt. It's familiar, not new, and that history doesn't change what this particular log can or can't prove.</div>
+<div class="ad-miss" data-guess="b">This log did record the attempt, through the command line that launched it. What it can't show is whether the far side answered.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. The log shows an attempt, not a confirmed session</code></p>
+<p class="ad-flag__code"><code>C. The log shows an attempt, not a confirmed session</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -194,7 +194,7 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 
 <div class="ad-mission" data-id="kcc-07" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 02 · Correlation · INC-1211 · High</span>
-<p><strong>Task:</strong> What kind of evidence would actually let you confirm whether this connection succeeded? Enter the corresponding letter.<br><strong>A</strong> Network-level telemetry, such as firewall or connection logs showing whether traffic to that destination was actually allowed through and a session completed.<br><strong>B</strong> Nothing can ever confirm this.<br><strong>C</strong> Re-running the same process-creation query again.</p>
+<p><strong>Task:</strong> What kind of evidence would actually let you confirm whether this connection succeeded? Enter the corresponding letter.<br><strong>A</strong> Network telemetry, such as firewall or connection logs showing the traffic was allowed through.<br><strong>B</strong> The beacon process's exit code, which shows whether the connection worked.<br><strong>C</strong> Re-running the same process-creation query over a longer time window.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what would confirm the connection succeeded" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
@@ -208,6 +208,7 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="b">A process can exit cleanly whether or not the far side answered. Only the network side records whether the traffic was let through.</div>
 <div class="ad-miss" data-guess="c">The same log, queried again, still only shows the same kind of evidence: an attempt. It can't answer a question it was never built to answer.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -227,7 +228,7 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 
 <div class="ad-mission ad-mission--capstone" data-id="kcc-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 03 · Classification · INC-1212 · Critical</span>
-<p><strong>Task:</strong> Classify this case, combining the disabled audit policy and the repeated beacon attempt. Enter the corresponding letter.<br><strong>A</strong> False positive. Audit settings get changed for legitimate reasons sometimes.<br><strong>B</strong> True positive. An unauthorized audit-policy change paired with a repeated connection attempt to a known-bad destination has no routine explanation that covers both.<br><strong>C</strong> Cannot be classified without proof the connection fully succeeded.</p>
+<p><strong>Task:</strong> Classify this case, combining the disabled audit policy and the repeated beacon attempt. Enter the corresponding letter.<br><strong>A</strong> False positive. Audit settings get changed for legitimate reasons sometimes.<br><strong>B</strong> True positive. An unauthorized audit change plus repeated beacon attempts has no routine explanation.<br><strong>C</strong> Cannot be classified without proof the beacon connection fully succeeded.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the audit change and beacon together" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>

@@ -65,7 +65,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A task that relaunches every 15 minutes shows up dozens of times a day, so a 7-day window can show whether the behavior repeats across days. The shorter window used for Password Spraying suits a burst, while this query reads the <code>Timestamp</code> column that <code>DeviceProcessEvents</code> actually provides.</p>
+<p>A task that relaunches every 15 minutes shows up dozens of times a day, so a 7-day window can show whether the behavior repeats across days. The shorter window used for Password Spraying suits a burst, while this query reads the <code>Timestamp</code> column that <code>DeviceProcessEvents</code> provides.</p>
 </div>
 </div>
 </div>
@@ -107,7 +107,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Remember that KQL's <code>let</code> statement needs its trailing semicolon, just as it did in the lesson's example.</p>
+<p>KQL's <code>let</code> statement needs its trailing semicolon, just as it did in the lesson's example.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="where launchcount > 20|where launchcount>20">That applies a threshold without ever naming it. Define it with <code>let</code> first, the way the lesson's Condition step does.</div>
@@ -161,7 +161,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The task object itself still exists, because disabling it in Week 2 removed only its ability to fire, not its definition. Read a value like <code>PT30M</code> as a Period of Time of 30 Minutes, then report the minutes yours actually shows.</p>
+<p>The task object itself still exists, because disabling it in Week 2 removed only its ability to fire, not its definition. Read a value like <code>PT30M</code> as a Period of Time of 30 Minutes, then report the minutes yours shows.</p>
 <ul>
 <li>Open PowerShell on the domain controller.</li>
 <li><code>Get-ScheduledTask -TaskName "WindowsDiagnosticsSync"</code> confirms it is still there and now Disabled.</li>

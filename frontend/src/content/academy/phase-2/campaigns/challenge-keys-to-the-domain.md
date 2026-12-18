@@ -201,7 +201,7 @@
 <div class="ad-mission" data-id="rk-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Stage 2 · Actions on Objectives · T1003.006 DCSync · INC-1080 · High</span>
 <h4>Know What You Are Looking For</h4>
-<p><strong>IT Lead · Hardening review · 2:05 PM</strong><br>Auditing is on, so now you need the one detail that separates a real DCSync request from a domain controller's own replication traffic.<br><strong>A</strong> The account name, since only administrators ever appear in event 4662.<br><strong>B</strong> The access mask: Control Access (0x100), naming the replication-change rights in Properties, requested by an account that isn't a known domain controller.<br><strong>C</strong> The time of day, since replication only happens overnight.</p>
+<p><strong>IT Lead · Hardening review · 2:05 PM</strong><br>Auditing is on, so now you need the one detail that separates a real DCSync request from a domain controller's own replication traffic.<br><strong>A</strong> The account name, since only administrators ever appear in event 4662.<br><strong>B</strong> The access mask: Control Access for replication rights, requested by an account that isn't a domain controller.<br><strong>C</strong> The time of day, since replication between domain controllers only runs overnight.</p>
 <p><strong>Task:</strong> Select the detail that distinguishes the two, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Know What You Are Looking For" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -231,7 +231,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="rk-07" data-attempts="0">
 <span class="ad-mission__num">Stage 2 · Actions on Objectives · T1003.006 DCSync · INC-1080 · High</span>
 <h4>Rule Out the Legitimate Case First</h4>
-<p><strong>IT Lead · Hardening review · 2:10 PM</strong><br>Before this becomes an incident, rule out the one account in your lab that's actually supposed to carry this right.</p>
+<p><strong>IT Lead · Hardening review · 2:10 PM</strong><br>Before this becomes an incident, rule out the one account in your lab that's supposed to carry this right.</p>
 <p><strong>Task:</strong> Name the one account in your lab that legitimately has replication rights by default, in the form it would appear as the requester in event 4662.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Rule Out the Legitimate Case First" placeholder="an account name" autocomplete="off" autocapitalize="off" spellcheck="false">
