@@ -46,7 +46,7 @@ function baseline(): LabSnapshot {
     passwordNeverExpires: false, passwordExpired: false, lastLogon: null, memberOf: [DEPT_GROUP[r.dept]],
     pwdNotRequired: false, noPreAuth: false, delegation: false, spns: 0,
   }));
-  const groups = [...Object.values(DEPT_GROUP), "IT Admins", "Domain Admins"].map((name) => ({
+  const groups = [...Object.values(DEPT_GROUP), "IT Admins", "Server Admins", "Domain Admins"].map((name) => ({
     name, scope: "Global", category: "Security", description: "", container: "OU=Groups",
     members: name === "IT Admins" ? ["Alex Rivera"] : ROSTER.filter((r) => DEPT_GROUP[r.dept] === name).map((r) => r.name),
   }));
