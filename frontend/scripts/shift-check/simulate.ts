@@ -122,6 +122,12 @@ function attack(def: IncidentDef, b: Bind | undefined, s: LabSnapshot, e: LabEve
       setMember(s, "svc.helpdesk", "IT Admins", true);
       e.groupAdds.push({ member: "svc.helpdesk", group: "IT Admins", at: "", by: "attacker" });
       return;
+    case "Incident-ServerAdmins.ps1": {
+      const x = sam ?? "taylor.osei";
+      setMember(s, x, "Server Admins", true);
+      e.groupAdds.push({ member: byName.get(x)!.name, group: "Server Admins", at: "", by: "attacker" });
+      return;
+    }
     case "Incident-DomainAdmins.ps1": {
       const x = sam ?? "taylor.osei";
       setMember(s, x, "Domain Admins", true);
@@ -190,12 +196,16 @@ function attack(def: IncidentDef, b: Bind | undefined, s: LabSnapshot, e: LabEve
       changed(sam ?? "devon.brooks");
       return;
     case "Incident-RogueComputer.ps1":
-      s.computers.push({ name: "WKS-TEMP7", description: "Unregistered machine account. No matching asset record.", container: "OU=Workstations,OU=IT,OU=Departments", enabled: true, lastLogon: null });
+      // The script joins whatever -Name the shift bound, the way the pod runs it.
+      s.computers.push({ name: a.Name ?? "WKS-TEMP7", description: "Unregistered machine account. No matching asset record.", container: "OU=Workstations,OU=IT,OU=Departments", enabled: true, lastLogon: null });
       return;
-    case "Incident-BackdoorAccount.ps1":
-      addUser(s, "svc.update", ouOf("IT"), true);
-      e.created.push({ account: "svc.update", at: "", by: "attacker" });
+    case "Incident-BackdoorAccount.ps1": {
+      // The script creates whatever -Name the shift bound.
+      const name = a.Name ?? "svc.update";
+      addUser(s, name, ouOf("IT"), true);
+      e.created.push({ account: name, at: "", by: "attacker" });
       return;
+    }
     case "Incident-DisableAudit.ps1":
       s.security!.audit!["Special Logon"] = "No Auditing";
       e.auditChanges.push({ at: "", by: "attacker" });
