@@ -13,7 +13,8 @@ import { Eye, EyeOff } from "lucide-react";
 // across to the training, for a student who arrives from an old link.
 export const TEAMS_PRODUCT = "for Security Teams";
 
-export function AuthMinimal({ children, product = "" }: { children: ReactNode; product?: string }) {
+/** maxWidth widens the column for a screen that needs the room, such as the Pro offer. */
+export function AuthMinimal({ children, product = "", maxWidth = 400 }: { children: ReactNode; product?: string; maxWidth?: number }) {
   return (
     <div className={`am-page flex min-h-screen flex-col bg-white text-[#10192e]${product === "Range" ? " am-page--academy" : ""}`}>
       <header className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8">
@@ -32,7 +33,7 @@ export function AuthMinimal({ children, product = "" }: { children: ReactNode; p
       </header>
 
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-10 sm:items-center sm:pt-0">
-        <div className="am-step w-full" style={{ maxWidth: 400 }}>
+        <div className="am-step w-full" style={{ maxWidth }}>
           {children}
         </div>
       </main>
