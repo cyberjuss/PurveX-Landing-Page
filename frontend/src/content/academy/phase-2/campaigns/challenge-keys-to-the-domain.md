@@ -8,7 +8,7 @@
 <li>The DCSync and what allowed it</li>
 <li>The audit that would have caught both</li>
 </ul>
-<p>Both techniques caught, and the attack surface closed.<br>Most steps check your Phase 1 lab, so keep it running.</p>
+<p>By the end, both techniques are caught and the attack surface is closed.<br>Most steps check your Phase 1 lab, so keep it running.</p>
 </div>
 
 <div class="ad-progress">
@@ -229,22 +229,22 @@
 <div class="ad-mission ad-mission--capstone" data-id="rk-07" data-attempts="0">
 <span class="ad-mission__num">Stage 2 · Actions on Objectives · T1003.006 DCSync · INC-1080 · High</span>
 <h4>Rule Out the Legitimate Case First</h4>
-<p><strong>IT Lead · Hardening review · 2:10 PM</strong><br>Before this becomes an incident, rule out the one account in your lab that's supposed to carry this right.</p>
-<p><strong>Task:</strong> Name the one account in your lab that legitimately has replication rights by default, in the form it would appear as the requester in event 4662.</p>
+<p><strong>IT Lead · Hardening review · 2:10 PM</strong><br>Before this becomes an incident, rule out the one account in your lab that's supposed to use this right.</p>
+<p><strong>Task:</strong> Name the one account in your lab that requests replication as part of its normal work, in the form it would appear as the requester in event 4662.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Rule Out the Legitimate Case First" placeholder="an account name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{dc01$}" data-accept="dc01">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>By default, this right belongs to the domain controller's own computer account, not to a person's account.</p>
+<p>Domain Admins and Administrators hold this right too, which is why a stolen admin account can run DCSync. But only one account uses it as part of its normal work: the domain controller's own computer account.</p>
 <ul>
 <li>Every domain controller has a computer account in Active Directory, named after the machine with a trailing <code>$</code>.</li>
 <li>In this lab, that machine is <code>dc01</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="administrator">An administrator's user account doesn't carry replication rights by default. That right belongs to the domain controller's computer account.</div>
+<div class="ad-miss" data-guess="administrator">Administrator does hold this right, through Domain Admins, and that is exactly why a stolen admin account can run DCSync. But no person's account replicates as part of normal work. Name the account that does.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -299,11 +299,11 @@
 <div class="ad-mission ad-mission--capstone" data-id="rk-09" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Stage 4 · Write-Up · Medium</span>
 <h4>Two Techniques and No Malware</h4>
-<p><strong>SOC Lead · Final write-up · 2:30 PM</strong><br>You've worked four campaigns this phase. Three of them needed something delivered or guessed to get started, but this one needed neither.</p>
+<p><strong>SOC Lead · Final write-up · 2:30 PM</strong><br>You've worked four campaigns this phase. The first three each had a way in: a guessed password, a phishing attachment and an open firewall rule. This one only used what Active Directory already allows.</p>
 <p><strong>Task:</strong> Name the single word that best describes what Kerberoasting and DCSync both abuse to work at all.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Two Techniques and No Malware" placeholder="one word" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{trust}" data-accept="design|features|functionality">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{trust}" data-accept="design|feature|features|functionality|legitimacy|intended behavior|intended behaviour|intendedbehavior">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">

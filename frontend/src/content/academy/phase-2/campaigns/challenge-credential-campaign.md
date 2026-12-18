@@ -8,7 +8,7 @@
 <li>What the attacker did with it</li>
 <li>What they left running</li>
 </ul>
-<p>The intrusion closed, and a detection written for next time.<br>Most steps check your Phase 1 lab, so keep it running.</p>
+<p>By the end, the intrusion is closed and a detection is written for next time.<br>Most steps check your Phase 1 lab, so keep it running.</p>
 </div>
 
 <div class="ad-progress">
@@ -20,7 +20,7 @@
 <span class="ad-mission__num">Stage 1 · Exploitation · T1110.003 Password Spraying · INC-1072 · Medium</span>
 <h4>Count the Spray</h4>
 <p><strong>IT Lead · Log review · 10:00 AM</strong><br>A burst of failed sign-ins is sitting in the Security log, each against a different account. One failed login is a typo; this many, spread across accounts in minutes, is a pattern someone is driving. Get the actual count before we call it an attack.</p>
-<p><strong>Task:</strong> In the Security log, find the failed sign-ins (event 4625) that land within the same short burst and count the distinct accounts that failed.</p>
+<p><strong>Task:</strong> In the Security log, find the burst of failed sign-ins (event 4625) and count the accounts that failed exactly once with a wrong password (Sub Status <code>0xC000006A</code>). One account in the same burst failed again and again; leave it out, because it gets its own step.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Count the Spray" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{6}">Submit</button>
@@ -32,14 +32,16 @@
 <li>Open Event Viewer, Windows Logs → Security.</li>
 <li>Right-click Security and choose Filter Current Log, then filter by Event ID 4625.</li>
 <li>Sort by time and find the burst, every one landing within a few seconds of the last.</li>
-<li>Open a few and read Account For Which Logon Failed on the General tab. Count the distinct names in the burst.</li>
+<li>Open each one and read Account For Which Logon Failed and its Sub Status. Count the names that appear once with <code>0xC000006A</code>.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 50 | Format-List TimeCreated, Message</code></li>
+<li><code>Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} | Where-Object Message -match '0xC000006A' | Group-Object { $_.Properties[5].Value } | Select-Object Name, Count</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="7">That counts the account that failed several times in a row. It was hammered, not sprayed. Count only the accounts that failed once.</div>
+<div class="ad-miss" data-guess="10|11">That includes the made-up usernames, which fail with <code>0xC0000064</code> because the account doesn't exist. Count only wrong passwords on real accounts.</div>
 <div class="ad-miss" data-guess="1">That would mean many attempts against one account, which is a brute force. Count the distinct accounts in the burst instead.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -83,7 +85,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A clean, unexplained success is easy to skip past, because nothing about it looks like an attack. It still deserves a look. A service account signing in outside its normal job, with no failures around it at all, is the real foothold the spray was testing for.</p>
+<p>A clean, unexplained success is easy to skip past, because nothing about it looks like an attack. It still deserves a look. A service account signing in outside its normal job, with no failures around it at all, is what a correct password in the wrong hands looks like.</p>
 </div>
 </div>
 </div>
@@ -345,7 +347,7 @@
 <span class="ad-mission__num">Stage 4 · Command and Control · Network Evidence · INC-1069 · High</span>
 <h4>Close Its Channel</h4>
 <p><strong>SOC Queue · Follow-up · 2:45 AM</strong><br>The task isn't working alone. It's reaching out through an outbound firewall rule.</p>
-<p><strong>Task:</strong> Add a narrow outbound block for TCP traffic to <code>203.0.113.88:8080</code>. Disable the redundant training allow rule afterward, then report the blocked destination port.</p>
+<p><strong>Task:</strong> Find the outbound Allow rule the task relies on and read its destination. Add a narrow outbound Block rule for that TCP address and port, disable the training Allow rule, then report the blocked destination port.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close Its Channel" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{8080}">Submit</button>
@@ -356,11 +358,12 @@
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
 <li>Select Outbound Rules and sort by Group to find the PurveX Lab rules.</li>
-<li>Read the task's Remote Address and port, then add a Block rule for that exact TCP destination.</li>
+<li>Open the training Allow rule and read its Remote Address on the Scope tab and its Remote Port on the Protocols and Ports tab, then add a Block rule for that exact TCP destination.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>New-NetFirewallRule -DisplayName "INC-1069 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress 203.0.113.88 -RemotePort 8080 -Profile Domain</code></li>
+<li>Read the Allow rule's destination with <code>Get-NetFirewallRule -DisplayName "PurveX Update Helper Service" | Get-NetFirewallAddressFilter</code> and its port with <code>Get-NetFirewallRule -DisplayName "PurveX Update Helper Service" | Get-NetFirewallPortFilter</code>.</li>
+<li><code>New-NetFirewallRule -DisplayName "INC-1069 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress &lt;address&gt; -RemotePort &lt;port&gt; -Profile Domain</code></li>
 <li>Disable the redundant allow rule with <code>Get-NetFirewallRule -DisplayName "PurveX Update Helper Service" | Disable-NetFirewallRule</code>.</li>
 <li>Verify the rule is enabled and outbound with <code>Get-NetFirewallRule -DisplayName "INC-1069 Beacon Block" | Select-Object Enabled, Direction, Action</code>. Check its destination with <code>Get-NetFirewallRule -DisplayName "INC-1069 Beacon Block" | Get-NetFirewallAddressFilter</code> and its port with <code>Get-NetFirewallRule -DisplayName "INC-1069 Beacon Block" | Get-NetFirewallPortFilter</code>.</li>
 </ul>
@@ -387,7 +390,7 @@
 <p><strong>Task:</strong> Using Security event 4625, write the KQL that counts distinct target accounts per source within a 5-minute window and flags sources touching 5 or more accounts. Type the aggregation line only: the <code>summarize</code> clause.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Write the Detection" placeholder="summarize ..." autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{summarize accountcount = dcount(targetusername) by ipaddress, bin(timegenerated, 5m)}" data-accept="summarize accountcount=dcount(targetusername) by ipaddress,bin(timegenerated,5m)">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{summarize accountcount = dcount(targetusername) by ipaddress, bin(timegenerated, 5m)}" data-accept="summarize dcount(targetusername) by ipaddress, bin(timegenerated, 5m)|summarize targetedaccounts = dcount(targetusername) by ipaddress, bin(timegenerated, 5m)|summarize accountcount = dcount(targetusername) by bin(timegenerated, 5m), ipaddress|summarize dcount(targetusername) by bin(timegenerated, 5m), ipaddress|summarize targetedaccounts = dcount(targetusername) by bin(timegenerated, 5m), ipaddress">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -399,7 +402,7 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="count\(\)">Counting every event misses the point, because a single account failing 20 times shouldn't trigger this. Count distinct accounts, not total failures.</div>
+<div class="ad-miss" data-guess="summarize count() by ipaddress, bin(timegenerated, 5m)|summarize count() by ipaddress|summarize count() by targetusername|count()">Counting every event misses the point, because a single account failing 20 times shouldn't trigger this. Count distinct accounts, not total failures.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
