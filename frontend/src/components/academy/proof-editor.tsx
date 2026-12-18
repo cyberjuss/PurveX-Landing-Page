@@ -7,6 +7,8 @@ import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lo
 import { academyFetch } from "@/lib/academy-client";
 import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { groupIcon } from "@/lib/academy-proof-icons";
+import { CHALLENGE_LABELS, MISSION_CATALOG, missionHref } from "@/lib/academy-missions";
+import { isLockedHref } from "@/lib/academy-locks";
 import { useAcademyGoals } from "@/components/academy/academy-account";
 import { ProofPublicView } from "@/components/proof/proof-public-view";
 import { CareerPanel } from "@/components/academy/career-panel";
@@ -434,7 +436,12 @@ export function ProofEditor() {
   const showcase = items.length > 0 || clips.length > 0;
   const link = `purvex.io/p/${settings.slug}`;
   const skillsText = data.skills.map((g) => `${g.group}: ${g.items.join(", ")}`).join("\n");
-  const todo = openTasks(items.map((i) => i.job));
+  const todo = openTasks(items.map((i) => i.job), (id, label) => {
+    const mission = MISSION_CATALOG[id];
+    const href = missionHref(id);
+    if (!mission || isLockedHref(href)) return null;
+    return { href, where: [CHALLENGE_LABELS[mission.challenge], label.match(/INC-\d+/)?.[0]].filter(Boolean).join(" · ") };
+  });
   const todoSection = todo.length > 0 && (
     <section className="pf-sec">
       <PanelCard icon={ListTodo} title="Tasks you can still add" count={todo.length} sub="Lab fixes that join your portfolio once your lab confirms them" onOpen={() => setPanel("tasks")} />
