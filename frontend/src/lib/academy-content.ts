@@ -228,6 +228,7 @@ const phase2Weeks: WeekDef[] = [
     summary: "How a SOC is structured and how an analyst thinks",
     sections: [
       { label: "Overview", file: "phase-2/soc-mindset/overview.md" },
+      { label: "A SOC Analyst's Day in 2026", file: "phase-2/soc-mindset/lesson-2026.md" },
       { label: "What a SOC Analyst Does", file: "phase-2/soc-mindset/lesson-role.md" },
       { label: "How AI Is Changing the Role", file: "phase-2/soc-mindset/lesson-ai-impact.md" },
       { label: "The Investigation Mindset", file: "phase-2/soc-mindset/lesson-investigation-mindset.md" },
@@ -264,7 +265,7 @@ const phase2Weeks: WeekDef[] = [
   // student progress to preserve -- safe to retire rather than renumber.
   {
     slug: "baselines-thresholds",
-    title: "Week 3 — Baselines, Thresholds & Zero Trust",
+    title: "Week 3 — Baselines and Zero Trust",
     summary: "Map your network and tell an outlier from the baseline",
     sections: [
       { label: "Overview", file: "phase-2/baselines-thresholds/overview.md" },
