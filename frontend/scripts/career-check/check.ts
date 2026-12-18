@@ -9,8 +9,9 @@
  * link is one the web search really returned and its posted date falls in
  * the window. Rewrites never carry a number the student did not write.
  */
-import { ageDays, bulletsFrom, covers, docFrom, guardRewrite, checkUrl, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, parseJson, pdfFacts, searchHits, seenUrl, trustedPosting } from "@/lib/career-check";
-import { bulletParts, jobFit, jobTargets, marketSkills, scoreResume, targetKeywords, weakestBullets } from "@/lib/career-ats";
+import { ageDays, bulletsFrom, inflatesClaim, covers, docFrom, guardRewrite, checkUrl, hitAge, jobsFrom, jobsFromHits, looksClosed, normKey, parseJson, pdfFacts, searchHits, seenUrl, trustedPosting } from "@/lib/career-check";
+import { bulletParts, jobFit, jobTargets, marketSkills, scoreResume, skillsIn, targetKeywords, weakestBullets } from "@/lib/career-ats";
+import { deflateSync } from "node:zlib";
 import { usaJobsFrom } from "@/lib/career-usajobs";
 import { applyChanges, findBullet, letterGrade, resumeText, type ResumeDoc } from "@/lib/career-check-shared";
 
@@ -308,6 +309,145 @@ t("highlights follow the moved sections", ap.changed.has("1.0.0") && ap.changed.
 t("the original resume is not mutated", doc.sections[0].entries[0].bullets[0].startsWith("Responsible"));
 t("plain text keeps every section", /EXPERIENCE[\s\S]*TECHNICAL SKILLS[\s\S]*EDUCATION/.test(resumeText(doc)));
 t("docFrom drops empty sections and needs a name", docFrom({ name: "", sections: doc.sections }) === null && docFrom({ name: "A", sections: [{ heading: "Empty", entries: [], lines: [] }, ...doc.sections] })?.sections.length === 3);
+
+// ── Words that look like skills ──────────────────────────────────────────
+t("event IDs are event logs, not IDS", !skillsIn("Reviewed Windows event IDs 4625 and 4740").includes("IDS/IPS"), skillsIn("Reviewed Windows event IDs 4625 and 4740").join(","));
+t("event IDs still count as Windows event logs", skillsIn("Reviewed Windows event IDs 4625").includes("Windows Event Logs"));
+t("blocked IPs is not IPS", !skillsIn("Blocked malicious IPs on the firewall").includes("IDS/IPS"));
+t("IDS/IPS itself still counts", skillsIn("Tuned IDS/IPS rules").includes("IDS/IPS"));
+t("information exchange is not Exchange", !skillsIn("Supported information exchange between departments").includes("Exchange"));
+t("Exchange Online still counts", skillsIn("Migrated mailboxes to Exchange Online").includes("Exchange"));
+t("Six Sigma is not Sigma rules", !skillsIn("Six Sigma Green Belt").includes("Sigma"));
+t("lambda expressions are not AWS Lambda", !skillsIn("Used lambda expressions in Python").includes("AWS Lambda"));
+
+// ── Format checks that only apply sometimes ──────────────────────────────
+const changer: ResumeDoc = {
+  name: "Jordan Lee",
+  contact: ["jordan@example.com", "(555) 123-4567", "Austin, TX", "linkedin.com/in/jordan"],
+  sections: [
+    { heading: "Experience", entries: [{ title: "Store Manager", org: "Target", where: "", dates: "Jan 2021 - Present", bullets: ["Provided Tier I support for 40 store users"] }, { title: "Sales Associate", org: "Best Buy", where: "", dates: "Jun 2018 - Dec 2020", bullets: ["Diagnosed hardware issues for 15 walk-in customers a day"] }], lines: [] },
+    { heading: "Skills", entries: [], lines: ["Active Directory, Windows 10/11"] },
+    { heading: "Education", entries: [{ title: "B.S. Business", org: "Texas State University", where: "", dates: "2018", bullets: [] }], lines: [] },
+  ],
+};
+const ch = scoreResume(changer, { targets: ["Active Directory"], pages: 1, hasText: true, source: "file", mode: "grade" });
+const check = (g: typeof ch, id: string) => g.harvard.find((h) => h.id === id)?.pass;
+t("a graduation year does not break date consistency", check(ch, "consistent") === true);
+t("Education at the bottom is fine years after school", check(ch, "educationTop") === null);
+const student: ResumeDoc = { ...changer, sections: changer.sections.map((s) => (s.heading === "Education" ? { ...s, entries: [{ ...s.entries[0], dates: "Expected May 2027" }] } : s)) };
+t("a current student still gets the Education check", check(scoreResume(student, { targets: [], pages: 1, hasText: true, source: "file", mode: "grade" }), "educationTop") === false);
+t("Tier I is not a first-person word", check(ch, "noPronouns") === true);
+const firstPerson: ResumeDoc = { ...changer, sections: [{ heading: "Experience", entries: [{ title: "Tech", org: "Acme", where: "", dates: "2024", bullets: ["I fixed printers for 20 users"] }], lines: [] }] };
+t("I in a bullet is still caught", check(scoreResume(firstPerson, { targets: [], pages: 1, hasText: true, source: "file", mode: "grade" }), "noPronouns") === false);
+
+t("security IDS sensors still count as IDS", skillsIn("Configured security IDS sensors on 2 subnets").includes("IDS/IPS"));
+
+// ── Rewrites of lines read without bullets ───────────────────────────────
+const lineDoc: ResumeDoc = {
+  name: "Ari Chen",
+  contact: ["ari@example.com"],
+  sections: [
+    { heading: "Projects", entries: [], lines: ["Built a home lab with Active Directory and two Windows clients"] },
+    { heading: "Skills", entries: [], lines: ["Active Directory, Windows Server, PowerShell"] },
+  ],
+};
+const lineFix = applyChanges(lineDoc, [{ original: "Built a home lab with Active Directory and two Windows clients", text: "Built an Active Directory home lab with [number] Windows clients" }], []);
+t("a rewrite of a line under Projects is applied", lineFix.missed === 0 && lineFix.doc.sections[0].lines[0].startsWith("Built an Active Directory home lab"), JSON.stringify(lineFix.doc.sections[0].lines));
+t("an applied line is highlighted", lineFix.changed.has("0.lines.0"));
+t("a skills line is never taken for a bullet", findBullet(lineDoc, "Active Directory, Windows Server, PowerShell") === null);
+
+// ── Headings real resumes use ────────────────────────────────────────────
+const oneSection = (heading: string): ResumeDoc => ({ name: "A B", contact: ["a@b.co"], sections: [{ heading, entries: [{ title: "T", org: "O", where: "", dates: "2024", bullets: ["Configured Splunk alerts for 30 hosts"] }], lines: [] }] });
+const renameNote = (heading: string) => scoreResume(oneSection(heading), { targets: ["Splunk"], pages: 1, hasText: true, source: "file", mode: "scan" }).areas.find((a) => a.id === "parse")!.notes.some((n) => n.startsWith("Rename"));
+for (const h of ["Leadership & Activities", "Work History", "Volunteer Work", "Military Experience", "Summary of Qualifications", "Relevant Coursework", "Technical Proficiencies", "Languages"]) t(`"${h}" is a heading an ATS reads`, !renameNote(h));
+t("a creative heading still gets the rename note", renameNote("What I Bring"));
+const itExp = scoreResume(oneSection("Information Technology Experience"), { targets: ["Splunk"], pages: 1, hasText: true, source: "file", mode: "scan" });
+t("Information Technology Experience is work, so its skills count in full", itExp.areas.find((a) => a.id === "keywords")!.score === 10);
+
+// ── Bullets that are facts, not work ─────────────────────────────────────
+const gradStudent: ResumeDoc = {
+  name: "Maya Ortiz",
+  contact: ["maya@example.com", "(555) 222-3333", "Remote", "linkedin.com/in/maya"],
+  sections: [
+    { heading: "Education", entries: [{ title: "B.S. Cybersecurity", org: "USF", where: "", dates: "Expected May 2026", bullets: ["GPA: 3.8/4.0", "Relevant coursework: Network Security, Digital Forensics", "Dean's List, 4 semesters"] }], lines: [] },
+    { heading: "Experience", entries: [{ title: "IT Intern", org: "City of Tampa", where: "", dates: "May 2025 - Aug 2025", bullets: ["Resolved 120+ tickets using ServiceNow, cutting average wait by 20%", "Reset passwords in Active Directory for 300 staff"] }], lines: [] },
+    { heading: "Certifications", entries: [{ title: "CompTIA Security+", org: "CompTIA", where: "", dates: "Jan 2025", bullets: ["Covers threats, architecture and incident response"] }], lines: [] },
+  ],
+};
+const gs = scoreResume(gradStudent, { targets: [], pages: 1, hasText: true, source: "file", mode: "grade" });
+t("a GPA or coursework line is not graded as a work bullet", !gs.areas.find((a) => a.id === "impact")!.notes.some((n) => /action verb/.test(n)), JSON.stringify(gs.areas.find((a) => a.id === "impact")!.notes));
+t("only work bullets are picked for rewrites", weakestBullets(gradStudent).every((b) => !/GPA|coursework|Dean|Covers/.test(b)), JSON.stringify(weakestBullets(gradStudent)));
+t("Reset opens with an action verb", bulletParts("Reset passwords in Active Directory for 300 staff").verb);
+t("Remote with a capital R is a location", !gs.areas.find((a) => a.id === "essentials")!.notes.some((n) => /city/.test(n)));
+
+// ── Career changers' last jobs, and skills under other names ─────────────
+t("ER patient triage is not alert triage", !skillsIn("Triaged 30 patients per shift in the ER").includes("Alert triage"));
+t("alert triage still counts", skillsIn("Triaged 40 SIEM alerts daily").includes("Alert triage"));
+t("selling concert tickets is not ticketing", !skillsIn("Sold concert tickets and handled refunds").includes("Ticketing"));
+t("closing tickets still counts", skillsIn("Closed 25 tickets per week").includes("Ticketing"));
+t("a hardware store is not hardware support", !skillsIn("Stocked shelves at a hardware store").includes("Hardware"));
+t("the public defender is not Microsoft Defender", !skillsIn("Paralegal at the public defender's office").includes("Microsoft Defender"));
+t("MySQL and PostgreSQL count as SQL", skillsIn("Wrote MySQL queries").includes("SQL") && skillsIn("Tuned PostgreSQL indexes").includes("SQL"));
+t("Proxmox and VirtualBox count as virtualization", skillsIn("Ran a Proxmox cluster").includes("Virtualization") && skillsIn("Built labs in VirtualBox").includes("Virtualization"));
+t("a posting's 'in compliance with' boilerplate is not a Compliance requirement", !targetKeywords("soc-analyst", { jobDescription: "Monitor SIEM alerts in Splunk and triage incidents with Wireshark and Security+. Accommodation in compliance with the ADA." }).includes("Compliance"));
+
+// ── Tool lists under projects ────────────────────────────────────────────
+const toolsDoc: ResumeDoc = { name: "Ari", contact: ["a@b.co"], sections: [{ heading: "Projects", entries: [{ title: "SOC Home Lab", org: "", where: "", dates: "2025", bullets: ["Deployed Wazuh to monitor 4 endpoints and wrote 6 detection rules", "Tools: Wazuh, Sysmon, Splunk, Ubuntu, Windows Server", "Built dashboards, alerts, reports, and runbooks for 3 teams"] }], lines: ["Technologies used: Python, Wireshark, Nmap, Zeek, Suricata"] }] };
+const toolPicks = weakestBullets(toolsDoc);
+t("a tools list is never picked for a rewrite", toolPicks.every((b) => !/^(Tools|Technologies)/.test(b)), JSON.stringify(toolPicks));
+t("a real bullet full of commas is still graded", toolPicks.includes("Built dashboards, alerts, reports, and runbooks for 3 teams") || bulletParts("Built dashboards, alerts, reports, and runbooks for 3 teams").score === 1);
+
+// ── The reader keeps a full two-page resume ──────────────────────────────
+const longRead = docFrom({ name: "Lee", contact: Array.from({ length: 8 }, (_, i) => `item ${i}`), sections: [{ heading: "Experience", entries: Array.from({ length: 15 }, (_, i) => ({ title: `Role ${i}`, org: "Org", bullets: Array.from({ length: 14 }, (_, j) => `Did thing ${j}`) })), lines: [] }] });
+t("15 jobs of 14 bullets each are all kept", longRead?.sections[0].entries.length === 15 && longRead.sections[0].entries.every((e) => e.bullets.length === 14));
+t("8 contact items are all kept", longRead?.contact.length === 8);
+
+// ── The honesty guard leaves names alone ─────────────────────────────────
+for (const [orig, rw] of [["Monitored alerts around the clock", "Monitored SIEM alerts 24/7"], ["Supported 40 users", "Supported 40 users on Microsoft 365 and Windows 11"], ["Reset passwords", "Reset passwords for the Tier 1 queue"], ["Studied for Security+", "Studying for CompTIA Security+ (SY0-701)"]] as const)
+  t(`a product or schedule number is not blanked: ${rw}`, guardRewrite(orig, rw, []).text === rw, guardRewrite(orig, rw, []).text);
+t("a made-up count is still blanked", guardRewrite("Fixed switches", "Fixed 3 switches", []).text === "Fixed [number] switches");
+
+// ── Rewrites never inflate the student's claim ───────────────────────────
+t("studying for a cert never becomes earning it", inflatesClaim("Studied for Security+", "Earned CompTIA Security+", []));
+t("a cert the student never named is not added", inflatesClaim("Fixed computers", "Resolved hardware issues as an A+ certified technician", []));
+t("helped never becomes led", inflatesClaim("Helped the team with onboarding", "Led onboarding for new hires", []));
+t("a cert they earned stays earned", !inflatesClaim("Earned Security+ in 2025", "Earned CompTIA Security+ in 2025", []));
+t("leading they did stays led", !inflatesClaim("Led a team of 4 on the help desk", "Led a 4-person help desk team", []));
+t("managing accounts is not managing people", !inflatesClaim("Handled user accounts", "Managed user accounts in Active Directory", []));
+t("an inflating rewrite is dropped", bulletsFrom({ bullets: [{ i: 0, rewrite: "Earned CompTIA Security+ certification", why: "" }] }, ["Studied for Security+"], []).length === 0);
+
+// ── Job results read the way each site writes them ───────────────────────
+const jnow = new Date("2026-12-18T12:00:00Z");
+t("'30+ days ago' is at least 30 days, not unknown", hitAge("30+ days ago", jnow) === 30);
+t("'Posted 2 days ago' is read", hitAge("Posted 2 days ago", jnow) === 2);
+t("'Just posted' is today", hitAge("Just posted", jnow) === 0);
+const parsed = jobsFromHits([
+  { url: "https://jobs.lever.co/acme/0f8fad5b-d9cb-469f-a165-70867728950e", title: "Acme - Help Desk Technician", age: "" },
+  { url: "https://boards.greenhouse.io/acme/jobs/1234567", title: "Job Application for IT Support Specialist at Acme Corp", age: "" },
+  { url: "https://www.dice.com/job-detail/abc", title: "Cybersecurity Analyst - Remote | Dice.com", age: "1 day ago" },
+], [], { days: 30, now: jnow });
+t("Lever puts the employer first", parsed.some((j) => j.title === "Help Desk Technician" && j.company === "Acme"), JSON.stringify(parsed.map((j) => [j.title, j.company])));
+t("a Greenhouse application title is read", parsed.some((j) => j.title === "IT Support Specialist" && j.company === "Acme Corp"));
+t("a place is never shown as the employer", !parsed.some((j) => /remote/i.test(j.company)));
+
+// ── A posting's requirements that are not skills ─────────────────────────
+const reqTargets = jobTargets(["SOC Analyst", "Splunk", "SIEM tools", "Security+", "Bachelor's degree", "Secret clearance", "US citizenship", "2+ years experience", "communication skills", "Shift work", "Team player", "Incident response"]);
+t("degrees, clearances, citizenship, years and soft traits are not keyword targets", !reqTargets.some((k) => /degree|clearance|citizenship|years|communication|shift|team player/i.test(k)), JSON.stringify(reqTargets));
+t("skills, certs and the job title stay targets", ["SOC Analyst", "Splunk", "SIEM", "Security+", "Incident response"].every((k) => reqTargets.includes(k)));
+const titleDoc: ResumeDoc = { name: "A", contact: [], sections: [{ heading: "Experience", entries: [{ title: "Intern", org: "X", where: "", dates: "2025", bullets: ["Triaged 40 Splunk alerts a day on Linux hosts"] }], lines: [] }] };
+const titleScore = scoreResume(titleDoc, { targets: ["SOC Analyst", "Splunk", "Linux", "Security+", "Alert triage"], pages: 1, hasText: true, source: "file", mode: "scan" });
+t("a missing job title is never 'a skill you have used'", !titleScore.areas.find((a) => a.id === "keywords")!.notes.some((n) => /used them.*SOC Analyst/.test(n)));
+t("fix first never asks to add a certification or a title as a skill", !titleScore.fixFirst.some((f) => /Add skills you have used.*(Security\+|SOC Analyst)/.test(f)), JSON.stringify(titleScore.fixFirst));
+
+t("'reset passwords and unlocked accounts' is account management", skillsIn("Reset passwords and unlocked accounts in Active Directory").includes("Account management"));
+
+// ── Compressed PDFs (LaTeX, Overleaf, Chrome) ────────────────────────────
+const packed = deflateSync(Buffer.from("3 0 4 40 5 80 <</Type/Pages/Kids[4 0 R 5 0 R]/Count 2>> <</Type/Page/Parent 3 0 R>> <</Type/Page/Parent 3 0 R>> <</Type/Font/Subtype/Type1/BaseFont/CMR10>>"));
+const latex = Buffer.concat([Buffer.from(`%PDF-1.5\n1 0 obj\n<</Type/ObjStm/N 4/First 12/Filter/FlateDecode/Length ${packed.length}>>\nstream\n`), packed, Buffer.from("\nendstream\nendobj\n%%EOF")]);
+const lf = pdfFacts(latex);
+t("a compressed PDF's text layer is found", lf.hasText === true, JSON.stringify(lf));
+t("a compressed PDF's pages are counted", lf.pages === 2);
+t("a PDF this cannot open is unknown, never unreadable", pdfFacts(Buffer.from("%PDF-1.5\n1 0 obj <</Type/ObjStm/N 1/First 5/Filter/LZWDecode>>\nstream\nzzzz\nendstream\n%%EOF")).hasText === null);
 
 console.log(failures ? `\n${failures} failed` : "\nall passed");
 process.exit(failures ? 1 : 0);

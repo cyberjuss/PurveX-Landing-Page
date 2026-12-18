@@ -70,6 +70,8 @@ export type CareerGrade = {
   resume: ResumeDoc | null;
   pages: number | null;
   source: ResumeSource;
+  /** Verified lab fixes on the portfolio, so the page's live score can still say when they are missing from the resume. */
+  verifiedCount?: number;
   gradedAt: string;
 };
 
@@ -161,22 +163,29 @@ export function likeness(a: string, b: string): number {
   return shared / Math.max(wa.size, wb.size);
 }
 
-/** Where a quoted bullet sits in the resume, or null when no line is close enough to be sure. */
+/**
+ * Where a quoted bullet sits in the resume, or null when no line is close
+ * enough to be sure. e is -1 for a line of its own under a section heading:
+ * some resumes read that way, and the grader rewrites those lines too. A
+ * skills line is never a match.
+ */
 export function findBullet(doc: ResumeDoc, original: string): { s: number; e: number; b: number } | null {
   let best: { s: number; e: number; b: number; score: number } | null = null;
-  doc.sections.forEach((sec, s) =>
-    sec.entries.forEach((en, e) =>
-      en.bullets.forEach((line, b) => {
-        const score = likeness(line, original);
-        if (!best || score > best.score) best = { s, e, b, score };
-      }),
-    ),
-  );
+  const consider = (s: number, e: number, b: number, line: string) => {
+    const score = likeness(line, original);
+    if (!best || score > best.score) best = { s, e, b, score };
+  };
+  doc.sections.forEach((sec, s) => {
+    sec.entries.forEach((en, e) => en.bullets.forEach((line, b) => consider(s, e, b, line)));
+    if (!isSkills(sec.heading)) sec.lines.forEach((line, b) => consider(s, -1, b, line));
+  });
   const found = best as { s: number; e: number; b: number; score: number } | null;
   return found && found.score >= 0.6 ? { s: found.s, e: found.e, b: found.b } : null;
 }
 
-export const isSkills = (heading: string) => /skill|technical|tools|technolog/i.test(heading);
+/** A heading over jobs or projects: "Information Technology Experience" is work, not a skills list. */
+export const isWorkHeading = (heading: string) => /\b(experience|employment|work|history|projects?|labs?|military|volunteer(ing)?|internships?)\b/i.test(heading);
+export const isSkills = (heading: string) => /skill|competenc|proficienc|technical|tools|technolog/i.test(heading) && !isWorkHeading(heading);
 export const isEducation = (heading: string) => /education|academic/i.test(heading);
 
 /**
@@ -200,8 +209,13 @@ export function applyChanges(
       missed += 1;
       continue;
     }
-    next.sections[at.s].entries[at.e].bullets[at.b] = c.text;
-    changed.add(`${at.s}.${at.e}.${at.b}`);
+    if (at.e < 0) {
+      next.sections[at.s].lines[at.b] = c.text;
+      changed.add(`${at.s}.lines.${at.b}`);
+    } else {
+      next.sections[at.s].entries[at.e].bullets[at.b] = c.text;
+      changed.add(`${at.s}.${at.e}.${at.b}`);
+    }
   }
   const add = skills.map((k) => k.trim()).filter(Boolean);
   if (add.length) {
