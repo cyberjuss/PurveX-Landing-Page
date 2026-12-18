@@ -283,6 +283,7 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "kc6-02": "security",
   "kc6-03": "security",
   "kc6-04": "logs",
+  "kc6-05": "security",
   "kcr-01": "logs",
   "kcr-02": "logs",
   "kcr-03": "logs",

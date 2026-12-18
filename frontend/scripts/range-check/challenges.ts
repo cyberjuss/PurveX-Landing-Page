@@ -48,7 +48,13 @@ for (const t of chTabs) {
     onPage.set(id, t);
     if (!MISSION_CATALOG[id]) add("D. Question on page but not in catalog (not scored)", `${id} ${href(t)} "${t.label}"`);
     else if (tabKey(t) && MISSION_CATALOG[id].challenge !== tabKey(t)) add("D. Question filed under a different challenge", `${id}: catalog says ${MISSION_CATALOG[id].challenge}, page is ${tabKey(t)}`);
-    if (!hasMissionKey(id)) add("E. Question has no answer key (can't be solved)", `${id} ${href(t)} "${t.label}"`);
+    // A branching-decision mission (.ad-branch) grades itself client-side:
+    // every path ships openly, since there is no single hidden answer to
+    // protect the way a typed guess has, so it never gets a server-side key.
+    const nextMatch = /class="ad-mission[^"]*" data-id="/.exec(md.slice(m.index + 10));
+    const missionBlock = md.slice(m.index, nextMatch ? m.index + 10 + nextMatch.index : undefined);
+    const selfGraded = /class="ad-branch"/.test(missionBlock);
+    if (!selfGraded && !hasMissionKey(id)) add("E. Question has no answer key (can't be solved)", `${id} ${href(t)} "${t.label}"`);
   }
   // inputs and reveal boxes per mission block
   const blocks = md.split(/(?=<div class="ad-mission)/).slice(1);

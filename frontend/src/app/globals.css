@@ -3629,6 +3629,44 @@ body:has(.lp) {
 .academy-prose .ad-hint__btn:hover { background: none; opacity: 0.75; }
 .academy-prose .ad-hint__btn:disabled { color: var(--pvrx-text-secondary-light); border-color: var(--pvrx-border-light); cursor: not-allowed; }
 .academy-prose .ad-hint__text { display: none; }
+
+/* A branching decision scenario: one choice at a time, each leading to a
+   different node, graded client-side since every path ships openly (there
+   is no single hidden answer to protect the way a typed guess has). Calm
+   surfaces, no hard borders -- only the active node's own tint marks it. */
+.academy-prose .ad-branch { margin-top: 1rem; }
+.academy-prose .ad-branch__node { display: none; }
+.academy-prose .ad-branch__node.is-active { display: block; animation: ad-branch-in 220ms ease; }
+.academy-prose .ad-branch__node > p { margin: 0 0 0.9rem; max-width: 66ch; font-size: var(--ty-lead); line-height: 1.6; color: var(--rd-ink, var(--pvrx-text-primary-light)); }
+.academy-prose .ad-branch__choices { display: flex; flex-direction: column; gap: 0.6rem; }
+.academy-prose .ad-branch__choice {
+  text-align: left; padding: 0.75rem 1rem; border: 1px solid var(--rd-line, rgba(16,25,46,0.1)); border-radius: 10px;
+  background: var(--pvrx-surface-light, #fff); color: var(--rd-ink, var(--pvrx-text-primary-light));
+  font-size: var(--ty-note); line-height: 1.5; cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+.academy-prose .ad-branch__choice:hover,
+.academy-prose .ad-branch__choice:focus-visible {
+  border-color: color-mix(in srgb, var(--rd-accent, #5546e0) 45%, var(--rd-line, rgba(16,25,46,0.1)));
+  background: color-mix(in srgb, var(--rd-accent, #5546e0) 5%, transparent);
+  transform: translateX(2px);
+}
+.academy-prose .ad-branch__node--consequence { padding: 0.95rem 1.1rem; border-radius: 10px; background: color-mix(in srgb, var(--rd-warn, #c4820e) 7%, transparent); }
+.academy-prose .ad-branch__node--consequence > p:first-child { color: var(--rd-ink, var(--pvrx-text-primary-light)); }
+.academy-prose .ad-branch__retry {
+  font-size: var(--ty-small); font-weight: 650; color: var(--rd-accent, #5546e0); background: none;
+  border: none; padding: 0.15rem 0; cursor: pointer;
+}
+.academy-prose .ad-branch__retry:hover { opacity: 0.75; }
+.academy-prose .ad-branch__node--good { padding: 1rem 1.15rem; border-radius: 10px; background: color-mix(in srgb, var(--rd-good, #0f9f6e) 7%, transparent); }
+.academy-prose .ad-branch__node--good::before {
+  content: "Decided and documented"; display: block; margin-bottom: 0.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--rd-good, #0f9f6e);
+}
+@keyframes ad-branch-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .academy-prose .ad-branch__node.is-active { animation: none; } }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-branch__choice { background: color-mix(in srgb, #050508 85%, var(--rd-accent, #5546e0) 4%); border-color: #1a1630; color: #c5d0ff; }
 .ad-hint-card {
   --ad-hint-top: 72px;
   position: fixed !important; inset: 0 !important; z-index: 38 !important;

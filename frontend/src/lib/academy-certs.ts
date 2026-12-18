@@ -290,6 +290,7 @@ export const MISSION_DOMAINS: Record<string, string[]> = {
   "kc6-02": ["cy-ir", "cy-report"],
   "kc6-03": ["cy-ops", "sp-threats"],
   "kc6-04": ["cy-ir", "sp-ops"],
+  "kc6-05": ["cy-report", "sp-program"],
   "kcr-01": ["cy-ops", "sp-threats"],
   "kcr-02": ["cy-ops", "sp-threats"],
   "kcr-03": ["cy-ops", "sp-concepts"],

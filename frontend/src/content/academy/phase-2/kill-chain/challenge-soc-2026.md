@@ -12,7 +12,7 @@
 
 <div class="ad-progress">
 <div class="ad-progress__track"><div id="ad-progress-bar" class="ad-progress__bar"></div></div>
-<span id="ad-progress-label" class="ad-progress__label">0 / 4 solved</span>
+<span id="ad-progress-label" class="ad-progress__label">0 / 5 solved</span>
 </div>
 
 ### Read the Case the Assistant Built
@@ -150,6 +150,39 @@
 </div>
 </div>
 
+### Decide and Document
+
+<div class="ad-mission" data-id="kc6-05" data-attempts="0" data-hands-on="false">
+<span class="ad-mission__num">SIEM Case · Handoff · INC-1154 · Critical</span>
+<p><strong>Task:</strong> You've classified this case, placed all three alerts, and escalated it P1, Critical. Walk through what happens next.</p>
+<div class="ad-branch" data-id="kc6-05" data-missed="0">
+
+<div class="ad-branch__node is-active" data-node="start">
+<p>The escalation is logged. What do you do with the rest of your shift?</p>
+<div class="ad-branch__choices">
+<button type="button" class="ad-branch__choice" data-goto="closed-too-soon">Close the ticket. Tier 2 has the P1, so your part of this is done.</button>
+<button type="button" class="ad-branch__choice" data-goto="disabled-too-fast">Disable corey.lane's account yourself right now, then move to the next alert.</button>
+<button type="button" class="ad-branch__choice" data-goto="end-good" data-best="true">Document the case with the 5 W's and the evidence trail, then hand off to Tier 2.</button>
+</div>
+</div>
+
+<div class="ad-branch__node ad-branch__node--consequence" data-node="closed-too-soon">
+<p>Tier 2 picks up a P1 with no write-up behind it. They have the three raw alerts, but not your classification, your reasoning for Actions on Objectives, or the exact timestamp the forwarding rule appeared. They have to re-run the investigation you already finished before they can act on it.</p>
+<button type="button" class="ad-branch__retry" data-goto="start">Go back and decide again</button>
+</div>
+
+<div class="ad-branch__node ad-branch__node--consequence" data-node="disabled-too-fast">
+<p>Disabling the account is the right instinct eventually, but not as the only record of this case. The forwarding rule is still in place and still collecting mail, and nothing you just did stops it. Without a write-up, whoever checks for that rule next has to rediscover it from scratch, and in the meantime it's still running.</p>
+<button type="button" class="ad-branch__retry" data-goto="start">Go back and decide again</button>
+</div>
+
+<div class="ad-branch__node ad-branch__node--end ad-branch__node--good" data-node="end-good">
+<p>Deciding P1, Critical was only half the method. The write-up is what makes the decision usable by anyone other than you: the 5 W's, the three alerts in order, the kill chain stage each one sits at, and the one thing still outstanding, the forwarding rule itself, which still needs finding and removing. Tier 2 can act on that in seconds. An investigation that ends in your own head, even a correctly classified one, helped nobody.</p>
+</div>
+
+</div>
+</div>
+
 ### Why It Matters
 
-Every piece of this case was real: the account, the denied push, the reset, the rule. What made it worth four missions instead of one glance was that none of it came pre-verified, even with an AI assistant handing you a confident one-line summary. That's the habit this whole phase has been building toward, and it's the one that doesn't go away no matter how good the SIEM's AI gets.
+Every piece of this case was real: the account, the denied push, the reset, the rule. What made it worth five missions instead of one glance was that none of it came pre-verified, even with an AI assistant handing you a confident one-line summary. That's the habit this whole phase has been building toward, and it's the one that doesn't go away no matter how good the SIEM's AI gets.

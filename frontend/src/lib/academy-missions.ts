@@ -987,6 +987,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "kc6-02": { id: "kc6-02", challenge: "soc-2026", title: "Find What the Summary Omitted", prompt: "Say which fact the AI's summary omitted that justified its own recommendation.", skill: "security" },
   "kc6-03": { id: "kc6-03", challenge: "soc-2026", title: "Place the Forwarding Rule in the Chain", prompt: "Place a silent forwarding rule at the right kill chain stage.", skill: "security" },
   "kc6-04": { id: "kc6-04", challenge: "soc-2026", title: "Escalate the Confirmed Compromise", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kc6-05": { id: "kc6-05", challenge: "soc-2026", title: "Decide and Document the Handoff", prompt: "Walk through deciding and documenting a case for Tier 2, not just escalating it.", skill: "security" },
   "kcr-01": { id: "kcr-01", challenge: "domain-recon", title: "Read the Discovery Command's Flag", prompt: "Report the /domain flag that makes net group query Active Directory.", skill: "logs" },
   "kcr-02": { id: "kcr-02", challenge: "domain-recon", title: "Read the Parent Process", prompt: "Read the ParentImage field for a discovery command.", skill: "logs" },
   "kcr-03": { id: "kcr-03", challenge: "domain-recon", title: "Name the Field's 5 W", prompt: "Say which of the 5 W's the Sysmon User field answers.", skill: "logs" },
