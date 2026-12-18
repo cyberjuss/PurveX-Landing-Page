@@ -22,7 +22,7 @@ In fact, you've already met several of these techniques without knowing their la
 Learning the IDs isn't about trivia. A technique ID is your key for looking things up. It tells you which detections exist for it, what it looks like in logs, and what an attacker tends to do just before and after it. You'll need exactly that skill in the attack-chain challenges later in this phase.
 
 ```sort
-prompt: Sort each incident by the ATT&CK tactic its technique falls under.
+prompt: Sort each incident by the ATT&CK tactic its technique falls under. Account Manipulation sits under two tactics, so file it by what this incident gained: admin rights.
 Credential Access: Password Spraying (T1110.003) | Kerberoasting (T1558.003)
 Persistence: Create Account: Domain Account (T1136.002)
 Privilege Escalation: Account Manipulation (T1098)

@@ -15,7 +15,7 @@ Here are the seven stages. Each one gets its own week starting next, with the re
 
 Each technique from this phase's ATT&CK lesson sits at one of these stages, and that stage's week names it. A chain of incidents is more dangerous than any one of them read alone. Disable Windows Event Logging (T1562.002), for example, gains the attacker nothing by itself. Its purpose is to make every other stage harder to see.
 
-Not every stage leaves the same amount behind for a SIEM to hold. The next week will show you why two of the seven leave almost nothing.
+Not every stage leaves the same amount behind for a SIEM to hold. The stage weeks will show you why two of the seven, Reconnaissance and Weaponization, leave almost nothing.
 
 ```order
 prompt: Put the seven Cyber Kill Chain stages in order.

@@ -7,7 +7,7 @@
 
 Every lesson so far has taught you one piece of an investigation: the 5 W's, telling a true positive from a false alarm, a baseline, a threshold, ATT&CK's shared vocabulary, a detection written in KQL. This week puts the pieces into one habit and names the tool that holds them: the SIEM, the system that collects a SOC's logs in one place and is where that habit gets used all day. It also names the one change that's reshaped the job since most of those techniques were written down: AI now drafts the case a Tier 1 analyst used to build by hand, which moves the real work toward the judgment calls a machine still can't make on its own.
 
-From here, the phase turns into seven weeks, one for each stage of the Cyber Kill Chain. Each stage week hands you a real technique, tells you which log holds the evidence, and runs you through ten investigations in your own SIEM-style queries against that evidence, the way a Tier 1 analyst spends a shift. Not every stage leaves the same amount behind. Two of the seven, as you'll see this week, leave almost nothing for a defender to find at all, and knowing that is as much a part of the job as finding what the other five leave behind.
+From here, the phase turns into seven weeks, one for each stage of the Cyber Kill Chain. Each stage week hands you a real technique, tells you which log holds the evidence, and runs you through ten investigations in your own SIEM-style queries against that evidence, the way a Tier 1 analyst spends a shift. Not every stage leaves the same amount behind. Two of the seven, as you'll see in the weeks ahead, leave almost nothing for a defender to find at all, and knowing that is as much a part of the job as finding what the other five leave behind.
 
 This week covers:
 
