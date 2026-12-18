@@ -202,24 +202,24 @@ const CATALOG: Record<string, Entry> = {
   },
   "stale-objects": {
     title: "Retired an inactive directory object",
-    actions: ["Confirmed the object had been inactive for more than 90 days", "Disabled it, removing an unused sign-in nobody would notice being misused"],
+    actions: ["Confirmed from its sign-in history and its asset notes that nobody had used the object in months", "Disabled it instead of deleting it, removing an unused sign-in nobody would notice being misused while keeping the record"],
     keywords: ["Account Lifecycle Management"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Disabled"], ["s", "an inactive account"], ["t", "to reduce the attack surface,"], ["r", "after confirming 90 days without a sign-in."]],
-      help: [["a", "Retired"], ["s", "an unused account"], ["a", "after confirming 90 days of inactivity,"], ["r", "removing an unused sign-in path from the directory."]],
-      sys: [["a", "Retired"], ["s", "stale Active Directory objects"], ["a", "inactive for over 90 days,"], ["r", "keeping the directory clean."]],
+      soc: [["a", "Disabled"], ["s", "an inactive account"], ["t", "to reduce the attack surface,"], ["r", "after confirming months without a sign-in."]],
+      help: [["a", "Retired"], ["s", "an unused account"], ["a", "after confirming months of inactivity,"], ["r", "removing an unused sign-in path from the directory."]],
+      sys: [["a", "Retired"], ["s", "stale Active Directory objects"], ["a", "inactive for months,"], ["r", "keeping the directory clean."]],
     },
   },
   "password-hygiene": {
-    title: "Restored password expiration on a user account",
-    actions: ["Identified a user account exempt from password expiration", "Removed the exemption, putting the account back under the domain's password policy like every other account"],
+    title: "Restored password expiration on an exempt account",
+    actions: ["Identified an account exempt from password expiration", "Removed the exemption, putting the account back under the domain's password policy like every other account"],
     keywords: ["Password Policy"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Closed"], ["s", "a password-policy exception"], ["a", "by removing a non-expiring setting from a user account,"], ["r", "restoring the domain's normal password-expiry policy."]],
-      help: [["a", "Corrected"], ["s", "a user account set to never expire its password,"], ["r", "restoring the domain's standard password rules."]],
-      sys: [["a", "Enforced"], ["s", "password expiration"], ["a", "by clearing Password never expires on a user account,"], ["r", "returning it to the domain's password policy."]],
+      soc: [["a", "Closed"], ["s", "a password-policy exception"], ["a", "by removing a non-expiring setting from an account,"], ["r", "restoring the domain's normal password-expiry policy."]],
+      help: [["a", "Corrected"], ["s", "an account set to never expire its password,"], ["r", "restoring the domain's standard password rules."]],
+      sys: [["a", "Enforced"], ["s", "password expiration"], ["a", "by clearing Password never expires on an account,"], ["r", "returning it to the domain's password policy."]],
     },
   },
   "dns-fix": {
@@ -234,8 +234,8 @@ const CATALOG: Record<string, Entry> = {
     },
   },
   "firewall-rule": {
-    title: "Tightened an over-broad firewall rule safely",
-    actions: ["Reviewed an inbound or outbound rule that allowed broader traffic than the service required", "Disabled obsolete access or restricted the rule to approved sources, then verified required services still worked"],
+    title: "Tightened firewall rules to the traffic that is needed",
+    actions: ["Reviewed a rule that allowed more traffic than the service required, or an outbound connection to a destination nobody approved", "Disabled or narrowed the rule, or blocked the destination, then verified required services still worked"],
     keywords: ["Windows Defender Firewall", "Attack Surface Reduction"],
     group: "Networking and Infrastructure",
     bullets: {
@@ -245,14 +245,14 @@ const CATALOG: Record<string, Entry> = {
     },
   },
   "access-audit": {
-    title: "Baselined peer group access and removed a privilege-creep finding",
-    actions: ["Compared group membership across four peer accounts in the same role to establish what the role's access actually looks like", "Identified the one account holding an access-level group none of its peers had", "Removed the excess membership, confirming the account still kept the access its role needs"],
+    title: "Removed access that outlived its purpose in an access review",
+    actions: ["Traced a help desk account's access to Compliance case files back to a one-off audit task that had ended months earlier", "Found the group that was still granting it, using the account's Member Of list and Description", "Removed that membership, leaving the access the account's own role needs"],
     keywords: ["Access Review", "Least Privilege", "Privilege Creep"],
     group: "Identity and Access Management (IAM)",
     bullets: {
-      soc: [["a", "Baselined"], ["s", "peer account access"], ["a", "across a team,"], ["r", "surfacing and removing one unexplained privileged-group membership."]],
-      help: [["a", "Audited"], ["s", "four peer accounts' group membership"], ["r", "and removed one account's leftover admin-level access."]],
-      sys: [["a", "Reviewed"], ["s", "role-based group membership"], ["t", "for privilege creep"], ["r", "removing access a role no longer needed."]],
+      soc: [["a", "Revoked"], ["s", "a help desk account's access to Compliance case files"], ["t", "left over from a finished one-off audit task,"], ["r", "closing access its role never needed."]],
+      help: [["a", "Removed"], ["s", "a coworker's leftover access to another department's files"], ["r", "once the task it was granted for had ended."]],
+      sys: [["a", "Audited"], ["s", "group membership"], ["t", "for access that outlived its approved purpose,"], ["r", "and removed it while keeping the role's normal access."]],
     },
   },
   "gpo-scope": {
@@ -268,18 +268,18 @@ const CATALOG: Record<string, Entry> = {
   },
   "contain-wire-credential": {
     title: "Recovered a credential from a network capture and contained the account",
-    actions: ["Captured a nightly job and read the service account and password it sent over the network in the clear", "Disabled the exposed account as evidence and identified the encrypted protocol the job should have used"],
+    actions: ["Captured a recurring job and read the service account and password it sent over the network in the clear", "Disabled the exposed account, removed the job and the sudo access that let it run unprompted, and named the encrypted protocol it should have used"],
     keywords: ["Network Traffic Analysis", "Wireshark", "Credential Exposure", "Incident Response"],
     group: "Incident Response",
     bullets: {
       soc: [["a", "Captured and analysed"], ["s", "a service account signing in over cleartext LDAP"], ["r", "and contained the exposed credential."]],
       help: [["a", "Identified"], ["s", "a job sending a password in the clear"], ["a", "and disabled the exposed account,"], ["r", "blocking further sign-ins while remediation continues."]],
-      sys: [["a", "Traced"], ["s", "a nightly job to an unencrypted directory bind"], ["r", "and recommended LDAPS to protect the credential."]],
+      sys: [["a", "Traced"], ["s", "a recurring job to an unencrypted directory bind"], ["r", "and recommended LDAPS to protect the credential."]],
     },
   },
   "verify-build-integrity": {
     title: "Verified a software build against its published checksum",
-    actions: ["Hashed three mirrors of an installer manifest and found the one that failed the published SHA-256 checksum", "Quarantined the unsigned build as evidence and reported that it carried no valid signature"],
+    actions: ["Hashed three mirrors of a VPN client download and found the one that failed the published SHA-256 checksum", "Quarantined that copy, an unsigned build, keeping it as evidence"],
     keywords: ["Cryptographic Hashing (SHA-256)", "File Integrity", "Software Supply Chain", "Incident Response"],
     group: "Data Integrity and Cryptography",
     bullets: {
@@ -289,14 +289,14 @@ const CATALOG: Record<string, Entry> = {
     },
   },
   "quarantine-file": {
-    title: "Quarantined a disguised executable on a file share",
-    actions: ["Spotted a program named to look like a PDF invoice by showing full file extensions", "Moved it to quarantine without opening it, keeping it as evidence"],
+    title: "Quarantined a suspicious file on a file share",
+    actions: ["Found a file that did not belong on the share, such as a program disguised as a PDF invoice or an archive staged for exfiltration", "Moved it to quarantine without opening it, keeping it as evidence"],
     keywords: ["Malware Triage", "Incident Response"],
     group: "Incident Response",
     bullets: {
-      soc: [["a", "Quarantined"], ["s", "a double-extension executable"], ["r", "on a shared drive while preserving it as evidence."]],
+      soc: [["a", "Quarantined"], ["s", "a suspicious file"], ["r", "on a shared drive while preserving it as evidence."]],
       help: [["a", "Removed"], ["s", "a suspicious file from a shared drive"], ["a", "without opening it,"], ["r", "preserving it for review without executing it."]],
-      sys: [["a", "Isolated"], ["s", "a disguised executable on a file server"], ["r", "for investigation."]],
+      sys: [["a", "Isolated"], ["s", "a suspicious file on a file server"], ["r", "for investigation."]],
     },
   },
   "reduce-kerberoast-exposure": {
@@ -535,6 +535,9 @@ const SHIFT_JOBS = new Set(Object.values(SHIFT_JOB));
 
 export type OpenTask = { job: string; bullets: Record<Track, StarPart[]>; where: string; href: string; locked: boolean };
 
+/** Where a ticket lives, or null when the student cannot open it yet. */
+export type TicketPlace = { href: string; where: string };
+
 /**
  * Tasks the portfolio can show that the student has not done yet, and where to
  * do each one. A task a Shift can prove is locked: it only joins the portfolio
@@ -547,9 +550,15 @@ export type OpenTask = { job: string; bullets: Record<Track, StarPart[]>; where:
  * done yet. Those jobs still join the portfolio the moment the lab confirms
  * the change, so nothing is lost but the suggestion.
  */
-export function openTasks(done: string[]): OpenTask[] {
+export function openTasks(done: string[], place: (ticketId: string, label: string) => TicketPlace | null): OpenTask[] {
   const have = new Set(done);
-  const ticketFor = new Map(Object.entries(PROOF_TICKETS).map(([id, t]) => [t.job, { id, label: t.label }]));
+  // The first ticket for each job the student can open, in PROOF_TICKETS order.
+  const ticketFor = new Map<string, TicketPlace>();
+  for (const [id, t] of Object.entries(PROOF_TICKETS)) {
+    if (ticketFor.has(t.job)) continue;
+    const p = place(id, t.label);
+    if (p) ticketFor.set(t.job, p);
+  }
   return Object.entries(CATALOG)
     .filter(([job]) => !have.has(job))
     .flatMap(([job, e]) => {
@@ -558,15 +567,7 @@ export function openTasks(done: string[]): OpenTask[] {
       }
       const t = ticketFor.get(job);
       if (!t) return [];
-      return [
-        {
-          job,
-          bullets: e.bullets,
-          where: `Ticket Queue · ${t.label.replace("Service ticket ", "")}`,
-          href: `/range/phase-1/home-lab-challenges#${t.id}`,
-          locked: false,
-        },
-      ];
+      return [{ job, bullets: e.bullets, where: t.where, href: t.href, locked: false }];
     })
     .sort((a, b) => Number(a.locked) - Number(b.locked));
 }
