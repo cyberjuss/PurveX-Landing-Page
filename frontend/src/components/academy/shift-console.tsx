@@ -368,7 +368,7 @@ function ShiftIntro({ theme, labState, busy, error, queued, onStart, onStartLab,
 /** What each priority means on the desk, shown where a per-ticket timer used to be. */
 const PRIORITY_NOTE: Record<"P1" | "P2" | "P3", string> = {
   P1: "Critical · work it first",
-  P2: "High · after any P1",
+  P2: "High · after any Critical",
   P3: "Routine",
 };
 
