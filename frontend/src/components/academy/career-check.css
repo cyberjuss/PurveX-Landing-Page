@@ -240,7 +240,8 @@
 .cc-bar--low span { background: var(--rd-warn); }
 
 /* ── Tabs ──────────────────────────────────────────────────────────── */
-.cc-tabs { display: flex; gap: 2px; margin: 0; overflow-x: auto; border-bottom: 1px solid var(--rd-line); scrollbar-width: none; }
+/* Wraps instead of scrolling: a hidden scrollbar hid the last tabs on a phone. */
+.cc-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; border-bottom: 1px solid var(--rd-line); }
 .cc-tabs button { position: relative; display: inline-flex; flex: none; align-items: center; gap: 7px; padding: 10px 12px; border: 0; background: none; font: inherit; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-3); cursor: pointer; }
 .cc-tabs button:hover { color: var(--rd-ink); }
 .cc-tabs button[aria-selected="true"] { color: var(--rd-ink); }
@@ -501,3 +502,7 @@
 .cc-goalline b { font-weight: 600; color: var(--rd-ink); }
 .cc-goalline small { font-size: var(--ty-small); color: var(--rd-ink-3); }
 .cc-goalline small::before { content: "·"; margin-right: 8px; }
+/* A rewrite in the student's own words */
+.cc-edit { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--rd-line); border-radius: 8px; background: var(--rd-surface, transparent); font: inherit; color: inherit; resize: vertical; }
+.cc-edit:focus { outline: none; border-color: var(--rd-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 22%, transparent); }
+.cc-line { margin: 4px 0 0; }

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { ArrowRight, ArrowUpRight, Award, Briefcase, Building2, Check, ChevronDown, Clock, Landmark, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, Briefcase, Building2, Check, ChevronDown, Clock, Landmark, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Pencil, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
 import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, LETTER_LINE, letterGrade, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type CareerMarket, type CareerMode, type JobWindow, type Letter, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
-import { aliasesOf, docText, hasSkill, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
+import { aliasesOf, docText, hasSkill, isCert, isJobTitle, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
 import "./career-check.css";
 
 // Resume check, two tools on one resume:
@@ -297,7 +297,9 @@ const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A line with every skill an ATS can read marked in place: target keywords and other known skills. */
 function marked(line: string, targets: string[]) {
   const ranges: { from: number; to: number; target: boolean }[] = [];
-  const terms = [...targets.map((t) => ({ t, target: true })), ...skillsIn(line).filter((k) => !targets.includes(k)).map((t) => ({ t, target: false }))];
+  // Only what the score itself counts in this line: "event IDs" is not marked as IDS.
+  const n = norm(line);
+  const terms = [...targets.filter((t) => hasSkill(n, t)).map((t) => ({ t, target: true })), ...skillsIn(line).filter((k) => !targets.includes(k)).map((t) => ({ t, target: false }))];
   for (const { t, target } of terms) {
     for (const a of aliasesOf(t)) {
       const re = new RegExp(`(?<![A-Za-z0-9])${escapeRe(a)}(?![A-Za-z0-9])`, "gi");
@@ -664,6 +666,8 @@ export function CareerCheck({
   // Bullet index to the blanks typed in, and to the finished text once applied.
   const [fills, setFills] = useState<Record<number, string[]>>({});
   const [applied, setApplied] = useState<Record<number, string>>({});
+  // A rewrite the student reworded in their own words, by bullet.
+  const [edits, setEdits] = useState<Record<number, string>>({});
   const [addSkills, setAddSkills] = useState<string[]>([]);
   const docRef = useRef<HTMLDivElement>(null);
   const [savingUpdated, setSavingUpdated] = useState(false);
@@ -692,7 +696,17 @@ export function CareerCheck({
 
   function pick(f: File | null | undefined) {
     if (!f) return;
-    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) return setError("Choose a PDF file");
+    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
+      // Most resumes start as a Word or Google Doc: say exactly how to turn one into a PDF.
+      const ext = f.name.toLowerCase().split(".").pop() ?? "";
+      return setError(
+        ["doc", "docx", "odt", "rtf", "pages"].includes(ext)
+          ? "That's a document file · Open it and choose File › Save As › PDF (in Google Docs: File › Download › PDF), then drop the PDF here"
+          : ["png", "jpg", "jpeg", "heic", "webp"].includes(ext)
+            ? "That's a picture · An ATS cannot read text in an image · Export your resume as a PDF from Word or Google Docs"
+            : "Choose a PDF · Save or download your resume as a PDF first",
+      );
+    }
     if (f.size > MAX_PDF) return setError("Keep the PDF under 4 MB");
     setError(null);
     setFile(f);
@@ -704,6 +718,7 @@ export function CareerCheck({
     setError(null);
     setGrade(null);
     setFills({});
+    setEdits({});
     setApplied({});
     setAddSkills([]);
     setJobs(null);
@@ -855,7 +870,7 @@ export function CareerCheck({
   const live = useMemo(() => {
     if (!grade || !updated) return grade;
     const hasText = grade.source !== "portfolio" && grade.areas.find((a) => a.id === "parse")?.score === 0 ? false : null;
-    return { ...grade, ...scoreResume(updated.doc, { targets, pages: grade.pages, hasText, source: grade.source, mode }) };
+    return { ...grade, ...scoreResume(updated.doc, { targets, pages: grade.pages, hasText, source: grade.source, verifiedCount: grade.verifiedCount, mode }) };
   }, [grade, updated, targets, mode]);
 
   // What it reaches with every rewrite applied and every missing keyword the student has.
@@ -864,8 +879,9 @@ export function CareerCheck({
     const hasText = grade.source !== "portfolio" && grade.areas.find((a) => a.id === "parse")?.score === 0 ? false : null;
     const all = grade.bullets.map((b) => ({ original: b.original, text: b.rewrite.replace(/\[[^\]]+\]/g, "12") }));
     const text = norm(docText(grade.resume));
-    const missing = targets.filter((k) => !hasSkill(text, k));
-    return scoreResume(applyChanges(grade.resume, all, missing, { educationFirst }).doc, { targets, pages: grade.pages, hasText, source: grade.source, mode }).total;
+    // Skills the student may well have used; never a certification, which takes an exam to add.
+    const missing = targets.filter((k) => !hasSkill(text, k) && !isCert(k) && !isJobTitle(k));
+    return scoreResume(applyChanges(grade.resume, all, missing, { educationFirst }).doc, { targets, pages: grade.pages, hasText, source: grade.source, verifiedCount: grade.verifiedCount, mode }).total;
   }, [grade, educationFirst, targets, mode]);
 
   const total = live?.total ?? 0;
@@ -877,9 +893,18 @@ export function CareerCheck({
   const shown = useCountUp(total);
   const gain = grade && live ? live.total - grade.total : 0;
 
-  function applyOne(i: number) {
+  /** The line to apply: the student's own wording when they edited it (with no blanks left), else the filled rewrite. */
+  const finalText = (i: number): string | null => {
     const b = grade?.bullets[i];
-    const text = b ? filled(b.rewrite, fills[i] ?? []) : null;
+    if (!b) return null;
+    if (i in edits) {
+      const own = edits[i].replace(/\s+/g, " ").trim();
+      return own && !/\[[^\]]*\]/.test(own) ? own : null;
+    }
+    return filled(b.rewrite, fills[i] ?? []);
+  };
+  function applyOne(i: number) {
+    const text = finalText(i);
     if (text) setApplied((a) => ({ ...a, [i]: text }));
   }
 
@@ -901,7 +926,19 @@ export function CareerCheck({
     }
     setSavingUpdated(false);
   }
-  const ready = grade ? grade.bullets.map((_, i) => i).filter((i) => !(i in applied) && filled(grade.bullets[i].rewrite, fills[i] ?? []) !== null) : [];
+  const ready = grade ? grade.bullets.map((_, i) => i).filter((i) => !(i in applied) && finalText(i) !== null) : [];
+
+  // Applied work lives only in this page: ask before a refresh or a closed tab throws it away.
+  const unsaved = Object.keys(applied).length > 0 || addSkills.length > 0;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   const applyBar =
     changes > 0 ? (
@@ -1087,7 +1124,7 @@ export function CareerCheck({
               ) : (
                 <>
                   <b>Drop your resume here</b>
-                  <small>or click to pick a PDF</small>
+                  <small>or click to pick a PDF · From Word or Google Docs, save it as a PDF first</small>
                 </>
               )}
               <input type="file" accept="application/pdf" onChange={(e) => pick(e.target.files?.[0])} />
@@ -1180,7 +1217,7 @@ export function CareerCheck({
             {mode === "grade" ? "Grade my resume" : "Scan for this job"}
           </button>
           <small className="cc-help cc-center">
-            {mode === "grade" ? "About 30 seconds" : hasJob ? "A few seconds" : "Pick or paste a job first"}
+            {source === "file" && !file ? "Add your resume PDF first" : mode === "grade" ? "About 30 seconds" : hasJob ? "A few seconds" : "Pick or paste a job first"}
             {" · Uses 1 Coach chat"}
             {left !== undefined ? ` · ${left} left today` : ""}
           </small>
@@ -1273,6 +1310,7 @@ export function CareerCheck({
                 type="button"
                 className="pf-btn"
                 onClick={() => {
+                  if (unsaved && !window.confirm("Start over? Your applied changes will be cleared. Save or download your updated resume first to keep them.")) return;
                   setGrade(null);
                   setMarket(null);
                   setStage("idle");
@@ -1431,8 +1469,9 @@ export function CareerCheck({
             <ul className="cc-bullets">
               {grade.bullets.map((b, i) => {
                 const done = i in applied;
-                const text = filled(b.rewrite, fills[i] ?? []);
-                const blanks = blankCount(b.rewrite);
+                const editing = i in edits;
+                const text = finalText(i);
+                const blanks = editing ? 0 : blankCount(b.rewrite);
                 return (
                   <li key={i} className={`cc-bullet${done ? " is-applied" : ""}`}>
                     <div className="cc-bullet__was">
@@ -1450,7 +1489,20 @@ export function CareerCheck({
                     </div>
                     <div className="cc-bullet__after">
                       <span className="cc-tag cc-tag--after">After</span>
-                      <BlankLine text={b.rewrite} values={fills[i] ?? []} locked={done} onChange={(v) => setFills((f) => ({ ...f, [i]: v }))} />
+                      {editing && !done ? (
+                        <textarea
+                          className="cc-edit"
+                          value={edits[i]}
+                          rows={3}
+                          maxLength={400}
+                          aria-label="Your wording for this bullet"
+                          onChange={(e) => setEdits((m) => ({ ...m, [i]: e.target.value }))}
+                        />
+                      ) : done ? (
+                        <p className="cc-line">{applied[i]}</p>
+                      ) : (
+                        <BlankLine text={b.rewrite} values={fills[i] ?? []} locked={done} onChange={(v) => setFills((f) => ({ ...f, [i]: v }))} />
+                      )}
                     </div>
                     {(b.why || b.guarded) && <small className="cc-bullet__why">{[b.why, b.guarded ? "Add your real number" : ""].filter(Boolean).join(" · ")}</small>}
                     <div className="cc-bullet__foot">
@@ -1475,7 +1527,21 @@ export function CareerCheck({
                         </>
                       ) : (
                         <>
-                          <small className="cc-help">{text || !blanks ? "Ready" : `Fill ${blanks === 1 ? "1 blank" : `${blanks} blanks`}`}</small>
+                          <small className="cc-help">{editing ? (text ? "Your wording · Ready" : "Replace every [blank] with your real detail") : text || !blanks ? "Ready" : `Fill ${blanks === 1 ? "1 blank" : `${blanks} blanks`}`}</small>
+                          <button
+                            type="button"
+                            className="cc-copy"
+                            onClick={() =>
+                              setEdits((m) => {
+                                const next = { ...m };
+                                if (editing) delete next[i];
+                                else next[i] = filled(b.rewrite, fills[i] ?? []) ?? b.rewrite;
+                                return next;
+                              })
+                            }
+                          >
+                            {editing ? <Undo2 className="h-3.5 w-3.5" aria-hidden /> : <Pencil className="h-3.5 w-3.5" aria-hidden />} {editing ? "Use suggestion" : "Edit"}
+                          </button>
                           {text && <CopyLine text={text} />}
                           <button type="button" className="pf-btn pf-btn--primary cc-apply" disabled={!text} onClick={() => applyOne(i)}>
                             <Check className="h-4 w-4" aria-hidden /> Apply
@@ -1507,11 +1573,12 @@ export function CareerCheck({
               </div>
               <small className="cc-help">{graded && market ? `${market.postings} postings checked` : "Aim for 75%"}</small>
             </div>
-            {(live.keywords.missing.length > 0 || addSkills.length > 0) && (
+            {(live.keywords.missing.some((k) => !isCert(k) && !isJobTitle(k)) || addSkills.length > 0) && (
               <div>
                 <h4>Missing · Tap the ones you have used</h4>
                 <div className="cc-chips">
-                  {[...live.keywords.missing, ...addSkills.filter((k) => !live.keywords.missing.includes(k))].map((k) => {
+                  {/* Skills only: a certification takes an exam and a job title goes in the summary, so neither is one tap away. */}
+                  {[...live.keywords.missing.filter((k) => !isCert(k) && !isJobTitle(k)), ...addSkills.filter((k) => !live.keywords.missing.includes(k))].map((k) => {
                     const on = addSkills.includes(k);
                     return (
                       <button key={k} type="button" className={`cc-chip cc-chip--miss cc-chip--btn${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => setAddSkills((list) => (on ? list.filter((x) => x !== k) : [...list, k]))}>
@@ -1523,6 +1590,29 @@ export function CareerCheck({
                   })}
                 </div>
                 <p className="cc-help">Tapped skills go in your Skills section.</p>
+              </div>
+            )}
+            {live.keywords.missing.some((k) => isCert(k) || isJobTitle(k)) && (
+              <div>
+                <h4>Also asked for</h4>
+                <div className="cc-chips">
+                  {live.keywords.missing
+                    .filter((k) => isCert(k) || isJobTitle(k))
+                    .map((k) => (
+                      <span key={k} className="cc-chip cc-chip--miss">
+                        {k}
+                        {graded && market && demand.get(k) ? <span className="cc-chip__n">{demand.get(k)}/{market.postings}</span> : null}
+                      </span>
+                    ))}
+                </div>
+                <p className="cc-help">
+                  {[
+                    live.keywords.missing.some(isCert) ? "List a certification once you have earned or scheduled it" : "",
+                    live.keywords.missing.some(isJobTitle) ? "Name the role you want in your summary" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               </div>
             )}
             {kwHave > 0 && (

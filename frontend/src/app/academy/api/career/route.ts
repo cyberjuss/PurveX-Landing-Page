@@ -30,12 +30,18 @@ async function claimChat(userId: string, day: string) {
   return used === null ? null : Math.max(0, limit - used);
 }
 // A scan's rewrites run in their own request, with a full time budget of
-// their own. The scan signs the bullets it picked, so a rewrite request can
-// only rewrite bullets from the student's own scan, which already spent the chat.
-const rewriteToken = (secret: string, userId: string, bullets: string[]) => createHmac("sha256", secret).update(`career-rewrite|${userId}|${JSON.stringify(bullets)}`).digest("base64url");
+// their own. The scan signs the bullets it picked and when, so a rewrite
+// request can only rewrite bullets from the student's own scan, which already
+// spent the chat, and only for a while: long enough to retry, not to replay.
+const REWRITE_TTL_MS = 30 * 60_000;
+const rewriteSig = (secret: string, userId: string, bullets: string[], at: number) => createHmac("sha256", secret).update(`career-rewrite|${userId}|${at}|${JSON.stringify(bullets)}`).digest("base64url");
+const rewriteToken = (secret: string, userId: string, bullets: string[], at = Date.now()) => `${at}.${rewriteSig(secret, userId, bullets, at)}`;
 function tokenOk(secret: string, userId: string, bullets: string[], token: string) {
-  const want = Buffer.from(rewriteToken(secret, userId, bullets));
-  const got = Buffer.from(token);
+  const [stamp, sig = ""] = token.split(".");
+  const at = Number(stamp);
+  if (!Number.isFinite(at) || Date.now() - at > REWRITE_TTL_MS || at - Date.now() > 60_000) return false;
+  const want = Buffer.from(rewriteSig(secret, userId, bullets, at));
+  const got = Buffer.from(sig);
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
@@ -193,7 +199,7 @@ export async function POST(request: Request) {
           const base = scoreResume(doc, { ...scoreOpts, targets });
           const weakest = weakestBullets(doc);
           const rewrite = { bullets: weakest, token: rewriteToken(apiKey, userId, weakest), missing: base.keywords.missing, jobDescription };
-          send({ type: "grade", grade: { ...base, bullets: [], resume: doc, gradedAt: new Date().toISOString() }, rewrite, left, roles: goalRoles.map(roleLabel) });
+          send({ type: "grade", grade: { ...base, bullets: [], resume: doc, verifiedCount: verified.length, gradedAt: new Date().toISOString() }, rewrite, left, roles: goalRoles.map(roleLabel) });
           graded = true;
           // The grade proper: the same resume against the skills the postings ask for.
           if (marketP) {
