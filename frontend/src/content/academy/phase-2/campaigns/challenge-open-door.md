@@ -8,7 +8,7 @@
 <li>What they left behind</li>
 <li>What they were after</li>
 </ul>
-<p>The door closed, and the data taken off the share.<br>Most steps check your Phase 1 lab, so keep it running.</p>
+<p>By the end, the door is closed and the data is off the share.<br>Most steps check your Phase 1 lab, so keep it running.</p>
 </div>
 
 <div class="ad-progress">
@@ -171,7 +171,7 @@
 <span class="ad-mission__num">Stage 3 · Command and Control · Network Evidence · INC-1077 · High</span>
 <h4>Close Its Channel</h4>
 <p><strong>IT Lead · Follow-up · 11:20 AM</strong><br>The task is not working alone. It is reaching out through an outbound firewall rule.</p>
-<p><strong>Task:</strong> Add a narrow outbound block for TCP traffic to <code>203.0.113.104:7777</code>. Disable the redundant training allow rule afterward, then report the blocked destination port.</p>
+<p><strong>Task:</strong> Find the outbound Allow rule the task relies on and read its destination. Add a narrow outbound Block rule for that TCP address and port, disable the training Allow rule, then report the blocked destination port.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close Its Channel" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{7777}">Submit</button>
@@ -182,11 +182,12 @@
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
 <li>Select Outbound Rules and sort by Group to find the PurveX Lab rules.</li>
-<li>Read the task's Remote Address and port, then add a Block rule for that exact TCP destination.</li>
+<li>Open the training Allow rule and read its Remote Address on the Scope tab and its Remote Port on the Protocols and Ports tab, then add a Block rule for that exact TCP destination.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>New-NetFirewallRule -DisplayName "INC-1077 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress 203.0.113.104 -RemotePort 7777 -Profile Domain</code></li>
+<li>Read the Allow rule's destination with <code>Get-NetFirewallRule -DisplayName "Directory Replication Sync" | Get-NetFirewallAddressFilter</code> and its port with <code>Get-NetFirewallRule -DisplayName "Directory Replication Sync" | Get-NetFirewallPortFilter</code>.</li>
+<li><code>New-NetFirewallRule -DisplayName "INC-1077 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress &lt;address&gt; -RemotePort &lt;port&gt; -Profile Domain</code></li>
 <li>Disable the redundant allow rule with <code>Get-NetFirewallRule -DisplayName "Directory Replication Sync" | Disable-NetFirewallRule</code>.</li>
 <li>Verify it is enabled and outbound with <code>Get-NetFirewallRule -DisplayName "INC-1077 Beacon Block" | Select-Object Enabled, Direction, Action</code>. Check the destination with <code>Get-NetFirewallRule -DisplayName "INC-1077 Beacon Block" | Get-NetFirewallAddressFilter</code> and the port with <code>Get-NetFirewallRule -DisplayName "INC-1077 Beacon Block" | Get-NetFirewallPortFilter</code>.</li>
 </ul>
@@ -200,7 +201,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The three campaigns each leave an outbound TCP attempt to a different destination. The packet captures confirm connection attempts and ports, but not the application protocol or a completed command channel. Keep that distinction in your case notes while you correlate the task, process, and staged file.</p>
+<p>Each of the first three campaigns plants a task that attempts an outbound TCP connection to a different destination. What you have proves an attempt and a port, not a working command channel. Keep that distinction in your case notes while you connect the task, the rule and the staged file.</p>
 </div>
 </div>
 </div>
@@ -299,7 +300,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The Cyber Kill Chain describes a typical sequence, not a checklist every attacker has to complete. A misconfigured trust boundary can let an attacker skip straight past Reconnaissance, Weaponization and Delivery, because being inside the network already accomplished what those stages exist to achieve.</p>
+<p>The Cyber Kill Chain describes a typical sequence, not a checklist every attacker has to complete. A misconfigured trust boundary can let an attacker skip Weaponization and Delivery entirely, because being inside the network already accomplished what those stages exist to achieve.</p>
 </div>
 </div>
 </div>
@@ -312,7 +313,7 @@
 <p><strong>Task:</strong> What centrally managed policy would deny those observed connections unless each destination was explicitly approved? Name the control, regardless of how each attacker got in.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Three Campaigns and One Rule That Would Have Stopped Them All" placeholder="a few words" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{outbound firewall restriction}" data-accept="restrict outbound traffic|egress filtering|egress filter|outbound filtering|outbound allowlist|outbound allow list|egress allowlist|default deny outbound|default deny egress|block outbound by default">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{outbound firewall restriction}" data-accept="restrict outbound traffic|outbound firewall|outbound firewall rules|egress firewall|outbound allowlisting|egress allowlisting|deny outbound by default|default deny outbound traffic|egress filtering|egress filter|outbound filtering|outbound allowlist|outbound allow list|egress allowlist|default deny outbound|default deny egress|block outbound by default">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
