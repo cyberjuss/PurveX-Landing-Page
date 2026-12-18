@@ -2,7 +2,7 @@ import "server-only";
 import { CERT_IDS, CERTS, roleLabel, type RoleId, type StudentProfile } from "@/lib/academy-certs";
 import { buildSkills, buildWorkItems, TRACK_FOR_ROLE, type Track, type WorkItem } from "@/lib/academy-proof";
 import { listClips } from "@/lib/academy-clips";
-import { competencyBadges, type CompetencyBadge } from "@/lib/academy-competencies";
+import { competencyBadges, COMPETENCIES, type CompetencyBadge } from "@/lib/academy-competencies";
 import { jobProgress } from "@/lib/academy-drills";
 import { currentRank } from "@/lib/academy-badges";
 import { summarize, SKILLS, type Results } from "@/lib/academy-score";
@@ -71,6 +71,14 @@ export async function loadProofData(userId: string): Promise<ProofData> {
   const jobRows = jobProgress(drills, results, lab?.snapshot).map((j) => ({ id: j.id, status: j.status }));
   // A confirmed portfolio item proves its task even when the task is not one the daily drill tracks.
   for (const it of items) if (!jobRows.some((j) => j.id === it.job)) jobRows.push({ id: it.job, status: "proven" as const });
+  // A competency can also be built from Phase 2 typed missions, not just home-lab
+  // jobs -- solved counts as proven, an attempted-but-unsolved ticket as practiced.
+  for (const id of new Set(COMPETENCIES.flatMap((c) => c.jobs))) {
+    if (!(id in MISSION_CATALOG) || jobRows.some((j) => j.id === id)) continue;
+    const r = results[id];
+    if (r?.solved) jobRows.push({ id, status: "proven" });
+    else if (r) jobRows.push({ id, status: "practiced" });
+  }
   const competencies = competencyBadges(jobRows);
   const role = profile?.roles[0] ?? null;
   return {
