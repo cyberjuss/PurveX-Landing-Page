@@ -13,7 +13,7 @@ import { PG_CSS } from "./page-skin";
 import { TrainingHero } from "./training-hero";
 import { TrainingBenefits } from "./training-benefits";
 import {
-  IconAlert, IconBook, IconChecks, IconEvidence, IconMic, IconSchedule, IconShield, IconTicket,
+  IconAI, IconAlert, IconBook, IconBriefcase, IconChecks, IconEvidence, IconRecord, IconSchedule, IconShield, IconTicket,
   type BrandIcon,
 } from "./brand-icons";
 
@@ -65,7 +65,9 @@ const FEATURES: Item[] = [
   { Icon: IconSchedule, title: "The Desk", body: "A fresh case from their own lab every day · speed comes from reps", free: true },
   { Icon: IconChecks, title: "Weekly investigation", body: "One hard alert pulled from their own Security log", free: true },
   { Icon: IconAlert, title: "Live shift", body: "Thirty minutes on call while incidents hit their lab · pressure before the real thing", pro: true },
-  { Icon: IconMic, title: "Interview and resume prep", body: "Scored mock interviews · resume lines built from work they proved", pro: true },
+  { Icon: IconAI, title: "PurveX Coach", body: "An AI coach that knows their lab · scored mock interviews before the real one", pro: true },
+  { Icon: IconBriefcase, title: "Resume check and job match", body: "A resume grade with fixes they can apply · open jobs matched to their skills", pro: true },
+  { Icon: IconRecord, title: "Proof Profile", body: "A shareable page of the work they proved · a link to send with every application", pro: true },
   { Icon: IconEvidence, title: "Rank and readiness", body: "Six job skills tracked · a rank that only goes up", free: true },
 ];
 
