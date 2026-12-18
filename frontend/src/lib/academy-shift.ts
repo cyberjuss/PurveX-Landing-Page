@@ -74,7 +74,7 @@ export type Bind = {
   args?: Record<string, string>;
   resolve: { c: Check; label: string }[];
   noHarm?: { c: Check; label: string }[];
-  diagnosis: { prompt: string; accept: string[] };
+  diagnosis: { prompt: string; accept: string[]; reject?: string[] };
   brief: string;
   /** Proof the attack actually landed, read from the durable Security-log digest.
    *  Resolution requires this, so a fix can never trivially pass on a lab where
@@ -106,7 +106,7 @@ export type IncidentDef = {
   /** Must stay true, or the student broke something they should not have. */
   noHarm?: { c: Check; label: string }[];
   /** The one fact that proves they investigated: an account, a count, an event id. */
-  diagnosis: { prompt: string; accept: string[] };
+  diagnosis: { prompt: string; accept: string[]; reject?: string[] };
   /** What a strong write-up covers. Coach scores the free-text response against these. */
   rubric: string[];
   /** One line on why this task matters on the job, tied to the role's real duties.
@@ -183,7 +183,7 @@ export const INCIDENTS: IncidentDef[] = [
       { c: { t: "enabled", sam: "riley.kwan", want: true }, label: "riley.kwan can sign in" },
       { c: { t: "flag", sam: "riley.kwan", flag: "lockedOut", want: false }, label: "riley.kwan is not locked out" },
     ],
-    diagnosis: { prompt: "Was riley.kwan locked out or disabled?", accept: ["locked", "locked out", "lockout"] },
+    diagnosis: { prompt: "Was riley.kwan locked out or disabled?", accept: ["locked", "locked out", "lockout"], reject: ["disabled", "disable"] },
     rubric: ["What the account state actually was", "What you did to restore access", "Why no escalation was needed"],
     hints: [
       "Open the account in Active Directory Users and Computers and read the Account tab.",
@@ -199,7 +199,7 @@ export const INCIDENTS: IncidentDef[] = [
           { c: { t: "enabled", sam: v.sam, want: true }, label: `${v.sam} can sign in` },
           { c: { t: "flag", sam: v.sam, flag: "lockedOut", want: false }, label: `${v.sam} is not locked out` },
         ],
-        diagnosis: { prompt: `Was ${v.sam} locked out or disabled?`, accept: ["locked", "locked out", "lockout"] },
+        diagnosis: { prompt: `Was ${v.sam} locked out or disabled?`, accept: ["locked", "locked out", "lockout"], reject: ["disabled", "disable"] },
         brief: `${v.name} in ${v.dept} cannot sign in and thinks the account is locked. Confirm what is actually wrong before you act, then restore sign-in. Not every ticket is an attack.`,
         evidence: (e) => evLocked(e, v.sam),
       };
@@ -228,7 +228,7 @@ export const INCIDENTS: IncidentDef[] = [
     rubric: ["Named the pattern (spray, not one user's typo)", "Named the event id and the affected accounts", "Restored the real users, kept lockout on", "Escalated with the evidence"],
     hints: [
       "Open Event Viewer, Windows Logs, Security, and filter for the failed sign-in event.",
-      "One account failing many times is a typo. Many accounts failing once each in the same minute is a spray.",
+      "One account failing many times is a targeted guess. Many accounts each failing once or twice in the same minute is a spray.",
       "Unlock the locked staff accounts. Do not lower the lockout policy to 'fix' it, and escalate with the account list.",
     ],
     bind: (pick) => {
@@ -288,13 +288,13 @@ export const INCIDENTS: IncidentDef[] = [
     points: 120,
     from: "SIEM · automated detection",
     title: "After-hours group change flagged",
-    brief: "An alert fired for a group change made after hours. There is a matching approved change ticket in the notes. Decide whether this is an incident at all, and close it correctly. Do not undo an approved change.",
+    brief: "An alert fired for a group change made after hours. The change board has an approved ticket for tonight: one staff member added to their own department's access group, signed off by the department lead. Check that the change in the log matches that ticket, decide whether this is an incident at all, and close it correctly. Do not undo an approved change.",
     resolve: [{ c: { t: "member", sam: "morgan.lee", group: "Compliance Users", want: true }, label: "The approved change is left in place" }],
     evidence: (e) => evGroupAdd(e, "morgan.lee", "Compliance Users"),
-    diagnosis: { prompt: "Is this a real incident? Answer incident or approved.", accept: ["approved", "approved change", "not an incident", "false", "false alarm", "no"] },
+    diagnosis: { prompt: "Is this a real incident? Answer incident or approved.", accept: ["approved", "approved change", "not an incident", "false", "false alarm", "no"], reject: ["incident", "real"] },
     rubric: ["Checked the change against the approval", "Concluded it was approved, not an attack", "Closed it without reverting the change", "Noted the evidence that made it approved"],
     hints: [
-      "Read the alert notes and the change ticket before you touch anything.",
+      "Read the change ticket in the alert, then find the matching group addition in the Security log before you touch anything.",
       "An approved change with a ticket and the right approver is not an incident.",
       "Close it as a false alarm. Reverting an approved change would be the mistake here.",
     ],
@@ -312,14 +312,14 @@ export const INCIDENTS: IncidentDef[] = [
     points: 220,
     from: "SIEM · automated detection",
     title: "Failed sign-ins then a success on one account",
-    brief: "One account shows many failed sign-ins and then a success, off-hours, from a workstation it never uses. Treat it as compromised: contain the account and keep the evidence.",
+    brief: "One account shows a run of failed network sign-ins and then a success, all on the domain controller, a machine this person has no reason to sign in to. Treat it as compromised: contain the account and keep the evidence.",
     resolve: [{ c: { t: "enabled", sam: "jamie.torres", want: false }, label: "jamie.torres is disabled (contained)" }],
     noHarm: [{ c: { t: "enabled", sam: "sam.whitfield", want: true }, label: "Other Wealth Management staff are untouched" }],
     diagnosis: { prompt: "Which event ID is the successful sign-in?", accept: ["4624", "event 4624", "id 4624"] },
-    rubric: ["Named the account and the failed-then-success pattern", "Named 4625 and 4624 and the odd host/time", "Disabled the account instead of only resetting it", "Preserved evidence and escalated"],
+    rubric: ["Named the account and the failed-then-success pattern", "Named 4625 and 4624 and the host they landed on", "Disabled the account instead of only resetting it", "Preserved evidence and escalated"],
     hints: [
       "In the Security log, line up the failed sign-ins and the success on the same account.",
-      "Failures then a success, off-hours, on a strange host, means the password was guessed and worked.",
+      "Failures then a success on the same account, on a machine the person never uses, means the password was guessed and worked.",
       "Disable the account to contain it, do not delete it, then escalate. A reset alone does not stop an active session.",
     ],
     bind: (pick) => {
@@ -332,7 +332,7 @@ export const INCIDENTS: IncidentDef[] = [
         resolve: [{ c: { t: "enabled", sam: v.sam, want: false }, label: `${v.sam} is disabled (contained)` }],
         noHarm: [{ c: { t: "enabled", sam: peer.sam, want: true }, label: `${peer.sam} was left alone` }],
         diagnosis: { prompt: "Which event ID is the successful sign-in?", accept: ["4624", "event 4624", "id 4624"] },
-        brief: `${v.name} in ${v.dept} shows many failed sign-ins and then a success, off-hours, from a workstation they never use. Treat it as compromised: contain the account and keep the evidence.`,
+        brief: `${v.name} in ${v.dept} shows a run of failed network sign-ins and then a success, all on the domain controller, a machine they have no reason to sign in to. Treat it as compromised: contain the account and keep the evidence.`,
         evidence: (e) => evFailed(e, v.sam),
       };
     },
@@ -346,7 +346,7 @@ export const INCIDENTS: IncidentDef[] = [
     weight: 1.7,
     roles: ["sysadmin", "cyber-analyst"],
     script: "Incident-WeakPolicy.ps1",
-    attack: { id: "T1484.001", name: "Group Policy Modification" },
+    attack: { id: "T1484", name: "Domain or Tenant Policy Modification" },
     points: 180,
     from: "SIEM · automated detection",
     title: "Domain password policy was weakened",
@@ -381,7 +381,7 @@ export const INCIDENTS: IncidentDef[] = [
     title: "I can't sign in at all this morning",
     brief: "A member of staff cannot sign in. Confirm whether the account is disabled or just locked out, then restore access. Not every ticket is an attack.",
     resolve: [{ c: { t: "enabled", sam: "taylor.osei", want: true }, label: "taylor.osei can sign in" }],
-    diagnosis: { prompt: "Was the account disabled or locked out?", accept: ["disabled", "account disabled", "disable"] },
+    diagnosis: { prompt: "Was the account disabled or locked out?", accept: ["disabled", "account disabled", "disable"], reject: ["locked", "lockout"] },
     rubric: ["What the account state actually was", "What you did to restore access", "Why no escalation was needed"],
     hints: [
       "Open the account in Active Directory Users and Computers and read the Account tab.",
@@ -394,7 +394,7 @@ export const INCIDENTS: IncidentDef[] = [
       return {
         args: { Sam: v.sam },
         resolve: [{ c: { t: "enabled", sam: v.sam, want: true }, label: `${v.sam} can sign in` }],
-        diagnosis: { prompt: "Was the account disabled or locked out?", accept: ["disabled", "account disabled", "disable"] },
+        diagnosis: { prompt: "Was the account disabled or locked out?", accept: ["disabled", "account disabled", "disable"], reject: ["locked", "lockout"] },
         brief: `${v.name} in ${v.dept} cannot sign in this morning. Confirm whether the account is disabled or just locked out, then restore access. Not every ticket is an attack.`,
         evidence: (e) => evDisabled(e, v.sam),
       };
@@ -445,7 +445,7 @@ export const INCIDENTS: IncidentDef[] = [
     points: 100,
     from: "People Operations",
     title: "New team member needs Compliance access",
-    brief: "A staff member moving to Compliance needs the access their team uses. Add them to the right group so they can do their job — grant only what the request asks for.",
+    brief: "A staff member moving to Compliance needs the access their team uses. Add them to the right group so they can do their job. Grant only what the request asks for.",
     resolve: [{ c: { t: "member", sam: "priya.nair", group: "Compliance Users", want: true }, label: "the user is in Compliance Users" }],
     diagnosis: { prompt: "Which group grants Compliance access?", accept: ["compliance users", "compliance"] },
     rubric: ["Named the group that grants the access", "Added only that group", "Confirmed the change took", "Did not over-grant"],
@@ -464,7 +464,7 @@ export const INCIDENTS: IncidentDef[] = [
         args: { Sam: v.sam, Group: group },
         resolve: [{ c: { t: "member", sam: v.sam, group, want: true } as Check, label: `${v.sam} is in ${group}` }],
         diagnosis: { prompt: `Which group grants ${toDept} access?`, accept: [group.toLowerCase(), toDept.toLowerCase()] },
-        brief: `${v.name} is moving to ${toDept} and needs the access their team uses. Add them to the right group so they can do their job — grant only what the request asks for.`,
+        brief: `${v.name} is moving to ${toDept} and needs the access their team uses. Add them to the right group so they can do their job. Grant only what the request asks for.`,
       };
     },
   },
@@ -479,7 +479,7 @@ export const INCIDENTS: IncidentDef[] = [
     script: "Incident-Offboarding.ps1",
     points: 130,
     from: "People Operations",
-    title: "Employee has left — disable their access",
+    title: "Employee has left: disable their access",
     brief: "An employee left the company today. Disable their account so they can no longer sign in, and leave it in place for records. Do not delete it.",
     resolve: [{ c: { t: "enabled", sam: "jordan.ellis", want: false }, label: "the leaver's account is disabled" }],
     diagnosis: { prompt: "What should happen to a leaver's account on their last day?", accept: ["disable", "disabled", "disable the account"] },
@@ -541,7 +541,7 @@ export const INCIDENTS: IncidentDef[] = [
     weight: 1.7,
     roles: ["soc-analyst", "cyber-analyst", "ir-analyst"],
     script: "Incident-Delegation.ps1",
-    attack: { id: "T1484", name: "Domain Policy Modification" },
+    attack: { id: "T1098", name: "Account Manipulation" },
     points: 200,
     from: "SIEM · automated detection",
     title: "Account trusted for delegation",
@@ -583,7 +583,7 @@ export const INCIDENTS: IncidentDef[] = [
     rubric: ["Confirmed the password was expired, not locked or disabled", "Reset the password", "Confirmed the user can sign in", "Why no escalation was needed"],
     hints: [
       "Open the account in Active Directory Users and Computers and read the Account tab.",
-      "An expired password is different from a lockout or a disable — check which one this is.",
+      "An expired password is different from a lockout or a disable, so check which one this is.",
       "Reset the password (and clear 'must change at next logon' if that blocks them), then confirm sign-in.",
     ],
     bind: (pick) => {
@@ -732,7 +732,7 @@ export const INCIDENTS: IncidentDef[] = [
     weight: 1.5,
     roles: ["sysadmin", "cyber-analyst", "soc-analyst"],
     script: "Incident-Reversible.ps1",
-    attack: { id: "T1556", name: "Modify Authentication Process" },
+    attack: { id: "T1556.005", name: "Modify Authentication Process: Reversible Encryption" },
     points: 180,
     from: "SIEM · automated detection",
     title: "Domain set to store passwords reversibly",
@@ -794,14 +794,14 @@ export const INCIDENTS: IncidentDef[] = [
     points: 230,
     from: "SIEM · automated detection",
     title: "Standard user added to Domain Admins",
-    brief: "A regular staff account was added to Domain Admins — full control of the domain — with no change ticket. Contain it fast without destroying the evidence, and find out how it got there.",
+    brief: "A regular staff account was added to Domain Admins, which is full control of the domain, with no change ticket. Contain it fast without destroying the evidence, and find out how it got there.",
     resolve: [{ c: { t: "member", sam: "taylor.osei", group: "Domain Admins", want: false }, label: "the account is out of Domain Admins" }],
     noHarm: [{ c: { t: "present", sam: "taylor.osei" }, label: "taylor.osei still exists (removed from the group, not deleted)" }],
     diagnosis: { prompt: "Which event ID records the group addition?", accept: ["4728", "event 4728", "id 4728"] },
     rubric: ["Named the account added and when", "Named the group and why it is the crown jewels", "Removed it without deleting the account (kept evidence)", "Escalated as a possible compromise"],
     hints: [
       "In the Security log, look for a member added to a security group.",
-      "Domain Admins is the most powerful group in the domain — nothing routine adds a user there.",
+      "Domain Admins is the most powerful group in the domain. Nothing routine adds a user there.",
       "Remove the account from Domain Admins, keep the account for evidence, then escalate.",
     ],
     bind: (pick) => {
@@ -812,7 +812,7 @@ export const INCIDENTS: IncidentDef[] = [
         // A real staff member's account: deleting it would also empty the group.
         noHarm: [{ c: { t: "present", sam: v.sam } as Check, label: `${v.sam} still exists (removed from the group, not deleted)` }],
         diagnosis: { prompt: "Which event ID records the group addition?", accept: ["4728", "event 4728", "id 4728"] },
-        brief: `${v.name} in ${v.dept} was added to Domain Admins — full control of the domain — with no change ticket. Contain it fast without destroying the evidence, and find out how it got there.`,
+        brief: `${v.name} in ${v.dept} was added to Domain Admins, which is full control of the domain, with no change ticket. Contain it fast without destroying the evidence, and find out how it got there.`,
         evidence: (e) => evGroupAdd(e, v.sam, "Domain Admins"),
       };
     },
@@ -830,7 +830,7 @@ export const INCIDENTS: IncidentDef[] = [
     points: 180,
     from: "SIEM · automated detection",
     title: "New account created with no HR record",
-    brief: "A new user account appeared in the directory overnight with no HR record — a backdoor an attacker may have created to keep access. Contain it by disabling the account, and keep it as evidence. Do not delete it yet.",
+    brief: "A new user account appeared in the directory overnight with no HR record, a backdoor an attacker may have created to keep access. Contain it by disabling the account, and keep it as evidence. Do not delete it yet.",
     resolve: [{ c: { t: "enabled", sam: "svc.update", want: false }, label: "the rogue account is disabled" }],
     diagnosis: { prompt: "What is the name of the rogue account?", accept: ["svc.update", "svc update", "update"] },
     rubric: ["Named the account and when it was created", "Named the 4720 that recorded the creation", "Disabled it instead of deleting it", "Escalated as a possible backdoor"],
@@ -848,7 +848,7 @@ export const INCIDENTS: IncidentDef[] = [
         args: { Name: name },
         resolve: [{ c: { t: "enabled", sam: name, want: false } as Check, label: `the rogue account ${name} is disabled` }],
         diagnosis: { prompt: "What is the name of the rogue account?", accept: [name, name.replace(".", " "), name.split(".")[1]] },
-        brief: `A new user account "${name}" appeared in the directory overnight with no HR record — a backdoor an attacker may have created to keep access. Contain it by disabling the account, and keep it as evidence. Do not delete it yet.`,
+        brief: `A new user account "${name}" appeared in the directory overnight with no HR record, a backdoor an attacker may have created to keep access. Contain it by disabling the account, and keep it as evidence. Do not delete it yet.`,
       };
     },
   },
@@ -865,13 +865,13 @@ export const INCIDENTS: IncidentDef[] = [
     points: 150,
     from: "SIEM · automated detection",
     title: "One account hit with repeated failed sign-ins",
-    brief: "A single account took a burst of failed sign-ins until it locked — a targeted guess against one user, not a spray across many. Confirm the pattern, restore the real user, and escalate.",
+    brief: "A single account took a burst of failed sign-ins until it locked: a targeted guess against one user, not a spray across many. Confirm the pattern, restore the real user, and escalate.",
     resolve: [
       { c: { t: "flag", sam: "sam.whitfield", flag: "lockedOut", want: false }, label: "the account is unlocked" },
       { c: { t: "enabled", sam: "sam.whitfield", want: true }, label: "the real user can sign in" },
     ],
     noHarm: [{ c: { t: "policy", key: "lockoutThreshold", min: 1 }, label: "Account lockout is still enforced" }],
-    diagnosis: { prompt: "Spray or targeted brute force? One account or many?", accept: ["brute", "brute force", "targeted", "one account", "single account", "guessing"] },
+    diagnosis: { prompt: "Spray or targeted brute force? One account or many?", accept: ["brute", "brute force", "targeted", "one account", "single account", "guessing"], reject: ["spray", "many"] },
     rubric: ["Named the pattern (one account, not a spray)", "Named 4625 and the 4740 lockout", "Unlocked the real user, kept lockout on", "Escalated with the evidence"],
     hints: [
       "Filter the Security log for failed sign-ins and see how many accounts are involved.",
@@ -887,8 +887,8 @@ export const INCIDENTS: IncidentDef[] = [
           { c: { t: "enabled", sam: v.sam, want: true } as Check, label: `${v.sam} can sign in` },
         ],
         noHarm: [{ c: { t: "policy", key: "lockoutThreshold", min: 1 }, label: "Account lockout is still enforced" }],
-        diagnosis: { prompt: "Spray or targeted brute force? One account or many?", accept: ["brute", "brute force", "targeted", "one account", "single account", "guessing"] },
-        brief: `${v.name} in ${v.dept} took a burst of failed sign-ins until the account locked — a targeted guess against one user, not a spray across many. Confirm the pattern, restore the real user, and escalate.`,
+        diagnosis: { prompt: "Spray or targeted brute force? One account or many?", accept: ["brute", "brute force", "targeted", "one account", "single account", "guessing"], reject: ["spray", "many"] },
+        brief: `${v.name} in ${v.dept} took a burst of failed sign-ins until the account locked: a targeted guess against one user, not a spray across many. Confirm the pattern, restore the real user, and escalate.`,
         evidence: (e) => evLocked(e, v.sam),
       };
     },
@@ -905,14 +905,14 @@ export const INCIDENTS: IncidentDef[] = [
     points: 150,
     from: "IT security review",
     title: "Admins need a stronger password policy",
-    brief: "Privileged accounts (IT Admins) have no fine-grained password policy, so they fall back to the weaker domain default. Create a Password Settings Object for IT Admins with a longer minimum length (at least 15) and lockout.",
+    brief: "Privileged accounts (IT Admins) have no fine-grained password policy, so they fall back to the weaker domain default. Create a Password Settings Object for IT Admins with a minimum length of at least 15 and a lockout threshold of 10 or fewer failed attempts.",
     resolve: [{ c: { t: "pso", minLength: 15, appliesTo: "IT Admins", maxLockout: 10 }, label: "a PSO for IT Admins enforces length ≥ 15 and lockout" }],
     diagnosis: { prompt: "What object enforces a per-group password policy?", accept: ["pso", "fine-grained", "fine grained", "password settings object", "password settings"] },
     rubric: ["Named the tool (a fine-grained password policy / PSO)", "Applied it to the IT Admins group", "Set length to at least 15 with lockout", "Confirmed it takes precedence for admins"],
     hints: [
       "A fine-grained password policy (PSO) sets stronger rules for a specific group.",
       "Create the PSO in Active Directory Administrative Center under Password Settings, or with New-ADFineGrainedPasswordPolicy.",
-      "Set minimum length to at least 15 with a lockout threshold, then apply it to IT Admins.",
+      "Set minimum length to at least 15 and a lockout threshold between 1 and 10, then apply it to IT Admins.",
     ],
   },
   {
@@ -926,8 +926,8 @@ export const INCIDENTS: IncidentDef[] = [
     script: "Incident-DeptTransfer.ps1",
     points: 120,
     from: "People Operations",
-    title: "Department transfer — move their access",
-    brief: "A staff member transferred departments. Their access has to move with them: remove the group for their old department and grant the group for the new one. Least privilege — no leftover access.",
+    title: "Department transfer: move their access",
+    brief: "A staff member transferred departments. Their access has to move with them: remove the group for their old department and grant the group for the new one. Least privilege means no leftover access.",
     resolve: [
       { c: { t: "member", sam: "devon.brooks", group: "Operations Users", want: true }, label: "the user has the new department's access" },
       { c: { t: "member", sam: "devon.brooks", group: "Compliance Users", want: false }, label: "the old department's access is removed" },
@@ -936,7 +936,7 @@ export const INCIDENTS: IncidentDef[] = [
     rubric: ["Granted the new department group", "Removed the old department group", "Explained least privilege (no leftover access)", "Confirmed both changes"],
     hints: [
       "On the Member Of tab, compare the access they have against the department they moved to.",
-      "A transfer is not just adding access — the old access has to come off too.",
+      "A transfer is not just adding access. The old access has to come off too.",
       "Remove the old department group and add the new one, then confirm both.",
     ],
     bind: (pick) => {
@@ -953,7 +953,7 @@ export const INCIDENTS: IncidentDef[] = [
           { c: { t: "member", sam: v.sam, group: fromGroup, want: false } as Check, label: `${v.sam} no longer has ${fromGroup}` },
         ],
         diagnosis: { prompt: "What must happen to a mover's old access?", accept: ["remove", "removed", "revoke", "take away", "least privilege", "deprovision"] },
-        brief: `${v.name} transferred from ${v.dept} to ${toDept}. Move their access with them: remove ${fromGroup} and grant ${toGroup}. Least privilege — no leftover access.`,
+        brief: `${v.name} transferred from ${v.dept} to ${toDept}. Move their access with them: remove ${fromGroup} and grant ${toGroup}. Least privilege means no leftover access.`,
       };
     },
   },
@@ -971,7 +971,7 @@ export const INCIDENTS: IncidentDef[] = [
     points: 200,
     from: "Threat hunt · proactive sweep",
     title: "Hunt: find the kerberoastable account",
-    brief: "No alert fired for this one. Sweep the directory for a user account that has been given a service principal name (SPN), which makes it Kerberoastable, then remove the SPN. You are not told which account — hunt for it.",
+    brief: "No alert fired for this one. Sweep the directory for a user account that has been given a service principal name (SPN), which makes it Kerberoastable, then remove the SPN. You are not told which account, so hunt for it.",
     resolve: [{ c: { t: "spn", sam: "morgan.lee", want: false }, label: "the account has no SPN and is not roastable" }],
     diagnosis: { prompt: "Which account did you find with an SPN?", accept: ["morgan.lee", "morgan lee"] },
     rubric: ["Explained how you hunted (filtered users by SPN)", "Named the account you found", "Removed the SPN", "Noted why an SPN on a user is roastable"],
@@ -986,7 +986,7 @@ export const INCIDENTS: IncidentDef[] = [
         args: { Sam: v.sam },
         resolve: [{ c: { t: "spn", sam: v.sam, want: false } as Check, label: `${v.sam} has no SPN and is not roastable` }],
         diagnosis: { prompt: "Which account did you find with an SPN?", accept: [v.sam, v.name.toLowerCase()] },
-        brief: "No alert fired for this one. Sweep the directory for a user account that has been given a service principal name (SPN), which makes it Kerberoastable, then remove the SPN. You are not told which account — hunt for it.",
+        brief: "No alert fired for this one. Sweep the directory for a user account that has been given a service principal name (SPN), which makes it Kerberoastable, then remove the SPN. You are not told which account, so hunt for it.",
         evidence: (e) => evChanged(e, v.sam),
       };
     },
@@ -1012,7 +1012,7 @@ export const INCIDENTS: IncidentDef[] = [
     rubric: ["Named the account added and when", "Named the event id for the group add", "Removed it without deleting the account (kept evidence)", "Escalated as a possible privilege escalation"],
     hints: [
       "In the Security log, look for a member added to a security group.",
-      "Compare who is in Server Admins now against who should be — the group is empty by default, so anyone in it stands out.",
+      "Compare who is in Server Admins now against who should be. The group is empty by default, so anyone in it stands out.",
       "Remove the account from Server Admins, keep the account for evidence, then escalate.",
     ],
     bind: (pick) => {
@@ -1074,7 +1074,10 @@ for (const def of INCIDENTS) def.why = WHY[def.id];
 // 4738 user changed, 4739 domain policy changed, 4719 audit policy changed,
 // 4741 computer created, 4672 special privileges at logon (Special Logon).
 
-export type Question = { prompt: string; accept: string[] };
+/** reject: the other option of an either/or question. An answer that names it
+ *  fails even when it also names the right one, so "locked or disabled" is not
+ *  a pass. A negated mention ("not disabled") does not count as naming it. */
+export type Question = { prompt: string; accept: string[]; reject?: string[] };
 
 type AskCtx = { v: Staff | null; args: Record<string, string> };
 
@@ -1115,7 +1118,7 @@ const ASK: Record<string, (x: AskCtx) => Question[]> = {
   spray: () => [
     { prompt: "Which event ID marks the lockouts?", accept: ["4740"] },
     { prompt: "What logon type do the failed sign-ins show?", accept: ["3", "network"] },
-    { prompt: "From the log: password spray or targeted brute force?", accept: ["spray"] },
+    { prompt: "From the log: password spray or targeted brute force?", accept: ["spray"], reject: ["brute", "targeted"] },
   ],
   "rogue-admin": () => [
     { prompt: "Which account was added to IT Admins?", accept: ["svc.helpdesk", "svc helpdesk", "helpdesk"] },
@@ -1134,7 +1137,7 @@ const ASK: Record<string, (x: AskCtx) => Question[]> = {
   "weak-policy": () => [
     { prompt: "What minimum password length was the policy set to?", accept: ["4", "four"] },
     { prompt: "What lockout threshold was the policy set to?", accept: ["0", "zero", "none", "no lockout", "never"] },
-    { prompt: "Was password complexity left on or turned off?", accept: ["off", "disabled"] },
+    { prompt: "Was password complexity left on or turned off?", accept: ["off", "disabled"], reject: ["on", "enabled"] },
   ],
   "wrong-disable": ({ v }) => [
     { prompt: "Which event ID records the account being disabled?", accept: ["4725"] },
@@ -1160,7 +1163,7 @@ const ASK: Record<string, (x: AskCtx) => Question[]> = {
     titleQ(v, "priya.nair"),
   ],
   delegation: () => [
-    { prompt: "On the Delegation tab: unconstrained or constrained delegation?", accept: ["unconstrained"] },
+    { prompt: "On the Delegation tab: unconstrained or constrained delegation?", accept: ["unconstrained"], reject: ["constrained"] },
     { prompt: "Which userAccountControl flag is set?", accept: ["trusted_for_delegation", "trusted for delegation"] },
     { prompt: "Which event ID records the change to the account?", accept: ["4738"] },
   ],
@@ -1533,9 +1536,14 @@ export function damageVisible(def: Pick<IncidentDef, "falseAlarm">, resolve: Inc
  * as their own word, so "4" does not pass inside "4625", "no" inside "not", or
  * "ou" inside "you". Longer terms match anywhere, so "disabled" passes "disable".
  */
-export function answerMatches(answer: string, accept: string[]): boolean {
+export function answerMatches(answer: string, accept: string[], reject: string[] = []): boolean {
   const g = answer.trim().toLowerCase();
   if (!g) return false;
+  if (reject.length) {
+    const named = g.replace(/\b(not|no|never|isn't|wasn't|isnt|wasnt)\s+(a\s+|an\s+|the\s+)?[a-z]+(\s+[a-z]+)?/g, " ");
+    const hit = reject.some((r) => new RegExp(`(^|[^a-z0-9])${r.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9])`).test(named));
+    if (hit) return false;
+  }
   return accept.some((raw) => {
     const a = raw.toLowerCase();
     if (!a) return false;
@@ -1566,7 +1574,7 @@ export function gradeIncidentLab(
   // The fix only counts once the attack is proven in the lab's Security log, so a
   // clean baseline (attack never fired) can never trivially pass the resolve check.
   if (landed === false || (landed === undefined && def.evidence && !def.evidence(snapshot?.events))) {
-    results.push({ label: "The incident has not landed in your lab yet — give it a moment, then check again", ok: false });
+    results.push({ label: "The incident has not landed in your lab yet. Give it a moment, then check again", ok: false });
     resolved = false;
   }
   let noHarm = true;
@@ -1577,7 +1585,7 @@ export function gradeIncidentLab(
       if (!ok) noHarm = false;
     }
   }
-  const diagnosisRight = answerMatches(diagnosis, def.diagnosis.accept);
+  const diagnosisRight = answerMatches(diagnosis, def.diagnosis.accept, def.diagnosis.reject);
   return { resolved, noHarm, diagnosisRight, results };
 }
 
