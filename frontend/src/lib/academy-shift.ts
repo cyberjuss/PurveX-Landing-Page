@@ -512,14 +512,14 @@ export const INCIDENTS: IncidentDef[] = [
     points: 160,
     from: "SIEM · automated detection",
     title: "Account set to not require a password",
-    brief: "An account was flagged 'password not required', which lets it sign in with a blank password. Close the exposure and report who changed it.",
+    brief: "An account is flagged Password not required. This weakens its password requirement but does not prove a blank-password sign-in succeeded. Clear the flag, verify the account's password state, review authentication activity, and report who changed it.",
     resolve: [{ c: { t: "flag", sam: "priya.nair", flag: "pwdNotRequired", want: false }, label: "the account requires a password again" }],
     diagnosis: { prompt: "What weakness was set on the account?", accept: ["password not required", "passwd_notreqd", "pwdnotreqd", "no password", "blank password", "not required"] },
-    rubric: ["Named the account and the flag", "Explained why a blank password is dangerous", "Cleared the flag", "Reported who changed it"],
+    rubric: ["Named the account and the Password not required flag", "Explained that the setting weakens password enforcement without proving blank-password sign-in", "Cleared the flag and verified the account's password state", "Reviewed sign-in activity and reported who changed the setting"],
     hints: [
       "Open the account and read its account options.",
-      "'Password not required' (PASSWD_NOTREQD) lets it sign in with no password.",
-      "Clear that option so a password is required again, then report it.",
+      "Password not required weakens the account's password requirement; it does not prove a blank-password sign-in worked.",
+      "Clear the flag, verify the account's current password and sign-in behavior, review authentication activity, and report the change author.",
     ],
     bind: (pick) => {
       const v = pick(VICTIMS.filter((x) => x.sam !== "riley.kwan"));
@@ -527,7 +527,7 @@ export const INCIDENTS: IncidentDef[] = [
         args: { Sam: v.sam },
         resolve: [{ c: { t: "flag", sam: v.sam, flag: "pwdNotRequired", want: false } as Check, label: `${v.sam} requires a password again` }],
         diagnosis: { prompt: "What weakness was set on the account?", accept: ["password not required", "passwd_notreqd", "pwdnotreqd", "no password", "blank password", "not required"] },
-        brief: `${v.name} in ${v.dept} was flagged 'password not required', which lets the account sign in with a blank password. Close the exposure and report who changed it.`,
+        brief: `${v.name} in ${v.dept} is flagged Password not required. This weakens its password requirement but does not prove a blank-password sign-in succeeded. Clear the flag, verify the account's password state, review authentication activity, and report who changed it.`,
         evidence: (e) => evChanged(e, v.sam),
       };
     },
@@ -1043,7 +1043,7 @@ const WHY: Record<string, string> = {
   "preauth-exposure": "With pre-auth off, an attacker can pull a crackable ticket for the account using no credentials at all, then crack the password offline at their leisure.",
   "access-request": "Grant more than the request asks and the user carries standing access that can be phished, stolen, or abused. Extra access is what attackers ride to sensitive data.",
   offboarding: "A leaver's live account is an unwatched way back in. Ex-staff and attackers use them to reach data long after someone has walked out the door.",
-  "pwd-notreqd": "A blank-password account can be signed into by anyone who finds it. It is an open door that bypasses every password control you have.",
+  "pwd-notreqd": "The Password not required flag weakens password enforcement, but does not prove that a blank-password sign-in would work. Clear the flag, verify the account's password state, and review authentication activity for unexpected access.",
   delegation: "Trusted-for-delegation lets the account impersonate other users across the domain, turning one foothold into a path to the entire environment.",
   "pwd-expired": "An expired password shuts the worker out of every system until it is reset, stalling their work and pushing them toward risky workarounds.",
   "wrong-ou": "In the wrong OU the account misses the security policy it should get and inherits access it should not, quietly opening a gap an attacker or auditor will find.",

@@ -228,6 +228,7 @@ const phase2Weeks: WeekDef[] = [
     summary: "How a SOC is structured and how an analyst thinks",
     sections: [
       { label: "Overview", file: "phase-2/soc-mindset/overview.md" },
+      { label: "A SOC Analyst's Day in 2026", file: "phase-2/soc-mindset/lesson-2026.md" },
       { label: "What a SOC Analyst Does", file: "phase-2/soc-mindset/lesson-role.md" },
       { label: "How AI Is Changing the Role", file: "phase-2/soc-mindset/lesson-ai-impact.md" },
       { label: "The Investigation Mindset", file: "phase-2/soc-mindset/lesson-investigation-mindset.md" },
@@ -240,32 +241,22 @@ const phase2Weeks: WeekDef[] = [
       { label: "Resources", file: "phase-2/soc-mindset/resources.md" },
     ],
   },
-  // Slugs below stay as "week-1".."week-4" (not renumbered) so existing
-  // student progress, which is keyed by slug, doesn't silently reset.
-  // Only the display title changed to match the new lead-in week above.
-  {
-    slug: "week-1",
-    title: "Week 2 — Malware",
-    summary: "How malware works and how it spreads",
-    sections: [
-      { label: "Overview", file: "phase-2/week-1/overview.md" },
-      { label: "Types of Malware", file: "phase-2/week-1/lesson-types.md" },
-      { label: "How Malware Gets In", file: "phase-2/week-1/lesson-delivery.md" },
-      { label: "Working a Malware Alert", file: "phase-2/week-1/lesson-response.md" },
-      { label: "Tools You'll Use", file: "phase-2/week-1/lesson-tools.md" },
-      { label: "Challenge: Prove the Signature Match, Then Find Its Limit", file: "phase-2/week-1/challenge-trigger-a-real-detection.md" },
-      { label: "Challenge: Follow the Process Tree to What Keeps It Alive", file: "phase-2/week-1/challenge-read-a-process-tree.md" },
-      { label: "Resources", file: "phase-2/week-1/resources.md" },
-    ],
-  },
+  // Slug stays "week-2" (not renumbered) so existing student progress,
+  // which is keyed by slug, doesn't silently reset. Only the display
+  // title changed. The Malware week (old slug "week-1") was removed
+  // 2026-12-18; its process-tree/persistence challenge moved here since
+  // later weeks (detection-writing, kc-recon, kc-c2) already reference it
+  // as "Week 2's" hunt -- keeping it in the week now numbered 2 means
+  // those cross-references stay correct without being rewritten.
   {
     slug: "week-2",
-    title: "Week 3 — Log Analysis Fundamentals",
+    title: "Week 2 — Log Analysis Fundamentals",
     summary: "Read the host and the log before you decide what happened",
     sections: [
       { label: "Overview", file: "phase-2/week-2/overview.md" },
       { label: "Challenge: One Timeline, Two Machines", file: "phase-2/week-2/challenge-one-timeline-two-machines.md" },
       { label: "Challenge: Keep What a Process Launch Alone Throws Away", file: "phase-2/week-2/challenge-turn-on-script-logging.md" },
+      { label: "Challenge: Follow the Process Tree to What Keeps It Alive", file: "phase-2/week-2/challenge-read-a-process-tree.md" },
       { label: "Resources", file: "phase-2/week-2/resources.md" },
     ],
   },
@@ -274,7 +265,7 @@ const phase2Weeks: WeekDef[] = [
   // student progress to preserve -- safe to retire rather than renumber.
   {
     slug: "baselines-thresholds",
-    title: "Week 4 — Baselines, Thresholds & Zero Trust",
+    title: "Week 3 — Baselines and Zero Trust",
     summary: "Map your network and tell an outlier from the baseline",
     sections: [
       { label: "Overview", file: "phase-2/baselines-thresholds/overview.md" },
@@ -292,7 +283,7 @@ const phase2Weeks: WeekDef[] = [
   },
   {
     slug: "detection-writing",
-    title: "Week 5 — Writing Detections with KQL",
+    title: "Week 4 — Writing Detections with KQL",
     summary: "Turn an ATT&CK technique into a real detection query with KQL",
     sections: [
       { label: "Overview", file: "phase-2/detection-writing/overview.md" },
@@ -309,20 +300,151 @@ const phase2Weeks: WeekDef[] = [
   },
   {
     slug: "kill-chain",
-    title: "Week 6 — The Cyber Kill Chain",
-    summary: "See how techniques chain into one intrusion then work one",
+    title: "Week 5 — Becoming a SOC Analyst in 2026",
+    summary: "What a SIEM is, how you investigate, and where AI actually helps",
+    objectives: [
+      "Explain what a SIEM is and does",
+      "Run the 5-step investigation method end to end on a SIEM case",
+      "Explain why a SIEM needs tuning, not just good detections",
+      "Check an AI-drafted query or summary instead of trusting it",
+      "Preview the seven Cyber Kill Chain stages this phase builds toward",
+    ],
     sections: [
       { label: "Overview", file: "phase-2/kill-chain/overview.md" },
+      { label: "What Is a SIEM", file: "phase-2/kill-chain/lesson-siem.md" },
+      { label: "How You Investigate", file: "phase-2/kill-chain/lesson-investigate.md" },
+      { label: "Tuning Out the Noise", file: "phase-2/kill-chain/lesson-tuning.md" },
+      { label: "AI as a Co-Analyst", file: "phase-2/kill-chain/lesson-ai-coanalyst.md" },
       { label: "The Cyber Kill Chain", file: "phase-2/kill-chain/lesson-kill-chain.md" },
-      { label: "Reconnaissance", file: "phase-2/kill-chain/lesson-recon.md" },
-      { label: "Weaponization", file: "phase-2/kill-chain/lesson-weaponization.md" },
-      { label: "Delivery", file: "phase-2/kill-chain/lesson-delivery.md" },
-      { label: "Exploitation", file: "phase-2/kill-chain/lesson-exploitation.md" },
-      { label: "Installation", file: "phase-2/kill-chain/lesson-installation.md" },
-      { label: "Command and Control", file: "phase-2/kill-chain/lesson-c2.md" },
-      { label: "Actions on Objectives", file: "phase-2/kill-chain/lesson-actions.md" },
-      { label: "Challenge: The Chain You Already Worked", file: "phase-2/kill-chain/challenge-attack-chain.md" },
+      { label: "Challenge: The Case the AI Already Built", file: "phase-2/kill-chain/challenge-soc-2026.md" },
       { label: "Resources", file: "phase-2/kill-chain/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-recon",
+    title: "Week 6 — Reconnaissance",
+    summary: "Tell an attacker mapping your domain apart from routine admin work",
+    objectives: [
+      "Tell external Reconnaissance apart from internal Discovery",
+      "Read a Sysmon process-creation event for a discovery command",
+      "Explain what a process-creation event proves and what it never proves",
+      "Classify a recon finding and place it at the right ATT&CK technique",
+      "Escalate a recon finding at the urgency this early stage deserves",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-recon/overview.md" },
+      { label: "Reconnaissance", file: "phase-2/kc-recon/lesson-recon.md" },
+      { label: "Challenge: The Account That Asked Too Many Questions", file: "phase-2/kc-recon/challenge-domain-recon.md" },
+      { label: "Resources", file: "phase-2/kc-recon/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-weaponization",
+    title: "Week 7 — Weaponization",
+    summary: "The one stage that leaves no log, and what you do about it anyway",
+    objectives: [
+      "Explain why Weaponization leaves no evidence a SOC can watch",
+      "Read a CVE advisory for its severity, affected versions, and fix",
+      "Tell a proof-of-concept apart from a weaponized exploit",
+      "Name ATT&CK's Resource Development sub-techniques for building versus obtaining a tool",
+      "Identify patching as the one move that beats this stage before it reaches you",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-weaponization/overview.md" },
+      { label: "Weaponization", file: "phase-2/kc-weaponization/lesson-weaponization.md" },
+      { label: "Challenge: Know the Payload Before It Ever Arrives", file: "phase-2/kc-weaponization/challenge-know-the-payload.md" },
+      { label: "Resources", file: "phase-2/kc-weaponization/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-delivery",
+    title: "Week 8 — Delivery",
+    summary: "Catch the weapon before anyone opens it",
+    objectives: [
+      "Draw the line between Delivery and Exploitation and defend where an alert sits",
+      "Explain how a double file extension disguises a file's real type",
+      "Read an email header for the detail that actually proves a spoof",
+      "Classify and escalate a reported phishing attempt correctly",
+      "Name a filter rule that would catch the same disguise automatically next time",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-delivery/overview.md" },
+      { label: "Delivery", file: "phase-2/kc-delivery/lesson-delivery.md" },
+      { label: "Challenge: The Attachment That Isn't What It Looks Like", file: "phase-2/kc-delivery/challenge-the-disguised-attachment.md" },
+      { label: "Resources", file: "phase-2/kc-delivery/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-exploitation",
+    title: "Week 9 — Exploitation",
+    summary: "A guess finally lands. Tell what that does and doesn't prove",
+    objectives: [
+      "Generate and read the failures-then-success evidence shape of a successful guess",
+      "Tell Password Guessing apart from Password Spraying by evidence shape alone",
+      "Explain why a real attacker paces guesses against a known threshold",
+      "Place Kerberoasting at the right kill chain stage despite its ATT&CK tactic",
+      "Classify and escalate a confirmed foothold, and hand it off with the one detail Tier 2 needs",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-exploitation/overview.md" },
+      { label: "Exploitation", file: "phase-2/kc-exploitation/lesson-exploitation.md" },
+      { label: "Challenge: The Guess That Finally Landed", file: "phase-2/kc-exploitation/challenge-the-guess-that-landed.md" },
+      { label: "Resources", file: "phase-2/kc-exploitation/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-installation",
+    title: "Week 10 — Installation",
+    summary: "A new account, or an old one escalated. Tell routine from entrenchment",
+    objectives: [
+      "Create and read the evidence for both Installation paths: a new account and an escalated one",
+      "Tell event 4720 apart from event 4728 and explain what each proves",
+      "Explain why escalating an existing account is stealthier than creating a new one",
+      "Classify an unauthorized account or group change using routine review, not instinct",
+      "Contain entrenched access without destroying the evidence of how it got there",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-installation/overview.md" },
+      { label: "Installation", file: "phase-2/kc-installation/lesson-installation.md" },
+      { label: "Challenge: Two Ways to Stay", file: "phase-2/kc-installation/challenge-two-ways-to-stay.md" },
+      { label: "Resources", file: "phase-2/kc-installation/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-c2",
+    title: "Week 11 — Command and Control",
+    summary: "An attacker blinds your logging and calls home. Catch both honestly",
+    objectives: [
+      "Explain what disabling an audit subcategory actually does to its events",
+      "Find and explain event 4719 and why it exists",
+      "Tell a connection attempt apart from a confirmed completed session",
+      "Classify a combined logging-sabotage and beacon finding without overstating the evidence",
+      "Escalate an active blinding attempt at the urgency it deserves",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-c2/overview.md" },
+      { label: "Command and Control", file: "phase-2/kc-c2/lesson-c2.md" },
+      { label: "Challenge: The Logging That Went Dark", file: "phase-2/kc-c2/challenge-the-logging-that-went-dark.md" },
+      { label: "Resources", file: "phase-2/kc-c2/resources.md" },
+    ],
+  },
+  {
+    slug: "kc-actions",
+    title: "Week 12 — Actions on Objectives",
+    summary: "The payoff every earlier stage existed to set up, caught or not",
+    objectives: [
+      "Stage data the way an attacker collects it before exfiltration",
+      "Explain why ATT&CK splits this stage across Collection, Exfiltration and Impact",
+      "Recall what event 4662 proved about DCSync, and why both belong to this one stage",
+      "Classify and escalate a staged-data finding without overstating what's confirmed",
+      "Trace one intrusion back through every stage this phase covered, start to finish",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/kc-actions/overview.md" },
+      { label: "Actions on Objectives", file: "phase-2/kc-actions/lesson-actions.md" },
+      { label: "Challenge: What They Came For", file: "phase-2/kc-actions/challenge-what-they-came-for.md" },
+      { label: "Resources", file: "phase-2/kc-actions/resources.md" },
+      { label: "Challenge: The Chain You Already Worked", file: "phase-2/kill-chain/challenge-attack-chain.md" },
     ],
   },
 ];

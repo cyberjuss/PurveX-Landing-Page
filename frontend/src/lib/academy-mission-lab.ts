@@ -31,13 +31,12 @@ const MISSION_LAB = {
   "tq-03": G([
     { c: { t: "exists", sam: "casey.reed", ou: "OU=Users,OU=IT,OU=Departments" }, label: "casey.reed is in the IT Users folder (Departments, IT, Users)" },
     { c: { t: "member", sam: "casey.reed", group: "IT Users", want: true }, label: "casey.reed exists and is a member of IT Users" },
-    // The ticket says delete the leftover account, so the check asks for that
-    // rather than for a membership the student could untick. The snapshot
-    // covers the lab OUs only, so an account moved out of them reads as gone
-    // as well, which still means it is out of the staff folders.
-    { c: { t: "gone", sam: "old.intern" }, label: "The leftover intern account is gone" },
+    { c: { t: "present", sam: "old.intern" }, label: "The intern's directory record is preserved" },
+    { c: { t: "enabled", sam: "old.intern", want: false }, label: "The intern account is disabled" },
+    { c: { t: "member", sam: "old.intern", group: "IT Users", want: false }, label: "The intern no longer has IT Users access" },
     { c: { t: "member", sam: "svc-backup-job", group: "IT Users", want: false }, label: "svc-backup-job is no longer in IT Users" },
-  ], { users: ["svc-backup-job"] }),
+    { c: { t: "enabled", sam: "svc-backup-job", want: true }, label: "The backup service account remains enabled" },
+  ], { users: ["old.intern", "svc-backup-job"] }),
   "tq-04": G([{ c: { t: "desc", sam: "svc-backup-job", text: "01:00-03:00" }, label: "svc-backup-job Description has the approved run window" }], {
     users: ["svc-backup-job"],
     ouNotes: [{ ou: "OU=ServiceAccounts", text: "01:00-03:00" }],
@@ -103,25 +102,29 @@ const MISSION_LAB = {
     ],
     { tickets: ["INC-1055"] }
   ),
-  // The Open Door campaign: the legacy internal-trust rule is disabled, the
-  // same fwRuleOff check tq-17 already uses. zt-01 (naming the port) has no
-  // lab-state check, same as tq-06.
+  // Scope SMB to the training pod's local subnet so the domain controller
+  // continues serving required shares to its clients. Production networks
+  // must map every approved client subnet before applying a restriction.
   "zt-02": G(
-    [{ c: { t: "fwRuleOff", name: "PurveX Legacy - Internal File Access" }, label: "The legacy internal-trust rule is disabled or removed" }],
+    [{ c: { t: "fwRuleScope", name: "PurveX Legacy - Internal File Access", remoteAddress: "LocalSubnet4" }, label: "The SMB rule is limited to the local IPv4 subnet and remains enabled" }],
     { tickets: ["INC-1067"] }
   ),
-  // The Credential Campaign's Installation/C2 stage, reusing the capstone's
-  // own artifact (INC-1069). cp-03 (naming the task) has no lab-state check,
-  // same as tq-06.
+  // The Credential Campaign: require both the effective Block rule and the
+  // cleanup of the redundant training Allow entry. cp-03 only names the task.
   "cp-04": G(
-    [{ c: { t: "fwRuleOff", name: "PurveX Update Helper Service" }, label: "The capstone's outbound rule is disabled or removed" }],
+    [
+      { c: { t: "fwRuleBlock", name: "INC-1069 Beacon Block", remoteAddress: "203.0.113.88" }, label: "A scoped outbound block is enabled for the observed destination" },
+      { c: { t: "fwRuleOff", name: "PurveX Update Helper Service" }, label: "The redundant training Allow rule is disabled" },
+    ],
     { tickets: ["INC-1069"] }
   ),
-  // The Open Door campaign's own Installation/C2 stage, same fwRuleOff
-  // mechanism, a third address so none of the three campaigns' beacons
-  // collide. od-04 (naming the task) has no lab-state check, same as tq-06.
+  // The Open Door campaign's own Installation/C2 stage, with its own scoped
+  // Block rule and redundant Allow entry. od-04 only names the task.
   "od-05": G(
-    [{ c: { t: "fwRuleOff", name: "Directory Replication Sync" }, label: "The planted outbound rule is disabled or removed" }],
+    [
+      { c: { t: "fwRuleBlock", name: "INC-1077 Beacon Block", remoteAddress: "203.0.113.104" }, label: "A scoped outbound block is enabled for the observed destination" },
+      { c: { t: "fwRuleOff", name: "Directory Replication Sync" }, label: "The redundant training Allow rule is disabled" },
+    ],
     { tickets: ["INC-1077"] }
   ),
   // The Open Door campaign's Actions on Objectives: the staged export is
@@ -134,20 +137,31 @@ const MISSION_LAB = {
     ],
     { tickets: ["INC-1078"] }
   ),
-  // The Kerberoasting campaign: the unused SPN is removed, the same spn
-  // check the Ticket Queue already uses elsewhere, just checking for zero
-  // rather than one.
+  // The retired service account is disabled and its obsolete SPN removed.
   "rk-03": G(
-    [{ c: { t: "spn", sam: "svc-reports", want: false }, label: "svc-reports has no SPN left" }],
+    [
+      { c: { t: "enabled", sam: "svc-reports", want: false }, label: "The retired svc-reports account is disabled" },
+      { c: { t: "spn", sam: "svc-reports", want: false }, label: "svc-reports has no SPN left" },
+    ],
     { users: ["svc-reports"] }
   ),
-  // The DCSync campaign: Directory Service Access auditing is enabled, the
-  // same audit check tq-22 already uses for Process Creation.
+  // This lesson verifies the Windows audit-policy switch. Production DCSync
+  // detection also needs a matching domain-object SACL and central collection.
   "rk-05": G([{ c: { t: "audit", sub: "Directory Service Access", need: "Success" }, label: "Directory Service Access is audited for success" }]),
   // Turn On Script Logging's capstone: the registry key the lab has the
   // student set, read straight from the machine, the way every other
   // real-change check here already is -- not a typed-answer guess.
   "la2-04": G([{ c: { t: "sbl", want: true }, label: "PowerShell Script Block Logging is enabled" }]),
+  // The TRACE capstone: verify the scoped Block entry exists and the seeded
+  // Allow entry is disabled. The snapshot exposes destination addresses but
+  // not remote ports, so the mission answer still checks the observed port.
+  "tr-08": G(
+    [
+      { c: { t: "fwRuleBlock", name: "INC-1150 Beacon Block", remoteAddress: "203.0.113.77" }, label: "A scoped outbound block is enabled for the observed destination" },
+      { c: { t: "fwRuleOff", name: "Windows Update Assistant Network" }, label: "The redundant training Allow rule is disabled" },
+    ],
+    { tickets: ["INC-1150"] }
+  ),
   // The wire-capture capstone: the burned service account is contained by
   // disabling it, which the snapshot reports. Kept, not deleted, so the review
   // still has it.
@@ -180,10 +194,13 @@ const MISSION_LAB = {
     [{ c: { t: "flag", sam: "petra.lindqvist", flag: "lockedOut", want: false }, label: "petra.lindqvist is not locked out" }],
     { users: ["petra.lindqvist"] }
   ),
-  // The phishing chain's Installation/C2 capstone: same fwRuleOff check the
-  // first intrusion's beacons already use, a different rule name.
+  // The phishing chain's Installation/C2 capstone: its scoped block plus the
+  // redundant seeded Allow entry being disabled.
   "pi-02": G(
-    [{ c: { t: "fwRuleOff", name: "Office Telemetry Upload" }, label: "The Office Telemetry Upload rule is disabled or removed" }],
+    [
+      { c: { t: "fwRuleBlock", name: "INC-1075 Beacon Block", remoteAddress: "203.0.113.91" }, label: "A scoped outbound block is enabled for the observed destination" },
+      { c: { t: "fwRuleOff", name: "Office Telemetry Upload" }, label: "The redundant training Allow rule is disabled" },
+    ],
     { tickets: ["INC-1075"] }
   ),
   // The phishing chain's Actions on Objectives capstone: the staged file is
@@ -298,7 +315,7 @@ const MISSION_LAB = {
     { users: ["theo.marsh"], tickets: ["INC-1095"] }
   ),
   "dk-13": G(
-    [{ c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer allows a blank password" }],
+    [{ c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer has Password not required set" }],
     { users: ["theo.marsh"], tickets: ["INC-1095"] }
   ),
   "dk-14": G(
@@ -306,7 +323,7 @@ const MISSION_LAB = {
       { c: { t: "container", sam: "theo.marsh", ou: "OU=Users,OU=IT,OU=Departments" }, label: "theo.marsh is in the IT Users folder" },
       { c: { t: "member", sam: "theo.marsh", group: "IT Users", want: true }, label: "theo.marsh is in IT Users" },
       { c: { t: "member", sam: "theo.marsh", group: "Operations Users", want: false }, label: "theo.marsh is out of Operations Users" },
-      { c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer allows a blank password" },
+      { c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer has Password not required set" },
     ],
     { users: ["theo.marsh"], tickets: ["INC-1095"] }
   ),
@@ -328,7 +345,7 @@ const MISSION_LAB = {
       { c: { t: "container", sam: "theo.marsh", ou: "OU=Users,OU=IT,OU=Departments" }, label: "theo.marsh lives in the IT Users folder" },
       { c: { t: "member", sam: "theo.marsh", group: "IT Users", want: true }, label: "theo.marsh is in IT Users" },
       { c: { t: "member", sam: "theo.marsh", group: "Operations Users", want: false }, label: "theo.marsh is out of Operations Users" },
-      { c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer allows a blank password" },
+      { c: { t: "flag", sam: "theo.marsh", flag: "pwdNotRequired", want: false }, label: "theo.marsh no longer has Password not required set" },
       { c: { t: "flag", sam: "theo.marsh", flag: "passwordExpired", want: true }, label: "theo.marsh must change the password at next logon" },
     ],
     { users: ["theo.marsh"], tickets: ["INC-1095"] }

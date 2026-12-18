@@ -1,8 +1,8 @@
 // Overlapping writes to one student's results must never erase each other.
 // Run: npm run check:progress-race
-import { loadProgress, saveProgress, updateProgress } from "@/lib/academy-store";
+import { loadPortal, loadProgress, saveProgress, updatePortal, updateProgress, type PortalState } from "@/lib/academy-store";
 import { MISSION_SKILLS, readinessBest, summarize, type Results } from "@/lib/academy-score";
-import { table } from "./fake-supabase";
+import { setReadFailure, table } from "./fake-supabase";
 
 let failed = 0;
 const t = (name: string, ok: boolean, got?: unknown) => {
@@ -16,6 +16,13 @@ const wrong = (id: string) => (r: Results): Results => {
   return { ...r, [id]: { ...cur, wrong: Math.min(3, cur.wrong + 1) } };
 };
 const solvedCount = (r: Results) => ids.filter((id) => r[id]?.solved).length;
+const mergePortal = (saved: PortalState, incoming: Partial<PortalState>): PortalState => ({
+  completed: [...new Set([...saved.completed, ...(incoming.completed ?? [])])],
+  quizPasses: [...new Set([...saved.quizPasses, ...(incoming.quizPasses ?? [])])],
+  labsDone: [...new Set([...saved.labsDone, ...(incoming.labsDone ?? [])])],
+  lastStop: incoming.lastStop ?? saved.lastStop,
+  flags: { ...saved.flags, ...incoming.flags },
+});
 
 async function main() {
   console.log("--- the old way loses writes (shows the test can see the bug) ---");
@@ -71,6 +78,42 @@ async function main() {
     const before = JSON.stringify(table.get("noop"));
     const got = await updateProgress("noop", null, () => null);
     t("a change that returns null writes nothing", JSON.stringify(table.get("noop")) === before && got[ids[0]]?.solved === true);
+  }
+
+  console.log("\n--- portal progress keeps overlapping writes ---");
+  for (let round = 0; round < 5; round++) {
+    table.clear();
+    const updates = [
+      { completed: ["phase-1/week-1"] },
+      { quizPasses: ["phase-1/week-1/quiz"] },
+      { labsDone: ["phase-1/week-1/lab"] },
+      { flags: { labBrief: true } },
+    ] satisfies Partial<PortalState>[];
+    await Promise.all(updates.map((incoming) => updatePortal("portal", null, (saved) => mergePortal(saved, incoming))));
+    const portal = await loadPortal("portal");
+    t(
+      `round ${round + 1}: overlapping portal writes preserve every field`,
+      portal.completed.includes("phase-1/week-1") &&
+        portal.quizPasses.includes("phase-1/week-1/quiz") &&
+        portal.labsDone.includes("phase-1/week-1/lab") &&
+        portal.flags.labBrief === true,
+      portal
+    );
+  }
+  {
+    table.clear();
+    await updatePortal("read-failure", null, (saved) => mergePortal(saved, { completed: ["keep-me"] }));
+    const before = JSON.stringify(table.get("read-failure"));
+    setReadFailure(true);
+    let threw = false;
+    try {
+      await updatePortal("read-failure", null, (saved) => mergePortal(saved, { flags: { labBrief: true } }));
+    } catch {
+      threw = true;
+    } finally {
+      setReadFailure(false);
+    }
+    t("a failed portal read refuses the write instead of replacing saved data", threw && JSON.stringify(table.get("read-failure")) === before);
   }
   console.log(failed ? `\n\x1b[31m${failed} failed\x1b[0m` : "\n\x1b[32mall passed\x1b[0m");
   process.exit(failed ? 1 : 0);

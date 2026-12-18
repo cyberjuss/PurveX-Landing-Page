@@ -188,6 +188,87 @@ function printResume(node: HTMLElement, name: string) {
   window.setTimeout(() => frame.remove(), 60_000);
 }
 
+const PDF_MARGIN = 43.2; // 0.6in at 72pt/in, matching PRINT_CSS's @page margin
+const PDF_WIDTH = 612; // US Letter at 72pt/in
+const PDF_PAGE_BOTTOM = 792 - PDF_MARGIN;
+const PDF_LINE = 13;
+
+/** Builds the same one-column, real-text resume as printResume, but as an actual PDF file, so applied changes can be saved to the portfolio instead of only printed. */
+async function buildResumePdf(doc: ResumeDoc): Promise<Blob> {
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ unit: "pt", format: "letter" });
+  const innerWidth = PDF_WIDTH - 2 * PDF_MARGIN;
+  let y = PDF_MARGIN;
+  const ensure = (space: number) => {
+    if (y + space > PDF_PAGE_BOTTOM) {
+      pdf.addPage();
+      y = PDF_MARGIN;
+    }
+  };
+  pdf.setFont("times", "bold");
+  pdf.setFontSize(20);
+  pdf.text(doc.name || "Resume", PDF_WIDTH / 2, y, { align: "center" });
+  y += 22;
+  if (doc.contact.length) {
+    pdf.setFont("times", "normal");
+    pdf.setFontSize(10);
+    pdf.text(doc.contact.join("   |   "), PDF_WIDTH / 2, y, { align: "center" });
+    y += 16;
+  } else {
+    y += 6;
+  }
+  for (const sec of doc.sections) {
+    ensure(20);
+    y += 6;
+    pdf.setFont("times", "bold");
+    pdf.setFontSize(11);
+    pdf.text(sec.heading.toUpperCase(), PDF_MARGIN, y);
+    pdf.setLineWidth(0.75);
+    pdf.line(PDF_MARGIN, y + 2, PDF_WIDTH - PDF_MARGIN, y + 2);
+    y += 14;
+    for (const en of sec.entries) {
+      ensure(PDF_LINE);
+      const left = [en.org || en.title, en.where].filter(Boolean).join(", ");
+      pdf.setFont("times", "bold");
+      pdf.setFontSize(11);
+      pdf.text(left, PDF_MARGIN, y);
+      if (en.dates) {
+        pdf.setFont("times", "normal");
+        pdf.text(en.dates, PDF_WIDTH - PDF_MARGIN, y, { align: "right" });
+      }
+      y += PDF_LINE;
+      if (en.org && en.title) {
+        ensure(PDF_LINE);
+        pdf.setFont("times", "italic");
+        pdf.text(en.title, PDF_MARGIN, y);
+        y += PDF_LINE;
+      }
+      pdf.setFont("times", "normal");
+      for (const b of en.bullets) {
+        const lines = pdf.splitTextToSize(b, innerWidth - 14) as string[];
+        ensure(lines.length * PDF_LINE);
+        lines.forEach((ln, i) => {
+          pdf.text(i === 0 ? `\u2022  ${ln}` : `   ${ln}`, PDF_MARGIN + 4, y);
+          y += PDF_LINE;
+        });
+      }
+      y += 4;
+    }
+    pdf.setFont("times", "normal");
+    for (const l of sec.lines) {
+      const lines = pdf.splitTextToSize(l, innerWidth) as string[];
+      ensure(lines.length * PDF_LINE);
+      lines.forEach((ln) => {
+        pdf.text(ln, PDF_MARGIN, y);
+        y += PDF_LINE;
+      });
+      y += 2;
+    }
+    y += 4;
+  }
+  return pdf.output("blob");
+}
+
 /** Counts up to a number, so a score change is something you see happen. */
 function useCountUp(target: number) {
   const [shown, setShown] = useState(0);
@@ -589,6 +670,9 @@ export function CareerCheck({
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [addSkills, setAddSkills] = useState<string[]>([]);
   const docRef = useRef<HTMLDivElement>(null);
+  const [savingUpdated, setSavingUpdated] = useState(false);
+  const [updatedSaved, setUpdatedSaved] = useState(false);
+  const [updatedSaveError, setUpdatedSaveError] = useState<string | null>(null);
 
   const [location, setLocation] = useState("");
   const [remote, setRemote] = useState(true);
@@ -822,6 +906,25 @@ export function CareerCheck({
   function applyOne(i: number) {
     const text = finalText(i);
     if (text) setApplied((a) => ({ ...a, [i]: text }));
+  }
+
+  async function saveUpdatedResume() {
+    if (!updated || !onSaveResume) return;
+    setSavingUpdated(true);
+    setUpdatedSaveError(null);
+    try {
+      const blob = await buildResumePdf(updated.doc);
+      const name = `${(updated.doc.name || "Resume").replace(/[^\p{L}\p{N} ]+/gu, "").trim() || "Resume"}.pdf`;
+      const file = new File([blob], name, { type: "application/pdf" });
+      const ok = await onSaveResume(file);
+      if (ok) {
+        setUpdatedSaved(true);
+        window.setTimeout(() => setUpdatedSaved(false), 2500);
+      } else setUpdatedSaveError("Could not save it · Try again");
+    } catch {
+      setUpdatedSaveError("Could not build the PDF · Try again");
+    }
+    setSavingUpdated(false);
   }
   const ready = grade ? grade.bullets.map((_, i) => i).filter((i) => !(i in applied) && finalText(i) !== null) : [];
 
@@ -1207,7 +1310,7 @@ export function CareerCheck({
                 type="button"
                 className="pf-btn"
                 onClick={() => {
-                  if (unsaved && !window.confirm("Start over? Your applied changes will be cleared. Download your updated resume first to keep them.")) return;
+                  if (unsaved && !window.confirm("Start over? Your applied changes will be cleared. Save or download your updated resume first to keep them.")) return;
                   setGrade(null);
                   setMarket(null);
                   setStage("idle");
@@ -1551,10 +1654,27 @@ export function CareerCheck({
                   </small>
                   <div className="cc-doc__actions">
                     <CopyLine text={resumeText(updated.doc)} />
-                    <button type="button" className="pf-btn pf-btn--primary" onClick={() => docRef.current && printResume(docRef.current, updated.doc.name)}>
+                    <button type="button" className="pf-btn" onClick={() => docRef.current && printResume(docRef.current, updated.doc.name)}>
                       <Download className="h-4 w-4" aria-hidden /> Download PDF
                     </button>
+                    {onSaveResume && (
+                      <button type="button" className="pf-btn pf-btn--primary" disabled={savingUpdated} onClick={saveUpdatedResume}>
+                        {savingUpdated ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                        ) : updatedSaved ? (
+                          <Check className="h-4 w-4" aria-hidden />
+                        ) : (
+                          <Download className="h-4 w-4" aria-hidden />
+                        )}
+                        {savingUpdated ? "Saving…" : updatedSaved ? "Saved" : "Save to my portfolio"}
+                      </button>
+                    )}
                   </div>
+                  {updatedSaveError && (
+                    <p className="cc-error" role="alert">
+                      {updatedSaveError}
+                    </p>
+                  )}
                 </div>
                 {updated.missed > 0 && <p className="cc-help">{updated.missed === 1 ? "One change" : `${updated.missed} changes`} did not fit · Copy {updated.missed === 1 ? "it" : "them"} by hand</p>}
                 <div className="cc-doc">

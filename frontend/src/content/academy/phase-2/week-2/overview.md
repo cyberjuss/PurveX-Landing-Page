@@ -5,13 +5,13 @@
 
 ### Overview
 
-Last week you worked a malware alert on a single endpoint. This week turns to the logs behind every alert, so that when one fires, you read three things before anything else:
+Last week you built the mindset: check the baseline before you trust the alert. This week turns to the logs that mindset runs on, so that when an alert fires, you read three things before anything else:
 
 - the host
 - the account
 - the log
 
-Only once you've read all three do you decide whether the activity fits this environment.
+Only once you've read all three do you decide whether the activity fits this environment. That includes following a process back to whatever keeps it alive on the host itself, not just reading the one event that first flagged it.
 
 Because the alerts this week name objects in your Phase 1 directory, finish the Phase 1 Home Lab first, including the Range download of `Build-Environment.ps1`.
 

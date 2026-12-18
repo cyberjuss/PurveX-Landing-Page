@@ -102,6 +102,10 @@ export function auditLab(s: LabSnapshot): Finding[] {
     }
     if (u.pwdNotRequired || u.noPreAuth) {
       const flags = [u.pwdNotRequired ? "does not require a password" : "", u.noPreAuth ? "does not require Kerberos pre-authentication" : ""].filter(Boolean).join(" and ");
+      const flagFacts = [
+        u.pwdNotRequired ? "The Password not required flag weakens password enforcement, but does not prove a blank-password sign-in would succeed." : "",
+        u.noPreAuth ? "Disabled Kerberos pre-authentication can expose the account to offline password guessing; check for AS-REP requests and assess the credential." : "",
+      ].filter(Boolean).join(" ");
       const checks: { c: Check; label: string }[] = [];
       if (u.pwdNotRequired) checks.push({ c: { t: "flag", sam: u.sam, flag: "pwdNotRequired", want: false }, label: `${name} requires a password` });
       if (u.noPreAuth) checks.push({ c: { t: "flag", sam: u.sam, flag: "noPreAuth", want: false }, label: `${name} requires Kerberos pre-authentication` });
@@ -113,7 +117,7 @@ export function auditLab(s: LabSnapshot): Finding[] {
         skill: "security",
         severity: "high",
         title: `${name} ${flags}`,
-        facts: `${name} (${u.sam}) ${flags}. Anyone on the network can ask for this account's password hash and crack it offline, or use it with no password at all.`,
+        facts: `${name} (${u.sam}) ${flags}. ${flagFacts} Verify the account's password state and review authentication activity before deciding whether the account was accessed.`,
         task: {
           checks,
           guide: [

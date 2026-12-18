@@ -4,7 +4,7 @@
 <p class="ad-brief__ask">Can you fix Maya Okafor's account one call at a time until it is the way it should have started?</p>
 <p>Maya joined Wealth Management on Monday, and HR's import put the account in the wrong department.</p>
 <ul>
-<li>Why Maya cannot sign in and what each call actually needs</li>
+<li>Why Maya cannot sign in and what each call needs</li>
 <li>Where the account sits and which groups it belongs to</li>
 <li>What the raw attributes say about it</li>
 </ul>
@@ -170,7 +170,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>Move the account and confirm it in the new folder. Remember that this is only half of a transfer, because access comes from groups, and that's the next call.</p>
+<p>Move the account and confirm it in the new folder. This is only half of a transfer, because access comes from groups, and that's the next call.</p>
 </div>
 </div>
 </div>
@@ -537,24 +537,24 @@
 <div class="ad-mission" data-id="dk-14" data-attempts="0">
 <span class="ad-mission__num">Call 14 · Hard call · Close the Transfer · Tuesday · INC-1095</span>
 <h4>Three Checks Before Go-Live</h4>
-<p><strong>Alex Rivera · IT · Tuesday · 4:00 PM</strong><br>"Theo starts tomorrow. Before I sign off, confirm the account three ways: the folder, the groups, and the flag from this morning. Then tell me which one of the three would have done the most damage left alone."<br><strong>A</strong> The wrong department OU<br><strong>B</strong> Being left in Operations Users instead of IT Users<br><strong>C</strong> The Password not required flag remained set, weakening the account's credential control</p>
+<p><strong>Alex Rivera · IT · Tuesday · 4:00 PM</strong><br>"Theo starts tomorrow. Before I sign off, confirm the account three ways: the folder, the groups, and the flag from this morning. Then tell me which one of the three would have done the most damage left alone."<br><strong>A</strong> The Password not required flag left set on the account<br><strong>B</strong> The wrong department OU, which applied the wrong policies<br><strong>C</strong> Being left in Operations Users instead of IT Users</p>
 <p><strong>Task:</strong> Confirm theo.marsh's OU, group membership, and the password flag are all correct.<br>Then select the one that would have done the most damage and enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Three Checks Before Go-Live" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Weigh what each mistake actually exposes, not just how many steps it took to fix.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">An incorrect OU can apply the wrong policies. Which finding directly changes the account's password requirement?</div>
-<div class="ad-miss" data-guess="b">An old group can grant unwanted permissions. Which finding directly changes the account's password requirement?</div>
+<div class="ad-miss" data-guess="b">An incorrect OU can apply the wrong policies. Which finding directly changes the account's password requirement?</div>
+<div class="ad-miss" data-guess="c">An old group can grant unwanted permissions. Which finding directly changes the account's password requirement?</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{c}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -562,7 +562,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>On every transfer, read the OU, read Member Of, and read the flags together. Any one of them wrong is a problem; this is what happens when more than one is wrong at once.</p>
+<p>On every transfer, read the OU, read Member Of, and read the flags together. Any one of them wrong is a problem, and this is what happens when more than one is wrong at once.</p>
 </div>
 </div>
 </div>
@@ -579,7 +579,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Reset Password and the "must change" box are two separate things. Theo's temporary password still works; only the requirement to change it is missing.</p>
+<p>Reset Password and the "must change" box are two separate things. Theo's temporary password still works. Only the requirement to change it is missing.</p>
 <ul>
 <li>Open theo.marsh's Account tab and tick User must change password at next logon, without resetting the password.</li>
 </ul>
@@ -670,24 +670,24 @@
 <div class="ad-mission" data-id="dk-18" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Call 18 · Escalation · Judgment Call · Thursday · INC-1095</span>
 <h4>Just For Today</h4>
-<p><strong>Quinn Harper · IT · Thursday · 3:40 PM</strong><br>"Theo needs to install something on his own workstation and asked for local admin rights just for today, no ticket, he'll tell me when he's done so I can take it back."<br><strong>A</strong> Grant it today, remove it when he says he's done<br><strong>B</strong> Decline until there's a ticket, and grant access through a group if it's approved<br><strong>C</strong> Grant it, and write yourself a note to remove it next week</p>
+<p><strong>Quinn Harper · IT · Thursday · 3:40 PM</strong><br>"Theo needs to install something on his own workstation and asked for local admin rights just for today, no ticket, he'll tell me when he's done so I can take it back."<br><strong>A</strong> Decline until there's a ticket, then grant it through a group<br><strong>B</strong> Grant it today, remove it when he says he's done<br><strong>C</strong> Grant it, and write yourself a note to remove it next week</p>
 <p><strong>Task:</strong> Select the appropriate response, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Just For Today" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>Think about what happens to this grant if Theo forgets to say he's done, or you forget the note.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="a">An access change that depends on someone remembering to ask for it back almost never gets taken back. That's how "just for today" becomes permanent.</div>
+<div class="ad-miss" data-guess="b">An access change that depends on someone remembering to ask for it back almost never gets taken back. That's how "just for today" becomes permanent.</div>
 <div class="ad-miss" data-guess="c">A note to yourself is not a record anyone else can audit, and it relies on you remembering it next week.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{a}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -720,7 +720,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>An access review only earns trust when most accounts come back clean. Theo's account needed three fixes because it started wrong; Maya's needs none because it was closed out properly the first time. That difference is the entire point of doing the work right once.</p>
+<p>An access review only earns trust when most accounts come back clean. Theo's account needed three fixes because it started wrong, while Maya's needs none because it was closed out properly the first time.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -733,7 +733,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="dk-20" data-attempts="0">
 <span class="ad-mission__num">Call 20 · Stretch · Close the Week · Friday · INC-1095</span>
 <h4>Close the Second Transfer</h4>
-<p><strong>Alex Rivera · IT · Friday · 4:45 PM</strong><br>"Theo's first week went fine. Before I close INC-1095, say what this transfer needed that Maya's didn't."<br><strong>A</strong> The folder above the account and Member Of both matching the new department<br><strong>B</strong> A forced password change at next logon<br><strong>C</strong> The folder, every group, and any security flag the import might have set, all checked together</p>
+<p><strong>Alex Rivera · IT · Friday · 4:45 PM</strong><br>"Theo's first week went fine. Before I close INC-1095, say what this transfer needed that Maya's didn't."<br><strong>A</strong> The folder above the account and Member Of both matching the new department<br><strong>B</strong> A forced password change at next logon before Theo's first sign-in<br><strong>C</strong> The folder, every group, and any flag the import set, checked together</p>
 <p><strong>Task:</strong> Confirm theo.marsh sits in IT's Users folder and group, is out of Operations Users, has no password-not-required flag, and must change the password at next logon.<br>Then select what this transfer needed that Maya's didn't, and enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close the Second Transfer" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">

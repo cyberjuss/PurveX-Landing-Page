@@ -164,7 +164,7 @@
 </div>
 
 <div class="ad-mission" data-id="pc-05" data-attempts="0">
-<span class="ad-mission__num">Stage 4 · Command and Control · T1071 Application Layer Protocol · INC-1075 · High</span>
+<span class="ad-mission__num">Stage 4 · Command and Control · Network Evidence · INC-1075 · High</span>
 <h4>Capture the Beacon Live</h4>
 <p><strong>IT Lead · Follow-up · 9:35 AM</strong><br>Before you close anything, see the task in action for yourself. It's set to run every 15 minutes, and each run reaches out over the network.</p>
 <p><strong>Task:</strong> Open Wireshark on the domain controller, start a capture, and wait for the task's next run. Filter to the address it reaches and report the destination port in the SYN packet.</p>
@@ -192,32 +192,34 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>You don't need someone else's packet capture to find a beacon. As long as it's running, it's generating real traffic you can see for yourself. Command and Control over a non-standard port, dressed up as ordinary application traffic, is what T1071 (Application Layer Protocol) describes. Since 203.0.113.0/24 routes nowhere, the connection will time out, but you can still watch the attempt happen.</p>
+<p>The capture shows a TCP connection attempt and its destination port. It does not show an application-layer exchange or prove the remote system received the packet, because this documentation-only range routes nowhere. Correlate the attempt with the scheduled task and its command, and record that the provided evidence is a failed connection attempt.</p>
 </div>
 </div>
 </div>
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="pi-02" data-attempts="0">
-<span class="ad-mission__num">Stage 4 · Command and Control · T1071 Application Layer Protocol · INC-1075 · High</span>
+<span class="ad-mission__num">Stage 4 · Command and Control · Network Evidence · INC-1075 · High</span>
 <h4>Close Its Channel</h4>
 <p><strong>IT Lead · Follow-up · 9:40 AM</strong><br>Now that you've seen it happen, stop it from happening again.</p>
-<p><strong>Task:</strong> Find the outbound firewall rule that lets this traffic leave the domain controller and disable it. Leave every other rule alone, then report the port it allowed.</p>
+<p><strong>Task:</strong> Add a narrow outbound block for TCP traffic to <code>203.0.113.91:9443</code>. Disable the redundant training allow rule afterward, then report the blocked destination port.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Close Its Channel" placeholder="port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{9443}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Both the task's Actions tab and your capture named the port, so find the outbound rule that allows traffic to it.</p>
+<p>This host allows outbound traffic by default, so disabling an Allow rule alone would not stop the connection. Use the task and capture to scope a Block rule to the observed destination and port.</p>
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
 <li>Select Outbound Rules and sort by Group to find the PurveX Lab rules.</li>
-<li>Read each rule's Remote Port against what you captured, then right-click the rule and choose Disable Rule.</li>
+<li>Read the task and packet's destination, then add a Block rule for that exact TCP address and port.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Get-NetFirewallRule -Group "PurveX Lab" -Direction Outbound | Where-Object DisplayName -like "*Telemetry*" | Disable-NetFirewallRule</code></li>
+<li><code>New-NetFirewallRule -DisplayName "INC-1075 Beacon Block" -Group "PurveX Lab" -Direction Outbound -Action Block -Protocol TCP -RemoteAddress 203.0.113.91 -RemotePort 9443 -Profile Domain</code></li>
+<li>Disable the redundant allow rule with <code>Get-NetFirewallRule -DisplayName "Office Telemetry Upload" | Disable-NetFirewallRule</code>.</li>
+<li>Verify it is enabled and outbound with <code>Get-NetFirewallRule -DisplayName "INC-1075 Beacon Block" | Select-Object Enabled, Direction, Action</code>. Check the destination with <code>Get-NetFirewallRule -DisplayName "INC-1075 Beacon Block" | Get-NetFirewallAddressFilter</code> and the port with <code>Get-NetFirewallRule -DisplayName "INC-1075 Beacon Block" | Get-NetFirewallPortFilter</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -229,7 +231,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Disabling the rule stops the beacon, even while the task is still sitting there. If you still have Wireshark open, run the capture again now. The SYN still leaves the task, but nothing lets it out. The rule, not the task, was what let the traffic through.</p>
+<p>The destination-specific Block rule stops matching traffic while preserving the task as evidence. Disabling the seeded Allow rule is cleanup, but the Block rule is the control that matters under this host's allow-by-default posture. The capture identifies a connection attempt, not a completed session.</p>
 </div>
 </div>
 </div>
@@ -239,7 +241,7 @@
 <span class="ad-mission__num">Stage 5 · Actions on Objectives · T1074.001 Local Data Staging · INC-1076 · High</span>
 <h4>Find What Got Collected</h4>
 <p><strong>IT Lead · Post-incident review · 10:00 AM</strong><br>A file is sitting on the IT share with no reason to be there. IT doesn't hold Wealth Management client data, and nobody on the team put it there.</p>
-<p><strong>Task:</strong> Find the file in <code>C:\PurveX\Shares\IT</code> that has no business being there, and report its name.</p>
+<p><strong>Task:</strong> Find the file in <code>C:\PurveX\Shares\IT</code> that does not belong there, and report its name.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Find What Got Collected" placeholder="a file name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{staged-export.zip}">Submit</button>
@@ -308,17 +310,17 @@
 <span class="ad-mission__num">Stage 6 · Write-Up · Medium</span>
 <h4>Two Chains and One Pattern</h4>
 <p><strong>SOC Lead · Final write-up · 10:30 AM</strong><br>This phase ran two separate campaigns. One opened with a password spray, and this one opened with a phishing attachment.</p>
-<p><strong>Task:</strong> Name the one Kill Chain stage where the exact same fix stopped both campaigns from ever getting anything they touched back out of the network.</p>
+<p><strong>Task:</strong> Both campaigns planted scheduled tasks that attempted repeated outbound connections to unapproved destinations. Which Kill Chain stage describes the communication the tasks were intended to establish? The captures show connection attempts, not proof of a completed session or data leaving the network.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Two Chains and One Pattern" placeholder="a stage name" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{command and control}" data-accept="commandandcontrol|c2">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Both campaigns planted a scheduled task, and both tasks needed the same thing to keep working, which was a way to reach outside the firm.</p>
+<p>Look at the stage after Installation: the tasks attempted to communicate with an external destination. Classify the intended activity, while keeping the observed connection attempts separate from a confirmed session.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="installation">Both campaigns did reach Installation, but they also got past it. Name the stage where a single fix cut off their way out.</div>
+<div class="ad-miss" data-guess="installation">Installation describes the scheduled tasks being placed. This question asks what stage their attempted outbound communication represents.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -327,7 +329,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Credential guessing and a phishing attachment got in two different ways, but both chains lost their exit at the same chokepoint: once the outbound rule was disabled, neither attacker could get anything they touched back out of the network.</p>
+<p>Command and Control describes the intended communication with an external system. Here, the evidence shows repeated TCP connection attempts to documentation-only addresses, not completed sessions or successful exfiltration. A targeted block stops those observed connections; it does not prove every possible egress path is closed.</p>
 </div>
 </div>
 </div>

@@ -12,13 +12,14 @@ import "./get-help.css";
 // the lab menu; mounted once in the shell. Range attaches the lab status, so
 // the student only says what went wrong.
 
-export type HelpTopic = "lab" | "sync" | "check" | "account" | "other";
+export type HelpTopic = "lab" | "sync" | "check" | "account" | "portfolio" | "other";
 
 const TOPICS: { id: HelpTopic; label: string }[] = [
   { id: "lab", label: "My lab will not start or open" },
   { id: "sync", label: "My lab is not syncing" },
   { id: "check", label: "A check marked my work wrong" },
   { id: "account", label: "Sign-in or account" },
+  { id: "portfolio", label: "My portfolio or file upload is not saving" },
   { id: "other", label: "Something else" },
 ];
 
@@ -46,7 +47,8 @@ export function HelpDialog({ email }: { email: string | null }) {
 
 function HelpPanel({ email, initialTopic }: { email: string | null; initialTopic: HelpTopic }) {
   const pathname = usePathname();
-  const [topic, setTopic] = useState<HelpTopic>(initialTopic);
+  const suggestedTopic = initialTopic === "other" && pathname?.startsWith("/range/portfolio") ? "portfolio" : initialTopic;
+  const [topic, setTopic] = useState<HelpTopic>(suggestedTopic);
   const [message, setMessage] = useState("");
   const [phase, setPhase] = useState<"edit" | "sending" | "sent">("edit");
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +136,9 @@ function HelpPanel({ email, initialTopic }: { email: string | null; initialTopic
                 value={message}
                 maxLength={2000}
                 rows={4}
-                placeholder="For example I clicked Open and the tab stays blank"
+                placeholder={topic === "portfolio"
+                  ? "For example, I uploaded a PNG under 4 MB and got an error when saving my photo"
+                  : "For example, I clicked Open and the tab stays blank"}
                 onChange={(e) => setMessage(e.target.value)}
               />
             </label>

@@ -10,7 +10,7 @@ Most tickets start with a name, so the first skill on the desk is finding the ri
 - Users, Contacts, and Groups for a person
 - Computers for a machine
 
-You can search by name or by username either way. Try it now with `jordan.ellis`, and you'll see the account turn up in seconds whichever OU you started from. Remember that finding the object is only the start, though. Once it's open, read its folder and then its Member Of tab.
+You can search by name or by username either way. Try it now with `jordan.ellis`, and you'll see the account turn up in seconds whichever OU you started from. Finding the object is only the start, though. Once it's open, read its folder and then its Member Of tab.
 
 ```match
 prompt: In the Find dialog, which option do you pick?

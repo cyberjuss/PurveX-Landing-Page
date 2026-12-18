@@ -18,7 +18,7 @@
 <div class="ad-mission" data-id="tq-01" data-attempts="0">
 <span class="ad-mission__num">Ticket 01 · Warm-up · INC-1041 · Low</span>
 <h4>Missing Announcements</h4>
-<p><strong>Jamie Torres · Wealth Management · 9:12 AM</strong><br>"I started last week and I still haven't gotten a single company-wide email even though everyone else on my team has.<br><br>Can you check my access?"</p>
+<p><strong>Jamie Torres · Wealth Management · 9:12 AM</strong><br>"I started last week and I still haven't gotten a single company-wide email even though everyone else on my team has. Can you check my access?"</p>
 <p><strong>Task:</strong> Find the group that sends firm-wide announcements and add Jamie if they are missing.<br>Report how many members the group has.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Missing Announcements" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -59,7 +59,7 @@
 <div class="ad-mission" data-id="tq-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · Warm-up · INC-1042 · Low</span>
 <h4>Locked Out</h4>
-<p><strong>Riley Kwan · Operations · 8:47 AM</strong><br>"It won't let me sign in.<br>I typed my password wrong a few times so I think I locked myself out.<br><br>Can you unlock me?"</p>
+<p><strong>Riley Kwan · Operations · 8:47 AM</strong><br>"It won't let me sign in. I typed my password wrong a few times so I think I locked myself out. Can you unlock me?"</p>
 <p><strong>Task:</strong> Open Riley's account before you take the action they asked for.<br>Restore sign-in if something is blocking them, then report what was wrong by typing <code>locked</code> or <code>disabled</code>.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Locked Out" placeholder="locked or disabled" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -67,7 +67,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>A caller describes a symptom, but it's the Account tab that shows you the cause. Keep in mind that locked out and disabled are separate settings, each with its own fix.</p>
+<p>A caller describes a symptom, but it's the Account tab that shows you the cause. Locked out and disabled are separate settings, each with its own fix.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Right-click the domain and use Find to search for <code>riley.kwan</code>.</li>
@@ -105,21 +105,22 @@
 <span class="ad-mission__num">Ticket 03 · Apply it · INC-1043 · Medium</span>
 <h4>New Hire Access</h4>
 <p><strong>Alex Rivera · IT · 10:30 AM</strong><br>"Casey Reed starts on the help desk today and needs the same access as the rest of the IT team. I also suspect a few old accounts are still sitting in IT Users. The intern's account was supposed to close under a ticket. Can you send me that ticket number so I can find out why it never did?"</p>
-<p><strong>Task:</strong> Create <code>casey.reed</code> with IT Users only, and remove anyone from <code>IT Users</code> who is not current IT staff.<br>Before you delete the leftover intern account, report the ticket number in its Description.</p>
+<p><strong>Task:</strong> Read and report the ticket reference in the leftover intern account's Description. Then create <code>casey.reed</code> with IT Users only, remove the intern from <code>IT Users</code> and disable that account without deleting it, and remove the backup service account from the staff group without disabling the service.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for New Hire Access" placeholder="ticket number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{ctf-ticket-1043}" data-accept="1043|ctf-1043">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Create Casey in Departments → IT → Users and copy the groups of a current IT person. While you're in IT Users, remember that a leftover intern and a service account don't belong in a staff group.</p>
+<p>Create Casey in Departments → IT → Users and copy the groups of a current IT person. The intern's existing Description contains a ticket reference and an old cleanup note; use the reference to locate the work, but follow the current approved request and preserve the account record. Before changing the backup account's group membership, check the service owner and job dependencies. If the membership is not required, remove it from IT Users and monitor the next backup run; do not disable the service account.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Expand <code>Departments</code> → <code>IT</code> → <code>Users</code> and create <code>casey.reed</code> there.</li>
 <li>The wizard refuses a simple password, so give Casey a long one with mixed case and a number.</li>
 <li>Open the Members tab of <code>IT Users</code> and open each name that is not a current IT person.</li>
-<li>Copy the ticket number out of the intern's Description before you delete the account, because deleting it takes the answer with it.</li>
-<li>Delete the intern, then remove the service account from the group without deleting it.</li>
+<li>Read the ticket reference from the intern's Description and record it in the ticket notes before changing access.</li>
+<li>Remove the intern from IT Users, then disable the account. Keep the account record so the team can review its history.</li>
+<li>Remove <code>svc-backup-job</code> from IT Users, but leave the service account enabled and intact.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -136,17 +137,17 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>IT Users was holding a leftover intern account and a backup service account. If you had added Casey without cleaning that up, the unused access would have stayed in place, and unused access is what attackers look for.</p>
+<p>IT Users included an intern account and a service account that did not belong in the staff group. Removing those memberships limits access, while disabling the former intern and preserving its record prevents future sign-ins without discarding audit context. The backup account stays enabled because it still runs a job.</p>
 </div>
 <div>
 <span>What to do</span>
 <p>The complete fix has three parts:</p>
 <ol>
 <li>Create Casey with IT Users only.</li>
-<li>Remove the service account from the staff group.</li>
-<li>Delete the intern account.</li>
+<li>Remove the intern from IT Users and disable the account, preserving its directory record for review.</li>
+<li>Remove the service account from the staff group while leaving the service enabled.</li>
 </ol>
-<p>Then confirm the member list shows only current IT staff and Casey.</p>
+<p>Then confirm the member list shows only current IT staff and Casey, and verify the backup job completes after the membership change.</p>
 </div>
 </div>
 </div>
@@ -285,7 +286,7 @@
 <div class="ad-mission" data-id="tq-12" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Apply it · INC-1048 · Medium</span>
 <h4>Admin Rights Request</h4>
-<p><strong>Sam Whitfield · Wealth Management · 9:58 AM</strong><br>"I need a charting tool installed before a client meeting this afternoon and the IT queue is backed up.<br>A colleague said if I'm in the Server Admins group I can install it myself.<br><br>Can you add me?"</p>
+<p><strong>Sam Whitfield · Wealth Management · 9:58 AM</strong><br>"I need a charting tool installed before a client meeting this afternoon and the IT queue is backed up. A colleague said if I'm in the Server Admins group I can install it myself. Can you add me?"</p>
 <p><strong>Task:</strong> Read the Description on <code>Server Admins</code> before you decide.<br>Leave Sam's groups as they are, and report the access level the group grants as a number.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Admin Rights Request" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -359,7 +360,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>If a person's password never expires, it stays valid forever once it leaks, and it even survives every forced reset the firm uses to lock attackers out.</p>
+<p>If a person's password never expires, it can remain usable until someone detects the exposure and resets it. Clearing this setting restores the account's configured expiration behavior, but it does not replace an immediate reset when a credential is known or suspected to be compromised.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -372,7 +373,7 @@
 <div class="ad-mission" data-id="tq-14" data-attempts="0">
 <span class="ad-mission__num">Ticket 09 · Apply it · INC-1050 · Low</span>
 <h4>New Laptop Missing Policies</h4>
-<p><strong>Jordan Ellis · Finance and Accounting · 8:20 AM</strong><br>"My new laptop FIN-LT14 is joined to the domain but I still don't have the Finance drive maps my old one had.<br><br>Can you take a look?"</p>
+<p><strong>Jordan Ellis · Finance and Accounting · 8:20 AM</strong><br>"My new laptop FIN-LT14 is joined to the domain but I still don't have the Finance drive maps my old one had. Can you take a look?"</p>
 <p><strong>Task:</strong> Find where <code>FIN-LT14</code> sits in the directory and move it to Departments → FinanceAccounting → Workstations.<br>Report the name of the folder it was sitting in.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for New Laptop Missing Policies" placeholder="folder name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -463,7 +464,7 @@
 <div class="ad-mission" data-id="tq-16" data-attempts="0">
 <span class="ad-mission__num">Ticket 11 · Apply it · INC-1052 · High</span>
 <h4>Share Will Not Open by Name</h4>
-<p><strong>Riley Kwan · Operations · 8:05 AM</strong><br>"None of us can open the shared drive at \\files this morning.<br>Typing the server's IP address works but the name times out."</p>
+<p><strong>Riley Kwan · Operations · 8:05 AM</strong><br>"None of us can open the shared drive at \\files this morning. Typing the server's IP address works but the name times out."</p>
 <p><strong>Task:</strong> Find what the name <code>files</code> resolves to, and correct its DNS record so it points at the domain controller that hosts the shares.<br>Report the wrong address the record held.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Share Will Not Open by Name" placeholder="IP address" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -599,7 +600,7 @@
 <div class="ad-mission" data-id="tq-19" data-attempts="0">
 <span class="ad-mission__num">Ticket 14 · Apply it · INC-1055 · Critical</span>
 <h4>The Invoice Nobody Saved</h4>
-<p><strong>Jordan Ellis · Finance and Accounting · 7:50 AM</strong><br>"There's a new invoice on our Finance share that nobody remembers saving.<br>I double-clicked it to check the amount and nothing happened."</p>
+<p><strong>Jordan Ellis · Finance and Accounting · 7:50 AM</strong><br>"There's a new invoice on our Finance share that nobody remembers saving. I double-clicked it to check the amount and nothing happened."</p>
 <p><strong>Task:</strong> Find the suspicious file in <code>C:\PurveX\Shares\Finance</code> on the domain controller and move it to <code>C:\PurveX\Quarantine</code> without opening it.<br>Report its full file name with every extension.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Invoice Nobody Saved" placeholder="full file name" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -617,6 +618,7 @@
 <p>In PowerShell:</p>
 <ul>
 <li><code>Get-ChildItem C:\PurveX\Shares\Finance | Select-Object Name, Length, LastWriteTime</code></li>
+<li>Record a hash before moving the file: <code>Get-FileHash 'C:\PurveX\Shares\Finance\Invoice_0923.pdf.exe' -Algorithm SHA256</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -631,11 +633,11 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A program named to look like a PDF is a classic way to get malware opened. Since Jordan already double-clicked it, the laptop Jordan used needs checking as well.</p>
+<p>A program named to look like a PDF can trick someone into running it. Because Jordan double-clicked the file, treat the event as possible execution: identify the laptop and report it for endpoint triage. Quarantining the shared copy does not undo any execution or prove the laptop is clean.</p>
 </div>
 <div>
 <span>What to do</span>
-<p>Quarantine the file without opening it, and keep it as evidence. When you escalate, include three things: the file name, its timestamp, and who opened it. Thank Jordan for reporting it quickly too, because people who fear blame stop reporting.</p>
+<p>Quarantine the shared copy without opening it. Before moving it, record its full path, timestamps, size, and SHA-256 if your procedure allows. Preserve the original metadata and follow the approved evidence-handling process. Escalate the user's laptop for triage and include the file name, timestamp, hash, and who opened it. Thank Jordan for reporting it promptly, because people who aren't blamed for reporting keep reporting.</p>
 </div>
 </div>
 </div>
@@ -644,7 +646,7 @@
 <div class="ad-mission" data-id="tq-23" data-attempts="0">
 <span class="ad-mission__num">Ticket 15 · Apply it · INC-1061 · Medium</span>
 <h4>The Security Log Runs Out</h4>
-<p><strong>Priya Nair · IT · 4:05 PM</strong><br>"I went looking for a sign-in from last week and the Security log doesn't go back that far any more.<br>It seems to be overwriting itself after a couple of days."</p>
+<p><strong>Priya Nair · IT · 4:05 PM</strong><br>"I went looking for a sign-in from last week and the Security log doesn't go back that far any more. It seems to be overwriting itself after a couple of days."</p>
 <p><strong>Task:</strong> Raise the Security log maximum size on the domain controller to at least 512 MB.<br>Report the size in MB it was set to before you changed it.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Security Log Runs Out" placeholder="a number of MB" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -676,11 +678,11 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A busy domain controller fills 128 MB in a day or two, so the log quietly destroys its own oldest evidence. That is a real problem, because most intrusions are found weeks after they start, by which point the record of the first day has already been overwritten.</p>
+<p>How quickly a Security log fills depends on event volume and the audit policy, so 128 MB may retain very different periods on different domain controllers. Check the oldest available event and the log's actual overwrite behavior, then size local retention against expected volume. Increasing the maximum is a useful local buffer, not a substitute for centralized collection.</p>
 </div>
 <div>
 <span>What to do</span>
-<p>Raise the size, but treat it as a stopgap. The real answer is to send events off the machine as they happen, because a log that lives only on the host is also a log an attacker can clear.</p>
+<p>Raise the size, but treat it as a local retention improvement. Configure and monitor centralized event collection so investigations can use records beyond the local log window; protect the collector and verify that events are arriving.</p>
 </div>
 </div>
 </div>
@@ -734,7 +736,7 @@
 <div class="ad-mission" data-id="tq-20" data-attempts="0">
 <span class="ad-mission__num">Ticket 17 · Stretch · INC-1056 · High</span>
 <h4>Payroll Works for Some People</h4>
-<p><strong>Devon Brooks · Compliance · 1:20 PM</strong><br>"The payroll portal at payroll.purvexfinancial.local opens fine for me.<br>Morgan next to me gets a timeout though it sometimes loads after a few refreshes.<br>This started after IT moved payroll to a new server last month, and nobody's sure the old server was ever fully retired."</p>
+<p><strong>Devon Brooks · Compliance · 1:20 PM</strong><br>"The payroll portal at payroll.purvexfinancial.local opens fine for me. Morgan next to me gets a timeout though it sometimes loads after a few refreshes. This started after IT moved payroll to a new server last month, and nobody's sure the old server was ever fully retired."</p>
 <p><strong>Task:</strong> Find why the name <code>payroll</code> resolves differently between attempts, and remove the stale record so the name points only at the domain controller.<br>In this lab, the domain controller stands in for the new payroll server.<br>Report the stale record's address.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Payroll Works for Some People" placeholder="IP address" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -742,7 +744,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>When a name has two A records, DNS hands them out in turn, which is called round robin. If one of those addresses belongs to a server that no longer exists, every other lookup then fails.</p>
+<p>When a name has multiple A records, resolvers can return more than one address and clients may select or cache different answers. If one address belongs to a retired server, some connection attempts can fail while others work; test each address rather than assuming a fixed rotation.</p>
 <ul>
 <li>On the domain controller run <code>Resolve-DnsName payroll</code> and look at how many addresses come back.</li>
 <li>Run <code>ipconfig</code> to find the domain controller's own address, then test the other one with <code>Test-NetConnection</code>.</li>
@@ -766,7 +768,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The old server's record survived the migration, so roughly every other lookup sent people to a machine that no longer exists. Intermittent failures like this burn hours, because the fault does not show up when someone tests it just once.</p>
+<p>The retired server's record survived the migration, so clients could still receive an address that no longer serves payroll. Resolver behavior and caching mean the failure rate is not necessarily one in every two attempts. Test the remaining record from affected clients and confirm service health before closing the ticket.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -779,7 +781,7 @@
 <div class="ad-mission" data-id="tq-21" data-attempts="0">
 <span class="ad-mission__num">Ticket 18 · Stretch · INC-1059 · High</span>
 <h4>Nothing Stops Password Guessing</h4>
-<p><strong>Priya Nair · IT · 9:40 AM</strong><br>"Our insurer sent a security questionnaire and one question is whether accounts lock after repeated failed sign-ins.<br>I don't think ours do at all.<br><br>Can you confirm and sort it if not?"</p>
+<p><strong>Priya Nair · IT · 9:40 AM</strong><br>"Our insurer sent a security questionnaire and one question is whether accounts lock after repeated failed sign-ins. I don't think ours do at all. Can you confirm and sort it if not?"</p>
 <p><strong>Task:</strong> Set a domain lockout policy that locks an account after 10 wrong passwords or fewer, for at least 15 minutes, with the count resetting no sooner than 15 minutes.<br>Report the event ID a domain controller writes when an account is locked out.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Nothing Stops Password Guessing" placeholder="an event ID" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -825,7 +827,7 @@
 <div class="ad-mission" data-id="tq-22" data-attempts="0">
 <span class="ad-mission__num">Ticket 19 · Stretch · INC-1060 · High</span>
 <h4>No Record of What Ran</h4>
-<p><strong>Devon Brooks · Compliance · 2:15 PM</strong><br>"We were asked which programs ran on the domain controller last Tuesday and nobody can answer.<br>I was told the information is simply not being collected.<br><br>If that's right we need it turned on before the next review."</p>
+<p><strong>Devon Brooks · Compliance · 2:15 PM</strong><br>"We were asked which programs ran on the domain controller last Tuesday and nobody can answer. I was told the information is simply not being collected. If that's right we need it turned on before the next review."</p>
 <p><strong>Task:</strong> Turn on auditing so the domain controller records every process that starts.<br>Report the event ID that records a new process.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for No Record of What Ran" placeholder="an event ID" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -866,7 +868,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="tq-24" data-attempts="0">
 <span class="ad-mission__num">Ticket 20 · Stretch · INC-1062 · High</span>
 <h4>Admins Under the Same Rules as Everyone</h4>
-<p><strong>Alex Rivera · IT · 10:20 AM</strong><br>"The audit flagged that our administrator accounts follow the same password rules as every other user.<br>They want the accounts that can change the domain held to something stronger."</p>
+<p><strong>Alex Rivera · IT · 10:20 AM</strong><br>"The audit flagged that our administrator accounts follow the same password rules as every other user. They want the accounts that can change the domain held to something stronger."</p>
 <p><strong>Task:</strong> Apply a fine-grained password policy of at least 16 characters, which locks after 5 wrong passwords or fewer, to the IT administrators group.<br>Report the name of the group you applied it to.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Admins Under the Same Rules as Everyone" placeholder="a group name" autocomplete="off" autocapitalize="off" spellcheck="false">

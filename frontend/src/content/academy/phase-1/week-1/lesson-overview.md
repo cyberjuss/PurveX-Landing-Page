@@ -45,7 +45,7 @@ Alongside the triad, this week pins down three words that get used loosely in ev
 - A **threat** is something or someone that could take advantage of it.
 - **Risk** is the chance the two meet, and what it would cost if they did.
 
-An analyst who mixes these words up tends to rank tickets by how frightening they sound, when what really matters is what each one would cost the business.
+An analyst who mixes these words up tends to rank tickets by how frightening they sound, when what matters is what each one would cost the business.
 
 ```connect
 prompt: Connect each word to what it means.

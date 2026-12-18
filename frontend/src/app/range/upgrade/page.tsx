@@ -50,6 +50,7 @@ type Plan = {
   canceled: boolean;
   checkoutUrl?: string;
   directCheckoutUrl?: string;
+  annualCheckoutUrl?: string;
 };
 
 function UpgradeContent() {
@@ -128,8 +129,9 @@ function UpgradeContent() {
   // The plan shown and bought on this screen. Starts from the URL intent
   // (plan=annual) and the toggle lets someone who landed here directly switch.
   const [wantAnnual, setWantAnnual] = useState(annual);
-  const trialLinkUrl = wantAnnual ? BUILT_IN_ANNUAL_LINK_URL : plan?.checkoutUrl || BUILT_IN_LINK_URL;
-  const directLinkUrl = wantAnnual ? BUILT_IN_ANNUAL_LINK_URL : plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL;
+  const annualLinkUrl = plan?.annualCheckoutUrl || BUILT_IN_ANNUAL_LINK_URL;
+  const trialLinkUrl = wantAnnual ? annualLinkUrl : plan?.checkoutUrl || BUILT_IN_LINK_URL;
+  const directLinkUrl = wantAnnual ? annualLinkUrl : plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL;
 
   // Leaves the page, so it sets no state of its own -- which is also what
   // lets the auto-redirect effect below call it without setting state in an
@@ -171,7 +173,7 @@ function UpgradeContent() {
   // Auto-redirect follows the URL intent only (fixed on arrival), never the
   // toggle, so flipping the plan on this screen can never fire a charge.
   const autoLinkUrl = annual
-    ? BUILT_IN_ANNUAL_LINK_URL
+    ? annualLinkUrl
     : skipTrial
       ? plan?.directCheckoutUrl || BUILT_IN_DIRECT_LINK_URL
       : plan?.checkoutUrl || BUILT_IN_LINK_URL;

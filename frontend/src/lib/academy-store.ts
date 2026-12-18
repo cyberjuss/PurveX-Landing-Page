@@ -199,7 +199,11 @@ export function sanitizePortal(raw: unknown): PortalState {
 
 export async function loadPortal(userId: string): Promise<PortalState> {
   if (supabaseAdmin) {
-    const { data } = await supabaseAdmin.from("academy_progress").select("portal").eq("user_id", userId).maybeSingle();
+    const { data, error } = await supabaseAdmin.from("academy_progress").select("portal").eq("user_id", userId).maybeSingle();
+    if (error) {
+      console.error("academy_progress portal read failed", error.message);
+      throw new Error(`academy_progress portal read failed: ${error.message}`);
+    }
     return sanitizePortal(data?.portal);
   }
   return memoryPortal.get(userId) || EMPTY_PORTAL;
@@ -214,18 +218,53 @@ export async function loadMovedPortal(userId: string): Promise<PortalState> {
   return error ? EMPTY_PORTAL : sanitizePortal(data?.data);
 }
 
-export async function savePortal(userId: string, email: string | null, portal: PortalState) {
-  memoryPortal.set(userId, portal);
-  if (!supabaseAdmin) return;
-  // Only this row's portal column is written, so a concurrent results save is
-  // left untouched, and a fresh insert keeps the column default for results.
-  const { error } = await supabaseAdmin.from("academy_progress").upsert({
-    user_id: userId,
-    email,
-    portal,
-    updated_at: new Date().toISOString(),
-  });
-  if (error) console.error("academy_progress portal upsert failed", error.message);
+/** Applies a portal-progress change to the row as it exists when the write lands. */
+export async function updatePortal(
+  userId: string,
+  email: string | null,
+  change: (portal: PortalState) => PortalState
+): Promise<PortalState> {
+  if (!supabaseAdmin) {
+    const next = change(memoryPortal.get(userId) || EMPTY_PORTAL);
+    memoryPortal.set(userId, next);
+    return next;
+  }
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const { data, error } = await supabaseAdmin
+      .from("academy_progress")
+      .select("portal, updated_at")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) throw new Error(`academy_progress portal read failed: ${error.message}`);
+
+    const next = change(sanitizePortal(data?.portal));
+    const previous = data?.updated_at ? Date.parse(data.updated_at) : 0;
+    const updated_at = new Date(Math.max(Date.now(), previous + 1)).toISOString();
+
+    if (!data) {
+      const { error: insertError } = await supabaseAdmin.from("academy_progress").insert({
+        user_id: userId,
+        email,
+        portal: next,
+        updated_at,
+      });
+      if (!insertError) return next;
+      if (insertError.code !== "23505") throw new Error(`academy_progress portal insert failed: ${insertError.message}`);
+    } else {
+      const { data: won, error: updateError } = await supabaseAdmin
+        .from("academy_progress")
+        .update({ portal: next, updated_at, ...(email ? { email } : {}) })
+        .eq("user_id", userId)
+        .eq("updated_at", data.updated_at)
+        .select("user_id");
+      if (updateError) throw new Error(`academy_progress portal update failed: ${updateError.message}`);
+      if (won && won.length > 0) return next;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 20 + Math.random() * 40 * (attempt + 1)));
+  }
+  throw new ProgressBusyError();
 }
 
 

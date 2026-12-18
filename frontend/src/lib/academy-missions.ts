@@ -13,7 +13,6 @@ export type MissionCatalogEntry = {
     | "keys-to-the-domain"
     | "document-the-five-ws"
     | "default-posture"
-    | "trigger-a-real-detection"
     | "read-a-process-tree"
     | "one-timeline-two-machines"
     | "turn-on-script-logging"
@@ -26,7 +25,15 @@ export type MissionCatalogEntry = {
     | "weekend-incident-report"
     | "tuesday-after-breach"
     | "network-change"
-    | "access-review";
+    | "access-review"
+    | "soc-2026"
+    | "domain-recon"
+    | "know-the-payload"
+    | "the-disguised-attachment"
+    | "the-guess-that-landed"
+    | "two-ways-to-stay"
+    | "the-logging-that-went-dark"
+    | "what-they-came-for";
   title: string;
   prompt: string;
   skill: Skill;
@@ -123,7 +130,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     id: "tq-03",
     challenge: "ticket-queue",
     title: "New Hire Access (INC-1043)",
-    prompt: "Create Casey Reed with IT Users only and clean out anyone who is not a current IT person. Read the leftover intern Description before you delete it and report the ticket number written there.",
+    prompt: "Create Casey Reed with IT Users only and clean out anyone who is not a current IT person. Read the leftover intern Description before you disable it and report the ticket number written there.",
     skill: "accounts",
   },
   "tq-04": {
@@ -258,8 +265,8 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "zt-02": {
     id: "zt-02",
     challenge: "open-door",
-    title: "Close It (INC-1067)",
-    prompt: "Disable the legacy internal-trust rule and report the port it allowed.",
+    title: "Scope SMB Access (INC-1067)",
+    prompt: "Restrict the legacy SMB rule to the local IPv4 subnet, keep it enabled for domain clients, and report its port.",
     skill: "security",
   },
   "cp-03": {
@@ -340,13 +347,10 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "sm2-04": { id: "sm2-04", challenge: "default-posture", title: "Name the Trade-Off (INC-1133)", prompt: "Explain what the inbound-Block, outbound-Allow default split actually trades off.", skill: "security" },
   "sm-01": { id: "sm-01", challenge: "overnight-alert", title: "Check the Record Before You React (INC-1065)", prompt: "Read an account's own Description field to find its one authorized workstation.", skill: "security" },
   "sm-02": { id: "sm-02", challenge: "overnight-alert", title: "Classify What You Actually Found (INC-1065)", prompt: "Classify a sign-in that matches its approved time window but not its approved workstation.", skill: "security" },
-  "mw2-03": { id: "mw2-03", challenge: "trigger-a-real-detection", title: "Read the Threat Name (INC-1134)", prompt: "Report the threat name Windows Defender reports for an EICAR test file.", skill: "security" },
-  "mw2-05": { id: "mw2-05", challenge: "trigger-a-real-detection", title: "Weigh Two Verdicts (INC-1135)", prompt: "Say which verdict an analyst should trust more between one engine and a multi-engine lookup.", skill: "security" },
-  "mw2-04": { id: "mw2-04", challenge: "trigger-a-real-detection", title: "Know the Limit of Signature Matching (INC-1136)", prompt: "Say what a never-before-seen file means for signature-based antivirus alone.", skill: "security" },
-  "mw2-01": { id: "mw2-01", challenge: "read-a-process-tree", title: "Read the Command Line (INC-1137)", prompt: "Report the remote address and port a hidden PowerShell command is reaching.", skill: "logs" },
-  "mw2-06": { id: "mw2-06", challenge: "read-a-process-tree", title: "Weigh the Parent Process (INC-1138)", prompt: "Say what a different parent process would change about reading a suspicious command.", skill: "security" },
-  "mw2-07": { id: "mw2-07", challenge: "read-a-process-tree", title: "Find the Persistence Mechanism (INC-1139)", prompt: "Name the scheduled task relaunching a suspicious hidden PowerShell command.", skill: "logs" },
-  "mw2-02": { id: "mw2-02", challenge: "read-a-process-tree", title: "Contain Without Destroying Evidence (INC-1140)", prompt: "Disable the malicious scheduled task and report its new state.", skill: "security" },
+  "la2-07": { id: "la2-07", challenge: "read-a-process-tree", title: "Read the Command Line (INC-1137)", prompt: "Report the remote address and port a hidden PowerShell command is reaching.", skill: "logs" },
+  "la2-08": { id: "la2-08", challenge: "read-a-process-tree", title: "Weigh the Parent Process (INC-1138)", prompt: "Say what a different parent process would change about reading a suspicious command.", skill: "security" },
+  "la2-09": { id: "la2-09", challenge: "read-a-process-tree", title: "Find the Persistence Mechanism (INC-1139)", prompt: "Name the scheduled task relaunching a suspicious hidden PowerShell command.", skill: "logs" },
+  "la2-10": { id: "la2-10", challenge: "read-a-process-tree", title: "Contain Without Destroying Evidence (INC-1140)", prompt: "Disable the malicious scheduled task and report its new state.", skill: "security" },
   "la2-01": { id: "la2-01", challenge: "one-timeline-two-machines", title: "Name the Process (INC-1141)", prompt: "Name the process journalctl credits with accepting an SSH sign-in.", skill: "logs" },
   "la2-05": { id: "la2-05", challenge: "one-timeline-two-machines", title: "Read a Pattern, Not Just an Event (INC-1142)", prompt: "Say what an unfamiliar DC-then-SSH sign-in pattern suggests for one account.", skill: "logs" },
   "la2-02": { id: "la2-02", challenge: "one-timeline-two-machines", title: "Name What a Single Log Would Miss (INC-1143)", prompt: "Say what reading only the domain controller's log would miss.", skill: "logs" },
@@ -497,8 +501,8 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "od-09": {
     id: "od-09",
     challenge: "open-door",
-    title: "Three Campaigns and One Rule",
-    prompt: "Name the one control that would have stopped all three campaigns' beacons.",
+    title: "Three Campaigns and One Control",
+    prompt: "Name the policy that would deny all three campaigns' observed outbound connections unless approved.",
     skill: "security",
   },
   "rk-01": {
@@ -532,8 +536,8 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "rk-05": {
     id: "rk-05",
     challenge: "keys-to-the-domain",
-    title: "Turn On the Audit That Would Catch It (INC-1080)",
-    prompt: "Enable Directory Service Access auditing and report the event ID it would log.",
+    title: "Enable Directory Service Access Auditing (INC-1080)",
+    prompt: "Enable successful Directory Service Access auditing and report the event ID for an operation that matches an object SACL.",
     skill: "security",
   },
   "rk-06": {
@@ -652,7 +656,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     id: "dk-13",
     challenge: "new-hire-week",
     title: "The Flag Nobody Flagged",
-    prompt: "Clear the flag that lets theo.marsh sign in with a blank password.",
+    prompt: "Clear theo.marsh's Password not required flag, then verify the account's password state.",
     skill: "troubleshooting",
   },
   "dk-14": {
@@ -977,6 +981,79 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     prompt: "Find the Compliance account with a password that never expires and fix it.",
     skill: "access",
   },
+  // The Cyber Kill Chain arc, added 2026-12-18. See the matching comment in
+  // academy-score.ts's MISSION_SKILLS for how the arc's weeks are laid out.
+  "kc6-01": { id: "kc6-01", challenge: "soc-2026", title: "Classify the AI-Correlated Case", prompt: "Classify a case using the evidence under an AI's summary, not its wording.", skill: "security" },
+  "kc6-02": { id: "kc6-02", challenge: "soc-2026", title: "Find What the Summary Omitted", prompt: "Say which fact the AI's summary omitted that justified its own recommendation.", skill: "security" },
+  "kc6-03": { id: "kc6-03", challenge: "soc-2026", title: "Place the Forwarding Rule in the Chain", prompt: "Place a silent forwarding rule at the right kill chain stage.", skill: "security" },
+  "kc6-04": { id: "kc6-04", challenge: "soc-2026", title: "Escalate the Confirmed Compromise", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kc6-05": { id: "kc6-05", challenge: "soc-2026", title: "Decide and Document the Handoff", prompt: "Walk through deciding and documenting a case for Tier 2, not just escalating it.", skill: "security" },
+  "kcr-01": { id: "kcr-01", challenge: "domain-recon", title: "Read the Discovery Command's Flag", prompt: "Report the /domain flag that makes net group query Active Directory.", skill: "logs" },
+  "kcr-02": { id: "kcr-02", challenge: "domain-recon", title: "Read the Parent Process", prompt: "Read the ParentImage field for a discovery command.", skill: "logs" },
+  "kcr-03": { id: "kcr-03", challenge: "domain-recon", title: "Name the Field's 5 W", prompt: "Say which of the 5 W's the Sysmon User field answers.", skill: "logs" },
+  "kcr-04": { id: "kcr-04", challenge: "domain-recon", title: "Know What a Process Log Can't Prove", prompt: "Say what a process-creation event does and doesn't prove about a discovery command.", skill: "security" },
+  "kcr-05": { id: "kcr-05", challenge: "domain-recon", title: "Name the Discovery Technique", prompt: "Name the ATT&CK technique a specific net group command matches.", skill: "security" },
+  "kcr-06": { id: "kcr-06", challenge: "domain-recon", title: "Weigh a Missing Logon Event", prompt: "Say what a missing 4624 suggests about how six commands got there.", skill: "security" },
+  "kcr-07": { id: "kcr-07", challenge: "domain-recon", title: "Spot the Lateral-Movement Scout", prompt: "Name the discovery command most useful for finding other machines to move to.", skill: "security" },
+  "kcr-08": { id: "kcr-08", challenge: "domain-recon", title: "Classify the Recon Finding", prompt: "Classify an account's unexplained discovery commands.", skill: "security" },
+  "kcr-09": { id: "kcr-09", challenge: "domain-recon", title: "Place Recon in the Kill Chain", prompt: "Name the Cyber Kill Chain stage a recon finding belongs to.", skill: "security" },
+  "kcr-10": { id: "kcr-10", challenge: "domain-recon", title: "Escalate a Recon Finding", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kcw-01": { id: "kcw-01", challenge: "know-the-payload", title: "Read a CVE's Severity Score", prompt: "Report a CVE's maximum CVSS base score.", skill: "logs" },
+  "kcw-02": { id: "kcw-02", challenge: "know-the-payload", title: "Name the Patched Version", prompt: "Name the version that patched a critical CVE.", skill: "logs" },
+  "kcw-03": { id: "kcw-03", challenge: "know-the-payload", title: "Tell a PoC From a Weapon", prompt: "Tell a published proof-of-concept apart from a weaponized exploit.", skill: "security" },
+  "kcw-04": { id: "kcw-04", challenge: "know-the-payload", title: "Name the Resource Development Technique", prompt: "Name the Resource Development sub-technique for adapting a public PoC.", skill: "security" },
+  "kcw-05": { id: "kcw-05", challenge: "know-the-payload", title: "Place Weaponization Before Any Alert", prompt: "Say why Weaponization leaves no alert for a SOC to see.", skill: "security" },
+  "kcw-06": { id: "kcw-06", challenge: "know-the-payload", title: "Name the CVSS Severity Band", prompt: "Name the CVSS severity band for a 9.0-10.0 score.", skill: "logs" },
+  "kcd-01": { id: "kcd-01", challenge: "the-disguised-attachment", title: "Read a File's Real Extension", prompt: "Report a file's real extension despite its disguised name.", skill: "logs" },
+  "kcd-02": { id: "kcd-02", challenge: "the-disguised-attachment", title: "Know What Explorer Hides", prompt: "Say which extension Explorer's default setting would actually show.", skill: "security" },
+  "kcd-03": { id: "kcd-03", challenge: "the-disguised-attachment", title: "Hash the Disguised Attachment", prompt: "Hash a disguised attachment with Get-FileHash.", skill: "logs" },
+  "kcd-04": { id: "kcd-04", challenge: "the-disguised-attachment", title: "Spot the Header's Strongest Red Flag", prompt: "Name the strongest red flag in a spoofed email header.", skill: "security" },
+  "kcd-05": { id: "kcd-05", challenge: "the-disguised-attachment", title: "Name the Delivery Technique", prompt: "Name the ATT&CK technique a disguised double extension represents.", skill: "security" },
+  "kcd-06": { id: "kcd-06", challenge: "the-disguised-attachment", title: "Classify the Reported Attachment", prompt: "Classify a reported, unopened phishing attachment.", skill: "security" },
+  "kcd-07": { id: "kcd-07", challenge: "the-disguised-attachment", title: "Place a Reported, Unopened Attachment", prompt: "Name the kill chain stage a reported, unopened attachment sits at.", skill: "security" },
+  "kcd-08": { id: "kcd-08", challenge: "the-disguised-attachment", title: "Place an Attachment That Actually Ran", prompt: "Name the kill chain stage the same attachment would reach if it ran.", skill: "security" },
+  "kcd-09": { id: "kcd-09", challenge: "the-disguised-attachment", title: "Escalate a Caught Phishing Attempt", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kcd-10": { id: "kcd-10", challenge: "the-disguised-attachment", title: "Name the Filter Rule That Would Catch It", prompt: "Name the filter rule that would catch the next disguised attachment.", skill: "security" },
+  "kce-01": { id: "kce-01", challenge: "the-guess-that-landed", title: "Count the Failed Sign-Ins", prompt: "Count the failed sign-ins before a successful one.", skill: "logs" },
+  "kce-02": { id: "kce-02", challenge: "the-guess-that-landed", title: "Read the Sub Status Field", prompt: "Report the Sub Status field shared by four failed sign-ins.", skill: "logs" },
+  "kce-03": { id: "kce-03", challenge: "the-guess-that-landed", title: "Name the Guessing Technique", prompt: "Name the technique four paced failures then a success matches.", skill: "security" },
+  "kce-04": { id: "kce-04", challenge: "the-guess-that-landed", title: "Explain an Attacker's Paced Guesses", prompt: "Say why real attacker tooling paces its guesses on purpose.", skill: "security" },
+  "kce-05": { id: "kce-05", challenge: "the-guess-that-landed", title: "Place Kerberoasting in the Kill Chain", prompt: "Place Kerberoasting at its kill chain stage despite its ATT&CK tactic.", skill: "security" },
+  "kce-06": { id: "kce-06", challenge: "the-guess-that-landed", title: "Weigh RC4 Against AES", prompt: "Say whether AES encryption would have stopped a Kerberoasting crack.", skill: "security" },
+  "kce-07": { id: "kce-07", challenge: "the-guess-that-landed", title: "Classify the Successful Guess", prompt: "Classify a successful password guess on an admin account.", skill: "security" },
+  "kce-08": { id: "kce-08", challenge: "the-guess-that-landed", title: "Escalate a Confirmed Foothold", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kce-09": { id: "kce-09", challenge: "the-guess-that-landed", title: "Know Why a Reset Isn't Closure", prompt: "Say why a password reset alone doesn't close this case.", skill: "security" },
+  "kce-10": { id: "kce-10", challenge: "the-guess-that-landed", title: "Name the Handoff Detail Tier 2 Needs", prompt: "Name the one detail Tier 2 needs to pick up the handoff.", skill: "security" },
+  "kci-01": { id: "kci-01", challenge: "two-ways-to-stay", title: "Read the New-Account Event ID", prompt: "Report the event ID a new account's creation writes.", skill: "logs" },
+  "kci-02": { id: "kci-02", challenge: "two-ways-to-stay", title: "Name the Creator Subject's 5 W", prompt: "Say which of the 5 W's the Creator Subject field answers.", skill: "logs" },
+  "kci-03": { id: "kci-03", challenge: "two-ways-to-stay", title: "Name the New-Account Technique", prompt: "Name the ATT&CK technique for creating an unauthorized account.", skill: "security" },
+  "kci-04": { id: "kci-04", challenge: "two-ways-to-stay", title: "Read the Group-Change Event ID", prompt: "Report the event ID a group-membership change writes.", skill: "logs" },
+  "kci-05": { id: "kci-05", challenge: "two-ways-to-stay", title: "Name the Escalated-Account Technique", prompt: "Name the ATT&CK technique for escalating an existing account instead.", skill: "security" },
+  "kci-06": { id: "kci-06", challenge: "two-ways-to-stay", title: "Explain Why Escalation Beats Creation", prompt: "Say why an attacker might prefer escalating over creating an account.", skill: "security" },
+  "kci-07": { id: "kci-07", challenge: "two-ways-to-stay", title: "Classify the Entrenched Access", prompt: "Classify two unauthorized paths to the same admin-level access.", skill: "security" },
+  "kci-08": { id: "kci-08", challenge: "two-ways-to-stay", title: "Escalate Entrenched Privileged Access", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kci-09": { id: "kci-09", challenge: "two-ways-to-stay", title: "Contain Without Destroying the Evidence", prompt: "Disable an entrenched account without destroying the evidence.", skill: "security" },
+  "kci-10": { id: "kci-10", challenge: "two-ways-to-stay", title: "Place Installation in the Kill Chain", prompt: "Name the kill chain stage this entrenchment case belongs to.", skill: "security" },
+  "kcc-01": { id: "kcc-01", challenge: "the-logging-that-went-dark", title: "Read the Audit Policy Before Disabling It", prompt: "Report whether Logon auditing is on before disabling it.", skill: "logs" },
+  "kcc-02": { id: "kcc-02", challenge: "the-logging-that-went-dark", title: "Find the Policy-Change Event", prompt: "Find the event an audit-policy change itself writes.", skill: "logs" },
+  "kcc-03": { id: "kcc-03", challenge: "the-logging-that-went-dark", title: "Confirm the Blind Spot", prompt: "Confirm that a disabled audit subcategory stops producing new events.", skill: "logs" },
+  "kcc-04": { id: "kcc-04", challenge: "the-logging-that-went-dark", title: "Name the Defense-Evasion Technique", prompt: "Name the ATT&CK technique for disabling an audit subcategory.", skill: "security" },
+  "kcc-05": { id: "kcc-05", challenge: "the-logging-that-went-dark", title: "Restore the Disabled Logging", prompt: "Re-enable disabled logging and confirm it's back on.", skill: "security" },
+  "kcc-06": { id: "kcc-06", challenge: "the-logging-that-went-dark", title: "Know What a Process Log Can't Confirm", prompt: "Say what a process log can and can't prove about a connection attempt.", skill: "security" },
+  "kcc-07": { id: "kcc-07", challenge: "the-logging-that-went-dark", title: "Name What Would Confirm a Connection", prompt: "Name the evidence that would confirm a completed connection.", skill: "security" },
+  "kcc-08": { id: "kcc-08", challenge: "the-logging-that-went-dark", title: "Classify the Logging Sabotage and Beacon", prompt: "Classify combined logging sabotage and a beacon attempt.", skill: "security" },
+  "kcc-09": { id: "kcc-09", challenge: "the-logging-that-went-dark", title: "Escalate an Active Blinding Attempt", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kcc-10": { id: "kcc-10", challenge: "the-logging-that-went-dark", title: "Explain C2's Full Scope", prompt: "Say why Command and Control covers more than the beacon alone.", skill: "security" },
+  "kca-01": { id: "kca-01", challenge: "what-they-came-for", title: "Read the Staged Archive's Extension", prompt: "Report a staged archive's real file extension.", skill: "logs" },
+  "kca-02": { id: "kca-02", challenge: "what-they-came-for", title: "Name the Data-Staging Technique", prompt: "Name the ATT&CK technique for staging data before exfiltration.", skill: "security" },
+  "kca-03": { id: "kca-03", challenge: "what-they-came-for", title: "Explain Why Attackers Stage Data First", prompt: "Say why an attacker stages data into one archive first.", skill: "security" },
+  "kca-04": { id: "kca-04", challenge: "what-they-came-for", title: "Recall the DCSync Event", prompt: "Recall which event proved a DCSync request, and by which access right.", skill: "security" },
+  "kca-05": { id: "kca-05", challenge: "what-they-came-for", title: "Explain Why Staging and DCSync Share a Stage", prompt: "Say why staging and DCSync share one kill chain stage.", skill: "security" },
+  "kca-06": { id: "kca-06", challenge: "what-they-came-for", title: "Classify the Staged Client Data", prompt: "Classify unauthorized client data staged with no business reason.", skill: "security" },
+  "kca-07": { id: "kca-07", challenge: "what-they-came-for", title: "Escalate Staged Client Data", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
+  "kca-08": { id: "kca-08", challenge: "what-they-came-for", title: "Trace the Chain Back to Its First Sign", prompt: "Trace an intrusion back to the stage that caught its first sign.", skill: "security" },
+  "kca-09": { id: "kca-09", challenge: "what-they-came-for", title: "Name Where the Job Shifts to Containment", prompt: "Name the stage where a SOC's job shifts to pure containment.", skill: "security" },
+  "kca-10": { id: "kca-10", challenge: "what-they-came-for", title: "Name What's Still Unconfirmed", prompt: "Name the one thing left unconfirmed before a full handoff.", skill: "security" },
   "w4-10": {
     id: "w4-10",
     challenge: "access-review",
@@ -999,8 +1076,7 @@ export const CHALLENGE_PATHS: Record<
   "keys-to-the-domain": { href: "/range/phase-2/capstone", tab: "the-keys-to-the-domain" },
   "document-the-five-ws": { href: "/range/phase-2/soc-mindset", tab: "turn-a-vague-alert-into-a-documented-account" },
   "default-posture": { href: "/range/phase-2/soc-mindset", tab: "what-the-firewall-does-with-what-you-never-mentioned" },
-  "trigger-a-real-detection": { href: "/range/phase-2/week-1", tab: "prove-the-signature-match-then-find-its-limit" },
-  "read-a-process-tree": { href: "/range/phase-2/week-1", tab: "follow-the-process-tree-to-what-keeps-it-alive" },
+  "read-a-process-tree": { href: "/range/phase-2/week-2", tab: "follow-the-process-tree-to-what-keeps-it-alive" },
   "one-timeline-two-machines": { href: "/range/phase-2/week-2", tab: "one-timeline-two-machines" },
   "turn-on-script-logging": { href: "/range/phase-2/week-2", tab: "keep-what-a-process-launch-alone-throws-away" },
   "confirm-the-map": { href: "/range/phase-2/baselines-thresholds", tab: "ask-the-machine-not-the-lesson" },
@@ -1013,6 +1089,14 @@ export const CHALLENGE_PATHS: Record<
   "tuesday-after-breach": { href: "/range/phase-1/week-2", tab: "tuesday-after-the-breach" },
   "network-change": { href: "/range/phase-1/week-3", tab: "the-three-minute-job" },
   "access-review": { href: "/range/phase-1/week-4", tab: "the-quarterly-access-review" },
+  "soc-2026": { href: "/range/phase-2/kill-chain", tab: "the-case-the-ai-already-built" },
+  "domain-recon": { href: "/range/phase-2/kc-recon", tab: "the-account-that-asked-too-many-questions" },
+  "know-the-payload": { href: "/range/phase-2/kc-weaponization", tab: "know-the-payload-before-it-ever-arrives" },
+  "the-disguised-attachment": { href: "/range/phase-2/kc-delivery", tab: "the-attachment-that-isn-t-what-it-looks-like" },
+  "the-guess-that-landed": { href: "/range/phase-2/kc-exploitation", tab: "the-guess-that-finally-landed" },
+  "two-ways-to-stay": { href: "/range/phase-2/kc-installation", tab: "two-ways-to-stay" },
+  "the-logging-that-went-dark": { href: "/range/phase-2/kc-c2", tab: "the-logging-that-went-dark" },
+  "what-they-came-for": { href: "/range/phase-2/kc-actions", tab: "what-they-came-for" },
 };
 
 /**
@@ -1042,6 +1126,7 @@ export const HANDS_ON_CHALLENGES: ReadonlySet<MissionCatalogEntry["challenge"]> 
   "tuesday-after-breach",
   "network-change",
   "access-review",
+  "trace-persistence",
 ]);
 
 /** The challenge a page's "Challenge: ..." tab runs, from the page and the tab's slug. */
@@ -1097,7 +1182,6 @@ export const CHALLENGE_LABELS: Record<MissionCatalogEntry["challenge"], string> 
   "keys-to-the-domain": "The Keys to the Domain",
   "document-the-five-ws": "Turn a Vague Alert Into a Documented Account",
   "default-posture": "What the Firewall Does With What You Never Mentioned",
-  "trigger-a-real-detection": "Prove the Signature Match, Then Find Its Limit",
   "read-a-process-tree": "Follow the Process Tree to What Keeps It Alive",
   "one-timeline-two-machines": "One Timeline, Two Machines",
   "turn-on-script-logging": "Keep What a Process Launch Alone Throws Away",
@@ -1111,6 +1195,14 @@ export const CHALLENGE_LABELS: Record<MissionCatalogEntry["challenge"], string> 
   "tuesday-after-breach": "Tuesday After the Breach",
   "network-change": "The Three-Minute Job",
   "access-review": "The Quarterly Access Review",
+  "soc-2026": "The Case the AI Already Built",
+  "domain-recon": "The Account That Asked Too Many Questions",
+  "know-the-payload": "Know the Payload Before It Ever Arrives",
+  "the-disguised-attachment": "The Attachment That Isn't What It Looks Like",
+  "the-guess-that-landed": "The Guess That Finally Landed",
+  "two-ways-to-stay": "Two Ways to Stay",
+  "the-logging-that-went-dark": "The Logging That Went Dark",
+  "what-they-came-for": "What They Came For",
 };
 
 export function lastTouchedMission(results: Results): MissionCatalogEntry | null {

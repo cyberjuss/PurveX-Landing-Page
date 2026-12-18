@@ -244,6 +244,9 @@ export async function POST(request: Request) {
     const saved = await saveProofSettings(a.student.id, { ...settings, ...patch, updatedAt: new Date().toISOString() });
     if (saved !== "ok") {
       await removeFile(path);
+      if (saved === "taken") {
+        return NextResponse.json({ error: "That portfolio link is taken · Choose another link, save it, then upload your file again." }, { status: 409 });
+      }
       return NextResponse.json({ error: `Unable to save your ${what} right now. Try again later.` }, { status: 500 });
     }
     if (old) await removeFile(old);

@@ -535,8 +535,50 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       placeMiss(wrap);
     };
 
+    // A branching-decision mission (.ad-branch, no .ad-guess) grades itself
+    // client-side: every path ships openly, since there is no single hidden
+    // answer to protect the way a typed guess has. A reload always reopens
+    // at the start node unmarked, or shows the good ending once solved --
+    // there is no saved mid-tree position, which is an acceptable loss for
+    // the rare reload mid-scenario.
+    const restoreBranch = (wrap: HTMLElement) => {
+      const branch = wrap.querySelector<HTMLElement>(".ad-branch");
+      if (!branch) return;
+      const id = wrap.getAttribute("data-id");
+      const r = id ? loadResults()[id] : undefined;
+      if (!r?.solved) return;
+      wrap.classList.add("ad-mission--solved");
+      branch.querySelectorAll<HTMLElement>(".ad-branch__node").forEach((n) => n.classList.remove("is-active"));
+      branch.querySelector<HTMLElement>(".ad-branch__node--good")?.classList.add("is-active");
+    };
+
+    const branchChoice = (btn: HTMLButtonElement) => {
+      const wrap = btn.closest<HTMLElement>(".ad-mission");
+      const branch = btn.closest<HTMLElement>(".ad-branch");
+      const node = btn.closest<HTMLElement>(".ad-branch__node");
+      const goto = btn.dataset.goto;
+      if (!wrap || !branch || !node || !goto) return;
+      const target = branch.querySelector<HTMLElement>(`.ad-branch__node[data-node="${CSS.escape(goto)}"]`);
+      if (!target) return;
+      if (btn.dataset.best !== "true") {
+        const missed = parseInt(branch.getAttribute("data-missed") || "0", 10) + 1;
+        branch.setAttribute("data-missed", String(missed));
+      }
+      node.classList.remove("is-active");
+      target.classList.add("is-active");
+      target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (!target.classList.contains("ad-branch__node--end")) return;
+      if (!target.classList.contains("ad-branch__node--good")) return;
+      wrap.classList.add("ad-mission--solved");
+      const wrong = Math.min(3, parseInt(branch.getAttribute("data-missed") || "0", 10));
+      recordResult(wrap, { solved: true, wrong });
+      updateProgress();
+      confettiFrom(target);
+    };
+
     const restoreMission = (wrap: HTMLElement) => {
       wrap.setAttribute("data-restored", "1");
+      restoreBranch(wrap);
       parkFeedback(wrap);
       const id = wrap.getAttribute("data-id");
       // What the student last typed here, saved to their account as they typed.
@@ -1350,6 +1392,8 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       }
       const submitBtn = target.closest<HTMLButtonElement>(".ad-guess__submit");
       if (submitBtn) return checkFlag(submitBtn);
+      const branchBtn = target.closest<HTMLButtonElement>(".ad-branch__choice");
+      if (branchBtn) return branchChoice(branchBtn);
       if (target.closest(".ad-score__reset")) {
         clearResults();
         // A reset starts every challenge over, so its boxes start empty too.

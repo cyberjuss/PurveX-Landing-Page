@@ -68,6 +68,8 @@ export type Check =
   | { t: "computerAt"; name: string; ou: string }
   | { t: "dnsToDc"; name: string }
   | { t: "fwRuleOff"; name: string }
+  | { t: "fwRuleScope"; name: string; remoteAddress: string }
+  | { t: "fwRuleBlock"; name: string; remoteAddress: string }
   | { t: "gpoLink"; gpo: string; ous: string[]; want: boolean }
   | { t: "file"; path: string; want: boolean }
   /** The file is there and its size is one of these, such as a file restored from its approved copy. */
@@ -800,7 +802,7 @@ export const JOBS: JobDef[] = [
   { id: "password-hygiene", label: "Fix a password that never expires", skill: "security", lab: true },
   { id: "group-type", label: "Fix a group that cannot grant access", skill: "accounts", lab: true },
   { id: "dns-fix", label: "Fix a broken DNS record", skill: "troubleshooting", lab: true },
-  { id: "firewall-rule", label: "Close an exposed firewall rule", skill: "security", lab: true },
+  { id: "firewall-rule", label: "Tighten an over-broad firewall rule safely", skill: "security", lab: true },
   { id: "gpo-scope", label: "Fix a misapplied Group Policy", skill: "directory", lab: true },
   { id: "quarantine-file", label: "Quarantine a disguised file", skill: "security", lab: true },
   { id: "contain-wire-credential", label: "Catch a credential sent in the clear", skill: "security", lab: true },
@@ -843,13 +845,17 @@ function jobsSeenInLab(s: LabSnapshot | null | undefined): Set<string> {
   const riley = user("riley.kwan");
   if (riley && ticket("riley.kwan", "CTF-TICKET-1042") && riley.enabled && !riley.lockedOut) proven.add("enable-account");
   const casey = user("casey.reed");
-  // The hire ticket plants old.intern (and svc-backup-job). Missing intern is only
-  // proof after that plant. A stock lab with no intern must not count Casey as done.
+  // The hire ticket plants old.intern and svc-backup-job. Count the job only
+  // when onboarding, safe intern deprovisioning, and service-account access
+  // cleanup are all reflected in the student's lab.
   const intern = user("old.intern");
-  const internCleared = intern
-    ? ticket("old.intern", "CTF-TICKET-1043") && !member("old.intern", "IT Users")
-    : Boolean(user("svc-backup-job"));
-  if (casey && member("casey.reed", "IT Users") && internCleared) proven.add("create-user");
+  const backup = user("svc-backup-job");
+  const internCleared = Boolean(intern && ticket("old.intern", "CTF-TICKET-1043") && !intern.enabled && !member("old.intern", "IT Users"));
+  const backupRetained = Boolean(backup && backup.enabled && !member("svc-backup-job", "IT Users"));
+  if (
+    casey && casey.container.toLowerCase() === "ou=users,ou=it,ou=departments" &&
+    member("casey.reed", "IT Users") && internCleared && backupRetained
+  ) proven.add("create-user");
   const svc = user("svc-backup-job");
   if (svc && `${svc.description} ${svc.title}`.toLowerCase().includes("01:00-03:00")) proven.add("service-account");
   const taylor = user("taylor.osei");
@@ -968,7 +974,7 @@ export function evalCheck(s: LabSnapshot, c: Check): boolean {
     const pc = s.computers.find((x) => x.name.toLowerCase() === c.name.toLowerCase());
     return Boolean(pc) && pc!.enabled === c.enabled;
   }
-  if (c.t === "dnsToDc" || c.t === "fwRuleOff" || c.t === "gpoLink" || c.t === "file" || c.t === "fileSize") {
+  if (c.t === "dnsToDc" || c.t === "fwRuleOff" || c.t === "fwRuleScope" || c.t === "fwRuleBlock" || c.t === "gpoLink" || c.t === "file" || c.t === "fileSize") {
     // Lives outside Active Directory. A lab script older than these tickets sends no infra.
     const infra = s.infra;
     if (!infra) return false;
@@ -977,6 +983,14 @@ export function evalCheck(s: LabSnapshot, c: Check): boolean {
       return ips.length > 0 && ips.every((ip) => infra.dcIps.includes(ip));
     }
     if (c.t === "fwRuleOff") return !infra.firewall.some((r) => r.name.toLowerCase() === c.name.toLowerCase() && r.enabled);
+    if (c.t === "fwRuleScope") {
+      const rule = infra.firewall.find((r) => r.name.toLowerCase() === c.name.toLowerCase());
+      return Boolean(rule) && rule!.enabled && rule!.direction.toLowerCase() === "in" && rule!.action.toLowerCase() === "allow" && rule!.localPort.split(",").some((port) => port.trim() === "445") && rule!.remoteAddress.toLowerCase() === c.remoteAddress.toLowerCase();
+    }
+    if (c.t === "fwRuleBlock") {
+      const rule = infra.firewall.find((r) => r.name.toLowerCase() === c.name.toLowerCase());
+      return Boolean(rule) && rule!.enabled && rule!.direction.toLowerCase() === "out" && rule!.action.toLowerCase() === "block" && rule!.remoteAddress.toLowerCase() === c.remoteAddress.toLowerCase();
+    }
     if (c.t === "gpoLink") {
       const ous = new Set(c.ous.map((o) => o.toLowerCase()));
       const linked = infra.gpoLinks.some((l) => ous.has(l.ou.toLowerCase()) && l.gpos.some((g) => g.toLowerCase() === c.gpo.toLowerCase()));

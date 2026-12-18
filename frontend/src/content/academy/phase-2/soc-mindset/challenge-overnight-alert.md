@@ -63,11 +63,11 @@
 <div class="ad-mission ad-mission--capstone" data-id="sm-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · INC-1065 · High</span>
 <h4>Classify What You Actually Found</h4>
-<p><strong>SOC Queue · Follow-up · 3:45 AM</strong><br>You now know morgan.reyes's 3:40 AM sign-in falls inside the account's approved overnight window, but it came from REMOTE-SUPPORT4, not IT-WKS01 (the one workstation that record authorizes).<br><strong>A</strong> P1, Critical: an off-hours sign-in is always worked first.<br><strong>B</strong> P2, High: the time checks out, but the workstation does not. That gap needs a fast look before the ticket closes.<br><strong>C</strong> P3, Routine: the sign-in matches the account's own approved window, so it is worked when the queue allows.<br><strong>D</strong> Not an incident at all, and the alert should be deleted.</p>
-<p><strong>Task:</strong> Select the classification that fits what the record showed, and enter its letter.</p>
+<p><strong>SOC Queue · Follow-up · 3:45 AM</strong><br>You now know morgan.reyes's 3:40 AM sign-in falls inside the account's approved overnight window, but it came from REMOTE-SUPPORT4, not IT-WKS01 (the one workstation that record authorizes).<br><strong>A</strong> P1, Critical: an off-hours sign-in is always worked first.<br><strong>B</strong> P3, Routine: the sign-in matches the account's own approved window, so it is worked when the queue allows.<br><strong>C</strong> P2, High: the time checks out, but the workstation does not. That gap needs a fast look before the ticket closes.<br><strong>D</strong> Not an incident at all, and the alert should be deleted.</p>
+<p><strong>Task:</strong> Select the classification that fits the record, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Classify What You Actually Found" placeholder="A, B, C, or D" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -76,13 +76,13 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="a">Treating every off-hours alert as Critical is what buries the real ones. Part of this record does check out.</div>
-<div class="ad-miss" data-guess="c">The time matches, but the workstation does not. An approved window covers one named machine, not a sign-in from anywhere at that hour.</div>
+<div class="ad-miss" data-guess="b">The time matches, but the workstation does not. An approved window covers one named machine, not a sign-in from anywhere at that hour.</div>
 <div class="ad-miss" data-guess="d">An unexplained workstation mismatch is still worth a record. Deleting it loses the evidence that it was ever checked.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{b}</code></p>
+<p class="ad-flag__code"><code>GTF{c}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
