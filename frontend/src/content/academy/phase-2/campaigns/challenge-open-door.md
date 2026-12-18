@@ -101,7 +101,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Keep the allow rule enabled for approved local clients, and narrow its remote-address scope. In a production network, confirm every client subnet that needs SYSVOL, NETLOGON, or other shares before selecting a scope; do not assume all clients are on one subnet.</p>
+<p>Keep the rule enabled and narrow who it lets in. In a real network, list every subnet that needs the shares first, because clients are rarely all on one.</p>
 <ul>
 <li>Open Windows Defender Firewall with Advanced Security with Win+R and <code>wf.msc</code>.</li>
 <li>Open the rule's Scope tab and set Remote IP addresses to the local IPv4 subnet. Leave its action, direction, port, and enabled state unchanged.</li>
@@ -110,7 +110,7 @@
 <ul>
 <li>Run <code>Set-NetFirewallRule -DisplayName "PurveX Legacy - Internal File Access" -RemoteAddress LocalSubnet4</code>.</li>
 <li>Verify the result with <code>Get-NetFirewallRule -DisplayName "PurveX Legacy - Internal File Access" | Get-NetFirewallAddressFilter</code>. Confirm the rule remains enabled and still allows inbound TCP port 445.</li>
-<li>From an approved client, confirm required file-share access still works. The lab's scope change is not a substitute for mapping all production client subnets.</li>
+<li>From a local client, confirm the shares still open.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -123,7 +123,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A broad source scope exposed SMB beyond the approved client subnet. Restricting the rule reduces that exposure while preserving required share access. Investigate the period it was broad separately, because changing the rule does not establish whether the service was abused.</p>
+<p>The rule let any network reach SMB on the domain controller. Narrowing it keeps the shares working for local clients and shuts everyone else out. It says nothing about who used it while it was open, so that still needs checking.</p>
 </div>
 </div>
 </div>
@@ -312,7 +312,7 @@
 <p><strong>Task:</strong> What centrally managed policy would deny those observed connections unless each destination was explicitly approved? Name the control, regardless of how each attacker got in.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Three Campaigns and One Rule That Would Have Stopped Them All" placeholder="a few words" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{outbound firewall restriction}" data-accept="restrict outbound traffic|egress filtering|outbound allowlist|default deny outbound">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{outbound firewall restriction}" data-accept="restrict outbound traffic|egress filtering|egress filter|outbound filtering|outbound allowlist|outbound allow list|egress allowlist|default deny outbound|default deny egress|block outbound by default">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -327,7 +327,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A centrally managed outbound allowlist would deny these three observed destinations unless approved. The lab shows TCP connection attempts, not completed command channels; this control does not prove every alternate egress path is closed. In a real environment, first inventory required domain-controller services, then deploy a default-block policy through change control and monitor for disrupted services.</p>
+<p>All three tasks tried to reach an address nobody had approved. An outbound allowlist, often called egress filtering, blocks that by default, however the attacker got in. Before switching it on, list what the domain controller genuinely needs to reach, or the rule breaks real services.</p>
 </div>
 </div>
 </div>

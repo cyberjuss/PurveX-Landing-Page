@@ -94,7 +94,7 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>B. Fewer, larger transfers are easier to manage</code></p>
+<p class="ad-flag__code"><code>B. One transfer draws less attention than many</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -134,10 +134,10 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 
 <div class="ad-mission" data-id="kca-05" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Recall · INC-1221 · High</span>
-<p><strong>Task:</strong> Staging client data and running DCSync are two very different actions. Why do they both belong to this same kill chain stage?</p>
+<p><strong>Task:</strong> Staging client data and running DCSync are two very different actions. Why do they both belong to this same kill chain stage? Enter the corresponding letter.<br><strong>A</strong> Both need Domain Admin rights before the attacker can run them.<br><strong>B</strong> Both write the same event ID to the Security log.<br><strong>C</strong> Both are what the attacker came for, not a step toward it.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for why both belong to the same stage" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{both are the attackers actual objective}" data-accept="both are what the attacker came for|both are the final goal|both are the objective itself">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for why both belong to the same stage" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -148,7 +148,7 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>Both are the attacker's actual objective</code></p>
+<p class="ad-flag__code"><code>C. Both are what the attacker came for</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -279,10 +279,10 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 
 <div class="ad-mission ad-mission--capstone" data-id="kca-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Handoff · INC-1223 · Critical</span>
-<p><strong>Task:</strong> You're closing this case and handing it to whoever reviews it next. Beyond the archive itself, name the one thing that still needs confirming before this case is fully scoped: whether the data actually left the network, or something else?</p>
+<p><strong>Task:</strong> You're closing this case and handing it to whoever reviews it next. Beyond the archive itself, what still needs confirming before this case is fully scoped? Enter the corresponding letter.<br><strong>A</strong> Whether the archive ever left the network<br><strong>B</strong> Which compression tool built the archive<br><strong>C</strong> Whether the archive's name follows the firm's file naming rules</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for what still needs confirming to fully scope this case" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{whether the data actually left the network}" data-accept="whether it was exfiltrated|whether the archive left the network|did the data leave|whether exfiltration happened">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for what still needs confirming to fully scope this case" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -297,7 +297,7 @@ Compress-Archive -Path "C:\Users\Public\client_data.csv" -DestinationPath "C:\Us
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>Whether the data actually left the network</code></p>
+<p class="ad-flag__code"><code>A. Whether the archive left the network</code></p>
 </div>
 <div>
 <span>Why it matters</span>

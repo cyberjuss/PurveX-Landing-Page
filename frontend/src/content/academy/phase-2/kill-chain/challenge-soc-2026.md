@@ -19,8 +19,8 @@
 
 <div class="ad-mission" data-id="kc6-01" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">SIEM Case · AI-Correlated · INC-1151 · High</span>
-<p><strong>AI Case Summary · 2:14 AM</strong><br>"Likely account compromise on corey.lane. Recommend disabling the account." Three raw alerts sit underneath that summary: a sign-in from a location with no travel request on file, four minutes after a Microsoft Authenticator push corey.lane later says he never saw; a self-service password reset completed two minutes after that sign-in; and a new inbox rule, created one minute later, forwarding all mail to an external address.</p>
-<p><strong>Task:</strong> Classify this case using the evidence under the summary, not the summary's own wording. Enter the corresponding letter.<br><strong>A</strong> True positive. The denied push and the missing travel request rule out an innocent sign-in.<br><strong>B</strong> False positive. Employees travel and reset their own passwords all the time.<br><strong>C</strong> Cannot be classified from a summary, only from the original raw alerts, so the case is closed as inconclusive.</p>
+<p><strong>AI Case Summary · 2:14 AM</strong><br>"Likely account compromise on corey.lane. Recommend disabling the account." Three raw alerts sit underneath that summary: a sign-in from a location with no travel request on file, four minutes after a Microsoft Authenticator push corey.lane says he never approved; a self-service password reset completed two minutes after that sign-in; and a new inbox rule, created one minute later, forwarding all mail to an external address.</p>
+<p><strong>Task:</strong> Classify this case using the evidence under the summary, not the summary's own wording. Enter the corresponding letter.<br><strong>A</strong> True positive. The push he never approved and the missing travel request rule out an innocent sign-in.<br><strong>B</strong> False positive. Employees travel and reset their own passwords all the time.<br><strong>C</strong> Cannot be classified from a summary, only from the original raw alerts, so the case is closed as inconclusive.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for classifying the case" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
@@ -34,7 +34,7 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="b">A denied MFA push and no matching travel request are exactly the kind of evidence that rules out the innocent explanation. This isn't a routine reset standing alone.</div>
+<div class="ad-miss" data-guess="b">An MFA push he never approved and no matching travel request are exactly the kind of evidence that rules out the innocent explanation. This isn't a routine reset standing alone.</div>
 <div class="ad-miss" data-guess="c">You weren't handed only a summary. The three raw alerts underneath it were given to you in the ticket, and they're enough to classify this.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -54,17 +54,17 @@
 
 <div class="ad-mission" data-id="kc6-02" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">SIEM Case · AI-Correlated · INC-1152 · High</span>
-<p><strong>Task:</strong> The AI's one-line summary named the account and recommended disabling it. Which single fact, present in the raw alerts but absent from that one-line summary, is what rules out an innocent explanation for the sign-in? Answer in three words or fewer.</p>
+<p><strong>Task:</strong> The AI's one-line summary named the account and recommended disabling it. Which single fact, present in the raw alerts but absent from that one-line summary, is what rules out an innocent explanation for the sign-in? Enter the corresponding letter.<br><strong>A</strong> The sign-in came from a new location<br><strong>B</strong> The self-service password reset two minutes later<br><strong>C</strong> The MFA push corey.lane says he never approved</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for the fact missing from the summary" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{denied mfa push}" data-accept="the denied push|denied push|denied authenticator push|no travel request|missing travel request">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for the fact missing from the summary" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
 <p>The summary names the account and makes a recommendation.</p>
 <ul>
-<li>It doesn't repeat the detail about the MFA push, or the detail about travel.</li>
-<li>Both of those are what justify the recommendation.</li>
+<li>A new location and a password reset both have everyday explanations on their own.</li>
+<li>Look for the alert detail that doesn't.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -72,11 +72,11 @@
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>The denied MFA push (or the missing travel request)</code></p>
+<p class="ad-flag__code"><code>C. The MFA push he never approved</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>A one-line summary is a starting point, not a closed case. Either of these details, read straight out of the raw alerts, is what turns "someone signed in somewhere unusual" into a confirmed compromise. A summary that skips them still reads as confident. Confidence in the writing was never the same thing as evidence in the finding.</p>
+<p>A one-line summary is a starting point, not a closed case. That detail, read straight out of the raw alerts along with the missing travel request, is what turns "someone signed in somewhere unusual" into a confirmed compromise. A summary that skips them still reads as confident. Confidence in the writing was never the same thing as evidence in the finding.</p>
 </div>
 </div>
 </div>
@@ -185,4 +185,4 @@
 
 ### Why It Matters
 
-Every piece of this case was real: the account, the denied push, the reset, the rule. What made it worth five missions instead of one glance was that none of it came pre-verified, even with an AI assistant handing you a confident one-line summary. That's the habit this whole phase has been building toward, and it's the one that doesn't go away no matter how good the SIEM's AI gets.
+Every piece of this case was real: the account, the unapproved push, the reset, the rule. What made it worth five missions instead of one glance was that none of it came pre-verified, even with an AI assistant handing you a confident one-line summary. That's the habit this whole phase has been building toward, and it's the one that doesn't go away no matter how good the SIEM's AI gets.

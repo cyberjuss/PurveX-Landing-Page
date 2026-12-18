@@ -20,7 +20,7 @@
 Theo Walsh escalated this one from Tier 2 with a reminder worth keeping. A process name on its own rarely tells you much, but its parent and its command line usually do. Sysmon records every new process as a Process Create event (Event ID 1) in its own log, and PowerShell can filter and read those events directly.
 
 ```powershell
-$hits = Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -FilterHashtable @{ Id = 1 } |
+$hits = Get-WinEvent -FilterHashtable @{ LogName = "Microsoft-Windows-Sysmon/Operational"; Id = 1 } |
     Where-Object { $_.Message -match "WindowStyle Hidden" }
 $xml = [xml]$hits[0].ToXml()
 $xml.Event.EventData.Data | Where-Object Name -in "Image","ParentImage","CommandLine" | Select-Object Name, "#text"
@@ -82,7 +82,7 @@ Now look at the ParentImage field your query returned. It is consistent with a l
 </div>
 <div>
 <span>Why it matters</span>
-<p>An Office parent raises a different hypothesis than a scheduled-task parent, but neither parent alone proves intent. Check the document's origin, the interactive user, the full process tree, and related endpoint events before assigning a verdict. Even with an identical command line, parent context changes which evidence you should investigate next.</p>
+<p>The same command line with a different parent is a different story. Under Word, the next question is which document ran it and where it came from. Under Task Scheduler, it's which task. The parent tells you where to look next.</p>
 </div>
 </div>
 </div>
@@ -137,7 +137,7 @@ Get-NetFirewallRule -Direction Outbound -Action Allow -Enabled True |
 </div>
 <div>
 <span>Why it matters</span>
-<p>A scheduled task that relaunches a hardcoded command every 15 minutes is a persistence indicator, but it does not prove who created it or why. Compare the action, principal, description, trigger, and change records with the known sync task before deciding. The matching Allow rule is only a configuration artifact here because this host already allows outbound traffic by default.</p>
+<p>A task that relaunches a hardcoded address and port every 15 minutes, with no file and no owner, is persistence. The real sync task points at a script with a purpose. This one points at a destination and nothing else. Who created it is the next question, and the task's history is where to start.</p>
 </div>
 </div>
 </div>

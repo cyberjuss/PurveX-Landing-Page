@@ -498,16 +498,18 @@
 <span class="ad-mission__num">Call 13 · Hard call · Read the Account · Tuesday · INC-1095</span>
 <h4>The Flag Nobody Flagged</h4>
 <p><strong>Quinn Harper · IT · Tuesday · 9:05 AM</strong><br>"Security's onboarding scan flagged theo.marsh overnight. The account is marked Password not required, and nobody set that on purpose. Can you find the setting and correct it?"</p>
-<p><strong>Task:</strong> Open the Account tab or Attribute Editor for <code>theo.marsh</code> and clear the Password not required flag. Then verify that the account has a managed password and that sign-in works as intended.</p>
+<p><strong>Task:</strong> Open <code>theo.marsh</code> from the tree and read <code>userAccountControl</code> on the Attribute Editor tab. Report the flag it lists next to NORMAL_ACCOUNT, then clear it.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for The Flag Nobody Flagged" placeholder="the flag's name" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{password-not-required}" data-accept="pwdnotrequired|password not required">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for The Flag Nobody Flagged" placeholder="a flag name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{passwd_notreqd}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Advanced Features still needs to be on. The flag sits with the other account options, not the Organization tab. This flag means the directory does not require a password for the account; it does not prove that the current password is blank or that passwordless sign-in succeeded.</p>
+<p>The Account tab has no checkbox for this one, so it has to be read and fixed on the raw attribute.</p>
 <ul>
-<li>Open theo.marsh's Account tab and clear Password not required under Account options.</li>
+<li>Keep Advanced Features on and open theo.marsh from the tree, not from Find, so the Attribute Editor tab shows.</li>
+<li>Find <code>userAccountControl</code>. It shows a hex value followed by the flags that add up to it.</li>
+<li>To clear the extra flag, set <code>userAccountControl</code> to <code>512</code>, a normal enabled account.</li>
 </ul>
 <p>In PowerShell:</p>
 <ul>
@@ -515,20 +517,22 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="pwdlastset|neverexpires|password-never-expires">That's a different setting. Look for the Password not required account flag, which weakens the account's password requirement.</div>
+<div class="ad-miss" data-guess="pwdlastset|neverexpires|password-never-expires">That's a different setting. Read <code>userAccountControl</code> and report the flag listed beside NORMAL_ACCOUNT.</div>
+<div class="ad-miss" data-guess="password-not-required|pwdnotrequired|passwordnotrequired">That's the scan's wording. Report the flag name exactly as the Attribute Editor writes it.</div>
+<div class="ad-miss" data-guess="normal_account|normalaccount|512|544|0x220">That's the base flag or the total. Report the other flag in the list.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{Password Not Required}</code></p>
+<p class="ad-flag__code"><code>GTF{PASSWD_NOTREQD}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>This setting weakens the account's password requirement, but it does not by itself prove that a blank-password sign-in is possible. Clear it, verify the account's password state and sign-in behavior through approved checks, and review recent authentication activity for unexpected access.</p>
+<p>PASSWD_NOTREQD tells the domain not to hold this account to the password policy, so it can be given a blank password. Nobody chose that for Theo. The import set it, and the console's tabs never show it.</p>
 </div>
 <div>
 <span>What to do</span>
-<p>Clear the flag, confirm the account has a valid managed password, and review authentication records for unexpected sign-ins. If the password state or access history cannot be established, escalate before enabling the account for use.</p>
+<p>Clear the flag and confirm <code>userAccountControl</code> now reads 512. Clearing it doesn't change the current password, so Call 15's forced change still matters. Check the sign-in log for anything on this account before Theo's first day.</p>
 </div>
 </div>
 </div>
@@ -572,7 +576,7 @@
 <span class="ad-mission__num">Call 15 · Hard call · Unlock or Reset · Wednesday · INC-1095</span>
 <h4>Force It Without Touching It</h4>
 <p><strong>Priya Nair · IT · Wednesday · 8:30 AM</strong><br>"Theo's account is clean now, but nobody has called about a forgotten password this time. Our checklist says every transferred account gets a forced change at next sign-in regardless, so new access never rides in on an old password. Can you set that without resetting anything Theo hasn't even used yet?"</p>
-<p><strong>Task:</strong> Require <code>theo.marsh</code> to change the password at next sign-in, without resetting the password itself.</p>
+<p><strong>Task:</strong> Require <code>theo.marsh</code> to change the password at next sign-in, without resetting the password itself. Report the option you ticked.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Force It Without Touching It" placeholder="what you ticked" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{change-password-at-next-logon}" data-accept="user-must-change-password-at-next-logon|changepasswordatlogon">Submit</button>

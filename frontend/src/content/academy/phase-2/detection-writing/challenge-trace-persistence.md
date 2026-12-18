@@ -119,7 +119,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The 20 sits below a true 15-minute relaunch, which comes to about 96 a day, and above the six runs in the patch example below. This is a starting threshold for the supplied examples, not a production-ready value. A team would tune it against its own device and user baselines, then investigate process and scheduled-task evidence before calling an alert malicious.</p>
+<p>20 sits well below a 15-minute relaunch, about 96 a day, and above the six runs in the patch example below. It's a starting point: a real team tunes it against its own machines.</p>
 </div>
 </div>
 </div>

@@ -17,15 +17,17 @@
 
 ### Build the Disguise Yourself
 
-Open PowerShell on a machine in your lab and create a file using the EICAR standard test string, the same harmless string every major antivirus engine recognizes on sight. Name it the way a real phishing attachment would be named.
+Open PowerShell as an administrator on the domain controller and create a file using the EICAR standard test string, the same harmless string every major antivirus engine recognizes on sight. Defender deletes it the moment it lands, so first make a sandbox folder and exclude it, the way an analysis sandbox excludes its own samples. Name the file the way a real phishing attachment would be named.
 
 ```powershell
-Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+New-Item -ItemType Directory -Path "C:\PurveX\Sandbox" -Force | Out-Null
+Add-MpPreference -ExclusionPath "C:\PurveX\Sandbox"
+Set-Content -Path "C:\PurveX\Sandbox\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' -NoNewline
 ```
 
 <div class="ad-mission" data-id="kcd-01" data-attempts="0">
 <span class="ad-mission__num">Hands-on · INC-1180 · Medium</span>
-<p><strong>Task:</strong> Run <code>Get-Item "C:\Users\Public\Invoice_Overdue.pdf.exe" | Select-Object Extension</code> and report the Extension field it returns, the file's real, executable type.</p>
+<p><strong>Task:</strong> Run <code>Get-Item "C:\PurveX\Sandbox\Invoice_Overdue.pdf.exe" | Select-Object Extension</code> and report the Extension field it returns, the file's real, executable type.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the file's real extension" placeholder=".something" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{.exe}" data-accept="exe">Submit</button>
@@ -80,25 +82,25 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 
 <div class="ad-mission" data-id="kcd-03" data-attempts="0">
 <span class="ad-mission__num">Hands-on · INC-1180 · Medium</span>
-<p><strong>Task:</strong> Run <code>Get-FileHash "C:\Users\Public\Invoice_Overdue.pdf.exe" -Algorithm SHA256 | Select-Object Algorithm</code> and report the Algorithm field it returns.</p>
+<p><strong>Task:</strong> Run <code>Get-FileHash "C:\PurveX\Sandbox\Invoice_Overdue.pdf.exe" -Algorithm SHA256</code> and report the first eight characters of the Hash it returns.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for the hash algorithm used" placeholder="an algorithm name" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{sha256}">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for the start of the file's hash" placeholder="eight characters" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{275a021b}" data-accept="275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>You named the algorithm yourself in the command's own <code>-Algorithm</code> flag.</p>
+<p>The Hash column is 64 characters long. If the file is missing, Defender removed it: check the exclusion step above and create it again.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>SHA256</code></p>
+<p class="ad-flag__code"><code>275a021b</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>A file's contents, not its name, produce its hash, which is exactly why the Phishing Chain campaign could look up a real attachment's hash against a reputation database and get a real answer. A renamed file still hashes the same, no matter what extension it's wearing.</p>
+<p>That's the same hash as the Phishing Chain's <code>Q3_Rebalance_Summary.pdf.exe</code>, because both files hold the same 68 bytes. A file's contents, not its name, produce its hash, so a renamed file hashes the same whatever extension it's wearing. That's why a reputation lookup by hash still works after an attacker renames the file.</p>
 </div>
 </div>
 </div>
@@ -285,10 +287,10 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 
 <div class="ad-mission ad-mission--capstone" data-id="kcd-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 04 · Prevention · INC-1183 · Medium</span>
-<p><strong>Task:</strong> Beyond deleting this one message, name the single most effective rule to add to the mail gateway's filtering that would catch the next attempt like this one automatically. Answer in a few words.</p>
+<p><strong>Task:</strong> Beyond deleting this one message, which mail gateway rule would catch the next attempt like this one automatically? Enter the corresponding letter.<br><strong>A</strong> Block all mail from domains the firm has never received mail from before<br><strong>B</strong> Block any attachment larger than 10 MB<br><strong>C</strong> Block or quarantine attachments with a double extension, like .pdf.exe</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for the mail gateway rule to add" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{block double extension attachments}" data-accept="flag double extensions|block executables disguised as documents|flag mismatched extensions|block files with double extensions">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for the mail gateway rule to add" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{c}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -302,7 +304,7 @@ Set-Content -Path "C:\Users\Public\Invoice_Overdue.pdf.exe" -Value 'X5O!P%@AP[4\
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>Block (or flag) attachments with a double extension</code></p>
+<p class="ad-flag__code"><code>C. Block or quarantine double-extension attachments</code></p>
 </div>
 <div>
 <span>Why it matters</span>
