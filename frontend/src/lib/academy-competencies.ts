@@ -49,6 +49,21 @@ export const COMPETENCIES: Competency[] = [
     why: "Contains an alert and keeps the evidence",
     jobs: ["triage-alert", "contain-account", "contain-wire-credential", "quarantine-file", "verify-build-integrity", "escalate-note"],
   },
+  {
+    id: "threat-triage",
+    title: "Threat Detection & Triage",
+    why: "Documents the 5 Ws from the evidence and calls true positive or false positive before escalating",
+    // One per Phase 2 week: the dedicated 5 Ws challenge, then a classification
+    // ticket from each stage of the Cyber Kill Chain arc.
+    jobs: ["sm2-02", "kcr-08", "kcd-06", "kce-07", "kci-07", "kcc-08", "kca-06"],
+  },
+  {
+    id: "attack-mapping",
+    title: "MITRE ATT&CK & Kill Chain Analysis",
+    why: "Maps an attacker's actions to the ATT&CK technique and the kill chain stage they sit at",
+    // One technique-id ticket per kill chain stage, plus a stage-naming ticket.
+    jobs: ["kcr-05", "kcw-04", "kcd-05", "kci-03", "kcc-04", "kca-02", "kcr-09"],
+  },
 ];
 
 export type JobState = { id: string; status: "new" | "practiced" | "proven" };
