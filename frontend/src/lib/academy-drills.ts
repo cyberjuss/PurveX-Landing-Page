@@ -182,7 +182,9 @@ export function standardSnapshot(): LabSnapshot {
     department: human(b.deptOu),
     description: "",
     container: `OU=Users,OU=${human(b.deptOu)},OU=Departments`,
-    enabled: true,
+    // Build-Environment.ps1 disables riley.kwan for the lockout ticket, so the
+    // stock lab must too, or Check the claim contradicts the student's own lab.
+    enabled: b.sam !== "riley.kwan",
     lockedOut: false,
     badLogonCount: 0,
     passwordNeverExpires: false,
@@ -216,6 +218,9 @@ export function stockCtf(snapshot: LabSnapshot | null, week: string): Item {
   const actor = people[Math.floor(r() * people.length)] ?? s.users[0];
   const other = people.find((u) => u.sam !== actor.sam) ?? actor;
   const host = s.computers.find((c) => c.enabled)?.name || s.computers[0]?.name || "WM-WKS07";
+  // The failure must come from another machine, or both addresses resolve to
+  // the same host and "a different address" in the explanation is false.
+  const otherHost = s.computers.find((c) => c.name && c.name !== host)?.name || (host === "OPS-WKS03" ? "WM-WKS07" : "OPS-WKS03");
   const ip = "10.20.14.47";
   const otherIp = "10.20.8.12";
   return {
@@ -224,8 +229,8 @@ export function stockCtf(snapshot: LabSnapshot | null, week: string): Item {
     story: "A detection fired for a successful sign-in at 02:14. The alert names an address, not a person. Tie the address to a workstation, then the workstation to the account that actually signed in.",
     prompt: "Which account completed the 02:14 sign-in?",
     evidence: [
-      `4625 Failure. Account ${other.sam}. Workstation ${host}. Source ${otherIp}. 02:11.`,
-      `DHCP. ${otherIp} leased to IT-WKS01. 18:40.`,
+      `4625 Failure. Account ${other.sam}. Workstation ${otherHost}. Source ${otherIp}. 02:11.`,
+      `DHCP. ${otherIp} leased to ${otherHost}. 18:40.`,
       `4624 Success. Logon type 3. Account ${actor.sam}. Source ${ip}. 02:14.`,
       `DNS. ${ip} is ${host}.`,
       `4740 Account locked. ${other.sam}. 02:12.`,
@@ -235,7 +240,7 @@ export function stockCtf(snapshot: LabSnapshot | null, week: string): Item {
     choices: [],
     answer: actor.sam,
     accept: actor.name && actor.name !== actor.sam ? [actor.name] : [],
-    explain: `The 02:14 success is the 4624 from ${ip}. DNS says that address is ${host}. The account on that 4624 is ${actor.sam}. The failure and the lockout are ${other.sam}, from a different address, three minutes earlier.`,
+    explain: `The 02:14 success is the 4624 from ${ip}. DNS says that address is ${host}. The account on that 4624 is ${actor.sam}. The failure and the lockout are ${other.sam}, from ${otherHost} at a different address, three minutes earlier.`,
     hint: "Start with the successful 4624 at 02:14, then match its source address in the DNS line.",
     format: "Account name, like first.last",
     free: true,
@@ -356,7 +361,8 @@ const computerHome: Gen = (s, r) => {
 };
 
 const accountState: Gen = (s, r) => {
-  const u = pick(r, s.users);
+  // Locked and disabled at once has two true answers, so leave that account out.
+  const u = pick(r, s.users.filter((x) => !(x.lockedOut && !x.enabled)));
   if (!u) return null;
   const state = u.lockedOut
     ? "Locked out"
@@ -371,7 +377,15 @@ const accountState: Gen = (s, r) => {
     prompt: `${nameOf(u)} says they cannot sign in and the ticket blames a lockout. Check the account. What is true?`,
     choices: shuffle(r, ["Locked out", "Disabled", "Password expired", "Enabled and not locked out"]),
     answer: state,
-    explain: `Open ${nameOf(u)}'s properties. The Account tab shows the state: ${state.toLowerCase()}. Check first, then act.`,
+    explain: `Open ${nameOf(u)}'s properties and read the Account tab. ${
+      state === "Locked out"
+        ? "It shows Unlock account, which is only there while the account is locked out."
+        : state === "Disabled"
+          ? "Account is disabled is ticked, so unlocking would change nothing."
+          : state === "Password expired"
+            ? "User must change password at next logon is ticked, or the password is past its maximum age, so Windows treats it as expired and the user must set a new one."
+            : "Nothing is ticked that would stop a sign-in, so the problem is somewhere other than the account."
+    } Check first, then act.`,
   };
 };
 
@@ -424,8 +438,8 @@ const ALERTS: Alert[] = [
       "02:03:41  4624  OK    jordan.ellis  from 185.220.101.7  network logon",
     ],
     answer: "Contain the account and keep the log evidence",
-    wrong: ["Delete the account so the attacker is gone", "Close it. The user mistyped a password", "Reboot the domain controller"],
-    explain: "Three failures then a success from an outside address at 2 AM looks like a guessed password. Contain first, keep the evidence, then escalate. Deleting the account destroys the trail.",
+    wrong: ["Delete the account so the attacker loses access", "Close it, since the user simply mistyped a password", "Reset the password and close the alert as handled"],
+    explain: "Three failures then a success from an outside address at 2 AM looks like a guessed password. Contain first, keep the evidence, then escalate. Deleting the account destroys the trail, and a reset alone leaves an open session running.",
   },
   {
     title: "Many accounts, one source",
@@ -438,7 +452,7 @@ const ALERTS: Alert[] = [
       "09:14:04  4625  FAIL  sam.whitfield  from 10.4.8.22",
     ],
     answer: "Password spraying from that host. Isolate it and escalate",
-    wrong: ["Five people forgot their passwords at once", "A normal morning sign-in rush", "A broken keyboard on the workstation"],
+    wrong: ["Five people forgot their passwords at the same moment", "A normal morning sign-in rush, so close the alert", "A brute-force attack on one account. Lock that account"],
     explain: "Real users fail on their own account, one at a time. One source hitting many accounts in seconds is a script guessing passwords.",
   },
   {
@@ -446,31 +460,31 @@ const ALERTS: Alert[] = [
     prompt: "A successful 2 AM login for an IT admin. What do you do?",
     evidence: ["02:07:40  4624  OK  alex.rivera  from IT-WKS01 (VPN)", "Change ticket CHG-2207: alex.rivera on-call patching window 02:00 to 03:00"],
     answer: "Match it to the change ticket and close it as expected",
-    wrong: ["Disable the account right away", "Escalate it as a confirmed breach", "Ignore it. Admins are always fine"],
+    wrong: ["Disable the account right away until the admin calls in", "Escalate it as a confirmed breach of an admin account", "Ignore it, since admin sign-ins never need checking"],
     explain: "Check the claim against the record before you act. The login falls inside an approved window on the admin's own workstation.",
   },
   {
     title: "Normal lockout",
     prompt: "Jamie is at her own desk at 8:40 AM and is locked out after five bad passwords. First step?",
     evidence: ["08:41:10  4625  FAIL  jamie.torres  from WM-WKS04  bad password (x5)", "08:42:02  4740  LOCKED  jamie.torres"],
-    answer: "Verify who is calling, unlock the account, and reset the password if needed",
-    wrong: ["Open a major incident", "Wipe her workstation", "Add her to IT Admins so it stops"],
-    explain: "One user, her own machine, normal hours. This is a help desk fix, not an incident. Verify identity first.",
+    answer: "Verify the caller, then unlock the account",
+    wrong: ["Open a major incident for a brute-force attack", "Wipe her workstation in case it is infected", "Add her to IT Admins so the lockouts stop"],
+    explain: "One user, her own machine, normal hours. This is a help desk fix, not an incident. Verify identity first, and reset the password only if she has forgotten it.",
   },
   {
     title: "Service account at a keyboard",
     prompt: "A service account signed in interactively at a workstation it has never touched. What does that suggest?",
     evidence: ["03:22:15  4624  OK  svc-backup-job  logon type 2 (interactive)  from OPS-WKS03"],
-    answer: "Someone is using the service account by hand. Escalate and contain",
-    wrong: ["The backup job is running normally", "The service account became a person account", "The workstation clock is wrong"],
+    answer: "A person is using the service account. Escalate and contain",
+    wrong: ["The backup job is running normally on that workstation", "The service account was converted into a person's account", "The workstation clock is wrong, so the time is misleading"],
     explain: "Service accounts run jobs. They do not sit at keyboards. An interactive logon means a person has the password.",
   },
   {
     title: "Admin group change",
     prompt: "A help desk account added Taylor to IT Admins at 2 AM and there is no change ticket. What now?",
     evidence: ["02:10:44  4728  MEMBER ADDED  IT Admins  taylor.osei  by helpdesk-tmp", "Change ticket search: none found"],
-    answer: "Treat it as unauthorized: remove the membership, keep the logs, escalate",
-    wrong: ["Leave it. Help desk can add anyone", "Delete Taylor's account", "Wait until Monday and ask"],
+    answer: "Remove the membership, keep the logs and escalate",
+    wrong: ["Leave it, since help desk staff can add anyone", "Delete Taylor's account so the access is gone", "Wait until Monday and ask the help desk about it"],
     explain: "Privilege changes need a ticket. With none, undo the change, preserve the evidence, and escalate.",
   },
 ];
