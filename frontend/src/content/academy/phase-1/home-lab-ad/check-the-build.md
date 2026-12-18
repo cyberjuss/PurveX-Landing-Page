@@ -8,10 +8,10 @@
 A script saying it finished isn't the same as the lab being right, so don't rely on its output alone. Open Active Directory Users and Computers, or run the commands below, and confirm three things:
 
 - All 5 departments exist
-- All 9 users sit in the right department with the right title
+- All 15 staff accounts from The Environment tab sit in the right department with the right title
 - `alex.rivera` is in both `IT Users` and `IT Admins`
 
-If any of that is missing, the lab isn't ready yet. You'll also notice `old.intern`, `kai.mendes` and `noah.kim` in the user list. Those come from the Ticket Queue objects, so leave them alone until you reach those tickets.
+If any of that is missing, the lab isn't ready yet. You'll also notice more accounts than those fifteen, such as `old.intern`, `kai.mendes` and `noah.kim`, plus a few extra computers. The download plants those for the challenges, so leave them alone until a ticket sends you to them.
 
 ```powershell
 Get-ADOrganizationalUnit -Filter * | Sort-Object DistinguishedName

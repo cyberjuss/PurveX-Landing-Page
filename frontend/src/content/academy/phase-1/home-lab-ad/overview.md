@@ -7,7 +7,7 @@
 
 You can't call something suspicious until you know what **normal** looks like, so that's where the Home Lab starts. Here, normal is PurveX Financial, a mid-sized wealth management firm. Its systems hold client money and records regulated under GLBA and SOX, two US financial regulations. Keep that in mind, because it's what's at stake on every ticket you'll work.
 
-The firm is small enough to hold in your head, with five departments, nine people and a defined set of groups. A real desk works the same way: you learn who works where, and over time you get a feel for what normal looks like.
+The firm is small enough to hold in your head, with five departments, fifteen people and a defined set of groups. A real desk works the same way: you learn who works where, and over time you get a feel for what normal looks like.
 
 ### A Directory Built Like a Real Firm
 

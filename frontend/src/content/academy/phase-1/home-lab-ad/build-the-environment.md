@@ -5,29 +5,33 @@
 
 ### Build the environment
 
-Now that the domain exists, it's time to fill it. After the domain reboot, sign in as `PURVEXFINANCIAL\Administrator` and run this script. It creates the departments, groups, users and workstation you learned about on the baseline tabs.
+Sign in to the domain controller as `PURVEXFINANCIAL\Administrator` and run the script below.
 
-**What this script does:**
+**What it builds**
 
-* Creates two top-level OUs: `Departments` and `AccessLevels`
-* Creates all 5 department OUs (IT, Compliance, Wealth Management, Operations, Finance and Accounting), each with its own `Users` sub-OU (IT also gets a `Workstations` sub-OU)
-* Creates all 8 security groups. Each department gets a standard access group, `IT Admins` is elevated, and `Server Admins` and `Helpdesk` are the Level 2 and Level 3 access groups. Level 1 uses the built-in `Domain Admins`
-* Creates all 9 user accounts from the Full User Directory in The Environment tab, each one placed in the right OU with the right title and department, then added to the right group(s)
-* Pre-stages the `IT-WKS01` computer object
-* Prompts once for an initial password. Every account must change it at next logon, so nobody keeps that password long-term
-* Is safe to run more than once. It only creates what is missing and never resets or deletes anything that exists
-* The Range download plants the ticket-queue challenge objects on the first build and sends your lab right away. Add `-NoCTF` to skip them
-* The Range download also starts a background Coach sync on the domain controller after the first successful build. The VM only has to stay on
+* 5 department OUs, each with a `Users` folder (IT also gets `Workstations`)
+* 8 security groups
+* 15 staff accounts from The Environment tab
+* 1 workstation: `IT-WKS01`
 
-**How the Coach sync works.** Once it's running, a change in the lab folders or the DNS zone is sent within about a second, and firewall or share changes within about two. If an upload ever fails, the change stays queued and is retried within seconds, while the Security log goes out once a minute. If you want to stop the sync, run `./Build-Environment.ps1 -UninstallSync`.
+**What to know**
 
-Along with those changes, the sync sends your security settings: your password and lockout policy, auditing and log size. It also adds a 30-day count of Security log events, such as failed sign-ins and accounts created.
+* It asks for one starting password. Everyone must change it at first sign-in
+* Safe to run again. It only adds what is missing
+* The download also plants the challenge objects. Add `-NoCTF` to skip them
 
-What the sync never sends is passwords or raw log entries. The drills and the weekly CTF depend on it, so if you built your lab before this feature existed, download the script again and run it once.
+**Coach sync (download only)**
+
+* Starts on its own after the first build. Keep the VM on
+* Sends lab changes within seconds
+* Sends your password policy, lockout and audit settings
+* Never sends passwords or raw logs
+* Stop it with `./Build-Environment.ps1 -UninstallSync`
+* Built your lab before sync existed? Download and run it once more
 
 [Download Build-Environment.ps1](/lab-scripts/Build-Environment.ps1)
 
-You can also copy the script from here instead. A pasted copy isn't linked to your Range account, so Coach and your drills won't be able to see your lab. Use the download whenever you want that link.
+A pasted copy works too, but it is not linked to your account, so Coach and drills can't see your lab.
 
 <details class="ad-code">
 <summary>Show Build-Environment.ps1 (copy/paste)</summary>
@@ -2588,32 +2592,34 @@ if (-not $IncludeCTF) {
 }</code></pre>
 </details>
 
+**Run it**
+
 ```powershell
 ./Build-Environment.ps1
 ```
 
-If you'd like to preview what the script will do before it changes anything, run it with `-WhatIf` first:
+**Preview first (changes nothing)**
 
 ```powershell
 ./Build-Environment.ps1 -WhatIf
 ```
 
-If the script won't run, the Check the Build tab lists the usual causes and how to fix each one.
+Won't run? See the Check the Build tab.
 
-On that same run, the Range download also plants the data for the ticket-queue challenges, so the missions work as soon as your lab reports in. It adds these objects:
+**Challenge objects the download plants**
 
-- A service-account OU
-- A backup service account
+- A service-account OU and a backup service account
 - A leftover intern account
-- A firm-wide group with one intentional membership gap
+- A firm-wide group with one membership gap
 - A disabled Operations account
-- A contractor whose engagement has ended
-- A staff account with a password that never expires
-- A new Finance laptop that landed in the wrong folder
-- A distribution group that someone tried to use for access
+- A contractor whose contract has ended
+- A staff account whose password never expires
+- A new Finance laptop in the wrong folder
+- A distribution group someone tried to use for access
 - A few workstation objects
-- A broken DNS record, a stale record left from a server migration, a leftover vendor firewall rule and a misplaced screen lock GPO
-- A Finance share under `C:\PurveX\Shares` with one suspicious file, which is plain text and cannot run
+- A broken DNS record and a stale one from a server move
+- A leftover vendor firewall rule
+- A screen lock GPO linked in the wrong place
+- A Finance share under `C:\PurveX\Shares` with one suspicious file (plain text, can't run)
 
-Each ticket object is planted only once, so running the script again will never undo a ticket you've already worked. If you'd prefer a clean baseline without them, run `./Build-Environment.ps1 -NoCTF`.
-
+Each one is planted only once. Running the script again won't undo a ticket you've worked. Want a clean baseline? Run `./Build-Environment.ps1 -NoCTF`.

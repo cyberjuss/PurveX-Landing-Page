@@ -50,34 +50,32 @@ export function DiscordConnect() {
 
   const linked = status.linked;
   return (
-    <div className="gp-discord">
-      {linked ? (
-        <>
-          <p>
-            Connected to Discord as <strong>@{linked.username ?? "your account"}</strong>.{" "}
-            {!status.inServer
-              ? "Join the server with the link below and your role follows"
+    <li>
+      <div>
+        <strong>{linked ? `Connected as @${linked.username ?? "your account"}` : "Connect your account"}</strong>
+        <span>
+          {!linked
+            ? "Pro channels open on their own with Range Pro"
+            : !status.inServer
+              ? "Join the server and your role follows"
               : status.pro
-                ? "You have the Pro role and channels"
-                : "Get Range Pro to open the Pro role and channels"}
-          </p>
-          <button type="button" className="gp-link gp-link--btn" onClick={() => void disconnect()} disabled={busy}>
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : "Disconnect Discord"}
-          </button>
-        </>
-      ) : (
-        <>
-          <p>Connect Discord and the Pro role follows Range Pro on its own</p>
-          <button type="button" className="gp-btn gp-btn--primary gp-discord__connect" onClick={() => void connect()} disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Connect Discord"}
-          </button>
-        </>
-      )}
-      {error && (
-        <p className="gp-error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
+                ? "Pro role and channels are on"
+                : "Get Range Pro to open the Pro channels"}
+        </span>
+        {error && (
+          <span className="gp-error" role="alert">
+            {error}
+          </span>
+        )}
+      </div>
+      <button
+        type="button"
+        className={linked ? "gp-mini gp-mini--quiet" : "gp-mini"}
+        onClick={() => void (linked ? disconnect() : connect())}
+        disabled={busy}
+      >
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : linked ? "Disconnect" : "Connect"}
+      </button>
+    </li>
   );
 }

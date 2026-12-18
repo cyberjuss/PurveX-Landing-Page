@@ -643,9 +643,9 @@ export const quizzes: Quiz[] = [
       },
       {
         question: "Build-Environment.ps1 finishes and reports success. What should you do before working any ticket?",
-        options: ["Nothing. A script that reports success has built everything correctly", "Run it a second time, so any objects it missed get created on the second pass", "Confirm the 5 departments, the 9 users and titles, and alex.rivera's two IT groups", "Delete old.intern, kai.mendes and noah.kim, since they are not part of the baseline"],
+        options: ["Nothing. A script that reports success has built everything correctly", "Run it a second time, so any objects it missed get created on the second pass", "Confirm the 5 departments, the 15 staff and their titles, and alex.rivera's two IT groups", "Delete old.intern, kai.mendes and noah.kim, since they are not part of the baseline"],
         correctIndex: 2,
-        explanation: "A script saying it finished is not the same as the lab being right, so check the directory against The Environment tab. The extra accounts are Ticket Queue objects, so you leave them alone until you reach those tickets.",
+        explanation: "A script saying it finished is not the same as the lab being right, so check the directory against The Environment tab. The extra accounts are challenge objects, so you leave them alone until a ticket sends you to them.",
       },
       {
         question: "Priya Nair's title is Help Desk Technician. A ticket assumes Priya has Helpdesk access. What does the directory actually show?",

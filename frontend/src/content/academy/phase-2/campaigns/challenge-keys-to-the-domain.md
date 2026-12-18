@@ -35,7 +35,7 @@
 </ul>
 <p>In PowerShell:</p>
 <ul>
-<li><code>Get-WinEvent -LogName Security -FilterHashtable @{Id=4769} -MaxEvents 50 | Format-List TimeCreated, Message</code></li>
+<li><code>Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} -MaxEvents 50 | Format-List TimeCreated, Message</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>

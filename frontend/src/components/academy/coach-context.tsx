@@ -173,6 +173,7 @@ export function CoachProvider({ children, profile = null }: { children: React.Re
       const shots = images?.slice(0, 2) ?? [];
       const question = text.trim() || (shots.length ? COACH_SHOT_ASK : "");
       if (!question || busyRef.current) return;
+      if (locked) return;
       if (remaining === 0) {
         setError(`All ${limit} coach questions used today · They reset tomorrow`);
         return;
@@ -226,7 +227,7 @@ export function CoachProvider({ children, profile = null }: { children: React.Re
         setBusy(false);
       }
     },
-    [remaining, limit, mode, profile]
+    [remaining, limit, locked, mode, profile]
   );
 
   const ask = useCallback(

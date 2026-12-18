@@ -5818,6 +5818,16 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 48px 0 0; font-size: var(--ty-lead); line-height: 1.55; color: var(--pc-text-2); }
 .pc-empty > svg { color: var(--pc-text-3); }
 .pc-empty .pc-dock__send { width: auto; margin-top: 16px; padding: 0 16px; }
+/* Free student: what Pro adds, in short points, and one way to get it. */
+.pc-pro { display: grid; gap: 14px; margin: 32px 0 0; padding: 20px; border: 1px solid color-mix(in srgb, var(--pc-accent) 35%, transparent); background: var(--pc-accent-soft); }
+.pc-pro__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--pc-accent); background: color-mix(in srgb, var(--pc-accent) 16%, transparent); }
+.pc-pro__title { margin: 0; font-family: var(--font-display); font-size: var(--ty-lead); font-weight: 650; letter-spacing: -0.015em; line-height: 1.35; color: var(--pc-text); }
+.pc-pro__list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.pc-pro__list li { position: relative; padding-left: 18px; font-size: var(--ty-note); line-height: 1.45; color: var(--pc-text-2); }
+.pc-pro__list li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--pc-accent); }
+.pc-pro__cta { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 2px; padding: 0 16px; font-size: var(--ty-note); font-weight: 650; color: #fff; background: #5546e0; text-decoration: none; transition: background var(--ax-dur) var(--ax-ease); }
+.pc-pro__cta:hover { background: #4537c9; }
+.pc-pro__cta:focus-visible { outline: 2px solid var(--pc-accent); outline-offset: 2px; }
 
 .pc-thread { display: flex; flex-direction: column; gap: 28px; }
 .pc-thread:not(:empty) { margin-top: 4px; }
