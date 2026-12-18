@@ -37,6 +37,7 @@ import { currentRank, pinRank, rankIndex } from "@/lib/academy-badges";
 import { COMPETENCIES, competencyBadges, type JobState } from "@/lib/academy-competencies";
 import { JOBS } from "@/lib/academy-drills";
 import { PROOF_TICKETS } from "@/lib/academy-proof";
+import { MISSION_CATALOG } from "@/lib/academy-missions";
 
 let failures = 0;
 function t(name: string, ok: boolean, detail = "") {
@@ -353,12 +354,14 @@ console.log("\n--- competency badges ---");
   // Every job id a competency names must actually be provable somewhere: in
   // the JOBS catalog (academy-drills.ts, judged by the daily drill or a lab
   // check), or as the job behind a PROOF_TICKETS entry (a ticket-only proof
-  // like "access-audit", which JOBS never lists). A typo or a renamed job id
+  // like "access-audit", which JOBS never lists), or as a typed challenge
+  // mission in MISSION_CATALOG, which loadProofData proves from the student's
+  // own results (the Phase 2 badges). A typo or a renamed job id
   // here is invisible in the UI -- the badge just quietly caps below
   // Verified forever, since the one task behind it can never be proven.
   const jobIds = new Set(JOBS.map((j) => j.id));
   const ticketJobIds = new Set(Object.values(PROOF_TICKETS).map((p) => p.job));
-  const provable = new Set([...jobIds, ...ticketJobIds]);
+  const provable = new Set([...jobIds, ...ticketJobIds, ...Object.keys(MISSION_CATALOG)]);
   const unprovable = COMPETENCIES.flatMap((c) => c.jobs.filter((id) => !provable.has(id)).map((id) => `${c.id}:${id}`));
   t("every competency job id is provable by JOBS or a ticket", unprovable.length === 0, JSON.stringify(unprovable));
 

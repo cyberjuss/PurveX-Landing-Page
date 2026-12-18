@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>Baseline a Team, Then Find Who Breaks It</h3>
 <p class="ad-brief__ask">Can you tell which access grant does not belong on a team?</p>
-<p>Wealth Management accounts should all look alike, but one does not.</p>
+<p>Compliance Analysts should all look alike, but one does not.</p>
 <ul>
 <li>What normal access looks like for the team</li>
 <li>The one grant that breaks the pattern</li>
@@ -18,7 +18,7 @@
 <div class="ad-mission" data-id="bt-01" data-attempts="0">
 <span class="ad-mission__num">Ticket 01 · INC-1066 · Routine</span>
 <h4>Build the Baseline</h4>
-<p><strong>Compliance Lead · Quarterly access review · 9:00 AM</strong><br>Four Compliance Analysts share the role: nina.castillo, owen.brandt, lena.farooq and theo.walsh. Nobody has compared their access side by side in over a year.</p>
+<p><strong>Compliance Lead · Quarterly access review · 9:00 AM</strong><br>Four Compliance Analysts are on this quarter's review list: nina.castillo, owen.brandt, lena.farooq and theo.walsh. Nobody has compared their access side by side in over a year.</p>
 <p><strong>Task:</strong> Open each account's Member Of tab and compare them. Report the one whose group membership does not match the baseline the other three share.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Build the Baseline" placeholder="first.last" autocomplete="off" autocapitalize="off" spellcheck="false">

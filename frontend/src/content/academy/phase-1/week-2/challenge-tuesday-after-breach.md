@@ -109,7 +109,7 @@
 <p>In PowerShell, checking all three mirrors in one command:</p>
 <ul>
 <li><code>Get-FileHash C:\PurveX\Shares\IT\vpn-client-2.4.1-mirror-*.txt | Select-Object Path, Hash</code></li>
-<li><code>Move-Item C:\PurveX\Shares\IT\vpn-client-2.4.1-mirror-b.txt C:\PurveX\Quarantine\</code></li>
+<li><code>Move-Item C:\PurveX\Shares\IT\&lt;the file that did not match&gt; C:\PurveX\Quarantine\</code></li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>

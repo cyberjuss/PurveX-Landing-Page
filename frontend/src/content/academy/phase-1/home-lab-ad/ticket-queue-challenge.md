@@ -112,7 +112,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Create Casey in Departments → IT → Users and copy the groups of a current IT person. The intern's existing Description contains a ticket reference and an old cleanup note; use the reference to locate the work, but follow the current approved request and preserve the account record. Before changing the backup account's group membership, check the service owner and job dependencies. If the membership is not required, remove it from IT Users and monitor the next backup run; do not disable the service account.</p>
+<p>Create Casey in Departments → IT → Users with the same group as the rest of IT. The intern's Description holds the ticket reference. The backup account still runs a job, so take it out of the staff group but leave it enabled.</p>
 <ul>
 <li>Open Active Directory Users and Computers with Win+R and <code>dsa.msc</code>.</li>
 <li>Expand <code>Departments</code> → <code>IT</code> → <code>Users</code> and create <code>casey.reed</code> there.</li>
@@ -137,17 +137,17 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>IT Users included an intern account and a service account that did not belong in the staff group. Removing those memberships limits access, while disabling the former intern and preserving its record prevents future sign-ins without discarding audit context. The backup account stays enabled because it still runs a job.</p>
+<p>IT Users held an intern who had left and a service account that isn't staff. Disabling the intern stops future sign-ins while keeping the record for audit. The backup account stays enabled because it still runs a job.</p>
 </div>
 <div>
 <span>What to do</span>
 <p>The complete fix has three parts:</p>
 <ol>
 <li>Create Casey with IT Users only.</li>
-<li>Remove the intern from IT Users and disable the account, preserving its directory record for review.</li>
+<li>Remove the intern from IT Users and disable the account. Don't delete it.</li>
 <li>Remove the service account from the staff group while leaving the service enabled.</li>
 </ol>
-<p>Then confirm the member list shows only current IT staff and Casey, and verify the backup job completes after the membership change.</p>
+<p>Then confirm the member list shows only current IT staff and Casey, and check that the next backup still runs.</p>
 </div>
 </div>
 </div>
@@ -211,7 +211,7 @@
 <li>Right-click <code>taylor.osei</code> and choose Move, then select Departments → Compliance → Users.</li>
 <li>Use Move rather than dragging. A dragged account can land on the folder above the one you meant.</li>
 <li>On the Member Of tab, add <code>Compliance Users</code> and remove <code>Operations Users</code>.</li>
-<li>Open the General tab and type the Title you see there, not the department Taylor moved to.</li>
+<li>Open the Organization tab and type the Title you see there, not the department Taylor moved to.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -360,7 +360,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>If a person's password never expires, it can remain usable until someone detects the exposure and resets it. Clearing this setting restores the account's configured expiration behavior, but it does not replace an immediate reset when a credential is known or suspected to be compromised.</p>
+<p>A password that never expires stays usable for as long as it's leaked and nobody notices. Clearing the setting puts the account back on the normal schedule. If you think the password is already out, reset it as well.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -618,7 +618,7 @@
 <p>In PowerShell:</p>
 <ul>
 <li><code>Get-ChildItem C:\PurveX\Shares\Finance | Select-Object Name, Length, LastWriteTime</code></li>
-<li>Record a hash before moving the file: <code>Get-FileHash 'C:\PurveX\Shares\Finance\Invoice_0923.pdf.exe' -Algorithm SHA256</code>.</li>
+<li>Record a hash before moving the file: <code>Get-FileHash 'C:\PurveX\Shares\Finance\*' -Algorithm SHA256</code>.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -633,11 +633,11 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A program named to look like a PDF can trick someone into running it. Because Jordan double-clicked the file, treat the event as possible execution: identify the laptop and report it for endpoint triage. Quarantining the shared copy does not undo any execution or prove the laptop is clean.</p>
+<p>A program named to look like a PDF tricks people into running it. Jordan double-clicked it, so treat it as possibly run. Moving the share's copy doesn't clean Jordan's laptop.</p>
 </div>
 <div>
 <span>What to do</span>
-<p>Quarantine the shared copy without opening it. Before moving it, record its full path, timestamps, size, and SHA-256 if your procedure allows. Preserve the original metadata and follow the approved evidence-handling process. Escalate the user's laptop for triage and include the file name, timestamp, hash, and who opened it. Thank Jordan for reporting it promptly, because people who aren't blamed for reporting keep reporting.</p>
+<p>Record the file's path, time and SHA-256, then move it to Quarantine without opening it. Escalate Jordan's laptop with the file name, hash and time it was opened. Thank Jordan for reporting it, because people who aren't blamed for reporting keep reporting.</p>
 </div>
 </div>
 </div>
@@ -678,11 +678,11 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>How quickly a Security log fills depends on event volume and the audit policy, so 128 MB may retain very different periods on different domain controllers. Check the oldest available event and the log's actual overwrite behavior, then size local retention against expected volume. Increasing the maximum is a useful local buffer, not a substitute for centralized collection.</p>
+<p>At 128 MB, a busy domain controller overwrites its oldest events within days, so last week's sign-in was already gone. How long a size lasts depends on how much the DC logs, so check the oldest event that is still there.</p>
 </div>
 <div>
 <span>What to do</span>
-<p>Raise the size, but treat it as a local retention improvement. Configure and monitor centralized event collection so investigations can use records beyond the local log window; protect the collector and verify that events are arriving.</p>
+<p>Raise the size, then make sure the events also go to a central collector such as a SIEM. A bigger local log buys days. Central collection keeps the record even if this DC is wiped.</p>
 </div>
 </div>
 </div>
@@ -744,7 +744,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>When a name has multiple A records, resolvers can return more than one address and clients may select or cache different answers. If one address belongs to a retired server, some connection attempts can fail while others work; test each address rather than assuming a fixed rotation.</p>
+<p>A name with two A records can hand out either address. If one belongs to a retired server, some attempts fail and others work, which is exactly Morgan's "sometimes it loads".</p>
 <ul>
 <li>On the domain controller run <code>Resolve-DnsName payroll</code> and look at how many addresses come back.</li>
 <li>Run <code>ipconfig</code> to find the domain controller's own address, then test the other one with <code>Test-NetConnection</code>.</li>
@@ -768,7 +768,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The retired server's record survived the migration, so clients could still receive an address that no longer serves payroll. Resolver behavior and caching mean the failure rate is not necessarily one in every two attempts. Test the remaining record from affected clients and confirm service health before closing the ticket.</p>
+<p>The retired server's record survived the migration, so some clients kept getting an address where payroll no longer runs. Caching decides who gets which, so it fails for some people and not others.</p>
 </div>
 <div>
 <span>What to do</span>

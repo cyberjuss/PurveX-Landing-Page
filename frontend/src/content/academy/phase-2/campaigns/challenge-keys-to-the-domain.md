@@ -48,7 +48,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>0x17 is RC4, a fast encryption type that can be broken. Attacker tools request RC4 on purpose, because an RC4 ticket can be cracked offline against the account's password hash, while an AES ticket resists that far better. CISA and its Five Eyes partners list Kerberoasting among the most common techniques they see turn a single foothold into full domain control.</p>
+<p>0x17 is RC4. An RC4 service ticket is encrypted with a key made straight from the account's password, so an attacker can take it offline and test password guesses against it very fast. Attacker tools ask for RC4 on purpose, because AES tickets are much slower to crack. CISA and its Five Eyes partners list Kerberoasting among the most common techniques they see turn a single foothold into full domain control.</p>
 </div>
 </div>
 </div>
@@ -101,7 +101,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>This attribute is a bitmask. A value of 4 means only RC4-HMAC is allowed, while 24 would mean both AES128 and AES256 are.</p>
+<p>This attribute is a bitmask: each encryption type has its own bit (1 and 2 for DES, 4 for RC4, 8 for AES128, 16 for AES256), and the value is their sum.</p>
 <ul>
 <li>Open Active Directory Users and Computers, find <code>svc-reports</code>, and open its Attribute Editor tab.</li>
 <li>Read <code>msDS-SupportedEncryptionTypes</code>.</li>
@@ -173,13 +173,11 @@
 <div class="ad-hint__text">
 <p>It's an advanced audit subcategory that's off by default, much like the process-creation auditing you fixed earlier this phase.</p>
 <ul>
-<li>For this hosted exercise, open Group Policy Management with Win+R and <code>gpmc.msc</code>, then edit <code>Default Domain Controllers Policy</code>.</li>
+<li>Open Group Policy Management with Win+R and <code>gpmc.msc</code>, then edit <code>Default Domain Controllers Policy</code>.</li>
 <li>Go to Computer Configuration → Policies → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Audit Policies → DS Access.</li>
 <li>Open <strong>Audit Directory Service Access</strong>, tick Configure, and tick Success.</li>
 <li>Run <code>gpupdate /force</code>, then confirm with <code>auditpol /get /subcategory:"Directory Service Access"</code>.</li>
-<li>For production DCSync coverage, also verify the domain root object's SACL. In Active Directory Users and Computers, enable View > Advanced Features, then open the domain Properties > Security > Advanced > Auditing tab. Event 4662 is generated only when both the policy and a matching object SACL are in place.</li>
-<li>In production, use a reviewed GPO linked to the Domain Controllers OU, follow the approved domain-object SACL baseline, and confirm events reach the central collector. Check expected event volume before broadening audit scope. This hosted exercise grades the audit-policy setting, not the SACL.</li>
-<li>Do not run a credential-replication tool just to test this setting. Validate the audit policy and SACL through approved configuration review.</li>
+<li>The policy is half of it. The event also needs an auditing entry on the domain object itself, which you can see under the domain's Properties → Security → Advanced → Auditing (with Advanced Features on). This step only checks the policy.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -192,7 +190,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Event 4662 is generated only when the operation matches an audited entry in the directory object's SACL and successful Directory Service Access auditing is enabled. Verify both controls before relying on this detection; enabling the policy alone does not prove DCSync activity will be logged.</p>
+<p>Event 4662 needs two things: this audit policy on, and an auditing entry on the domain object that matches the request. With only the policy, a DCSync can still go unlogged, so check both before you rely on this detection.</p>
 </div>
 </div>
 </div>

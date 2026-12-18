@@ -32,7 +32,7 @@
 <li>Find the domain controller's address so you can filter on it: <code>getent hosts dc01</code> or <code>ping -c 1 dc01</code>.</li>
 <li>In the display filter bar type <code>ip.addr == &lt;dc01 IP&gt;</code> and press Enter.</li>
 <li>Leave it running. The connection repeats every few minutes, so the next beat arrives within about three, as a short burst of packets to the domain controller.</li>
-<li>Read the <strong>Protocol</strong> column on the first packets of that burst. The lookup it opens with, before anything else, is the answer.</li>
+<li>Each burst opens with a TCP handshake. Read the <strong>Protocol</strong> column on the first packet after it that carries a request. That protocol is the answer.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -100,22 +100,22 @@
 <span class="ad-mission__num">Ticket 03 · Apply it · Common Ports · High · Nmap · INC-1057</span>
 <h4>Scan the Door It Knocks On</h4>
 <p><strong>Alex Rivera · IT · 8:15 AM</strong><br>"Good, so it's a cron job talking to the directory. Before we look at what it sends, I want to know whether it even has a safe way to send it. Scan the domain controller from web01 and check."</p>
-<p><strong>Task:</strong> From web01, scan dc01 with Nmap for the two directory ports: plain LDAP and encrypted LDAPS.<br>Report the one that is open.</p>
+<p><strong>Task:</strong> From web01, run an Nmap version scan of dc01 and read the lines for the two directory ports: plain LDAP and encrypted LDAPS.<br>Report the port where Nmap identifies a working LDAP service.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Scan the Door It Knocks On" placeholder="a port number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{389}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>LDAP and its encrypted twin run on two different, well-known ports. A connect scan tells you which one actually answers.</p>
+<p>LDAP and its encrypted twin run on two different, well-known ports. A version scan tries to name the service behind each one, and a port can accept a connection without offering anything it can name.</p>
 <ul>
 <li>Run <code>nmap -sT -sV dc01</code> from a terminal on web01.</li>
-<li>Find the two LDAP-related lines in the output.</li>
-<li>One of them answers, so report that port number.</li>
+<li>Find the lines for 389 and 636 and compare their SERVICE and VERSION columns.</li>
+<li>Report the port where Nmap names an LDAP service.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="636">That is the encrypted port, and the scan should show it closed or filtered. Report the one that actually answered.</div>
+<div class="ad-miss" data-guess="636">That is the encrypted port. Read its SERVICE column: Nmap can't name a working LDAP service there, because the domain controller has no certificate to start TLS with.</div>
 <div class="ad-miss" data-guess="22|80|3389">That port belongs to web01 itself. Scan dc01, the domain controller, not the machine you are scanning from.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -125,7 +125,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Port 389 is open and 636 is not, so a simple bind from this job has nowhere safer to go even if someone wanted it to. Whatever the job signs in with has to cross the wire in the clear, every three minutes, whether anyone is watching or not.</p>
+<p>Nmap names Active Directory LDAP on 389. On 636 it finds nothing it can name, often shown as <code>tcpwrapped</code>: the port takes the connection, then drops it, because the domain controller has no certificate to start TLS with. So the job has no working encrypted option, and whatever it signs in with crosses the wire in the clear every three minutes.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -335,17 +335,17 @@
 <span class="ad-mission__num">Ticket 09 · Recover · Least Privilege · High · sudoers · INC-1057</span>
 <h4>Confirm the Access Is Really Gone</h4>
 <p><strong>Priya Shah · Operations · 10:50 AM</strong><br>"Before I sign off on this, prove it to me rather than tell me. The cron job and the sudo rule should both be gone. Try to run it the same way it used to run, and tell me what actually happens now."</p>
-<p><strong>Task:</strong> On web01, try to trigger the script the same way as before, now that its cron job and sudoers entry are removed.<br>Report the exact phrase sudo prints.</p>
+<p><strong>Task:</strong> On web01, clear sudo's cached password with <code>sudo -k</code>. Then run the script the way cron would, with nobody there to type a password: <code>sudo -n /usr/local/bin/settlement-push.sh</code>.<br>Report the phrase sudo prints after <code>sudo:</code>.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Confirm the Access Is Really Gone" placeholder="a phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{a password is required}" data-accept="password is required">Submit</button>
+<button type="button" class="ad-guess__submit" data-answer="gtf{a password is required}" data-accept="password is required|sudo: a password is required">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>The sudoers entry was what let this run as root with nobody typing a password. Taking it away doesn't block the command outright. It puts an authentication step back in front of it.</p>
+<p>The sudoers entry was what let this run as root with nobody typing a password. Taking it away puts an authentication step back in front of it.</p>
 <ul>
-<li>In a terminal on web01, run <code>sudo /usr/local/bin/settlement-push.sh</code> again.</li>
-<li>Read exactly what sudo prints before it asks for anything.</li>
+<li><code>sudo -k</code> matters: you typed your password for <code>sudo rm</code> a few minutes ago, and sudo remembers it for 15 minutes.</li>
+<li><code>-n</code> tells sudo never to prompt, the way a cron job can't answer one. Read the one line it prints instead.</li>
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
@@ -358,7 +358,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The sudoers entry was standing root access with no authentication at all, which is exactly what let the job run every three minutes with nobody watching. Taking it away doesn't delete the script, it puts a real password prompt back in front of root.</p>
+<p>The sudoers entry was standing root access with no authentication at all, which is exactly what let the job run every three minutes with nobody watching. Now root needs a password, and a job running on its own has nobody to type one, so it stops at this line.</p>
 </div>
 <div>
 <span>What to do</span>

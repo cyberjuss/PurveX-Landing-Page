@@ -96,14 +96,14 @@
 <span class="ad-mission__num">Stage 2 · Delivery · T1036.007 Double File Extension · INC-1074 · Medium</span>
 <h4>Hash It and Check It</h4>
 <p><strong>IT Lead · Mail gateway flag · 8:50 AM</strong><br>Spotting the disguise isn't the same as proving what the file is. Before this goes in a report, hash the file and check that hash against a real reputation database.</p>
-<p><strong>Task:</strong> Compute the file's SHA-256 hash, then paste that exact hash into <a href="https://www.virustotal.com/gui/home/search" target="_blank" rel="noopener">VirusTotal's search</a>. Report how many bits long this algorithm's hash value is.</p>
+<p><strong>Task:</strong> Compute the file's SHA-256 hash, then paste that exact hash into <a href="https://www.virustotal.com/gui/home/search" target="_blank" rel="noopener">VirusTotal's search</a>. Report the first eight characters of the hash.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for Hash It and Check It" placeholder="a number of bits" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{256}">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for Hash It and Check It" placeholder="eight characters" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{275a021b}" data-accept="275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>SHA-256 produces a 256-bit value, written as 64 hexadecimal characters. That's true of every file you hash with it, this one included.</p>
+<p>The hash is 64 hexadecimal characters. Compare it with what VirusTotal shows, then report the first eight.</p>
 <ul>
 <li>On the domain controller, open PowerShell and run <code>Get-FileHash "C:\PurveX\Shares\WealthManagement\Q3_Rebalance_Summary.pdf.exe" -Algorithm SHA256</code>.</li>
 <li>Copy the Hash value it prints.</li>
@@ -111,12 +111,12 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="128|160">Those bit lengths belong to MD5 and SHA-1, but this command used SHA-256. Check the algorithm you ran.</div>
+<div class="ad-miss" data-guess="256|64">That's the size of every SHA-256 hash. Report the first eight characters of this file's hash.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>GTF{256}</code></p>
+<p class="ad-flag__code"><code>GTF{275a021b}</code></p>
 </div>
 <div>
 <span>Why it matters</span>
@@ -192,7 +192,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The capture shows a TCP connection attempt and its destination port. It does not show an application-layer exchange or prove the remote system received the packet, because this documentation-only range routes nowhere. Correlate the attempt with the scheduled task and its command, and record that the provided evidence is a failed connection attempt.</p>
+<p>The capture shows a connection attempt and the port it aimed at. It doesn't show a reply, because this documentation-only address routes nowhere. Write it up as an attempt tied to the scheduled task, not as a working channel.</p>
 </div>
 </div>
 </div>

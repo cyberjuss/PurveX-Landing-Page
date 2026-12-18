@@ -287,10 +287,10 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 
 <div class="ad-mission" data-id="kcc-10" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Recall · INC-1212 · Critical</span>
-<p><strong>Task:</strong> Why does ATT&CK's Command and Control tactic cover more than just the beacon itself, as this week's case showed directly?</p>
+<p><strong>Task:</strong> Why does this week's Command and Control stage cover more than the beacon itself, as this case showed? Enter the corresponding letter.<br><strong>A</strong> ATT&CK lists disabling event logging as a Command and Control technique, so it belongs here by definition.<br><strong>B</strong> Turning off the logging that would catch the channel is done for the same reason, at the same time.<br><strong>C</strong> Any change to audit policy counts as Command and Control.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for why C2 covers more than the beacon" placeholder="a short phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="button" class="ad-guess__submit" data-answer="gtf{it covers the logging disable too}" data-accept="disabling logging goes with it|blinding the soc happens here too|it includes disabling the logging|it also covers hiding from detection">Submit</button>
+<input type="text" class="ad-guess__input" aria-label="Answer for why C2 covers more than the beacon" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
@@ -301,11 +301,11 @@ auditpol /set /subcategory:"Logon" /success:disable /failure:disable
 <div class="ad-break">
 <div>
 <span>Answer</span>
-<p class="ad-flag__code"><code>Disabling logging to cover the channel is part of the same stage</code></p>
+<p class="ad-flag__code"><code>B. Hiding the channel is part of setting it up</code></p>
 </div>
 <div>
 <span>Why it matters</span>
-<p>An attacker who's finally reaching home has every reason to make sure nobody's watching while they do it. That's why T1562.002 clusters here instead of standing alone: blinding the SOC and calling home are two moves made for the same reason, at roughly the same time.</p>
+<p>ATT&CK itself files T1562.002 under Defense Evasion, not Command and Control. The kill chain groups moves by what they're for: an attacker reaching home has every reason to make sure nobody's watching, so blinding the SOC and calling home land in the same stage.</p>
 </div>
 </div>
 </div>

@@ -32,7 +32,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 
 <div class="ad-mission" data-id="kcr-01" data-attempts="0">
 <span class="ad-mission__num">Hands-on · INC-1160 · Medium</span>
-<p><strong>Task:</strong> Find the Sysmon event for the <code>net group</code> command you ran against Domain Admins, and read its CommandLine field. Report the exact flag in it that tells <code>net group</code> to ask Active Directory instead of this one machine's own local groups.</p>
+<p><strong>Task:</strong> Find the Sysmon event for the <code>net group</code> command you ran against Domain Admins, and read its CommandLine field. Report the exact flag in it that sends the query to a domain controller.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for the flag that makes the query domain-wide" placeholder="a flag" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{/domain}">Submit</button>
@@ -41,7 +41,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <div class="ad-hint__text">
 <p>Use the same query shape from Week 2's process-tree hunt, filtering for the command line instead of a hidden window.</p>
 <ul>
-<li><code>Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" -FilterHashtable @{ Id = 1 } | Where-Object { $_.Message -match "Domain Admins" }</code></li>
+<li><code>Get-WinEvent -FilterHashtable @{ LogName = "Microsoft-Windows-Sysmon/Operational"; Id = 1 } | Where-Object { $_.Message -match "Domain Admins" }</code></li>
 <li>Read the CommandLine field from the event's raw XML, the same way you read Image and ParentImage in Week 2. The flag you want sits at the end of the line.</li>
 </ul>
 </div>
@@ -54,7 +54,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 </div>
 <div>
 <span>Why it matters</span>
-<p>Without <code>/domain</code>, <code>net group</code> would only read this one machine's local groups, which hold nothing worth enumerating. The command line is logged exactly as typed, the same level of detail that let you read a beacon's address and port in Week 2, now pointed at a discovery command instead of a persistence mechanism.</p>
+<p>Only a domain controller holds domain groups, so on an ordinary workstation <code>net group</code> without <code>/domain</code> just fails. <code>/domain</code> sends the question to a domain controller, which is why it shows up in almost every real recon command line. The command line is logged exactly as typed, the same level of detail that let you read a beacon's address and port in Week 2, now pointed at a discovery command instead of a persistence mechanism.</p>
 </div>
 </div>
 </div>
@@ -72,6 +72,7 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 <p>You ran all six commands from the same PowerShell session, so every one of them shares the same parent.</p>
 </div>
 <p class="ad-guess__feedback"></p>
+<div class="ad-miss" data-guess="net.exe|net">That event is <code>net1.exe</code>, which <code>net.exe</code> hands the work to. Read the event whose Image is <code>net.exe</code>.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -176,8 +177,8 @@ Each one is a real discovery command, and each one now sits in your Sysmon opera
 
 <div class="ad-mission" data-id="kcr-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 03 · Correlation · INC-1162 · High</span>
-<p><strong>SOC Analyst · Follow-Up · 11:10 AM</strong><br>You check for a 4624 (successful interactive logon) on the domain controller that would explain how jordan.ellis's session got there in the first place, in the few minutes before the first of the six commands ran.</p>
-<p><strong>Task:</strong> There is no matching 4624. What does that absence suggest? Enter the corresponding letter.<br><strong>A</strong> Nothing important, since Sysmon already shows who ran the commands.<br><strong>B</strong> The commands may have come through a remote tool rather than an interactive sign-in.<br><strong>C</strong> That the account signed in with a cached password, which never logs a 4624.</p>
+<p><strong>SOC Analyst · Follow-Up · 11:10 AM</strong><br>You check for a 4624 with an interactive Logon Type (2 at the keyboard, 10 over Remote Desktop) on the domain controller that would explain how jordan.ellis's session got there in the first place, in the few minutes before the first of the six commands ran.</p>
+<p><strong>Task:</strong> There is no interactive 4624. What does that absence suggest? Enter the corresponding letter.<br><strong>A</strong> Nothing important, since Sysmon already shows who ran the commands.<br><strong>B</strong> The commands may have come through a remote tool rather than an interactive sign-in.<br><strong>C</strong> That the account signed in with a cached password, which never logs a 4624.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for what the missing 4624 suggests" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{b}">Submit</button>

@@ -45,7 +45,7 @@ Notice that two different answers sit side by side here, and they are meant to b
 </div>
 <div>
 <span>Why it matters</span>
-<p>This host's outbound default is Allow, so traffic is permitted unless a matching rule blocks it. The seeded outbound Allow rules do not grant a new exception here. A restrictive environment can set outbound to Block and maintain explicit Allow rules, but that policy needs an approved inventory of required services.</p>
+<p>Outbound defaults to Allow, so anything can leave unless a rule blocks it. That's why the outbound Allow rules planted in this lab change nothing on their own. A stricter setup flips outbound to Block and allows only what's listed, which means first knowing everything the machine needs to reach.</p>
 </div>
 </div>
 </div>
