@@ -530,8 +530,8 @@ export const quizzes: Quiz[] = [
         explanation: "Security keys and passkeys are phishing-resistant because the key itself verifies the site before it responds. Number matching defeats blind push approval, the mistake that let attackers into Uber in 2022. A text or voice code is weakest, vulnerable to phishing and to an attacker moving the number to their own SIM.",
       },
       {
-        question: "Riley's account shows up locked out, while Kai's account shows as disabled after their contract ended. What is the right fix for each?",
-        options: ["Reset both passwords so each user can sign in again", "Unlock Riley, but Kai's account needs a decision first, not a reset", "Disable Riley's account too, to be safe until both are checked", "Both need the same fix: unlock the account and reset the password"],
+        question: "Hana's account shows up locked out, while Kai's account shows as disabled after their contract ended. What is the right fix for each?",
+        options: ["Reset both passwords so each user can sign in again", "Unlock Hana, but Kai's account needs a decision first, not a reset", "Disable Hana's account too, to be safe until both are checked", "Both need the same fix: unlock the account and reset the password"],
         correctIndex: 1,
         explanation: "A locked account only needs unlocking once you have checked the failed attempts came from the user, since the password never changed. A disabled account was turned off on purpose, usually because someone left or is under investigation, so re-enabling it without checking why defeats the reason it was disabled in the first place.",
       },
@@ -790,15 +790,15 @@ export const quizzes: Quiz[] = [
         explanation: "Find lets you search by what kind of object you are looking for. A person is Users, Contacts, and Groups. A machine, like IT-WKS01, is Computers. Finding the object is only the start, since you still read its folder and then its Member Of tab once it is open.",
       },
       {
-        question: "Riley calls in locked out. They say they still remember their password, but mistyped it several times in a row. What is the right fix?",
+        question: "A user calls in locked out. They say they still remember their password, but mistyped it several times in a row, and the Account tab confirms the lockout. What is the right fix?",
         options: [
-          "Reset her password and force a change at next logon, so the lockout counter starts over",
+          "Reset their password and force a change at next logon, so the lockout counter starts over",
           "Check Unlock account on the Account tab. The password stays the same",
-          "Disable the account until she calls back",
-          "Add her to a different group",
+          "Disable the account until they call back",
+          "Add them to a different group",
         ],
         correctIndex: 1,
-        explanation: "A locked account and a forgotten password are different problems with different fixes. If she still knows the password, unlocking it is enough. Resetting a password she still remembers would be the wrong fix, and would hand her a temporary password to manage for no reason.",
+        explanation: "A locked account and a forgotten password are different problems with different fixes. If they still know the password, unlocking it is enough. Resetting a password they still remember would be the wrong fix, and would hand them a temporary password to manage for no reason. Read the Account tab first, though: a caller who says locked out is sometimes disabled.",
       },
       {
         question: "Taylor Osei is moving from Operations to Compliance. You move the account to OU=Users,OU=Compliance,OU=Departments and update the job title. Is the transfer finished?",
