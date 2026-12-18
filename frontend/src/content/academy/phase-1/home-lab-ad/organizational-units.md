@@ -29,6 +29,8 @@ Each of the five departments at PurveX Financial is its own organizational unit,
             <div class="ad-tree__chips">
               <span>Alex Rivera</span>
               <span>Priya Nair</span>
+              <span>Noah Pereira</span>
+              <span>Elena Garcia</span>
             </div>
           </div>
           <div class="ad-tree__slot">
@@ -45,6 +47,7 @@ Each of the five departments at PurveX Financial is its own organizational unit,
             <div class="ad-tree__chips">
               <span>Devon Brooks</span>
               <span>Morgan Lee</span>
+              <span>Hana Suzuki</span>
             </div>
           </div>
         </article>
@@ -55,6 +58,7 @@ Each of the five departments at PurveX Financial is its own organizational unit,
             <div class="ad-tree__chips">
               <span>Sam Whitfield</span>
               <span>Jamie Torres</span>
+              <span>Liam Donnelly</span>
             </div>
           </div>
         </article>
@@ -65,6 +69,7 @@ Each of the five departments at PurveX Financial is its own organizational unit,
             <div class="ad-tree__chips">
               <span>Taylor Osei</span>
               <span>Riley Kwan</span>
+              <span>Zoe Martin</span>
             </div>
           </div>
         </article>
@@ -74,6 +79,7 @@ Each of the five departments at PurveX Financial is its own organizational unit,
             <span>Users</span>
             <div class="ad-tree__chips">
               <span>Jordan Ellis</span>
+              <span>Omar Haddad</span>
             </div>
           </div>
         </article>
