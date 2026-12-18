@@ -3,6 +3,8 @@
 // (JOBS in academy-drills.ts). A badge's tier comes from those tasks' status,
 // the same status the portfolio shows, so the two never disagree.
 
+import { isPhaseLocked } from "@/lib/academy-locks";
+
 export type Competency = {
   id: string;
   title: string;
@@ -10,6 +12,8 @@ export type Competency = {
   why: string;
   /** Job task ids: every task in JOBS, once, plus portfolio-only tasks such as access-audit. */
   jobs: string[];
+  /** The phase its tasks live in, when that is not Phase 1. Hidden while the phase is locked. */
+  phase?: string;
 };
 
 export const COMPETENCIES: Competency[] = [
@@ -51,20 +55,25 @@ export const COMPETENCIES: Competency[] = [
   },
   {
     id: "threat-triage",
-    title: "Threat Detection & Triage",
-    why: "Documents the 5 Ws from the evidence and calls true positive or false positive before escalating",
+    title: "Threat Detection and Triage",
+    why: "Documents the 5 Ws and calls true or false positive before escalating",
+    phase: "phase-2",
     // One per Phase 2 week: the dedicated 5 Ws challenge, then a classification
     // ticket from each stage of the Cyber Kill Chain arc.
     jobs: ["sm2-02", "kcr-08", "kcd-06", "kce-07", "kci-07", "kcc-08", "kca-06"],
   },
   {
     id: "attack-mapping",
-    title: "MITRE ATT&CK & Kill Chain Analysis",
-    why: "Maps an attacker's actions to the ATT&CK technique and the kill chain stage they sit at",
+    title: "MITRE ATT&CK and Kill Chain Analysis",
+    why: "Maps attacker actions to ATT&CK techniques and kill chain stages",
+    phase: "phase-2",
     // One technique-id ticket per kill chain stage, plus a stage-naming ticket.
     jobs: ["kcr-05", "kcw-04", "kcd-05", "kci-03", "kcc-04", "kca-02", "kcr-09"],
   },
 ];
+
+/** The competencies a student can work toward today: none from a locked phase. */
+export const OPEN_COMPETENCIES = COMPETENCIES.filter((c) => !c.phase || !isPhaseLocked(c.phase));
 
 export type JobState = { id: string; status: "new" | "practiced" | "proven" };
 export type BadgeTier = "practiced" | "proficient" | "verified";
@@ -88,7 +97,7 @@ export type CompetencyBadge = {
  */
 export function competencyBadges(jobs: JobState[]): CompetencyBadge[] {
   const status = new Map(jobs.map((j) => [j.id, j.status]));
-  return COMPETENCIES.map((c) => {
+  return OPEN_COMPETENCIES.map((c) => {
     const total = c.jobs.length;
     const proven = c.jobs.filter((id) => status.get(id) === "proven").length;
     const tried = c.jobs.filter((id) => status.get(id) === "proven" || status.get(id) === "practiced").length;

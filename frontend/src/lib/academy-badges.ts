@@ -29,7 +29,7 @@ const PHASE_ONE: ChallengeKey[] = [...HELP_DESK, "client-data", "weekend-inciden
 
 export const RANKS: Rank[] = [
   { id: "trainee", title: "Trainee", earn: "Solve your first challenge question" },
-  { id: "help-desk", title: "Help Desk Analyst", earn: "Finish Operation Day One and the Ticket Queue and A New Hire's First Week" },
+  { id: "help-desk", title: "Help Desk Analyst", earn: "Finish Operation Day One, the Ticket Queue and A New Hire's First Week" },
   { id: "junior-soc", title: "Junior SOC Analyst", earn: "Finish every Phase 1 challenge and reach Ready" },
   { id: "soc-tier-2", title: "SOC Analyst, Tier 2", earn: "Opens with Phase 2", soon: true },
   { id: "incident-responder", title: "Incident Responder", earn: "Opens with Phase 3", soon: true },
