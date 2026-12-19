@@ -51,7 +51,7 @@ export function AcademyWelcome({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ax-hello__logo" src="/logo.png" alt="" width={52} height={52} />
         <p className="ax-hello__kicker">PurveX Range</p>
-        <h2>{name ? `Welcome, ${name}` : "Welcome"}</h2>
+        <h2>{name ? `Welcome ${name}` : "Welcome"}</h2>
         <p className="ax-hello__lead">The defense starts with you</p>
         {/* Fills while the portal opens behind it, so the wait reads as progress. */}
         <div className="ax-hello__bar" aria-hidden="true">

@@ -122,7 +122,7 @@ export default function AboutPage() {
           <h2 id="about-close-title">Start with the work</h2>
           <p>Free to start, with no card needed. Schools and teams can plan a cohort in one short call.</p>
           <div className="about-close__actions">
-            <Link href="/range" prefetch={false} className="sp-btn sp-btn--prim sp-btn--lg">
+            <Link href="/range" prefetch={false} className="sp-btn sp-btn--lg">
               Start free <ArrowRight size={16} />
             </Link>
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">
@@ -154,8 +154,8 @@ export default function AboutPage() {
         @keyframes about-pulse { 0% { opacity: .45; transform: scale(.65); } 100% { opacity: 0; transform: scale(1.35); } }
         /* The hero's main button is filled, as on the homepage and training page;
            every other button is the site's one button style (.sp .sp-btn in chrome.tsx). */
-        .about-hero__actions .sp-btn--prim, .about-close__actions .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
-        .about-hero__actions .sp-btn--prim:hover, .about-close__actions .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
+        .about-hero__actions .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
+        .about-hero__actions .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
         .about-why { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 32px 72px; padding: 32px 0; border-top: 1px solid var(--about-line); border-bottom: 1px solid var(--about-line); }
         .about-why__intro h2, .about-approach__head h2, .about-vision h2 { margin: 14px 0 0; color: var(--ink); font: 700 clamp(1.65rem, 3.2vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
         .about-why > p, .about-vision > p:not(.sp-tag) { margin: 4px 0 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.75; }
