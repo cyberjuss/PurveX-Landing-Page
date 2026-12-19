@@ -358,8 +358,8 @@ const UP_CSS = `
 .up-tier__was { align-self: center; font-size: 1.3rem; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(16,25,46,.45) }
 .up-tier__bill { margin: 10px 0 0; min-height: 1.3em; font-size: .82rem; font-weight: 700; color: var(--muted) }
 .up-tiers > li.is-featured .up-tier__bill { color: #0a7d55 }
-.up-tier__cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 13px 18px; font-size: .94rem; font-weight: 650; text-decoration: none; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); cursor: pointer; transition: gap .25s }
-.up-tier__cta:hover { gap: 12px }
+.up-tier__cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 13px 18px; font-size: .94rem; font-weight: 650; text-decoration: none; border: 1px solid rgba(106,92,255,.4); background: #fff; color: var(--accent-deep); cursor: pointer; transition: gap .25s, background .2s, border-color .2s }
+.up-tier__cta:hover { gap: 12px; background: var(--accent-soft); border-color: var(--accent) }
 .up-tier__cta:disabled { opacity: .7; cursor: default }
 .up-tiers > li.is-featured .up-tier__cta { background: var(--grad); background-color: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 14px 30px -14px rgba(85,70,224,.6) }
 .up-tier__secondary { display: flex; justify-content: center; min-height: 1.3em; margin-top: 8px; padding: 0; border: 0; background: none; font-size: .8rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
