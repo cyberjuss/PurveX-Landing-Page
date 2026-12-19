@@ -69,4 +69,10 @@ const PV_CSS = `
 .pv:hover .pv__toggle { opacity: 1 }
 .pv__toggle:hover { background: rgba(12,16,32,.8) }
 @media (prefers-reduced-motion: reduce) { .pv { animation: none } }
+/* Phones: the whole desktop screen at phone width is too small to read, so
+   show its top-left (the dashboard) larger in a taller frame instead. */
+@media (max-width: 680px) {
+  .pv { aspect-ratio: 4 / 3 }
+  .pv__video { object-fit: cover; object-position: left top }
+}
 `;
