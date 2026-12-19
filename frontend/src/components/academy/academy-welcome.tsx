@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { preferredFirstName, type AcademyStudent } from "./academy-account";
 import { useMounted } from "@/lib/use-mounted";
@@ -23,10 +23,6 @@ export function takeAcademyWelcome() {
   }
 }
 
-function clockNow() {
-  return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-}
-
 export function AcademyWelcome({
   student,
   callMe,
@@ -39,18 +35,11 @@ export function AcademyWelcome({
   onDone: () => void;
 }) {
   const mounted = useMounted();
-  const [clock, setClock] = useState(clockNow);
   const name = preferredFirstName(student, callMe ? { callMe } : null);
-  const desk = (student.id || "desk").slice(0, 4).toUpperCase();
-
 
   useEffect(() => {
-    const tick = window.setInterval(() => setClock(clockNow()), 1000);
     const end = window.setTimeout(onDone, 3100);
-    return () => {
-      window.clearInterval(tick);
-      window.clearTimeout(end);
-    };
+    return () => window.clearTimeout(end);
   }, [onDone]);
 
   if (!mounted) return null;
@@ -59,20 +48,16 @@ export function AcademyWelcome({
     <div className="ax-hello" role="status" aria-live="polite">
       <div className="ax-hello__print" aria-hidden="true" />
       <div className="ax-hello__card">
-        <p className="ax-hello__kicker">PurveX</p>
-        <i className="ax-hello__rule" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="ax-hello__logo" src="/logo.png" alt="" width={52} height={52} />
+        <p className="ax-hello__kicker">PurveX Range</p>
         <h2>{name ? `Welcome, ${name}` : "Welcome"}</h2>
         <p className="ax-hello__lead">The defense starts with you</p>
-        <dl className="ax-hello__meta">
-          <div>
-            <dt>Desk</dt>
-            <dd>Live · {desk}</dd>
-          </div>
-          <div>
-            <dt>Time</dt>
-            <dd>{clock}</dd>
-          </div>
-        </dl>
+        {/* Fills while the portal opens behind it, so the wait reads as progress. */}
+        <div className="ax-hello__bar" aria-hidden="true">
+          <i />
+        </div>
+        <p className="ax-hello__status">Opening your desk</p>
       </div>
     </div>,
     document.body
