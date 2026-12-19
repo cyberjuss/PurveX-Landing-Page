@@ -1846,7 +1846,7 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 }
 
 /* Appears after a wrong placement: a quiet way to ask Coach for a nudge. */
-.lkd__coach { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rd-line, rgba(16,25,46,0.14)); border-radius: 999px; background: none; padding: 4px 12px; font-size: var(--ty-note, 13px); font-weight: 600; color: var(--rd-accent, #5546e0); cursor: pointer; }
+.lkd__coach { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rd-line, rgba(16,25,46,0.14)); border-radius: 0; background: none; padding: 4px 12px; font-size: var(--ty-note, 13px); font-weight: 600; color: var(--rd-accent, #5546e0); cursor: pointer; }
 .lkd__coach:hover { background: color-mix(in srgb, var(--rd-accent, #5546e0) 8%, transparent); }
 
 /* Difficulty on a Try it slide, so the climb through a week is visible. */

@@ -3840,7 +3840,7 @@ p.ad-cmd, li.ad-cmd { position: relative; }
 }
 .academy-prose .ad-guess__input {
   flex: 1 1 12rem; width: auto; max-width: min(28rem, calc(100% - 11.5rem)); min-width: 0; height: 40px; padding: 0 12px !important;
-  border-radius: 8px !important;
+  border-radius: 0 !important;
   border: 1px solid var(--rd-line, var(--pvrx-border-light, #e2e8f0)) !important;
   outline: none !important;
   font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-body);
@@ -3861,16 +3861,17 @@ p.ad-cmd, li.ad-cmd { position: relative; }
   flex-shrink: 0; align-self: stretch; height: 40px; margin-left: 0; appearance: none; -webkit-appearance: none;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.8125rem; font-weight: 650;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0 16px; cursor: pointer; white-space: nowrap;
   transition: filter 0.2s, opacity 0.2s, color 0.2s;
 }
+/* The portal's main-action style: square, the purple gradient, white text. */
 .academy-prose .ad-guess__submit {
   color: #fff; font-weight: 700;
-  background: var(--rd-accent, #5546e0) !important;
-  border: 1px solid var(--rd-accent, #5546e0);
+  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
+  border: 1px solid transparent;
 }
-.academy-prose .ad-guess__submit:hover { filter: brightness(1.08); }
+.academy-prose .ad-guess__submit:hover { filter: brightness(1.12); }
 .academy-prose .ad-guess .ad-hint__btn {
   color: var(--rd-ink-3, #74747e);
   background: none !important;
@@ -3894,9 +3895,9 @@ p.ad-cmd, li.ad-cmd { position: relative; }
    which. --busy wins over :disabled, since it is disabled the whole time. */
 .academy-prose .ad-guess__submit--busy,
 .academy-prose .ad-guess__submit--busy:disabled {
-  background: var(--rd-accent, #6a5cff) !important;
+  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
   color: #fff;
-  border-color: var(--rd-accent, #6a5cff);
+  border-color: transparent;
   cursor: progress; gap: 7px;
 }
 .academy-prose .ad-guess__submit--busy::before {
@@ -4354,9 +4355,9 @@ html:active-view-transition .ax-page { animation: none }
   border-color: #9a8cff !important;
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit {
-  background: #9a8cff !important;
-  color: #0b0b12;
-  border-color: #9a8cff;
+  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
+  color: #fff;
+  border-color: transparent;
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:hover { filter: brightness(1.08); }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:disabled {
@@ -4366,9 +4367,9 @@ html:active-view-transition .ax-page { animation: none }
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit--busy,
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit--busy:disabled {
-  background: #9a8cff !important;
-  color: #0b0b12;
-  border-color: #9a8cff;
+  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
+  color: #fff;
+  border-color: transparent;
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn {
   background: none;
@@ -4600,9 +4601,9 @@ html:active-view-transition .ax-page { animation: none }
 .ad-record__clip { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.8125rem; color: #475569; }
 .ad-record__add {
   display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
-  border: 1px solid #0f7a55; background: #0f7a55; color: #fff; font-size: 0.8125rem; font-weight: 650; cursor: pointer;
+  border: 1px solid transparent; background: linear-gradient(135deg, #7c6cff, #5546e0); color: #fff; font-size: 0.8125rem; font-weight: 650; cursor: pointer;
 }
-.ad-record__add:hover { background: #0b6345; border-color: #0b6345; }
+.ad-record__add:hover { filter: brightness(1.12); }
 .ad-record__add:disabled { opacity: 0.7; cursor: progress; }
 .ad-record__clip-ok { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #0f7a55; }
 .ad-record__clip-ok a, .ad-record__clip-bad a { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
