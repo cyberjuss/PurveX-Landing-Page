@@ -287,7 +287,7 @@ export function SiteChrome({
             >
               <Linkedin size={14} /> LinkedIn
             </a>
-            <a href="https://www.facebook.com/purvexio" target="_blank" rel="noreferrer" className="sp-footer__facebook">
+            <a href="https://www.facebook.com/people/PurveX/61597533003221/" target="_blank" rel="noreferrer" className="sp-footer__facebook">
               <Facebook size={14} /> Facebook
             </a>
           </span>
