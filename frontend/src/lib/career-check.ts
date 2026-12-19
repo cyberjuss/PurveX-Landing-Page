@@ -364,6 +364,16 @@ export const JOB_SITES = {
 } as const;
 export type JobSites = keyof typeof JOB_SITES;
 
+// The sites each search may return, enforced by the search tool itself. The
+// prompt alone did not hold: searches kept coming back with Indeed, Glassdoor
+// and LinkedIn *search* pages, which are lists, not postings, and were rightly
+// dropped, leaving nothing. Subdomains are covered ("myworkdayjobs.com" takes
+// acme.wd5.myworkdayjobs.com), and a path keeps a board to its posting pages.
+const JOB_DOMAINS: Record<JobSites, string[]> = {
+  employers: ["boards.greenhouse.io", "job-boards.greenhouse.io", "jobs.lever.co", "jobs.ashbyhq.com", "myworkdayjobs.com", "jobs.smartrecruiters.com", "icims.com"],
+  boards: ["linkedin.com/jobs/view", "dice.com/job-detail", "clearancejobs.com/jobs"],
+};
+
 function jobsSystem(today: string, days: JobWindow, sites: JobSites) {
   const window = days === 1 ? "the last 24 hours" : days === 7 ? "the last 7 days" : "the last 30 days";
   return `Today is ${today}. You find real, open, entry-level job postings in the United States for a student who is applying now. Search the web for postings published in ${window}, preferring the employer's own careers page, then large job boards that show a posted date. Skip anything that asks for more than 2 years of experience, senior or lead roles, staffing-agency spam, and any posting that is closed, expired, filled or no longer accepting applications.
@@ -654,14 +664,26 @@ async function searchJobs(apiKey: string, opts: { role: RoleId; location: string
   // The fast model with a few searches, under a hard deadline so the answer
   // always lands inside the function's time limit.
   const deadline = Date.now() + (opts.budgetMs ?? 48_000);
-  for (const tool of [webSearchTool(COACH_HAIKU_MODEL, 4), { type: "web_search_20250305", name: "web_search", max_uses: 4 }]) {
+  // Kept to the search's own sites first. If the API ever refuses the site
+  // list, the plain search runs instead, so the search still returns something.
+  const allowed_domains = JOB_DOMAINS[opts.sites ?? "employers"];
+  const tools = [
+    { ...webSearchTool(COACH_HAIKU_MODEL, 4), allowed_domains },
+    { type: "web_search_20250305", name: "web_search", max_uses: 4, allowed_domains },
+    webSearchTool(COACH_HAIKU_MODEL, 4),
+    { type: "web_search_20250305", name: "web_search", max_uses: 4 },
+  ];
+  for (const tool of tools) {
     const messages: { role: "user" | "assistant"; content: unknown }[] = [{ role: "user", content: user }];
     const all: Block[] = [];
     for (let round = 0; round < 3; round++) {
       const left = deadline - Date.now();
       if (left < 6_000) return all.length ? withHits([], all, opts.have, { days: opts.days, now }, "deadline") : null;
       const res = await callClaude(apiKey, { model: COACH_HAIKU_MODEL, max_tokens: 8000, system, tools: [tool], messages }, left);
-      if (res.status === 400 && round === 0) break;
+      if (res.status === 400 && round === 0) {
+        console.info(`career jobs: ${tool.type}${"allowed_domains" in tool ? " with sites" : ""} refused, trying the next search`);
+        break;
+      }
       if (!res.ok) {
         console.error("career jobs: request failed", res.status);
         return null;

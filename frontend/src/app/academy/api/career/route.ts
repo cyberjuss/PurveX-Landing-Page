@@ -1,3 +1,4 @@
+import { STATE_REQUIRED, hasUsState } from "@/lib/us-states";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
@@ -245,6 +246,7 @@ export async function POST(request: Request) {
     const role = typeof body?.role === "string" ? body.role : "";
     if (!ROLE_IDS.has(role)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
     const location = typeof body?.location === "string" ? body.location.replace(/[^\p{L}\p{N} ,.'-]/gu, "").trim().slice(0, 60) : "";
+    if (!hasUsState(location)) return NextResponse.json({ error: STATE_REQUIRED }, { status: 400 });
     const have = Array.isArray(body?.have) ? body.have.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 60)).slice(0, 40) : [];
     // A month is the most: the window only ever narrows.
     const days: JobWindow = JOB_WINDOWS.find((w) => w.days === body?.days)?.days ?? 7;
