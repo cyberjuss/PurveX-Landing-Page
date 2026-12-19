@@ -229,124 +229,121 @@ function UpgradeContent() {
   }
 
   return (
-    <AuthMinimal product="Range" maxWidth={980}>
-      {/* Two columns on a wide screen: the decision (price, plan, button) on the
-          left, what it buys on the right. On a phone the perks sit between the
-          price and the button, so the button comes after the reasons. */}
-      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-x-12 md:py-6">
-        <div className="md:col-start-1 md:row-start-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5546e0]">Range Pro</p>
-          <AuthHeading sub="Every lesson in the Range stays free. Pro is for when you want the job.">Get Range Pro</AuthHeading>
+    <AuthMinimal product="Range" maxWidth={800}>
+      <div className="text-center">
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5546e0]">Range Pro</p>
+        <AuthHeading sub="Every lesson in the Range stays free. Pro is for when you want the job.">Get Range Pro</AuthHeading>
 
-          {/* Monthly / Annual toggle. */}
-          <div className="mt-6 flex w-full rounded-xl border border-[#e6e7ee] bg-[#f4f3fb] p-1" role="group" aria-label="Billing period">
-            <button
-              type="button"
-              onClick={() => setWantAnnual(false)}
-              aria-pressed={!wantAnnual}
-              className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${!wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500 hover:text-[#10192e]"}`}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              onClick={() => setWantAnnual(true)}
-              aria-pressed={wantAnnual}
-              className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500 hover:text-[#10192e]"}`}
-            >
-              Annual
-              <span className="rounded bg-[#0a7d55] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Save 40%</span>
-            </button>
-          </div>
+        {/* Monthly / Annual toggle. */}
+        <div className="mx-auto mt-6 inline-flex rounded-full border border-[#e6e7ee] bg-[#f4f3fb] p-1" role="group" aria-label="Billing period">
+          <button
+            type="button"
+            onClick={() => setWantAnnual(false)}
+            aria-pressed={!wantAnnual}
+            className={`rounded-full px-6 py-2 text-sm font-semibold transition ${!wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500 hover:text-[#10192e]"}`}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            onClick={() => setWantAnnual(true)}
+            aria-pressed={wantAnnual}
+            className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-semibold transition ${wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500 hover:text-[#10192e]"}`}
+          >
+            Annual
+            <span className="rounded-full bg-[#0a7d55] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">Save 40%</span>
+          </button>
+        </div>
+      </div>
 
-          {/* The price, on its own tinted card so it reads as the decision. */}
-          <div className="mt-4 rounded-2xl border border-[#e4e0ff] bg-gradient-to-b from-[#f7f5ff] to-white px-6 py-6">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-end gap-2">
-                {wantAnnual && <span className="pb-1.5 text-2xl font-semibold text-slate-400 line-through">$49</span>}
-                <span className="text-[3.25rem] font-bold leading-none tracking-tight text-[#10192e]">{wantAnnual ? "$29" : "$49"}</span>
-                <span className="whitespace-nowrap pb-1.5 text-sm font-medium text-slate-500">per month</span>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#e9e5ff] px-3 py-1 text-xs font-semibold text-[#5546e0]">3 days free</span>
+      {/* One plan card: the price and the button together, what it buys below,
+          and the guarantees along the bottom. */}
+      <div className="mt-7 overflow-hidden rounded-3xl border border-[#e4e0ff] bg-white shadow-[0_1px_2px_rgba(16,25,46,0.04),0_30px_60px_-36px_rgba(85,70,224,0.35)]">
+        <div className="flex flex-col gap-6 bg-gradient-to-br from-[#f6f4ff] via-[#faf9ff] to-white px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-[#10192e]">Pro · {wantAnnual ? "Annual" : "Monthly"}</span>
+              <span className="rounded-full bg-[#e9e5ff] px-2.5 py-0.5 text-xs font-semibold text-[#5546e0]">3 days free</span>
             </div>
-            <p className="mt-3 text-[0.88rem] leading-snug text-slate-600">
-              {wantAnnual
-                ? "$348 billed yearly after your trial · save $240 a year. Cancel anytime."
-                : "Billed monthly after your trial. Cancel in one click."}
+            <div className="mt-3 flex items-end gap-2">
+              {wantAnnual && <span className="pb-1.5 text-2xl font-semibold text-slate-400 line-through">$49</span>}
+              <span className="text-[3.4rem] font-bold leading-none tracking-tight text-[#10192e]">{wantAnnual ? "$29" : "$49"}</span>
+              <span className="whitespace-nowrap pb-1.5 text-sm font-medium text-slate-500">per month</span>
+            </div>
+            <p className="mt-2 text-[0.86rem] leading-snug text-slate-600">
+              {wantAnnual ? "$348 billed yearly after your trial · save $240 a year" : "Billed monthly after your trial · cancel in one click"}
             </p>
+          </div>
+          <div className="w-full sm:w-[260px] sm:shrink-0">
+            <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="am-primary">
+              {pending === "trial" ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Opening checkout...
+                </>
+              ) : (
+                "Start your 3-day free trial"
+              )}
+            </button>
+            {/* The same purchase, for someone who already decided and would
+                rather not wait three days to know the card works. Only shown
+                when the second link actually exists, so a misconfigured env
+                never offers a button that 503s. */}
+            {directLinkUrl && (
+              <p className="mt-2.5 text-center text-[0.82rem] text-slate-500">
+                Already sure?{" "}
+                <button
+                  type="button"
+                  onClick={() => checkout("direct")}
+                  disabled={pending !== null}
+                  className="font-medium text-[#39415a] underline underline-offset-4 hover:text-[#10192e]"
+                >
+                  {pending === "direct" ? "Opening checkout…" : `Pay ${wantAnnual ? "$348" : "$49"} now`}
+                </button>
+              </p>
+            )}
           </div>
         </div>
 
+        {error ? (
+          <p className="border-t border-[#eef0f5] px-6 py-3 text-sm font-medium text-[#d92d20] sm:px-8" role="alert">
+            {error}
+          </p>
+        ) : null}
+
         {/* What Pro adds. Each perk gets a title and one line of what it means. */}
-        <div className="overflow-hidden rounded-2xl border border-[#e6e7ee] bg-white shadow-[0_1px_2px_rgba(16,25,46,0.04),0_24px_48px_-32px_rgba(16,25,46,0.28)] md:col-start-2 md:row-span-2 md:row-start-1">
-          <p className="border-b border-[#eef0f5] px-6 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">What Pro adds</p>
-          <ul className="divide-y divide-[#eef0f5]">
+        <div className="border-t border-[#eef0f5] px-6 py-6 sm:px-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">What Pro adds</p>
+          <ul className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {PERKS.map(({ Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-4 px-6 py-5">
+              <li key={title} className="flex items-start gap-3.5">
                 <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2f0ff] text-[#5546e0]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <strong className="block text-[0.98rem] font-semibold text-[#10192e]">{title}</strong>
-                  <span className="mt-1 block text-[0.86rem] leading-relaxed text-slate-500">{body}</span>
+                  <strong className="block text-[0.95rem] font-semibold text-[#10192e]">{title}</strong>
+                  <span className="mt-1 block text-[0.84rem] leading-relaxed text-slate-500">{body}</span>
                 </span>
               </li>
             ))}
           </ul>
-          <p className="border-t border-[#eef0f5] bg-[#fafafc] px-6 py-4 text-[0.84rem] leading-snug text-slate-500">
+          <p className="mt-5 rounded-xl bg-[#f7f7fa] px-4 py-3 text-[0.84rem] leading-snug text-slate-600">
             Everything free stays free: every lesson, the Ticket Queue, every challenge and your readiness score.
           </p>
         </div>
 
-        <div className="md:col-start-1 md:row-start-2">
-          <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="am-primary">
-            {pending === "trial" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Opening checkout...
-              </>
-            ) : (
-              "Start your 3-day free trial"
-            )}
-          </button>
-
-          {/* The same purchase, for someone who already decided and would rather
-              not wait three days to know the card works. Only shown when the
-              second link actually exists, so a misconfigured env never offers a
-              button that 503s. */}
-          {directLinkUrl && (
-            <p className="mt-3 text-center text-sm text-slate-500">
-              Already sure?{" "}
-              <button
-                type="button"
-                onClick={() => checkout("direct")}
-                disabled={pending !== null}
-                className="font-medium text-[#39415a] underline underline-offset-4 hover:text-[#10192e]"
-              >
-                {pending === "direct" ? "Opening checkout…" : `Skip the trial and pay ${wantAnnual ? "$348" : "$49"} now`}
-              </button>
-            </p>
-          )}
-
-          {error ? (
-            <p className="mt-3 text-sm font-medium text-[#d92d20]" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          <ul className="mt-6 grid grid-cols-1 gap-2.5 text-[0.8rem] text-slate-500 sm:grid-cols-3 sm:gap-3">
-            {ASSURANCES.map(({ Icon, text }) => (
-              <li key={text} className="flex items-center gap-2 sm:flex-col sm:gap-1.5 sm:text-center">
-                <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="flex flex-col gap-2 border-t border-[#eef0f5] bg-[#fafafc] px-6 py-4 text-[0.82rem] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          {ASSURANCES.map(({ Icon, text }) => (
+            <li key={text} className="flex items-center gap-2">
+              <Icon className="h-4 w-4 shrink-0 text-[#5546e0]" aria-hidden="true" />
+              <span>{text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Which account is about to be charged belongs with the decision, and
           the way out sits beside it. */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#eceef4] pt-4 text-[0.82rem] text-slate-500">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.82rem] text-slate-500">
         <span>
           Signed in as <span className="font-medium text-[#39415a]">{user?.email}</span>
         </span>
