@@ -1,22 +1,22 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { SiteChrome } from "./chrome";
+import { ArrowRight, Star } from "lucide-react";
+import { BOOKING_URL, SiteChrome } from "./chrome";
 
 const APPROACH = [
   {
     number: "01",
     title: "Real systems",
-    summary: "Build and investigate in hands-on labs",
+    summary: "Build your own domain, with fifteen staff, five departments and real tickets to work",
   },
   {
     number: "02",
     title: "Analyst judgment",
-    summary: "Read alerts and evidence before deciding what to do",
+    summary: "Read the Security log and the evidence before you change anything",
   },
   {
     number: "03",
     title: "Proof of skill",
-    summary: "Show your skills through completed work",
+    summary: "Every fix your lab confirms becomes portfolio proof an employer can check",
   },
 ];
 
@@ -28,7 +28,7 @@ export default function AboutPage() {
           <p className="sp-tag">About PurveX</p>
           <h1>Cybersecurity starts with doing the work</h1>
           <p className="about-hero__lead">
-            Hands-on cybersecurity training on real systems
+            Hands-on cybersecurity training on a live Active Directory domain you build and defend
           </p>
           <div className="about-hero__actions">
             <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">
@@ -55,7 +55,7 @@ export default function AboutPage() {
             <h2 id="about-why-title">Cybersecurity needs practice not just theory</h2>
           </div>
           <p>
-            Practice the work in a safe environment before you face it on the job. Set up systems and investigate security cases from the first alert to the final fix.
+            Entry-level security jobs ask for experience, and most courses hand out a certificate without giving you any. PurveX closes that gap: you build a company network, work the problems a Tier 1 analyst gets from the first alert to the final fix, and leave with work an employer can check.
           </p>
         </section>
 
@@ -82,9 +82,53 @@ export default function AboutPage() {
           <p className="sp-tag">Our vision</p>
           <h2>Skills should open doors</h2>
           <p>Practical experience helps teams see what people can do. A verified portfolio gives employers clear examples of your work.</p>
-          <Link href="/range" prefetch={false} className="sp-btn sp-btn--lg about-link">
-            See how Range works <ArrowRight size={15} />
-          </Link>
+        </section>
+
+        {/* The same proof the homepage shows: the count, one voice, the cohorts. */}
+        <section className="about-proof" aria-labelledby="about-proof-title">
+          <div className="about-proof__head">
+            <p className="sp-tag">Who we have trained</p>
+            <h2 id="about-proof-title">50+ analysts trained</h2>
+            <p>Through cohorts with schools and workforce programs, and on their own in Range.</p>
+          </div>
+          <figure className="about-quote">
+            <span className="about-quote__stars" aria-label="5 out of 5 stars">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} size={15} fill="currentColor" strokeWidth={0} aria-hidden />
+              ))}
+            </span>
+            <blockquote>
+              &ldquo;Hands down one of the best services. Our students now work in tech, running their own SOC projects thanks to real hands-on experience.&rdquo;
+            </blockquote>
+            <figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/kenneth.jpg" alt="" />
+              <span>
+                <strong>Kenneth Ellington</strong>
+                Coach and instructor, Ellington Cyber Academy
+              </span>
+            </figcaption>
+          </figure>
+          <div className="about-partners">
+            <span className="about-partners__label">Cohorts with</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ellington-logo.png" alt="Ellington Cyber Academy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/govtech-logo.png" alt="GovTech Academy" />
+          </div>
+        </section>
+
+        <section className="about-close" aria-labelledby="about-close-title">
+          <h2 id="about-close-title">Start with the work</h2>
+          <p>Free to start, with no card needed. Schools and teams can plan a cohort in one short call.</p>
+          <div className="about-close__actions">
+            <Link href="/range" prefetch={false} className="sp-btn sp-btn--prim sp-btn--lg">
+              Start free <ArrowRight size={16} />
+            </Link>
+            <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--ghost sp-btn--lg">
+              Book a call
+            </a>
+          </div>
         </section>
       </div>
 
@@ -110,11 +154,8 @@ export default function AboutPage() {
         @keyframes about-pulse { 0% { opacity: .45; transform: scale(.65); } 100% { opacity: 0; transform: scale(1.35); } }
         /* The hero's main button is filled, as on the homepage and training page;
            every other button is the site's one button style (.sp .sp-btn in chrome.tsx). */
-        .about-hero__actions .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
-        .about-hero__actions .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
-        .about-link { gap: 8px; }
-        .about-link svg { transition: transform .2s var(--ease); }
-        .about-link:hover svg { transform: translateX(3px); }
+        .about-hero__actions .sp-btn--prim, .about-close__actions .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
+        .about-hero__actions .sp-btn--prim:hover, .about-close__actions .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
         .about-why { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 32px 72px; padding: 32px 0; border-top: 1px solid var(--about-line); border-bottom: 1px solid var(--about-line); }
         .about-why__intro h2, .about-approach__head h2, .about-vision h2 { margin: 14px 0 0; color: var(--ink); font: 700 clamp(1.65rem, 3.2vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
         .about-why > p, .about-vision > p:not(.sp-tag) { margin: 4px 0 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.75; }
@@ -126,14 +167,31 @@ export default function AboutPage() {
         .about-approach__number { padding-top: 3px; color: var(--accent-deep); font: 650 .78rem/1.2 var(--font-mono); }
         .about-approach__item h3 { margin: 0; color: var(--ink); font: 650 1.1rem/1.35 var(--font-display); }
         .about-approach__item p { max-width: 54ch; margin: 6px 0 0; color: var(--muted); font-size: .94rem; line-height: 1.65; }
-        .about-vision { max-width: 760px; margin: 0 0 40px; padding: 28px 0 10px; border-top: 1px solid var(--about-line); }
+        .about-vision { max-width: 760px; margin: 0; padding: 28px 0 10px; border-top: 1px solid var(--about-line); }
         .about-vision h2 { max-width: 650px; }
-        .about-vision .about-link { margin-top: 18px; }
+        .about-proof { display: grid; grid-template-columns: .85fr 1.15fr; gap: 28px 72px; align-items: start; padding: clamp(56px, 8vw, 88px) 0 0; }
+        .about-proof__head h2, .about-close h2 { margin: 14px 0 0; color: var(--ink); font: 700 clamp(1.65rem, 3.2vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
+        .about-proof__head > p:not(.sp-tag) { max-width: 36ch; margin: 12px 0 0; color: var(--ink-soft); font-size: .96rem; line-height: 1.7; }
+        .about-quote { margin: 0; padding: 24px 26px; background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); }
+        .about-quote__stars { display: inline-flex; gap: 2px; color: #f5a524; }
+        .about-quote blockquote { margin: 10px 0 0; color: var(--ink); font: 500 1.08rem/1.55 var(--font-display); letter-spacing: -.01em; }
+        .about-quote figcaption { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: .86rem; color: var(--muted); }
+        .about-quote figcaption img { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; }
+        .about-quote figcaption strong { display: block; font-weight: 650; color: var(--ink); }
+        .about-partners { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; }
+        .about-partners__label { font-family: var(--font-mono); font-size: .66rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+        .about-partners img { display: block; height: 36px; width: auto; max-width: 150px; object-fit: contain; filter: grayscale(1); opacity: .8; transition: filter .3s var(--ease), opacity .3s var(--ease); }
+        .about-partners img:hover { filter: none; opacity: 1; }
+        .about-close { margin: clamp(56px, 8vw, 88px) 0 48px; padding: clamp(32px, 5vw, 48px); background: linear-gradient(135deg, #f6f4ff, #fff 60%); border: 1px solid var(--border-strong); text-align: center; }
+        .about-close h2 { margin: 0; }
+        .about-close > p { max-width: 52ch; margin: 12px auto 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.65; }
+        .about-close__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
         @media (max-width: 700px) {
           .about-hero { grid-template-columns: 1fr; padding-top: 52px; }
           .about-hero > .sp-tag, .about-hero h1, .about-hero__lead, .about-hero__actions, .about-hero__visual { grid-column: 1; }
           .about-hero__visual { grid-row: auto; width: min(100%, 300px); margin: 18px auto 0; }
-          .about-why, .about-approach { grid-template-columns: 1fr; gap: 18px; }
+          .about-why, .about-approach, .about-proof { grid-template-columns: 1fr; gap: 18px; }
+          .about-partners { grid-column: 1; }
           .about-why { padding: 26px 0; }
           .about-approach { padding: 62px 0; }
         }
