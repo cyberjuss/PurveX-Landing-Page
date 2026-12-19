@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Facebook, Linkedin, Menu, X } from "lucide-react";
+import { ArrowRight, Facebook, Instagram, Linkedin, Menu, X } from "lucide-react";
 import { DiscordLogo } from "./discord-logo";
 import { NewsletterSignup } from "./newsletter-signup";
 
@@ -289,6 +289,9 @@ export function SiteChrome({
             </a>
             <a href="https://www.facebook.com/people/PurveX/61597533003221/" target="_blank" rel="noreferrer" className="sp-footer__facebook">
               <Facebook size={14} /> Facebook
+            </a>
+            <a href="https://www.instagram.com/pur.vex/" target="_blank" rel="noreferrer" className="sp-footer__instagram">
+              <Instagram size={14} /> Instagram
             </a>
           </span>
         </div>
@@ -616,6 +619,7 @@ export const CHROME_CSS = `
 .sp-footer__social { display: inline-flex; align-items: center; gap: 20px }
 .sp-footer__bottom a.sp-footer__discord:hover { color: #5865F2 }
 .sp-footer__bottom a.sp-footer__facebook:hover { color: #1877F2 }
+.sp-footer__bottom a.sp-footer__instagram:hover { color: #E1306C }
 
 /* ── Responsive ── */
 @media (max-width: 940px) {
