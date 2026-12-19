@@ -1,7 +1,0 @@
-### A SOC Analyst's Day in 2026
-
-A SIEM, short for Security Information and Event Management, pulls every machine's logs into one searchable place. Products like Microsoft Sentinel and Splunk now ship an AI assistant inside that SIEM that reads the first pass for you: it groups three or four related alerts into one case and drafts a plain-English summary before a human ever opens it. That's the tool and the job this whole phase builds toward. Not reading every log line by line from scratch, but deciding whether the case an AI assistant already built actually holds up.
-
-That shift raised the bar instead of lowering it. An AI summary that reads "likely account compromise, recommend disabling the account" is doing real work, correlating alerts a human would otherwise have to notice were connected at all. But a confident sentence is not the same thing as a verified one, and the summary is only as good as whether the alerts underneath it actually support it. Checking that, not trusting it, is most of what a Tier 1 analyst's shift looks like now.
-
-The skill underneath that check hasn't changed in twenty years, even though the tooling around it has. Read the evidence a summary is built on, not the summary's own wording. Decide, with reasons you could defend to someone else, whether this is a true positive or noise. This phase builds that skill from the ground up, one piece at a time, then spends its back half handing you real investigations built exactly this way: an AI-drafted case sitting on top of raw evidence that either backs it up or doesn't.

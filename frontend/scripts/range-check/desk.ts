@@ -13,6 +13,7 @@ import { triage } from "@/lib/academy-shift-desk";
 import { labFeed } from "@/lib/academy-lab-feed";
 import { CALL_POINTS, callPoints, sameShiftWeek } from "@/lib/academy-shift-run";
 import type { IncidentRun } from "@/lib/academy-shift";
+import { isLockedHref } from "@/lib/academy-locks";
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -21,7 +22,10 @@ const check = (name: string, ok: boolean, detail = "") => {
 };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// A locked phase is out of scope: students cannot open it, and its content
+// may be missing while it is rewritten (Phase 2 since 2026-12-19).
 function resolves(href: string): string | null {
+  if (isLockedHref(href)) return null;
   const [path, tab] = href.split("#");
   const [, , phase, week] = path.split("/");
   const entry = findEntry(phase, week);
