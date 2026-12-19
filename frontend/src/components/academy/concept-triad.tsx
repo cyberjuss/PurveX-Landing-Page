@@ -41,11 +41,16 @@ const LEGS: Record<
 
 const ORDER: Leg[] = ["c", "i", "a"];
 
-// Vertex positions in the SVG's own coordinate space.
+// Vertex positions in the SVG's own coordinate space (300 x 288). Each letter
+// box is centred on its vertex, so the triangle's lines meet the boxes; the
+// top label sits above its box and the bottom labels below theirs, which is
+// why there is room above C and below I and A.
+const W = 300;
+const H = 288;
 const POS: Record<Leg, { x: number; y: number }> = {
-  c: { x: 150, y: 46 },
-  i: { x: 254, y: 218 },
-  a: { x: 46, y: 218 },
+  c: { x: 150, y: 72 },
+  i: { x: 254, y: 232 },
+  a: { x: 46, y: 232 },
 };
 
 export function ConceptTriad() {
@@ -61,7 +66,7 @@ export function ConceptTriad() {
   return (
     <div className="ct" role="group" aria-label="The CIA triad, interactive">
       <div className="ct__stage">
-        <svg viewBox="0 0 300 264" className="ct__svg" aria-hidden="true">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ct__svg" aria-hidden="true">
           <polygon className="ct__tri" points={`${POS.c.x},${POS.c.y} ${POS.i.x},${POS.i.y} ${POS.a.x},${POS.a.y}`} />
           {ORDER.map((leg) => {
             const other = POS[active];
@@ -95,8 +100,8 @@ export function ConceptTriad() {
               <button
                 key={leg}
                 type="button"
-                className={`ct__node${leg === active ? " is-on" : ""}`}
-                style={{ left: `${(p.x / 300) * 100}%`, top: `${(p.y / 264) * 100}%` }}
+                className={`ct__node ct__node--${leg}${leg === active ? " is-on" : ""}`}
+                style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
                 aria-pressed={leg === active}
                 aria-label={LEGS[leg].name}
                 onClick={() => setActive(leg)}

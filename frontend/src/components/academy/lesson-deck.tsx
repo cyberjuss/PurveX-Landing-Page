@@ -37,7 +37,6 @@ export function LessonDeck({
   scroll,
   bannerImage,
   bannerCredit,
-  objectives,
   interactive,
   bannerId,
 }: {
@@ -62,7 +61,7 @@ export function LessonDeck({
   bannerImage?: string;
   /** Attribution shown small on the banner image. */
   bannerCredit?: string;
-  /** "You will be able to..." items shown under the scroll-mode banner. */
+  /** "You will be able to..." items. No longer shown (removed from the lessons); still accepted so callers need not change. */
   objectives?: string[];
   /** Interactive widgets shown under the objectives, in order. */
   interactive?: string[];
@@ -317,24 +316,11 @@ export function LessonDeck({
     const widgetAt = interactive && interactive.length > 0 ? Math.max(0, teachAt) : -1;
     // When the week opens on its essential question and has a hero photo, the
     // question slide becomes the full-bleed cinematic hero and stands in for the
-    // top banner, so the week does not open on two stacked photo blocks. The
-    // objectives then sit just under that hero instead of above it.
+    // top banner, so the week does not open on two stacked photo blocks.
     const heroQuestion = Boolean(question) && Boolean(bannerImage);
-    const goals =
-      objectives && objectives.length > 0 ? (
-        <div className="lk-goals2" key="goals">
-          <p className="lk-goals2__lead">You will be able to</p>
-          <ul className="lk-goals2__list">
-            {objectives.map((o) => (
-              <li key={o}>{curlyQuotes(o)}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null;
     return (
       <div className="lk lk--scroll" ref={deckRef}>
         {!heroQuestion && <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} id={bannerId} />}
-        {!heroQuestion && goals}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
           const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
@@ -453,7 +439,6 @@ export function LessonDeck({
                 <span className="lk-banner__credit">{bannerCredit}</span>
               )}
             </section>
-            {heroQuestion && i === 0 && goals}
             </Fragment>
           );
         })}
