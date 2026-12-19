@@ -5,7 +5,18 @@
 import { CHALLENGE_PATHS, MISSION_CATALOG } from "@/lib/academy-missions";
 import { isPhaseLocked } from "@/lib/academy-locks";
 
-export type Skill = "accounts" | "directory" | "troubleshooting" | "security" | "logs" | "access" | "risk";
+export type Skill =
+  | "accounts"
+  | "directory"
+  | "troubleshooting"
+  | "security"
+  | "logs"
+  | "access"
+  | "risk"
+  | "investigation"
+  | "triage"
+  | "killchain"
+  | "attack";
 
 export const SKILLS: Record<Skill, { label: string; advice: string }> = {
   accounts: {
@@ -35,6 +46,22 @@ export const SKILLS: Record<Skill, { label: string; advice: string }> = {
   risk: {
     label: "Risk Triage",
     advice: "Name which CIA property failed, then score likelihood and impact before you rank the fix.",
+  },
+  investigation: {
+    label: "Incident Documentation (5 Ws)",
+    advice: "Pull who, what, when, where, and why straight from the evidence before you write the case up.",
+  },
+  triage: {
+    label: "Alert Triage (True/False Positive)",
+    advice: "Call true positive or false positive from the evidence you already have, before you escalate.",
+  },
+  killchain: {
+    label: "Kill Chain Staging",
+    advice: "Place a finding at the kill chain stage its evidence actually matches, not by how alarming it looks.",
+  },
+  attack: {
+    label: "MITRE ATT&CK Mapping",
+    advice: "Name the exact ATT&CK technique ID the evidence matches, not just a description of what happened.",
   },
 };
 
@@ -163,9 +190,9 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   // soc-mindset's two labs: a real failed sign-in documented with the 5 W's,
   // and the domain controller's own real default firewall posture, read
   // straight from PowerShell instead of a slide.
-  "sm2-01": "logs",
-  "sm2-05": "security",
-  "sm2-02": "security",
+  "sm2-01": "investigation",
+  "sm2-05": "investigation",
+  "sm2-02": "investigation",
   "sm2-03": "security",
   "sm2-06": "security",
   "sm2-04": "security",
@@ -288,25 +315,25 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "kcr-02": "logs",
   "kcr-03": "logs",
   "kcr-04": "security",
-  "kcr-05": "security",
+  "kcr-05": "attack",
   "kcr-06": "security",
   "kcr-07": "security",
-  "kcr-08": "security",
-  "kcr-09": "security",
+  "kcr-08": "triage",
+  "kcr-09": "killchain",
   "kcr-10": "logs",
   "kcw-01": "logs",
   "kcw-02": "logs",
   "kcw-03": "security",
-  "kcw-04": "security",
+  "kcw-04": "attack",
   "kcw-05": "security",
   "kcw-06": "logs",
   "kcd-01": "logs",
   "kcd-02": "security",
   "kcd-03": "logs",
   "kcd-04": "security",
-  "kcd-05": "security",
-  "kcd-06": "security",
-  "kcd-07": "security",
+  "kcd-05": "attack",
+  "kcd-06": "triage",
+  "kcd-07": "killchain",
   "kcd-08": "security",
   "kcd-09": "logs",
   "kcd-10": "security",
@@ -314,41 +341,41 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "kce-02": "logs",
   "kce-03": "security",
   "kce-04": "security",
-  "kce-05": "security",
+  "kce-05": "killchain",
   "kce-06": "security",
-  "kce-07": "security",
+  "kce-07": "triage",
   "kce-08": "logs",
   "kce-09": "security",
   "kce-10": "security",
-  "kce-11": "security",
+  "kce-11": "attack",
   "kci-01": "logs",
   "kci-02": "logs",
-  "kci-03": "security",
+  "kci-03": "attack",
   "kci-04": "logs",
   "kci-05": "security",
   "kci-06": "security",
-  "kci-07": "security",
+  "kci-07": "triage",
   "kci-08": "logs",
   "kci-09": "security",
-  "kci-10": "security",
+  "kci-10": "killchain",
   "kcc-01": "logs",
   "kcc-02": "logs",
   "kcc-03": "logs",
-  "kcc-04": "security",
+  "kcc-04": "attack",
   "kcc-05": "security",
   "kcc-06": "security",
   "kcc-07": "security",
-  "kcc-08": "security",
+  "kcc-08": "triage",
   "kcc-09": "logs",
-  "kcc-10": "security",
+  "kcc-10": "killchain",
   "kca-01": "logs",
-  "kca-02": "security",
+  "kca-02": "attack",
   "kca-03": "security",
   "kca-04": "security",
   "kca-05": "security",
-  "kca-06": "security",
+  "kca-06": "triage",
   "kca-07": "logs",
-  "kca-08": "security",
+  "kca-08": "killchain",
   "kca-09": "security",
   "kca-10": "security",
 };

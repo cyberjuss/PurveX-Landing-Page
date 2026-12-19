@@ -62,6 +62,25 @@ const THEMES: Record<Skill, string[]> = {
     "rank two weekend reports by likelihood and impact",
     "a loud report that is low risk next to a quiet one that is not",
   ],
+  // Phase 2 kill-chain skills: not in GENERATORS, so pickSkill never rolls
+  // these and the daily drill never themes on them. Kept here only because
+  // Skill is a single shared type across both phases.
+  investigation: [
+    "a vague alert that needs the 5 Ws pulled from the evidence",
+    "a handoff missing who, when, or why",
+  ],
+  triage: [
+    "a case that looks alarming but may be routine",
+    "deciding true or false positive before escalating",
+  ],
+  killchain: [
+    "placing a finding at its real stage in an intrusion",
+    "a technique that could plausibly sit at two different stages",
+  ],
+  attack: [
+    "naming the exact ATT&CK technique a command matches",
+    "two sub-techniques under the same brute-force family",
+  ],
 };
 
 const LEVEL_RULES = [

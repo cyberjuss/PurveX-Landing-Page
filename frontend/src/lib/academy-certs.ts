@@ -369,6 +369,10 @@ export const SKILL_DOMAINS: Record<Skill, string[]> = {
   logs: ["cy-ops", "sp-ops"],
   access: ["sp-concepts", "sp-ops"],
   risk: ["sp-program", "sp-concepts"],
+  investigation: ["cy-ops", "sp-threats"],
+  triage: ["cy-ir", "sp-threats"],
+  killchain: ["cy-vuln", "sp-threats"],
+  attack: ["cy-vuln", "sp-threats"],
 };
 
 export function domainsFor(ref: { job?: string; skill?: Skill; mission?: string }): ExamDomain[] {
