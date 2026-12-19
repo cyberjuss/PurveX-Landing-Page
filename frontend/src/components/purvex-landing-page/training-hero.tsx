@@ -395,6 +395,11 @@ const HERO_CSS = `
   .th { grid-template-columns: minmax(0, 1fr) }
   .tn { max-width: 620px }
 }
+/* Phones: one full-width button per row, as on the homepage. */
+@media (max-width: 680px) {
+  .th-actions { flex-direction: column }
+  .th-actions .sp-btn { width: 100% }
+}
 @media (max-width: 640px) {
   .tn::before { display: none }
   .tn-map { margin: 10px 10px 0; background-size: 12px 12px }

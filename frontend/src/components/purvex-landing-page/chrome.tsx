@@ -613,7 +613,13 @@ export const CHROME_CSS = `
 .sp-news__form button { height: 44px; padding: 0 18px; white-space: nowrap }
 .sp-news__done { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; max-width: 380px; color: var(--green, #16a34a); font-size: .9rem; font-weight: 600 }
 .sp-news__err { flex-basis: 100%; margin: 0; color: var(--red, #e5484d); font-size: .82rem }
-@media (max-width: 680px) { .sp-news__form, .sp-news__done { max-width: none; width: 100% } }
+@media (max-width: 680px) {
+  .sp-news__form, .sp-news__done { max-width: none; width: 100% }
+  /* Side by side, the button ran past the screen edge on a phone. */
+  .sp-news__form { flex-direction: column }
+  .sp-news__form button { width: 100%; justify-content: center }
+  .sp-news__form input { flex: none; width: 100% }
+}
 
 .sp-footer__bottom { border-top: 1px solid var(--border); margin-top: 32px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; color: var(--muted-dim); font-size: .8rem }
 .sp-footer__bottom a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-weight: 600; transition: color .2s }
@@ -792,6 +798,8 @@ export const CHROME_CSS = `
   outline: 3px solid var(--accent); outline-offset: 3px;
 }
 .sp .hold button { height: 44px; padding: 0 16px; margin-top: 16px }
+/* Phones: full width, like every other button there. */
+@media (max-width: 680px) { .sp .hold button { width: 100%; display: inline-flex; align-items: center; justify-content: center } }
 /* The dock floats over content, so its button needs a solid fill. */
 .sp .sp-dock .sp-btn, .sp .sp-dock .sp-btn:hover { background: #fff; box-shadow: 0 14px 30px -14px rgba(85,70,224,.45) }
 
