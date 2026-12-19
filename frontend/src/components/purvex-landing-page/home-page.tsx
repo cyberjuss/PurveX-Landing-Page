@@ -15,27 +15,27 @@ import { initialsAvatar } from "@/lib/initials-avatar";
 type LiveReview = { id: string; name: string; role: string | null; rating: number; quote: string };
 
 const STEPS = [
-  { n: "01", t: "Build the company you defend", d: "Stand up PurveX Financial's domain yourself: fifteen staff, five departments, their machines and their logs. You learn the network the way an admin does, by building it", tag: "Your own AD domain", Icon: Radar },
-  { n: "02", t: "Work the queue", d: "Help desk tickets and security incidents that pass only when your domain shows the fix. A new case lands at The Desk every day, and a harder investigation every week", tag: "Graded on your live lab", Icon: Search },
-  { n: "03", t: "Investigate, then close the gap", d: "Read the Security log, work out what happened and who it touched, then fix the setting that let it happen", tag: "Never multiple choice", Icon: Wrench },
-  { n: "04", t: "Leave with the record", d: "Every fix your lab confirms becomes a resume line, and your screenshots and recordings go into a portfolio you send with each application", tag: "Portfolio and resume lines", Icon: Camera },
+  { n: "01", t: "Learn your environment", d: "Stand up your own Active Directory domain and get to know what you defend: its users, machines, and logs", tag: "Your live AD lab", Icon: Radar },
+  { n: "02", t: "Clear the weekly challenge", d: "Investigate a fresh alert pulled from your own Security log, and work a new case at The Desk every day", tag: "Weekly challenge", Icon: Search },
+  { n: "03", t: "Harden the configs", d: "Lock the domain down: Group Policy, access, and hardening that a check reads live, never multiple-choice", tag: "Hands-on hardening", Icon: Wrench },
+  { n: "04", t: "Build your portfolio", d: "Capture screenshots and screen recordings of the work into a portfolio employers can actually watch", tag: "Screenshots & video", Icon: Camera },
 ];
 
 const PROOF = [
-  { t: "A lab that grades you", d: "Close a ticket and a check reads your own domain. Nothing passes on a guess or a screenshot", Icon: Activity },
-  { t: "The settings a SOC actually runs", d: "Group Policy, access control and account hardening, configured by hand on Windows Server", Icon: SlidersHorizontal },
-  { t: "A coach that asks, not tells", d: "With Pro, PurveX Coach reads your lab and asks what a senior analyst would, so the fix stays yours", Icon: Sparkles },
-  { t: "Proof you can send", d: "Six tracked job skills, a rank that only climbs, and resume lines from cases you actually closed", Icon: Award },
+  { t: "Graded by your live network", d: "Close a ticket and a check reads your own domain. Nothing passes on a guess or a screenshot", Icon: Activity },
+  { t: "The Windows configs a SOC runs", d: "Group Policy, access control, and account hardening: the actual settings a SOC runs on, built by hand", Icon: SlidersHorizontal },
+  { t: "An AI coach, not an answer key", d: "With Pro, it asks the questions a senior analyst would, guiding you to the fix instead of handing it over", Icon: Sparkles },
+  { t: "A resume made of proof", d: "Six tracked job skills, a rank that only climbs, and resume lines drawn from cases you actually closed", Icon: Award },
 ];
 
 const OFFERS = [
   {
-    label: "What you need",
-    title: "A Windows PC, or just a browser",
-    body: "The free track runs on your own Windows PC with VMware Workstation Pro and a Windows Server evaluation, both free. On a Mac, or short on memory? Pro builds the same lab for you in the cloud. No experience is needed, because Phase 1 starts with building the domain.",
-    who: "Free for as long as you want · Pro is $49 a month · Schools and teams can run a cohort",
-    cta: "Compare the plans",
-    href: "/cybersecurity-training#pricing",
+    label: "Training",
+    title: "Get job-ready, and prove it",
+    body: "See the full curriculum and formats, from a single self-paced track to a guided cohort for your whole class.",
+    who: "For students, schools, and employers",
+    cta: "Explore training",
+    href: "/cybersecurity-training",
   },
 ];
 
@@ -316,11 +316,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "What do employers actually see?",
-    a: "A portfolio page they open from one link. It shows screen recordings and screenshots of the incidents you resolved on a live domain, the six Tier 1 skills you have proven, and your rank. It shows what you can do, not that you sat through a course. Publishing it is part of Pro.",
+    a: "A portfolio they can review directly. It includes screen recordings and screenshots of the investigations you resolved on a live domain, the six Tier 1 skills you have demonstrated, and a rank that reflects your progress. It shows what you can do, rather than certifying that you sat through a course. Publishing it is part of Pro.",
   },
   {
     q: "How is my work graded?",
-    a: "Automatically, against your own environment. When you close a ticket, a check inspects your live domain and confirms the change was genuinely made, with the account disabled and the policy applied. Nothing passes on a screenshot or a guess, which is what makes the proof worth something.",
+    a: "Automatically, against your own environment. When you close a ticket, a check inspects your live domain and confirms the change was genuinely made, with the account disabled and the policy applied. Nothing passes on a screenshot or a guess, which is precisely what gives the proof its value.",
   },
   {
     q: "How much does it cost?",
@@ -359,10 +359,10 @@ export default function HomePage() {
       {/* ── Hero ── */}
       <section className="pz-hero">
         <HeroBackdrop />
-        <h1>Start your first SOC job <em>having done it before</em></h1>
+        <h1>Break in by <em>doing the real work</em></h1>
         <p className="pz-hero__sub">
-          Build your own company network, work the tickets and incidents a Tier 1 analyst gets, and keep a
-          record of every fix. In the interview, you describe work you have already done.
+          Investigate security incidents in your own Active Directory lab, prove every fix, and leave with
+          evidence employers can verify.
         </p>
         <div className="pz-hero__cta">
           <Link href="/cybersecurity-training#pricing" className="sp-btn sp-btn--prim sp-btn--lg">Start training</Link>
@@ -370,9 +370,9 @@ export default function HomePage() {
         </div>
         <p className="pz-hero__rr"><Check size={15} aria-hidden /> Free to start · no card needed</p>
         <ul className="pz-hero__feats" aria-label="What you get">
-          <li><Radar size={15} aria-hidden /> Your own Active Directory domain</li>
+          <li><Radar size={15} aria-hidden /> Your own live AD lab</li>
           <li><Clock size={15} aria-hidden /> A new case every day</li>
-          <li><ShieldCheck size={15} aria-hidden /> Built for Tier 1 SOC and help desk work</li>
+          <li><ShieldCheck size={15} aria-hidden /> Built for Tier 1 SOC work</li>
         </ul>
       </section>
 
@@ -383,12 +383,11 @@ export default function HomePage() {
 
       {/* ── Mission glimpse ── */}
       <section className="pz-sec pz-mission" data-r>
-        <p className="pz-kicker pz-kicker--center">Who you become</p>
-        <h2 className="pz-h2 pz-h2--center">The analyst who has<br />already worked the desk</h2>
+        <p className="pz-kicker pz-kicker--center">Why PurveX exists</p>
+        <h2 className="pz-h2 pz-h2--center">Prove the defense<br />Train the defender</h2>
         <p className="pz-mission__lead">
-          By the end of Phase 1 you can take a lockout call and find it is really a disabled account, prove a wire
-          file was altered from its hash, pull a password off the network in Wireshark, and remove a Domain Admin
-          nobody approved. Each one happened on your own domain, and you have the record of it.
+          PurveX trains you on live systems doing the day-to-day work of a SOC, so your skill is proven on the job,
+          not memorized for an exam.
         </p>
         <div className="pz-why">
           <div className="pz-why__card pz-why__card--quiz">
@@ -431,8 +430,8 @@ export default function HomePage() {
 
       {/* ── How it works ── */}
       <section className="pz-sec" data-r>
-        <p className="pz-kicker pz-kicker--center">How you get there</p>
-        <h2 className="pz-h2 pz-h2--center">From an empty server to a portfolio</h2>
+        <p className="pz-kicker pz-kicker--center">How it works</p>
+        <h2 className="pz-h2 pz-h2--center">From first lab to portfolio</h2>
         <div className="pz-steps">
           {STEPS.map((s) => (
             <div key={s.n} className="pz-step">
@@ -450,8 +449,8 @@ export default function HomePage() {
 
       {/* ── Offers ── */}
       <section className="pz-sec" id="what-we-offer" data-r>
-        <p className="pz-kicker">Getting started</p>
-        <h2 className="pz-h2">What it takes to start</h2>
+        <p className="pz-kicker">What we offer</p>
+        <h2 className="pz-h2">Training built around the job</h2>
         <Link href={OFFERS[0].href} className="pz-band">
           <div className="pz-band__art"><OfferArtTraining /></div>
           <div className="pz-band__copy">
@@ -465,8 +464,8 @@ export default function HomePage() {
       </section>
 
       {/* ── Proof band ── */}
-      <section className="pz-sec pz-provenance" aria-label="What you get" data-r>
-        <p className="pz-kicker pz-kicker--center">What you get</p>
+      <section className="pz-sec pz-provenance" aria-label="What makes PurveX real" data-r>
+        <p className="pz-kicker pz-kicker--center">What makes it real</p>
         <div className="pz-proof">
           {PROOF.map((p, i) => (
             <div key={p.t} className="pz-proof__item">
