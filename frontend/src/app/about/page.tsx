@@ -1,18 +1,7 @@
-import type { Metadata } from "next";
-import { shareImages } from "@/lib/share-image";
-import AboutPage from "@/components/purvex-landing-page/about-page";
+import { permanentRedirect } from "next/navigation";
 
-const title = "About PurveX";
-const description =
-  "PurveX exists to close the gap between learning technology and doing it. We train people on real systems doing the real work, so skill is proven on the job, not memorized for an exam.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description, ...shareImages.openGraph },
-  twitter: { title, description, ...shareImages.twitter },
-};
-
+// The About page was retired: the homepage already carries the story and the
+// proof. Old links and search results land on the homepage instead.
 export default function Page() {
-  return <AboutPage />;
+  permanentRedirect("/");
 }
