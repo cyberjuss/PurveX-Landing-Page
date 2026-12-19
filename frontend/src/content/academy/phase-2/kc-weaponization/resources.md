@@ -1,5 +1,0 @@
-### Sources for this week's facts
-
-- **ATT&CK's Resource Development tactic and its sub-techniques:** [MITRE ATT&CK: Resource Development (TA0042)](https://attack.mitre.org/tactics/TA0042/), [T1587, Develop Capabilities](https://attack.mitre.org/techniques/T1587/), [T1588, Obtain Capabilities](https://attack.mitre.org/techniques/T1588/), [T1588.005, Obtain Capabilities: Exploits](https://attack.mitre.org/techniques/T1588/005/)
-- **CVE-2021-44228 ("Log4Shell"), its CVSS 10.0 base score, the affected Log4j version range (2.0-beta9 through 2.14.1), and the 2.15.0 patch:** [NVD: CVE-2021-44228](https://nvd.nist.gov/vuln/detail/CVE-2021-44228), [Apache Logging Services: Log4j Security Vulnerabilities](https://logging.apache.org/log4j/2.x/security.html), [CISA: Apache Log4j Vulnerability Guidance](https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance)
-- **The CVSS severity bands (Low, Medium, High, Critical):** [FIRST: Common Vulnerability Scoring System v3.1, Qualitative Severity Rating Scale](https://www.first.org/cvss/v3-1/specification-document)

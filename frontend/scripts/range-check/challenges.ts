@@ -10,6 +10,7 @@ import { loadLesson, phases } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
 import { CHALLENGE_PATHS, HANDS_ON_CHALLENGES, MISSION_CATALOG } from "@/lib/academy-missions";
 import { MISSION_SKILLS } from "@/lib/academy-score";
+import { isLockedHref } from "@/lib/academy-locks";
 import { hasMissionKey, missionTickets, needsLabForAnswer } from "@/lib/academy-answers";
 import { missionGate, PLANTED_TICKETS } from "@/lib/academy-mission-lab";
 
@@ -35,7 +36,10 @@ for (const t of chTabs) {
   // A recap written as a challenge, with nothing to answer, needs no checkmark.
   if (!tabKey(t) && ids.length > 0) add("B. Challenge tab not registered (no progress/checkmark)", `${href(t)} "${t.label}" (${ids.length} questions)`);
 }
+// A locked phase is out of scope: students cannot open it, and its content
+// may be missing while it is rewritten (Phase 2 since 2026-12-19).
 for (const [k, p] of Object.entries(CHALLENGE_PATHS)) {
+  if (isLockedHref(p.href)) continue;
   if (!chTabs.some((t) => href(t) === p.href && slug(t.label.replace(/^Challenge:\s*/, "")) === p.tab)) add("C. Registered challenge has no tab", `${k} -> ${p.href}#${p.tab}`);
 }
 // D/E. missions
@@ -65,7 +69,7 @@ for (const t of chTabs) {
     if (!/class="ad-flag"/.test(b)) add("E. Question has no explanation box", `${id} ${href(t)}`);
   }
 }
-for (const [id, m] of Object.entries(MISSION_CATALOG)) if (!onPage.has(id)) add("D. Catalog question not on any page (counts against Readiness, can't be done)", `${id} (${m.challenge}) ${m.title}`);
+for (const [id, m] of Object.entries(MISSION_CATALOG)) if (!onPage.has(id) && !isLockedHref(CHALLENGE_PATHS[m.challenge]?.href ?? "")) add("D. Catalog question not on any page (counts against Readiness, can't be done)", `${id} (${m.challenge}) ${m.title}`);
 for (const id of Object.keys(MISSION_SKILLS)) if (!MISSION_CATALOG[id]) add("F. Scored id with no catalog entry", id);
 for (const id of Object.keys(MISSION_CATALOG)) if (!(id in MISSION_SKILLS)) add("F. Catalog question not scored", id);
 // G. unreferenced challenge files

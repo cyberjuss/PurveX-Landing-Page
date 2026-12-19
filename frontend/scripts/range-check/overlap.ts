@@ -6,7 +6,8 @@ import fs from "fs";
 import path from "path";
 import { INCIDENTS, effectiveIncident, incidentDef, newShiftRun, questionsFor } from "@/lib/academy-shift";
 import { ticketFor } from "@/lib/academy-mission-lab";
-import { MISSION_CATALOG } from "@/lib/academy-missions";
+import { CHALLENGE_PATHS, MISSION_CATALOG } from "@/lib/academy-missions";
+import { isLockedHref } from "@/lib/academy-locks";
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -43,7 +44,10 @@ for (const f of walk(root)) {
     challenge.push({ id, title, text: `${task} ${q}` });
   }
 }
+// A locked phase is out of scope: students cannot open it, and its content
+// may be missing while it is rewritten (Phase 2 since 2026-12-19).
 for (const [id, m] of Object.entries(MISSION_CATALOG)) {
+  if (isLockedHref(CHALLENGE_PATHS[m.challenge]?.href ?? "")) continue;
   if (!challenge.some((c) => c.id === id)) challenge.push({ id, title: m.title.replace(/\s*\([A-Z]+-\d+\)\s*$/, ""), text: (m as { prompt?: string }).prompt ?? "" });
 }
 console.log(`\n${challenge.length} challenge questions · ${INCIDENTS.length} shift incidents`);
