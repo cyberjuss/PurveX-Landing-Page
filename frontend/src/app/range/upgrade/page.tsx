@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CalendarClock, Check, Loader2, RotateCcw, ShieldCheck, Star, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, CalendarClock, Check, Cloud, Loader2, Monitor, Radio, RotateCcw, ShieldCheck, Star, type LucideIcon } from "lucide-react";
 import { AuthHeading, AuthMinimal } from "@/components/auth/auth-minimal";
 import { academyFetch } from "@/lib/academy-client";
 import { getCurrentUser } from "@/lib/portal-auth";
@@ -28,22 +28,30 @@ const BUILT_IN_DIRECT_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_U
 // "not configured" notice rather than falling back to the monthly link.
 const BUILT_IN_ANNUAL_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL || "";
 
-// The two plans side by side, in the same words as the training page's
-// pricing cards (Explore and Pro). Keep the three in step.
+// The two plans side by side, in the same words and the same look as the
+// training page's pricing cards (Explore and Pro). Keep the two in step.
 const FREE_PERKS = [
   "Every lesson, including each new phase",
   "The whole Ticket Queue and every challenge",
-  "A new case at The Desk every day",
-  "Your readiness score and rank",
+  "Your readiness score from day one",
   "The Range Discord community",
+  "No card and no trial clock",
 ];
 const PRO_PERKS = [
   "A cloud lab in a browser tab, with a Windows domain built for you",
   "An AI Coach that reads your lab and never hands you the answer",
-  "A live shift each week, with incidents firing into your lab",
-  "Resume check, job match and scored mock interviews",
+  "Resume check and job match",
+  "Scored mock interviews",
   "A portfolio any employer can verify",
   "Private Pro channels in the Discord",
+];
+// The limits, as the training page's METERS shows them. A dash is "not on this plan".
+const METERS: { Icon: LucideIcon; label: string; values: [string, string] }[] = [
+  { Icon: BookOpen, label: "Lessons and challenges", values: ["All", "All"] },
+  { Icon: Monitor, label: "Lab on your own PC", values: ["Unlimited", "Unlimited"] },
+  { Icon: Cloud, label: "Cloud lab hours / week", values: ["—", "20"] },
+  { Icon: Bot, label: "AI Coach messages / day", values: ["—", "20"] },
+  { Icon: Radio, label: "Live shift", values: ["—", "Weekly"] },
 ];
 
 // The questions people ask right before they pay.
@@ -246,170 +254,248 @@ function UpgradeContent() {
 
   return (
     <AuthMinimal product="Range" maxWidth={940}>
-      <div className="text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5546e0]">Range Pro</p>
-        <AuthHeading sub="Every lesson in the Range stays free. Pro is for when you want the job.">Get Range Pro</AuthHeading>
+      <div className="up">
+        <header className="up-head">
+          <p className="up-kicker">Range Pro</p>
+          <h1>Start free · go Pro when you want the job</h1>
+          <p>Every lesson in the Range stays free. Pro adds the cloud lab, the Coach and the proof employers ask for.</p>
+        </header>
 
-        {/* Monthly / Annual toggle. */}
-        <div className="mx-auto mt-6 inline-flex rounded-full border border-[#e6e7ee] bg-[#f4f3fb] p-1" role="group" aria-label="Billing period">
-          <button
-            type="button"
-            onClick={() => setWantAnnual(false)}
-            aria-pressed={!wantAnnual}
-            className={`rounded-full px-6 py-2 text-sm font-semibold transition ${!wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500 hover:text-[#10192e]"}`}
-          >
+        <div className="up-bill" role="group" aria-label="Billing period">
+          <button type="button" className={`up-bill__opt${!wantAnnual ? " is-on" : ""}`} onClick={() => setWantAnnual(false)} aria-pressed={!wantAnnual}>
             Monthly
           </button>
-          <button
-            type="button"
-            onClick={() => setWantAnnual(true)}
-            aria-pressed={wantAnnual}
-            className={`inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-semibold transition ${wantAnnual ? "bg-white text-[#10192e] shadow-sm" : "text-slate-500 hover:text-[#10192e]"}`}
-          >
-            Annual
-            <span className="rounded-full bg-[#0a7d55] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">Save 40%</span>
+          <button type="button" className={`up-bill__opt${wantAnnual ? " is-on" : ""}`} onClick={() => setWantAnnual(true)} aria-pressed={wantAnnual}>
+            Annual <span className="up-bill__save">Save 40%</span>
           </button>
         </div>
-      </div>
 
-      {/* Free and Pro side by side, so the jump is plain. Pro first on a phone. */}
-      <div className="mt-8 grid items-stretch gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="order-2 flex flex-col rounded-3xl border border-[#e6e7ee] bg-white p-7 md:order-1">
-          <p className="text-sm font-semibold text-[#10192e]">Explore</p>
-          <p className="mt-1 text-[0.86rem] text-slate-500">Learn the job at your own pace</p>
-          <div className="mt-5 flex items-end gap-2">
-            <span className="text-[2.8rem] font-bold leading-none tracking-tight text-[#10192e]">$0</span>
-            <span className="whitespace-nowrap pb-1 text-sm font-medium text-slate-500">forever</span>
-          </div>
-          <p className="mt-2 text-[0.84rem] text-slate-500">Your lab runs free on your own Windows PC</p>
-          <ul className="mt-6 flex-1 space-y-3">
-            {FREE_PERKS.map((p) => (
-              <li key={p} className="flex items-start gap-2.5 text-[0.9rem] leading-snug text-[#39415a]">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                {p}
-              </li>
-            ))}
-          </ul>
-          <Link href="/range" className="am-secondary mt-7">
-            Keep using the Range free
-          </Link>
-        </div>
-
-        <div className="order-1 flex flex-col overflow-hidden rounded-3xl border-2 border-[#6a5cff] bg-white shadow-[0_30px_60px_-36px_rgba(85,70,224,0.45)] md:order-2">
-          <div className="bg-gradient-to-br from-[#f6f4ff] via-[#faf9ff] to-white px-7 pb-6 pt-7">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-[#10192e]">Pro · {wantAnnual ? "Annual" : "Monthly"}</p>
-              <span className="rounded-full bg-[#e9e5ff] px-2.5 py-0.5 text-xs font-semibold text-[#5546e0]">3 days free</span>
-            </div>
-            <p className="mt-1 text-[0.86rem] text-slate-500">The shortest road from learning this to being hired for it</p>
-            <div className="mt-5 flex items-end gap-2">
-              {wantAnnual && <span className="pb-1 text-2xl font-semibold text-slate-400 line-through">$49</span>}
-              <span className="text-[2.8rem] font-bold leading-none tracking-tight text-[#10192e]">{wantAnnual ? "$29" : "$49"}</span>
-              <span className="whitespace-nowrap pb-1 text-sm font-medium text-slate-500">per month</span>
-            </div>
-            <p className="mt-2 text-[0.84rem] text-slate-600">
-              {wantAnnual ? "$348 billed yearly after your trial · save $240 a year" : "Billed monthly after your trial · cancel in one click"}
-            </p>
-          </div>
-          <div className="flex flex-1 flex-col px-7 pb-7">
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Everything in Explore, plus</p>
-            <ul className="mt-4 flex-1 space-y-3">
-              {PRO_PERKS.map((p) => (
-                <li key={p} className="flex items-start gap-2.5 text-[0.9rem] leading-snug text-[#10192e]">
-                  <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#6a5cff] text-white">
-                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
-                  </span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="am-primary mt-7">
-              {pending === "trial" ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Opening checkout...
-                </>
-              ) : (
-                "Start your 3-day free trial"
-              )}
-            </button>
-            {/* The same purchase, for someone who already decided and would
-                rather not wait three days to know the card works. Only shown
-                when the second link actually exists, so a misconfigured env
-                never offers a button that 503s. */}
-            {directLinkUrl && (
-              <p className="mt-2.5 text-center text-[0.82rem] text-slate-500">
-                Already sure?{" "}
-                <button
-                  type="button"
-                  onClick={() => checkout("direct")}
-                  disabled={pending !== null}
-                  className="font-medium text-[#39415a] underline underline-offset-4 hover:text-[#10192e]"
-                >
-                  {pending === "direct" ? "Opening checkout…" : `Pay ${wantAnnual ? "$348" : "$49"} now`}
+        {/* Free and Pro side by side, so the jump is plain. Pro first on a phone. */}
+        <ul className="up-tiers">
+          <li className="is-featured">
+            <em className="up-tier__flag">Most popular</em>
+            <div className="up-tier__top">
+              <strong>Pro</strong>
+              <p className="up-tier__for">The shortest road from learning this to being hired for it</p>
+              <p className="up-tier__price">
+                {wantAnnual && <span className="up-tier__was">$49</span>}
+                {wantAnnual ? "$29" : "$49"}
+                <i>/month</i>
+              </p>
+              <p className="up-tier__bill">
+                {wantAnnual ? "$348 billed yearly after 3 free days · save $240 a year" : "Billed monthly after 3 free days"}
+              </p>
+              <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="up-tier__cta">
+                {pending === "trial" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Opening checkout...
+                  </>
+                ) : (
+                  <>
+                    Start your 3-day free trial <ArrowRight size={16} aria-hidden="true" />
+                  </>
+                )}
+              </button>
+              {/* The same purchase, for someone who already decided and would
+                  rather not wait three days to know the card works. Only shown
+                  when the second link actually exists, so a misconfigured env
+                  never offers a button that 503s. */}
+              {directLinkUrl ? (
+                <button type="button" onClick={() => checkout("direct")} disabled={pending !== null} className="up-tier__secondary">
+                  {pending === "direct" ? "Opening checkout…" : `Skip the trial, pay ${wantAnnual ? "$348" : "$49"} now`}
                 </button>
-              </p>
-            )}
-            {error ? (
-              <p className="mt-3 text-sm font-medium text-[#d92d20]" role="alert">
-                {error}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
-      <ul className="mt-6 flex flex-col items-center gap-2 text-[0.82rem] text-slate-500 sm:flex-row sm:justify-center sm:gap-8">
-        {ASSURANCES.map(({ Icon, text }) => (
-          <li key={text} className="flex items-center gap-2">
-            <Icon className="h-4 w-4 shrink-0 text-[#5546e0]" aria-hidden="true" />
-            <span>{text}</span>
+              ) : null}
+              {error ? (
+                <p className="mt-3 text-sm font-medium text-[#d92d20]" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <Meters col={1} />
+            </div>
+            <div className="up-tier__body">
+              <p className="up-tier__head">Everything in Explore, plus:</p>
+              <ul className="up-tier__list">
+                {PRO_PERKS.map((p) => (
+                  <li key={p}>
+                    <Check size={15} aria-hidden="true" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
-        ))}
-      </ul>
 
-      {/* One voice from someone who has run cohorts on it. */}
-      <p className="mt-12 text-center text-[0.84rem] text-slate-500">
-        <b className="font-semibold text-[#10192e]">50+</b> analysts trained
-      </p>
-      <figure className="mx-auto mt-3 max-w-[640px] rounded-3xl border border-[#eef0f5] bg-[#fafafc] px-7 py-6 text-center">
-        <span className="inline-flex gap-0.5 text-[#f5a524]" aria-label="5 out of 5 stars">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} className="h-4 w-4" fill="currentColor" strokeWidth={0} />
+          <li>
+            <div className="up-tier__top">
+              <strong>Explore</strong>
+              <p className="up-tier__for">Learn the job at your own pace, free for as long as you want</p>
+              <p className="up-tier__price">
+                $0<i>/month</i>
+              </p>
+              <p className="up-tier__bill">No card needed</p>
+              <Link href="/range" className="up-tier__cta">
+                Keep using the Range free <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <span className="up-tier__secondary" aria-hidden="true" />
+              <Meters col={0} />
+            </div>
+            <div className="up-tier__body">
+              <p className="up-tier__head">Key features:</p>
+              <ul className="up-tier__list">
+                {FREE_PERKS.map((p) => (
+                  <li key={p}>
+                    <Check size={15} aria-hidden="true" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        </ul>
+
+        <ul className="up-assure">
+          {ASSURANCES.map(({ Icon, text }) => (
+            <li key={text}>
+              <Icon size={15} aria-hidden="true" />
+              {text}
+            </li>
           ))}
-        </span>
-        <blockquote className="mt-3 text-[1rem] leading-relaxed text-[#10192e]">
-          &ldquo;Hands down one of the best services. Our students now work in tech, running their own SOC projects thanks to real hands-on experience.&rdquo;
-        </blockquote>
-        <figcaption className="mt-4 flex items-center justify-center gap-3 text-left text-[0.84rem]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/kenneth.jpg" alt="" className="h-9 w-9 rounded-full object-cover" />
-          <span>
-            <strong className="block font-semibold text-[#10192e]">Kenneth Ellington</strong>
-            <span className="text-slate-500">Coach and instructor, Ellington Cyber Academy</span>
-          </span>
-        </figcaption>
-      </figure>
+        </ul>
 
-      <div className="mx-auto mt-10 max-w-[640px]">
-        <p className="text-center text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Before you start</p>
-        <div className="mt-4 divide-y divide-[#eef0f5] border-y border-[#eef0f5]">
+        {/* One voice from someone who has run cohorts on it. */}
+        <figure className="up-review">
+          <p className="up-review__count">
+            <b>50+</b> analysts trained
+          </p>
+          <span className="up-review__stars" aria-label="5 out of 5 stars">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
+            ))}
+          </span>
+          <blockquote>
+            &ldquo;Hands down one of the best services. Our students now work in tech, running their own SOC projects thanks to real hands-on experience.&rdquo;
+          </blockquote>
+          <figcaption>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/kenneth.jpg" alt="" />
+            <span>
+              <strong>Kenneth Ellington</strong>
+              Coach and instructor, Ellington Cyber Academy
+            </span>
+          </figcaption>
+        </figure>
+
+        <section className="up-faq" aria-label="Before you start">
+          <h2>Before you start</h2>
           {FAQ.map((f) => (
-            <details key={f.q} className="group py-4" name="up-faq">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[0.95rem] font-semibold text-[#10192e]">
+            <details key={f.q} name="up-faq">
+              <summary>
                 {f.q}
-                <span className="text-lg leading-none text-slate-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+                <span aria-hidden="true">+</span>
               </summary>
-              <p className="mt-2 text-[0.88rem] leading-relaxed text-slate-600">{f.a}</p>
+              <p>{f.a}</p>
             </details>
           ))}
-        </div>
+        </section>
+
+        {/* Which account is about to be charged belongs with the decision. */}
+        <p className="up-who">
+          Signed in as <b>{user?.email}</b>
+        </p>
       </div>
 
-      {/* Which account is about to be charged belongs with the decision. */}
-      <p className="mt-10 text-center text-[0.82rem] text-slate-500">
-        Signed in as <span className="font-medium text-[#39415a]">{user?.email}</span>
-      </p>
+      <style>{UP_CSS}</style>
     </AuthMinimal>
+  );
+}
+
+// The training page's pricing look (square cards, purple flag, meters),
+// scoped to this page. AuthMinimal does not carry the marketing chrome's
+// variables, so they are set on .up.
+const UP_CSS = `
+.up { --border: #e6eaf2; --border-strong: #d6dcea; --ink: #10192e; --ink-soft: #3f4a63; --muted: #64708a; --accent: #6a5cff; --accent-deep: #5546e0; --accent-soft: #eef0ff; --display: var(--font-space-grotesk), system-ui, sans-serif; --grad: linear-gradient(135deg, #7b6dff 0%, #5546e0 55%, #4a3bd4 100%); color: var(--ink) }
+.up-head { text-align: center; max-width: 620px; margin: 0 auto }
+.up-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep) }
+.up-head h1 { margin: 10px 0 0; font-family: var(--display); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance }
+.up-head p:last-child { margin: 14px 0 0; font-size: 1rem; line-height: 1.55; color: var(--muted); text-wrap: balance }
+.up-bill { width: fit-content; margin: 28px auto 34px; display: flex; gap: 4px; padding: 4px; background: var(--accent-soft); border: 1px solid rgba(106,92,255,.18) }
+.up-bill__opt { display: inline-flex; align-items: center; gap: 9px; padding: 10px 20px; border: 0; background: none; font-family: var(--display); font-weight: 650; font-size: .94rem; color: var(--ink-soft); cursor: pointer; transition: background .2s, color .2s }
+.up-bill__opt.is-on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px -1px rgba(16,8,64,.18) }
+.up-bill__save { padding: 2px 8px; background: #0a7d55; color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase }
+.up-tiers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch }
+.up-tiers > li { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border-strong) }
+.up-tiers > li.is-featured { order: 2; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 26px 52px -34px rgba(42,34,128,.45) }
+.up-tiers > li:not(.is-featured) { order: 1 }
+.up-tier__flag { position: absolute; top: -1px; right: 22px; transform: translateY(-50%); padding: 4px 10px; background: var(--accent); color: #fff; font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase }
+.up-tier__top { display: flex; flex-direction: column; padding: 30px 28px 26px; border-bottom: 1px solid var(--border) }
+.up-tier__top strong { display: block; font-family: var(--display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em }
+.up-tiers > li.is-featured .up-tier__top strong { color: var(--accent-deep) }
+.up-tier__for { margin: 8px 0 0; min-height: 2.9em; font-size: .92rem; line-height: 1.45; color: var(--muted); text-wrap: balance }
+.up-tier__price { display: flex; align-items: baseline; gap: 6px; margin: 22px 0 0; font-family: var(--display); font-size: clamp(2.1rem, 3.2vw, 2.7rem); font-weight: 700; letter-spacing: -.03em; line-height: 1 }
+.up-tier__price i { font-style: normal; font-size: .84rem; font-weight: 600; letter-spacing: 0; color: var(--muted) }
+.up-tier__was { align-self: center; font-size: 1.3rem; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(16,25,46,.45) }
+.up-tier__bill { margin: 10px 0 0; min-height: 1.3em; font-size: .82rem; font-weight: 700; color: var(--muted) }
+.up-tiers > li.is-featured .up-tier__bill { color: #0a7d55 }
+.up-tier__cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 13px 18px; font-size: .94rem; font-weight: 650; text-decoration: none; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); cursor: pointer; transition: gap .25s }
+.up-tier__cta:hover { gap: 12px }
+.up-tier__cta:disabled { opacity: .7; cursor: default }
+.up-tiers > li.is-featured .up-tier__cta { background: var(--grad); background-color: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 14px 30px -14px rgba(85,70,224,.6) }
+.up-tier__secondary { display: flex; justify-content: center; min-height: 1.3em; margin-top: 8px; padding: 0; border: 0; background: none; font-size: .8rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+span.up-tier__secondary { cursor: default }
+.up-tier__secondary:hover { color: var(--ink) }
+.up-meters { margin: 14px 0 0; padding-top: 18px; border-top: 1px dashed var(--border); display: grid; gap: 13px }
+.up-meters > div { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.up-meters dt { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--ink-soft) }
+.up-meters dt svg { flex: none; color: var(--accent-deep) }
+.up-meters dd { margin: 0; font-family: var(--display); font-size: .92rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+.up-meters .is-off dt, .up-meters .is-off dd { color: var(--muted); opacity: .6 }
+.up-meters .is-off dt svg { color: var(--muted) }
+.up-tier__body { flex: 1; padding: 24px 28px 30px; background: #fbfbfe }
+.up-tier__head { margin: 0 0 14px; font-size: .88rem; font-weight: 600; color: var(--muted) }
+.up-tier__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
+.up-tier__list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: .92rem; line-height: 1.45 }
+.up-tier__list svg { margin-top: 3px; color: var(--accent-deep) }
+.up-assure { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: .86rem; color: var(--muted) }
+.up-assure li { display: inline-flex; align-items: center; gap: 8px }
+.up-assure svg { color: var(--accent-deep) }
+.up-review { margin: 56px auto 0; max-width: 680px; padding: 28px 30px; background: #fff; border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); text-align: left }
+.up-review__count { margin: 0 0 12px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.up-review__count b { font-family: var(--display); font-size: 1rem; letter-spacing: 0; color: var(--accent-deep) }
+.up-review__stars { display: inline-flex; gap: 2px; color: #f5a524 }
+.up-review blockquote { margin: 10px 0 0; font-family: var(--display); font-size: 1.12rem; font-weight: 500; line-height: 1.5; letter-spacing: -.01em }
+.up-review figcaption { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-size: .86rem; color: var(--muted) }
+.up-review figcaption img { width: 40px; height: 40px; object-fit: cover; border-radius: 999px }
+.up-review figcaption strong { display: block; font-weight: 650; color: var(--ink) }
+.up-faq { margin: 48px auto 0; max-width: 680px }
+.up-faq h2 { margin: 0 0 8px; font-family: var(--display); font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em }
+.up-faq details { border-bottom: 1px solid var(--border) }
+.up-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; list-style: none; cursor: pointer; font-weight: 650; font-size: .98rem }
+.up-faq summary::-webkit-details-marker { display: none }
+.up-faq summary span { font-size: 1.25rem; line-height: 1; color: var(--accent-deep); transition: transform .2s }
+.up-faq details[open] summary span { transform: rotate(45deg) }
+.up-faq details p { margin: 0 0 16px; font-size: .92rem; line-height: 1.6; color: var(--ink-soft) }
+.up-who { margin: 36px 0 0; text-align: center; font-size: .84rem; color: var(--muted) }
+.up-who b { font-weight: 600; color: var(--ink-soft) }
+@media (max-width: 760px) {
+  .up-tiers { grid-template-columns: 1fr; gap: 26px }
+  .up-tiers > li.is-featured { order: 1 }
+  .up-tiers > li:not(.is-featured) { order: 2 }
+}
+`;
+
+function Meters({ col }: { col: 0 | 1 }) {
+  return (
+    <dl className="up-meters">
+      {METERS.map(({ Icon, label, values }) => (
+        <div key={label} className={values[col] === "—" ? "is-off" : ""}>
+          <dt>
+            <Icon size={16} aria-hidden="true" />
+            {label}
+          </dt>
+          <dd>{values[col]}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
