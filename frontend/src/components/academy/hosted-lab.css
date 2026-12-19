@@ -198,8 +198,8 @@ html[data-academy-theme="dark"] .hl-note,
               border-color var(--ax-dur) var(--ax-ease),
               color var(--ax-dur) var(--ax-ease);
 }
-.hl .hl__go { flex: 1; border: 0; color: #fff; background: var(--hl-accent); }
-.hl .hl__go:hover:not(:disabled) { background: var(--hl-accent-hi); }
+.hl .hl__go { flex: 1; border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); }
+.hl .hl__go:hover:not(:disabled) { filter: brightness(1.12); }
 .hl .hl__ghost { flex: 0 0 auto; min-width: 88px; border: 1px solid var(--hl-line); background: none; color: var(--hl-ink-2); }
 .hl .hl__ghost:hover:not(:disabled) { border-color: var(--hl-ink-3); color: var(--hl-ink); background: var(--hl-soft); }
 .hl .hl__go:disabled,
