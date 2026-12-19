@@ -124,8 +124,8 @@ html[data-academy-theme="dark"] .lbm,
   font: inherit; font-size: var(--ty-body); font-weight: 650; cursor: pointer;
   transition: background var(--ax-dur-fast), border-color var(--ax-dur-fast), color var(--ax-dur-fast);
 }
-.lbm .lbm__go { flex: 1; border: 0; color: #fff; background: var(--lbm-accent); }
-.lbm .lbm__go:hover:not(:disabled) { background: var(--lbm-accent-hi); }
+.lbm .lbm__go { flex: 1; border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); }
+.lbm .lbm__go:hover:not(:disabled) { filter: brightness(1.12); }
 .lbm .lbm__go:disabled { opacity: 0.65; cursor: default; }
 .lbm .lbm__ghost { flex: 0 0 auto; border: 1px solid var(--lbm-line); background: none; color: var(--lbm-ink-2); }
 .lbm .lbm__ghost:hover { border-color: var(--lbm-ink-3); color: var(--lbm-ink); background: var(--lbm-soft); }
