@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { BadgeCheck, Bot, CalendarClock, Cloud, Loader2, MessagesSquare, RotateCcw, ShieldCheck, type LucideIcon } from "lucide-react";
+import { CalendarClock, Check, Loader2, RotateCcw, ShieldCheck, Star, type LucideIcon } from "lucide-react";
 import { AuthHeading, AuthMinimal } from "@/components/auth/auth-minimal";
 import { academyFetch } from "@/lib/academy-client";
 import { getCurrentUser } from "@/lib/portal-auth";
@@ -28,13 +28,29 @@ const BUILT_IN_DIRECT_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_U
 // "not configured" notice rather than falling back to the monthly link.
 const BUILT_IN_ANNUAL_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL || "";
 
-// What Pro adds over the free plan, each with one line of what it means.
-// Keep in step with the training page's pricing card and the #go-pro post.
-const PERKS: { Icon: LucideIcon; title: string; body: string }[] = [
-  { Icon: Cloud, title: "Your own cloud lab", body: "A real Windows domain built just for you, open in a browser tab. Nothing to install." },
-  { Icon: Bot, title: "An AI coach that reads your lab", body: "Stuck on a ticket? It looks at your directory and gives you the next step, never the answer." },
-  { Icon: BadgeCheck, title: "Your portfolio", body: "Your verified work, screenshots and recorded solves on one page, with a credential ID employers can check." },
-  { Icon: MessagesSquare, title: "Private Pro channels", body: "A Pro lounge, cloud lab help and portfolio reviews in the Range Discord." },
+// The two plans side by side, in the same words as the training page's
+// pricing cards (Explore and Pro). Keep the three in step.
+const FREE_PERKS = [
+  "Every lesson, including each new phase",
+  "The whole Ticket Queue and every challenge",
+  "A new case at The Desk every day",
+  "Your readiness score and rank",
+  "The Range Discord community",
+];
+const PRO_PERKS = [
+  "A cloud lab in a browser tab, with a Windows domain built for you",
+  "An AI Coach that reads your lab and never hands you the answer",
+  "A live shift each week, with incidents firing into your lab",
+  "Resume check, job match and scored mock interviews",
+  "A portfolio any employer can verify",
+  "Private Pro channels in the Discord",
+];
+
+// The questions people ask right before they pay.
+const FAQ: { q: string; a: string }[] = [
+  { q: "What happens after the 3 days?", a: "Your card is charged for the plan you picked, monthly or yearly. Cancel before the trial ends and you pay nothing." },
+  { q: "How do I cancel?", a: "From Manage billing on this page, in one click. Pro stays open until the end of the period you paid for." },
+  { q: "I'm on a Mac. Does that matter?", a: "The free lab runs on a Windows PC. Pro's cloud lab runs in a browser tab, so it works on a Mac, a Chromebook or a work laptop." },
 ];
 
 const ASSURANCES: { Icon: LucideIcon; text: string }[] = [
@@ -229,7 +245,7 @@ function UpgradeContent() {
   }
 
   return (
-    <AuthMinimal product="Range" maxWidth={800}>
+    <AuthMinimal product="Range" maxWidth={940}>
       <div className="text-center">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5546e0]">Range Pro</p>
         <AuthHeading sub="Every lesson in the Range stays free. Pro is for when you want the job.">Get Range Pro</AuthHeading>
@@ -256,26 +272,58 @@ function UpgradeContent() {
         </div>
       </div>
 
-      {/* One plan card: the price and the button together, what it buys below,
-          and the guarantees along the bottom. */}
-      <div className="mt-7 overflow-hidden rounded-3xl border border-[#e4e0ff] bg-white shadow-[0_1px_2px_rgba(16,25,46,0.04),0_30px_60px_-36px_rgba(85,70,224,0.35)]">
-        <div className="flex flex-col gap-6 bg-gradient-to-br from-[#f6f4ff] via-[#faf9ff] to-white px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-[#10192e]">Pro · {wantAnnual ? "Annual" : "Monthly"}</span>
+      {/* Free and Pro side by side, so the jump is plain. Pro first on a phone. */}
+      <div className="mt-8 grid items-stretch gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="order-2 flex flex-col rounded-3xl border border-[#e6e7ee] bg-white p-7 md:order-1">
+          <p className="text-sm font-semibold text-[#10192e]">Explore</p>
+          <p className="mt-1 text-[0.86rem] text-slate-500">Learn the job at your own pace</p>
+          <div className="mt-5 flex items-end gap-2">
+            <span className="text-[2.8rem] font-bold leading-none tracking-tight text-[#10192e]">$0</span>
+            <span className="whitespace-nowrap pb-1 text-sm font-medium text-slate-500">forever</span>
+          </div>
+          <p className="mt-2 text-[0.84rem] text-slate-500">Your lab runs free on your own Windows PC</p>
+          <ul className="mt-6 flex-1 space-y-3">
+            {FREE_PERKS.map((p) => (
+              <li key={p} className="flex items-start gap-2.5 text-[0.9rem] leading-snug text-[#39415a]">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+          </ul>
+          <Link href="/range" className="am-secondary mt-7">
+            Keep using the Range free
+          </Link>
+        </div>
+
+        <div className="order-1 flex flex-col overflow-hidden rounded-3xl border-2 border-[#6a5cff] bg-white shadow-[0_30px_60px_-36px_rgba(85,70,224,0.45)] md:order-2">
+          <div className="bg-gradient-to-br from-[#f6f4ff] via-[#faf9ff] to-white px-7 pb-6 pt-7">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-[#10192e]">Pro · {wantAnnual ? "Annual" : "Monthly"}</p>
               <span className="rounded-full bg-[#e9e5ff] px-2.5 py-0.5 text-xs font-semibold text-[#5546e0]">3 days free</span>
             </div>
-            <div className="mt-3 flex items-end gap-2">
-              {wantAnnual && <span className="pb-1.5 text-2xl font-semibold text-slate-400 line-through">$49</span>}
-              <span className="text-[3.4rem] font-bold leading-none tracking-tight text-[#10192e]">{wantAnnual ? "$29" : "$49"}</span>
-              <span className="whitespace-nowrap pb-1.5 text-sm font-medium text-slate-500">per month</span>
+            <p className="mt-1 text-[0.86rem] text-slate-500">The shortest road from learning this to being hired for it</p>
+            <div className="mt-5 flex items-end gap-2">
+              {wantAnnual && <span className="pb-1 text-2xl font-semibold text-slate-400 line-through">$49</span>}
+              <span className="text-[2.8rem] font-bold leading-none tracking-tight text-[#10192e]">{wantAnnual ? "$29" : "$49"}</span>
+              <span className="whitespace-nowrap pb-1 text-sm font-medium text-slate-500">per month</span>
             </div>
-            <p className="mt-2 text-[0.86rem] leading-snug text-slate-600">
+            <p className="mt-2 text-[0.84rem] text-slate-600">
               {wantAnnual ? "$348 billed yearly after your trial · save $240 a year" : "Billed monthly after your trial · cancel in one click"}
             </p>
           </div>
-          <div className="w-full sm:w-[260px] sm:shrink-0">
-            <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="am-primary">
+          <div className="flex flex-1 flex-col px-7 pb-7">
+            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Everything in Explore, plus</p>
+            <ul className="mt-4 flex-1 space-y-3">
+              {PRO_PERKS.map((p) => (
+                <li key={p} className="flex items-start gap-2.5 text-[0.9rem] leading-snug text-[#10192e]">
+                  <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#6a5cff] text-white">
+                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="am-primary mt-7">
               {pending === "trial" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" /> Opening checkout...
@@ -301,56 +349,66 @@ function UpgradeContent() {
                 </button>
               </p>
             )}
+            {error ? (
+              <p className="mt-3 text-sm font-medium text-[#d92d20]" role="alert">
+                {error}
+              </p>
+            ) : null}
           </div>
         </div>
+      </div>
 
-        {error ? (
-          <p className="border-t border-[#eef0f5] px-6 py-3 text-sm font-medium text-[#d92d20] sm:px-8" role="alert">
-            {error}
-          </p>
-        ) : null}
+      <ul className="mt-6 flex flex-col items-center gap-2 text-[0.82rem] text-slate-500 sm:flex-row sm:justify-center sm:gap-8">
+        {ASSURANCES.map(({ Icon, text }) => (
+          <li key={text} className="flex items-center gap-2">
+            <Icon className="h-4 w-4 shrink-0 text-[#5546e0]" aria-hidden="true" />
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
 
-        {/* What Pro adds. Each perk gets a title and one line of what it means. */}
-        <div className="border-t border-[#eef0f5] px-6 py-6 sm:px-8">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">What Pro adds</p>
-          <ul className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            {PERKS.map(({ Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3.5">
-                <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2f0ff] text-[#5546e0]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <strong className="block text-[0.95rem] font-semibold text-[#10192e]">{title}</strong>
-                  <span className="mt-1 block text-[0.84rem] leading-relaxed text-slate-500">{body}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 rounded-xl bg-[#f7f7fa] px-4 py-3 text-[0.84rem] leading-snug text-slate-600">
-            Everything free stays free: every lesson, the Ticket Queue, every challenge and your readiness score.
-          </p>
-        </div>
-
-        <ul className="flex flex-col gap-2 border-t border-[#eef0f5] bg-[#fafafc] px-6 py-4 text-[0.82rem] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          {ASSURANCES.map(({ Icon, text }) => (
-            <li key={text} className="flex items-center gap-2">
-              <Icon className="h-4 w-4 shrink-0 text-[#5546e0]" aria-hidden="true" />
-              <span>{text}</span>
-            </li>
+      {/* One voice from someone who has run cohorts on it. */}
+      <p className="mt-12 text-center text-[0.84rem] text-slate-500">
+        <b className="font-semibold text-[#10192e]">50+</b> analysts trained
+      </p>
+      <figure className="mx-auto mt-3 max-w-[640px] rounded-3xl border border-[#eef0f5] bg-[#fafafc] px-7 py-6 text-center">
+        <span className="inline-flex gap-0.5 text-[#f5a524]" aria-label="5 out of 5 stars">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star key={i} className="h-4 w-4" fill="currentColor" strokeWidth={0} />
           ))}
-        </ul>
+        </span>
+        <blockquote className="mt-3 text-[1rem] leading-relaxed text-[#10192e]">
+          &ldquo;Hands down one of the best services. Our students now work in tech, running their own SOC projects thanks to real hands-on experience.&rdquo;
+        </blockquote>
+        <figcaption className="mt-4 flex items-center justify-center gap-3 text-left text-[0.84rem]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/kenneth.jpg" alt="" className="h-9 w-9 rounded-full object-cover" />
+          <span>
+            <strong className="block font-semibold text-[#10192e]">Kenneth Ellington</strong>
+            <span className="text-slate-500">Coach and instructor, Ellington Cyber Academy</span>
+          </span>
+        </figcaption>
+      </figure>
+
+      <div className="mx-auto mt-10 max-w-[640px]">
+        <p className="text-center text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Before you start</p>
+        <div className="mt-4 divide-y divide-[#eef0f5] border-y border-[#eef0f5]">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group py-4" name="up-faq">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[0.95rem] font-semibold text-[#10192e]">
+                {f.q}
+                <span className="text-lg leading-none text-slate-400 transition group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-2 text-[0.88rem] leading-relaxed text-slate-600">{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
 
-      {/* Which account is about to be charged belongs with the decision, and
-          the way out sits beside it. */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.82rem] text-slate-500">
-        <span>
-          Signed in as <span className="font-medium text-[#39415a]">{user?.email}</span>
-        </span>
-        <Link href="/range" className="am-link">
-          Keep using the Range free
-        </Link>
-      </div>
+      {/* Which account is about to be charged belongs with the decision. */}
+      <p className="mt-10 text-center text-[0.82rem] text-slate-500">
+        Signed in as <span className="font-medium text-[#39415a]">{user?.email}</span>
+      </p>
     </AuthMinimal>
   );
 }
