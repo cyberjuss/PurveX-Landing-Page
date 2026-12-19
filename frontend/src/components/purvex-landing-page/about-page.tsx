@@ -82,7 +82,7 @@ export default function AboutPage() {
           <p className="sp-tag">Our vision</p>
           <h2>Skills should open doors</h2>
           <p>Practical experience helps teams see what people can do. A verified portfolio gives employers clear examples of your work.</p>
-          <Link href="/range" prefetch={false} className="about-link">
+          <Link href="/range" prefetch={false} className="sp-btn sp-btn--lg about-link">
             See how Range works <ArrowRight size={15} />
           </Link>
         </section>
@@ -108,7 +108,11 @@ export default function AboutPage() {
         .about-visual__pulse { transform-box: fill-box; transform-origin: center; stroke: var(--accent); stroke-width: 1.5; animation: about-pulse 2s ease-out infinite; }
         @keyframes about-node { 50% { fill: var(--accent); } }
         @keyframes about-pulse { 0% { opacity: .45; transform: scale(.65); } 100% { opacity: 0; transform: scale(1.35); } }
-        .about-link { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-deep); font-size: .92rem; font-weight: 650; text-decoration: none; }
+        /* The hero's main button is filled, as on the homepage and training page;
+           every other button is the site's one button style (.sp .sp-btn in chrome.tsx). */
+        .about-hero__actions .sp-btn--prim { background: #5546e0 !important; background-image: var(--grad-accent) !important; color: #fff !important; border: 0 !important; box-shadow: 0 16px 36px -14px rgba(85,70,224,.55) }
+        .about-hero__actions .sp-btn--prim:hover { filter: brightness(1.06); box-shadow: 0 22px 44px -14px rgba(85,70,224,.62) }
+        .about-link { gap: 8px; }
         .about-link svg { transition: transform .2s var(--ease); }
         .about-link:hover svg { transform: translateX(3px); }
         .about-why { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 32px 72px; padding: 32px 0; border-top: 1px solid var(--about-line); border-bottom: 1px solid var(--about-line); }
