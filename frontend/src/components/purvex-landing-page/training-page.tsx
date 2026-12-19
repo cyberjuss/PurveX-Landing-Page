@@ -265,11 +265,11 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
             ))}
           </ul>
           {DISCORD_URL ? (
-            <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="tp-dc__cta">
+            <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="sp-btn sp-btn--lg tp-dc__cta">
               <DiscordLogo size={20} /> Join the Range Discord
             </a>
           ) : (
-            <Link href="/range" prefetch={false} className="tp-dc__cta">
+            <Link href="/range" prefetch={false} className="sp-btn sp-btn--lg tp-dc__cta">
               <DiscordLogo size={20} /> Start free to join
             </Link>
           )}
@@ -458,12 +458,9 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-dc__points { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px }
         .tp-dc__points li { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: .95rem }
         .tp-dc__points svg { flex: none; color: #5865F2 }
-        .tp-dc__cta {
-          display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 13px 22px; border-radius: 10px;
-          background: #5865F2; color: #fff; font-size: .98rem; font-weight: 650; text-decoration: none;
-          box-shadow: 0 14px 28px -16px rgba(88, 101, 242, .9); transition: background .2s var(--ease), transform .2s var(--ease);
-        }
-        .tp-dc__cta:hover { background: #4752c4; transform: translateY(-1px) }
+        /* The site's one button style (.sp .sp-btn in chrome.tsx); the logo keeps Discord's color. */
+        .tp-dc__cta { gap: 10px; margin-top: 26px }
+        .tp-dc__cta svg { color: #5865F2 }
 
         .tp-dc__window {
           display: grid; grid-template-columns: 56px 190px minmax(0, 1fr); min-height: 340px; overflow: hidden; border-radius: 14px;
@@ -541,9 +538,11 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
         .tp-tier__cta {
           display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px;
           padding: 13px 18px; font-size: .94rem; font-weight: 650; text-decoration: none;
-          border: 1px solid var(--border-strong); color: var(--ink); transition: gap .25s var(--ease)
+          border: 1px solid rgba(106,92,255,.4); background: rgba(255,255,255,.55); color: var(--accent-deep);
+          transition: gap .25s var(--ease), background .2s var(--ease), border-color .2s var(--ease)
         }
-        .tp-tier__cta:hover { gap: 12px }
+        /* Matches the site's one button style; the featured tier below stays filled. */
+        .tp-tier__cta:hover { gap: 12px; background: var(--accent-soft); border-color: var(--accent) }
         .tp-tiers > li.is-featured .tp-tier__cta { background: var(--grad-accent, var(--accent)); background-color: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 14px 30px -14px rgba(85,70,224,.6) }
         .tp-tier__secondary {
           display: flex; justify-content: center; min-height: 1.3em; margin-top: 8px; font-size: .8rem; font-weight: 600;
