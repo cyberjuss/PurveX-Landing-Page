@@ -11,7 +11,6 @@ const routes: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "", priority: 1.0, changeFrequency: "weekly" },
   { path: "/cybersecurity-training", priority: 0.9, changeFrequency: "weekly" },
   { path: "/resources/soc-starter-checklist", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/legal/privacy", priority: 0.3, changeFrequency: "yearly" },
   { path: "/legal/terms", priority: 0.3, changeFrequency: "yearly" },
 ];

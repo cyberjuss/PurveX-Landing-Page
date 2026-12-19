@@ -425,7 +425,6 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <Link href="/about" className="sp-btn sp-btn--lg pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
       {/* ── How it works ── */}
@@ -688,10 +687,6 @@ const HP_CSS = `
 .pz-mission::after { bottom: 0 }
 .pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
-/* The site's one button style (.sp .sp-btn in chrome.tsx); only the spacing is set here. */
-.pz-mission__link { margin-top: 30px }
-.pz-mission__link svg { transition: transform .2s var(--ease) }
-.pz-mission__link:hover svg { transform: translateX(2px) }
 
 /* the "why": a certificate exam vs. the real console, side by side */
 .pz-why { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 16px; max-width: 780px; margin: 42px auto 0; text-align: left }

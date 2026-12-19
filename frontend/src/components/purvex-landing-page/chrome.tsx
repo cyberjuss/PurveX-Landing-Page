@@ -24,7 +24,7 @@ import { NewsletterSignup } from "./newsletter-signup";
    ───────────────────────────────────────────────────────── */
 export const BOOKING_URL = "https://calendly.com/purvex-llc/30min";
 
-export type NavKey = "home" | "training" | "about" | "platform" | "legal";
+export type NavKey = "home" | "training" | "platform" | "legal";
 
 type NavMenu = {
   key: NavKey;
@@ -36,7 +36,6 @@ type NavMenu = {
 const NAV_MENUS: NavMenu[] = [
   { key: "home", label: "Home", href: "/" },
   { key: "training", label: "Training", href: "/cybersecurity-training" },
-  { key: "about", label: "About", href: "/about" },
 ];
 
 export function SiteChrome({
@@ -258,7 +257,6 @@ export function SiteChrome({
               <h4>Company</h4>
               <Link href="/cybersecurity-training">Cybersecurity Training</Link>
               <Link href="/range" prefetch={false}>Range</Link>
-              <Link href="/about">About</Link>
             </div>
             <div className="sp-footer__col">
               <h4>Legal</h4>
