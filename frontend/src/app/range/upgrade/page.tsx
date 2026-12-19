@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Bot, CalendarClock, Check, Cloud, Loader2, Monitor, Radio, RotateCcw, ShieldCheck, Star, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen, Bot, BriefcaseBusiness, CalendarClock, Cloud, Loader2, Monitor, Radio, RotateCcw, ShieldCheck, type LucideIcon } from "lucide-react";
 import { AuthHeading, AuthMinimal } from "@/components/auth/auth-minimal";
 import { academyFetch } from "@/lib/academy-client";
 import { getCurrentUser } from "@/lib/portal-auth";
@@ -28,23 +28,8 @@ const BUILT_IN_DIRECT_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_U
 // "not configured" notice rather than falling back to the monthly link.
 const BUILT_IN_ANNUAL_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL || "";
 
-// The two plans side by side, in the same words and the same look as the
-// training page's pricing cards (Explore and Pro). Keep the two in step.
-const FREE_PERKS = [
-  "Every lesson, including each new phase",
-  "The whole Ticket Queue and every challenge",
-  "Your readiness score from day one",
-  "The Range Discord community",
-  "No card and no trial clock",
-];
-const PRO_PERKS = [
-  "A cloud lab in a browser tab, with a Windows domain built for you",
-  "An AI Coach that reads your lab and never hands you the answer",
-  "Resume check and job match",
-  "Scored mock interviews",
-  "A portfolio any employer can verify",
-  "Private Pro channels in the Discord",
-];
+// The two plans side by side, in the same look as the training page's
+// pricing cards (Explore and Pro). Keep the two in step.
 // The limits, as the training page's METERS shows them. A dash is "not on this plan".
 const METERS: { Icon: LucideIcon; label: string; values: [string, string] }[] = [
   { Icon: BookOpen, label: "Lessons and challenges", values: ["All", "All"] },
@@ -52,13 +37,8 @@ const METERS: { Icon: LucideIcon; label: string; values: [string, string] }[] = 
   { Icon: Cloud, label: "Cloud lab hours / week", values: ["—", "20"] },
   { Icon: Bot, label: "AI Coach messages / day", values: ["—", "20"] },
   { Icon: Radio, label: "Live shift", values: ["—", "Weekly"] },
-];
-
-// The questions people ask right before they pay.
-const FAQ: { q: string; a: string }[] = [
-  { q: "What happens after the 3 days?", a: "Your card is charged for the plan you picked, monthly or yearly. Cancel before the trial ends and you pay nothing." },
-  { q: "How do I cancel?", a: "From Manage billing on this page, in one click. Pro stays open until the end of the period you paid for." },
-  { q: "I'm on a Mac. Does that matter?", a: "The free lab runs on a Windows PC. Pro's cloud lab runs in a browser tab, so it works on a Mac, a Chromebook or a work laptop." },
+  { Icon: BriefcaseBusiness, label: "Resume check and mock interviews", values: ["—", "Included"] },
+  { Icon: BadgeCheck, label: "Portfolio employers can verify", values: ["—", "Included"] },
 ];
 
 const ASSURANCES: { Icon: LucideIcon; text: string }[] = [
@@ -257,8 +237,8 @@ function UpgradeContent() {
       <div className="up">
         <header className="up-head">
           <p className="up-kicker">Range Pro</p>
-          <h1>Start free · go Pro when you want the job</h1>
-          <p>Every lesson in the Range stays free. Pro adds the cloud lab, the Coach and the proof employers ask for.</p>
+          <h1>Get Range Pro</h1>
+          <p>Every lesson stays free. Pro is for when you want the job.</p>
         </header>
 
         <div className="up-bill" role="group" aria-label="Billing period">
@@ -312,17 +292,6 @@ function UpgradeContent() {
               ) : null}
               <Meters col={1} />
             </div>
-            <div className="up-tier__body">
-              <p className="up-tier__head">Everything in Explore, plus:</p>
-              <ul className="up-tier__list">
-                {PRO_PERKS.map((p) => (
-                  <li key={p}>
-                    <Check size={15} aria-hidden="true" />
-                    {p}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </li>
 
           <li>
@@ -339,17 +308,6 @@ function UpgradeContent() {
               <span className="up-tier__secondary" aria-hidden="true" />
               <Meters col={0} />
             </div>
-            <div className="up-tier__body">
-              <p className="up-tier__head">Key features:</p>
-              <ul className="up-tier__list">
-                {FREE_PERKS.map((p) => (
-                  <li key={p}>
-                    <Check size={15} aria-hidden="true" />
-                    {p}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </li>
         </ul>
 
@@ -361,42 +319,6 @@ function UpgradeContent() {
             </li>
           ))}
         </ul>
-
-        {/* One voice from someone who has run cohorts on it. */}
-        <figure className="up-review">
-          <p className="up-review__count">
-            <b>50+</b> analysts trained
-          </p>
-          <span className="up-review__stars" aria-label="5 out of 5 stars">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
-            ))}
-          </span>
-          <blockquote>
-            &ldquo;Hands down one of the best services. Our students now work in tech, running their own SOC projects thanks to real hands-on experience.&rdquo;
-          </blockquote>
-          <figcaption>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/kenneth.jpg" alt="" />
-            <span>
-              <strong>Kenneth Ellington</strong>
-              Coach and instructor, Ellington Cyber Academy
-            </span>
-          </figcaption>
-        </figure>
-
-        <section className="up-faq" aria-label="Before you start">
-          <h2>Before you start</h2>
-          {FAQ.map((f) => (
-            <details key={f.q} name="up-faq">
-              <summary>
-                {f.q}
-                <span aria-hidden="true">+</span>
-              </summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </section>
 
         {/* Which account is about to be charged belongs with the decision. */}
         <p className="up-who">
@@ -416,9 +338,9 @@ const UP_CSS = `
 .up { --border: #e6eaf2; --border-strong: #d6dcea; --ink: #10192e; --ink-soft: #3f4a63; --muted: #64708a; --accent: #6a5cff; --accent-deep: #5546e0; --accent-soft: #eef0ff; --display: var(--font-space-grotesk), system-ui, sans-serif; --grad: linear-gradient(135deg, #7b6dff 0%, #5546e0 55%, #4a3bd4 100%); color: var(--ink) }
 .up-head { text-align: center; max-width: 620px; margin: 0 auto }
 .up-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep) }
-.up-head h1 { margin: 10px 0 0; font-family: var(--display); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance }
-.up-head p:last-child { margin: 14px 0 0; font-size: 1rem; line-height: 1.55; color: var(--muted); text-wrap: balance }
-.up-bill { width: fit-content; margin: 28px auto 34px; display: flex; gap: 4px; padding: 4px; background: var(--accent-soft); border: 1px solid rgba(106,92,255,.18) }
+.up-head h1 { margin: 8px 0 0; font-family: var(--display); font-size: clamp(1.7rem, 3.4vw, 2.2rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance }
+.up-head p:last-child { margin: 8px 0 0; font-size: 1rem; line-height: 1.55; color: var(--muted); text-wrap: balance }
+.up-bill { width: fit-content; margin: 20px auto 26px; display: flex; gap: 4px; padding: 4px; background: var(--accent-soft); border: 1px solid rgba(106,92,255,.18) }
 .up-bill__opt { display: inline-flex; align-items: center; gap: 9px; padding: 10px 20px; border: 0; background: none; font-family: var(--display); font-weight: 650; font-size: .94rem; color: var(--ink-soft); cursor: pointer; transition: background .2s, color .2s }
 .up-bill__opt.is-on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px -1px rgba(16,8,64,.18) }
 .up-bill__save { padding: 2px 8px; background: #0a7d55; color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase }
@@ -427,11 +349,11 @@ const UP_CSS = `
 .up-tiers > li.is-featured { order: 2; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 26px 52px -34px rgba(42,34,128,.45) }
 .up-tiers > li:not(.is-featured) { order: 1 }
 .up-tier__flag { position: absolute; top: -1px; right: 22px; transform: translateY(-50%); padding: 4px 10px; background: var(--accent); color: #fff; font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase }
-.up-tier__top { display: flex; flex-direction: column; padding: 30px 28px 26px; border-bottom: 1px solid var(--border) }
+.up-tier__top { display: flex; flex-direction: column; flex: 1; padding: 26px 26px 24px }
 .up-tier__top strong { display: block; font-family: var(--display); font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em }
 .up-tiers > li.is-featured .up-tier__top strong { color: var(--accent-deep) }
-.up-tier__for { margin: 8px 0 0; min-height: 2.9em; font-size: .92rem; line-height: 1.45; color: var(--muted); text-wrap: balance }
-.up-tier__price { display: flex; align-items: baseline; gap: 6px; margin: 22px 0 0; font-family: var(--display); font-size: clamp(2.1rem, 3.2vw, 2.7rem); font-weight: 700; letter-spacing: -.03em; line-height: 1 }
+.up-tier__for { margin: 6px 0 0; min-height: 2.9em; font-size: .92rem; line-height: 1.45; color: var(--muted); text-wrap: balance }
+.up-tier__price { display: flex; align-items: baseline; gap: 6px; margin: 16px 0 0; font-family: var(--display); font-size: clamp(2.1rem, 3.2vw, 2.7rem); font-weight: 700; letter-spacing: -.03em; line-height: 1 }
 .up-tier__price i { font-style: normal; font-size: .84rem; font-weight: 600; letter-spacing: 0; color: var(--muted) }
 .up-tier__was { align-self: center; font-size: 1.3rem; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(16,25,46,.45) }
 .up-tier__bill { margin: 10px 0 0; min-height: 1.3em; font-size: .82rem; font-weight: 700; color: var(--muted) }
@@ -450,31 +372,10 @@ span.up-tier__secondary { cursor: default }
 .up-meters dd { margin: 0; font-family: var(--display); font-size: .92rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
 .up-meters .is-off dt, .up-meters .is-off dd { color: var(--muted); opacity: .6 }
 .up-meters .is-off dt svg { color: var(--muted) }
-.up-tier__body { flex: 1; padding: 24px 28px 30px; background: #fbfbfe }
-.up-tier__head { margin: 0 0 14px; font-size: .88rem; font-weight: 600; color: var(--muted) }
-.up-tier__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
-.up-tier__list li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: .92rem; line-height: 1.45 }
-.up-tier__list svg { margin-top: 3px; color: var(--accent-deep) }
 .up-assure { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: .86rem; color: var(--muted) }
 .up-assure li { display: inline-flex; align-items: center; gap: 8px }
 .up-assure svg { color: var(--accent-deep) }
-.up-review { margin: 56px auto 0; max-width: 680px; padding: 28px 30px; background: #fff; border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); text-align: left }
-.up-review__count { margin: 0 0 12px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
-.up-review__count b { font-family: var(--display); font-size: 1rem; letter-spacing: 0; color: var(--accent-deep) }
-.up-review__stars { display: inline-flex; gap: 2px; color: #f5a524 }
-.up-review blockquote { margin: 10px 0 0; font-family: var(--display); font-size: 1.12rem; font-weight: 500; line-height: 1.5; letter-spacing: -.01em }
-.up-review figcaption { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-size: .86rem; color: var(--muted) }
-.up-review figcaption img { width: 40px; height: 40px; object-fit: cover; border-radius: 999px }
-.up-review figcaption strong { display: block; font-weight: 650; color: var(--ink) }
-.up-faq { margin: 48px auto 0; max-width: 680px }
-.up-faq h2 { margin: 0 0 8px; font-family: var(--display); font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em }
-.up-faq details { border-bottom: 1px solid var(--border) }
-.up-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; list-style: none; cursor: pointer; font-weight: 650; font-size: .98rem }
-.up-faq summary::-webkit-details-marker { display: none }
-.up-faq summary span { font-size: 1.25rem; line-height: 1; color: var(--accent-deep); transition: transform .2s }
-.up-faq details[open] summary span { transform: rotate(45deg) }
-.up-faq details p { margin: 0 0 16px; font-size: .92rem; line-height: 1.6; color: var(--ink-soft) }
-.up-who { margin: 36px 0 0; text-align: center; font-size: .84rem; color: var(--muted) }
+.up-who { margin: 22px 0 0; text-align: center; font-size: .84rem; color: var(--muted) }
 .up-who b { font-weight: 600; color: var(--ink-soft) }
 @media (max-width: 760px) {
   .up-tiers { grid-template-columns: 1fr; gap: 26px }
