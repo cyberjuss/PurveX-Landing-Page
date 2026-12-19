@@ -40,6 +40,13 @@ const LEGS: Record<
 };
 
 const ORDER: Leg[] = ["c", "i", "a"];
+// The triangle's three edges, drawn once each. The two that touch the chosen
+// corner light up; nothing is drawn over anything else.
+const EDGES: [Leg, Leg][] = [
+  ["c", "i"],
+  ["i", "a"],
+  ["a", "c"],
+];
 
 // Vertex positions in the SVG's own coordinate space (300 x 288). Each letter
 // box is centred on its vertex, so the triangle's lines meet the boxes; the
@@ -68,19 +75,16 @@ export function ConceptTriad() {
       <div className="ct__stage">
         <svg viewBox={`0 0 ${W} ${H}`} className="ct__svg" aria-hidden="true">
           <polygon className="ct__tri" points={`${POS.c.x},${POS.c.y} ${POS.i.x},${POS.i.y} ${POS.a.x},${POS.a.y}`} />
-          {ORDER.map((leg) => {
-            const other = POS[active];
-            return leg === active ? null : (
-              <line
-                key={`l-${leg}`}
-                className="ct__spoke"
-                x1={POS[leg].x}
-                y1={POS[leg].y}
-                x2={other.x}
-                y2={other.y}
-              />
-            );
-          })}
+          {EDGES.map(([from, to]) => (
+            <line
+              key={`${from}${to}`}
+              className={`ct__edge${from === active || to === active ? " is-on" : ""}`}
+              x1={POS[from].x}
+              y1={POS[from].y}
+              x2={POS[to].x}
+              y2={POS[to].y}
+            />
+          ))}
         </svg>
         <div
           className="ct__nodes"

@@ -14,12 +14,14 @@
 
 .ct__stage { position: relative; width: 100%; aspect-ratio: 300 / 288; }
 .ct__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ct__tri {
-  fill: color-mix(in srgb, var(--rd-accent) 7%, transparent);
-  stroke: color-mix(in srgb, var(--rd-accent) 35%, transparent);
+.ct__tri { fill: color-mix(in srgb, var(--rd-accent) 7%, transparent); stroke: none; }
+/* Each edge is drawn once: faint by default, solid accent when it touches the chosen corner. */
+.ct__edge {
+  stroke: color-mix(in srgb, var(--rd-accent) 28%, transparent);
   stroke-width: 2;
+  transition: stroke var(--ax-dur-fast, 160ms) ease, stroke-width var(--ax-dur-fast, 160ms) ease;
 }
-.ct__spoke { stroke: color-mix(in srgb, var(--rd-accent) 55%, transparent); stroke-width: 2; stroke-dasharray: 4 6; }
+.ct__edge.is-on { stroke: var(--rd-accent); stroke-width: 2.5; }
 
 .ct__nodes { position: absolute; inset: 0; }
 /* The letter box (56px) is centred on the vertex, not the whole button, so
@@ -98,6 +100,6 @@
   .ct__row { grid-template-columns: 96px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ct__mark { transition: none; }
+  .ct__mark, .ct__edge { transition: none; }
   .ct__node:hover .ct__mark { transform: none; }
 }

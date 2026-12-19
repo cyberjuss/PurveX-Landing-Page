@@ -15,7 +15,6 @@ import { weekScenes } from "./slide-art";
 import { TrailDock, type TrailLink } from "./trail-dock";
 import { useCoach } from "./coach-context";
 import { HostedLabSetupNote } from "./hosted-lab-button";
-import { TopicVideo } from "./topic-video";
 import { lessonMeta, bannerForTab } from "@/lib/academy-lesson-meta";
 import { bannerIdentity } from "./banner-glyphs";
 
@@ -412,7 +411,6 @@ export function SectionTabs({
     ) : (
       <>
         {current.kind === "section" && HOSTED_SETUP_TABS.has(current.label) && <HostedLabSetupNote />}
-        {!asDeck && current.kind === "section" && current.label === "Overview" && <TopicVideo />}
         {asDeck ? (
           <LessonDeck
             // Scroll mode is the reading experience for every lesson now, not
@@ -426,7 +424,6 @@ export function SectionTabs({
             bannerId={bannerId}
             objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
             interactive={lessonMeta(phaseSlug, entrySlug, current.label)?.interactive}
-            video={current.kind === "section" && current.label === "Overview" ? <TopicVideo /> : undefined}
             weekScenes={tabScenes}
             question={active === 0 ? essentialQuestion ?? undefined : undefined}
             weekPath={active === 0 ? sections.slice(1).map((s) => s.label).filter((l) => l !== "Resources") : undefined}
