@@ -67,8 +67,8 @@ export const COMPETENCIES: Competency[] = [
     title: "MITRE ATT&CK and Kill Chain Analysis",
     why: "Maps attacker actions to ATT&CK techniques and kill chain stages",
     phase: "phase-2",
-    // One technique-id ticket per kill chain stage, plus a stage-naming ticket.
-    jobs: ["kcr-05", "kcw-04", "kcd-05", "kci-03", "kcc-04", "kca-02", "kcr-09"],
+    // One technique-id ticket per kill chain stage.
+    jobs: ["kcr-05", "kcw-04", "kcd-05", "kce-11", "kci-03", "kcc-04", "kca-02"],
   },
 ];
 

@@ -1024,6 +1024,7 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
   "kce-08": { id: "kce-08", challenge: "the-guess-that-landed", title: "Escalate a Confirmed Foothold", prompt: "Decide this case's priority and severity, in TRACE's form.", skill: "logs" },
   "kce-09": { id: "kce-09", challenge: "the-guess-that-landed", title: "Know Why a Reset Isn't Closure", prompt: "Say why a password reset alone doesn't close this case.", skill: "security" },
   "kce-10": { id: "kce-10", challenge: "the-guess-that-landed", title: "Name the Handoff Detail Tier 2 Needs", prompt: "Name the one detail Tier 2 needs to pick up the handoff.", skill: "security" },
+  "kce-11": { id: "kce-11", challenge: "the-guess-that-landed", title: "Name the Kerberoasting Technique", prompt: "Name the ATT&CK technique and sub-technique for Kerberoasting.", skill: "security" },
   "kci-01": { id: "kci-01", challenge: "two-ways-to-stay", title: "Read the New-Account Event ID", prompt: "Report the event ID a new account's creation writes.", skill: "logs" },
   "kci-02": { id: "kci-02", challenge: "two-ways-to-stay", title: "Name the Creator Subject's 5 W", prompt: "Say which of the 5 W's the Creator Subject field answers.", skill: "logs" },
   "kci-03": { id: "kci-03", challenge: "two-ways-to-stay", title: "Name the New-Account Technique", prompt: "Name the ATT&CK technique for creating an unauthorized account.", skill: "security" },
