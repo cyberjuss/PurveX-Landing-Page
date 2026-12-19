@@ -214,20 +214,22 @@ function UpgradeContent() {
         >
           You are on Pro
         </AuthHeading>
-        <Link href="/range" className="am-primary mt-7">
-          Open Range
-        </Link>
-        {/* Only for a subscription they pay for themselves. A class seat and a
-            comped account have no bill of their own to manage, and offering a
-            portal that cannot open is worse than not offering one. */}
-        {plan.source === "subscription" && (
-          <>
-            <button type="button" className="am-legal mt-4 underline underline-offset-4" onClick={openBilling} disabled={billingBusy}>
+        {/* The same buttons as the offer: one filled, the rest outlined. */}
+        <div className="up up-actions">
+          <Link href="/range" className="up-btn up-btn--prim">
+            Open Range <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          {/* Only for a subscription they pay for themselves. A class seat and a
+              comped account have no bill of their own to manage, and offering a
+              portal that cannot open is worse than not offering one. */}
+          {plan.source === "subscription" && (
+            <button type="button" className="up-btn" onClick={openBilling} disabled={billingBusy}>
               {billingBusy ? "Opening billing…" : "Manage billing or cancel"}
             </button>
-            {billingError && <p className="am-legal !text-left mt-2 text-red-600">{billingError}</p>}
-          </>
-        )}
+          )}
+          {billingError && <p className="text-sm text-red-600">{billingError}</p>}
+        </div>
+        <style>{UP_CSS}</style>
       </AuthMinimal>
     );
   }
@@ -375,6 +377,11 @@ span.up-tier__secondary { cursor: default }
 .up-assure { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: .86rem; color: var(--muted) }
 .up-assure li { display: inline-flex; align-items: center; gap: 8px }
 .up-assure svg { color: var(--accent-deep) }
+.up-actions { display: grid; gap: 12px; margin-top: 28px }
+.up-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; font-size: .94rem; font-weight: 650; text-decoration: none; border: 1px solid rgba(106,92,255,.4); background: #fff; color: var(--accent-deep); cursor: pointer; transition: gap .25s, background .2s, border-color .2s }
+.up-btn:hover { gap: 12px; background: var(--accent-soft); border-color: var(--accent) }
+.up-btn:disabled { opacity: .7; cursor: default }
+.up-btn--prim, .up-btn--prim:hover { background: var(--grad); background-color: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 14px 30px -14px rgba(85,70,224,.6) }
 .up-who { margin: 22px 0 0; text-align: center; font-size: .84rem; color: var(--muted) }
 .up-who b { font-weight: 600; color: var(--ink-soft) }
 @media (max-width: 760px) {
