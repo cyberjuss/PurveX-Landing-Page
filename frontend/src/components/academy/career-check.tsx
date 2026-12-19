@@ -1,5 +1,6 @@
 "use client";
 
+import { STATE_REQUIRED, STATES, hasUsState } from "@/lib/us-states";
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import { ArrowRight, ArrowUpRight, Award, Briefcase, Building2, Check, ChevronDown, Clock, Landmark, Copy, Download, FileText, FileUp, KeyRound, ListChecks, Loader2, MapPin, Minus, Pencil, Plus, RotateCcw, Crosshair, Globe, ScanLine, Search, Sparkles, TrendingUp, Undo2, Wand2, X } from "lucide-react";
 import { academyFetch, localDay } from "@/lib/academy-client";
@@ -22,17 +23,17 @@ const AREA_VIEW: Record<CareerAreaId, View> = { keywords: "keywords", impact: "b
 type RewriteReq = { bullets: string[]; token: string; missing: string[]; jobDescription: string };
 
 const SOURCES: { id: ResumeSource; label: string }[] = [
-  { id: "file", label: "Upload a PDF" },
-  { id: "uploaded", label: "Use my saved resume" },
-  { id: "portfolio", label: "Build from my portfolio" },
+  { id: "uploaded", label: "Saved resume" },
+  { id: "file", label: "Upload PDF" },
+  { id: "portfolio", label: "From portfolio" },
 ];
 
 const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
 const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading your bullets, format and proof"];
 
 const MODES: { id: CareerMode; label: string; sub: string }[] = [
-  { id: "grade", label: "Grade", sub: "A to F, plus in-demand skills" },
-  { id: "scan", label: "Scan", sub: "Your match for one job" },
+  { id: "grade", label: "Grade", sub: "An A to F grade, plus the in-demand skills you are missing" },
+  { id: "scan", label: "Scan for a job", sub: "How well your resume matches one posting" },
 ];
 
 const LETTERS: Letter[] = ["F", "D", "C", "B", "A"];
@@ -401,15 +402,6 @@ function RewriteWait({ since, bullets }: { since: number; bullets: string[] }) {
   );
 }
 
-const STATES: [string, string][] = [
-  ["Alabama", "AL"], ["Alaska", "AK"], ["Arizona", "AZ"], ["Arkansas", "AR"], ["California", "CA"], ["Colorado", "CO"], ["Connecticut", "CT"], ["Delaware", "DE"],
-  ["District of Columbia", "DC"], ["Florida", "FL"], ["Georgia", "GA"], ["Hawaii", "HI"], ["Idaho", "ID"], ["Illinois", "IL"], ["Indiana", "IN"], ["Iowa", "IA"],
-  ["Kansas", "KS"], ["Kentucky", "KY"], ["Louisiana", "LA"], ["Maine", "ME"], ["Maryland", "MD"], ["Massachusetts", "MA"], ["Michigan", "MI"], ["Minnesota", "MN"],
-  ["Mississippi", "MS"], ["Missouri", "MO"], ["Montana", "MT"], ["Nebraska", "NE"], ["Nevada", "NV"], ["New Hampshire", "NH"], ["New Jersey", "NJ"], ["New Mexico", "NM"],
-  ["New York", "NY"], ["North Carolina", "NC"], ["North Dakota", "ND"], ["Ohio", "OH"], ["Oklahoma", "OK"], ["Oregon", "OR"], ["Pennsylvania", "PA"], ["Rhode Island", "RI"],
-  ["South Carolina", "SC"], ["South Dakota", "SD"], ["Tennessee", "TN"], ["Texas", "TX"], ["Utah", "UT"], ["Vermont", "VT"], ["Virginia", "VA"], ["Washington", "WA"],
-  ["West Virginia", "WV"], ["Wisconsin", "WI"], ["Wyoming", "WY"],
-];
 const CITIES = [
   "Atlanta, GA", "Austin, TX", "Baltimore, MD", "Boston, MA", "Charlotte, NC", "Chicago, IL", "Cleveland, OH", "Colorado Springs, CO", "Columbia, MD", "Columbus, OH",
   "Dallas, TX", "Denver, CO", "Detroit, MI", "Houston, TX", "Huntsville, AL", "Indianapolis, IN", "Jacksonville, FL", "Kansas City, MO", "Las Vegas, NV", "Los Angeles, CA",
@@ -431,7 +423,7 @@ function placesFor(text: string): string[] {
   return hits.sort((a, b) => Number(!a.toLowerCase().startsWith(q)) - Number(!b.toLowerCase().startsWith(q))).slice(0, 8);
 }
 
-function LocationField({ value, onChange, onEnter }: { value: string; onChange: (v: string) => void; onEnter: () => void }) {
+function LocationField({ value, onChange, onEnter, invalid = false }: { value: string; onChange: (v: string) => void; onEnter: () => void; invalid?: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
@@ -442,7 +434,7 @@ function LocationField({ value, onChange, onEnter }: { value: string; onChange: 
     setAt(-1);
   };
   return (
-    <div className="cc-loc" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+    <div className={`cc-loc${invalid ? " is-invalid" : ""}`} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <MapPin className="h-4 w-4" aria-hidden />
       <input
         value={value}
@@ -469,8 +461,10 @@ function LocationField({ value, onChange, onEnter }: { value: string; onChange: 
           }
         }}
         maxLength={60}
-        placeholder="City or state"
-        aria-label="Location"
+        placeholder="State, or city and state"
+        aria-label="Location (state required)"
+        aria-required="true"
+        aria-invalid={invalid || undefined}
         role="combobox"
         aria-expanded={list.length > 0}
         aria-controls={`${id}-places`}
@@ -675,6 +669,7 @@ export function CareerCheck({
   const [updatedSaveError, setUpdatedSaveError] = useState<string | null>(null);
 
   const [location, setLocation] = useState("");
+  const [needState, setNeedState] = useState(false);
   const [remote, setRemote] = useState(true);
   const [days, setDays] = useState<JobWindow>(7);
   const [searching, setSearching] = useState(false);
@@ -813,6 +808,13 @@ export function CareerCheck({
 
   async function runJobs() {
     if (searching) return;
+    // A state keeps the search to postings the student could actually take.
+    if (!hasUsState(location)) {
+      setNeedState(true);
+      setJobError(STATE_REQUIRED);
+      return;
+    }
+    setNeedState(false);
     setSearching(true);
     setJobError(null);
     setJobs(null);
@@ -968,7 +970,18 @@ export function CareerCheck({
   const jobForm = (
     <>
       <div className="cc-jobform">
-        <LocationField value={location} onChange={setLocation} onEnter={runJobs} />
+        <LocationField
+          value={location}
+          onChange={(v) => {
+            setLocation(v);
+            if (needState && hasUsState(v)) {
+              setNeedState(false);
+              setJobError(null);
+            }
+          }}
+          onEnter={runJobs}
+          invalid={needState}
+        />
         <label className="cc-when">
           <Clock className="h-4 w-4" aria-hidden />
           <select value={days} onChange={(e) => setDays(Number(e.target.value) as JobWindow)} aria-label="Posted within">
@@ -983,22 +996,37 @@ export function CareerCheck({
           {remote ? <Check className="h-4 w-4" aria-hidden /> : <Globe className="h-4 w-4" aria-hidden />}
           Remote
         </button>
+        {/* Outlined, so the one filled button on the screen is the main action below. */}
+        <button type="button" className="cc-findbtn" disabled={searching} onClick={runJobs}>
+          {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
+          {searching ? "Searching" : jobs ? "Search again" : "Search"}
+        </button>
       </div>
-      <button type="button" className="pf-btn pf-btn--primary cc-findbtn" disabled={searching} onClick={runJobs}>
-        {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Search className="h-4 w-4" aria-hidden />}
-        {searching ? "Searching" : jobs ? "Search again" : "Find jobs"}
-      </button>
       {searching ? (
         <JobSearchProgress sources={sources} found={jobs?.length ?? 0} />
       ) : (
-        <small className="cc-help cc-center">{jobs?.length ? `${jobs.length} open postings · Best match first` : "Entry-level · 1 Coach chat"}</small>
+        <small className="cc-help">{jobs?.length ? `${jobs.length} open postings · Best match first` : "Entry-level postings · Uses 1 Coach chat"}</small>
       )}
       {jobError && (
         <p className="cc-error" role="alert">
           {jobError}
         </p>
       )}
-      {jobs && jobs.length === 0 && !searching && <p className="cc-help">No postings · Try a wider window or Remote</p>}
+      {jobs && jobs.length === 0 && !searching && (
+        <div className="cc-empty" role="status">
+          <Search className="h-4 w-4" aria-hidden />
+          <span>
+            <b>No open postings found</b>
+            <small>
+              {days < 30
+                ? "Try Past month for a wider window."
+                : !remote
+                  ? "Turn on Remote to include jobs you can do from home."
+                  : "Try a nearby state or a bigger city."}
+            </small>
+          </span>
+        </div>
+      )}
     </>
   );
 
@@ -1091,16 +1119,32 @@ export function CareerCheck({
     return (
       <div className="cc">
         <div className="cc-start">
-          <div className="cc-mode" role="tablist" aria-label="What to do">
-            {MODES.map((m) => (
-              <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)}>
-                {m.id === "grade" ? <Award className="h-4 w-4" aria-hidden /> : <Crosshair className="h-4 w-4" aria-hidden />}
-                <b>{m.label}</b>
-                <small>{m.sub}</small>
-              </button>
-            ))}
+          <div className="cc-modebar">
+            <div className="cc-mode" role="tablist" aria-label="What to do">
+              {MODES.map((m) => (
+                <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)}>
+                  {m.id === "grade" ? <Award className="h-4 w-4" aria-hidden /> : <Crosshair className="h-4 w-4" aria-hidden />}
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p className="cc-mode__note">{MODES.find((m) => m.id === mode)?.sub}</p>
           </div>
 
+          {/* The resume to use: one slim card, with the source switch in its header. */}
+          <div className="cc-resume">
+            <div className="cc-resume__head">
+              <span className="cc-label" id={`${ids}-src`}>
+                Resume
+              </span>
+              <div className="cc-srcs" role="group" aria-labelledby={`${ids}-src`}>
+                {SOURCES.filter((x) => x.id !== "uploaded" || hasResume).map((x) => (
+                  <button key={x.id} type="button" aria-pressed={source === x.id} onClick={() => setSource(x.id)}>
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           {source === "file" ? (
             <label
               className={`cc-hero-drop${dragging ? " is-over" : ""}${file ? " has-file" : ""}`}
@@ -1115,37 +1159,29 @@ export function CareerCheck({
                 pick(e.dataTransfer.files?.[0]);
               }}
             >
-              <span className="cc-hero-drop__icon">{file ? <FileText className="h-7 w-7" aria-hidden /> : <FileUp className="h-7 w-7" aria-hidden />}</span>
+              <span className="cc-hero-drop__icon">{file ? <FileText className="h-5 w-5" aria-hidden /> : <FileUp className="h-5 w-5" aria-hidden />}</span>
               {file ? (
-                <>
+                <span className="cc-hero-drop__text">
                   <b>{file.name}</b>
                   <small>{Math.max(1, Math.round(file.size / 1024))} KB · Click to change</small>
-                </>
+                </span>
               ) : (
-                <>
-                  <b>Drop your resume here</b>
-                  <small>or click to pick a PDF · From Word or Google Docs, save it as a PDF first</small>
-                </>
+                <span className="cc-hero-drop__text">
+                  <b>Drop your resume PDF here</b>
+                  <small>Or click to choose one · From Word or Google Docs, save it as a PDF first</small>
+                </span>
               )}
               <input type="file" accept="application/pdf" onChange={(e) => pick(e.target.files?.[0])} />
             </label>
           ) : (
             <div className="cc-hero-drop is-static">
-              <span className="cc-hero-drop__icon">{source === "uploaded" ? <FileText className="h-7 w-7" aria-hidden /> : <Sparkles className="h-7 w-7" aria-hidden />}</span>
-              <b>{source === "uploaded" ? "Your saved resume" : "A resume built from your portfolio"}</b>
-              <small>{source === "uploaded" ? "The PDF on your portfolio" : "Your labs, skills and certs"}</small>
+              <span className="cc-hero-drop__icon">{source === "uploaded" ? <FileText className="h-5 w-5" aria-hidden /> : <Sparkles className="h-5 w-5" aria-hidden />}</span>
+              <span className="cc-hero-drop__text">
+                <b>{source === "uploaded" ? "Your saved resume" : "A resume built from your portfolio"}</b>
+                <small>{source === "uploaded" ? "The PDF on your portfolio" : "Your labs, skills and certs"}</small>
+              </span>
             </div>
           )}
-
-          <div className="cc-sources" role="group" aria-labelledby={`${ids}-src`}>
-            <span id={`${ids}-src`} className="sr-only">
-              Resume to scan
-            </span>
-            {SOURCES.filter((x) => x.id !== source && (x.id !== "uploaded" || hasResume)).map((x) => (
-              <button key={x.id} type="button" onClick={() => setSource(x.id)}>
-                {x.label}
-              </button>
-            ))}
           </div>
 
           {source === "file" && file && onSaveResume && (
@@ -1179,17 +1215,18 @@ export function CareerCheck({
             )
           ) : (
             <div className="cc-target">
-              <label className="cc-field" htmlFor={`${ids}-role`}>
-                <span className="cc-label">Role to search</span>
-                <select id={`${ids}-role`} className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)}>
+              <div className="cc-scanhead">
+                <span className="cc-label" id={`${ids}-find`}>
+                  Find a job to scan
+                </span>
+                <select id={`${ids}-role`} className="cc-select" value={role} onChange={(e) => setRole(e.target.value as RoleId)} aria-label="Role to search">
                   {ROLES.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.label}
                     </option>
                   ))}
                 </select>
-              </label>
-              <span className="cc-label">Job to scan for</span>
+              </div>
               {aimCard ?? (
                 <div className="cc-finder">
                   {jobForm}
@@ -1200,8 +1237,8 @@ export function CareerCheck({
                         <FileText className="h-4 w-4" aria-hidden />
                       </span>
                       <span className="cc-jd__text">
-                        <b>Have a job in mind?</b>
-                        <small>Paste the description</small>
+                        <b>Or paste a job description</b>
+                        <small>For a posting you already found</small>
                       </span>
                       <ChevronDown className="cc-jd__chev h-4 w-4" aria-hidden />
                     </summary>
