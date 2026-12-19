@@ -54,7 +54,7 @@ export function NewsletterSignup() {
             aria-label="Your email"
             autoComplete="email"
           />
-          <button type="submit" disabled={state === "loading"}>
+          <button type="submit" className="sp-btn" disabled={state === "loading"}>
             {state === "loading" ? "…" : <>Subscribe <ArrowRight size={15} aria-hidden /></>}
           </button>
         </form>
