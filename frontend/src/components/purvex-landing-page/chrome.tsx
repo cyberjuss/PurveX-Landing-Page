@@ -604,11 +604,10 @@ export const CHROME_CSS = `
 .sp-news__copy h4 { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink) }
 .sp-news__copy p { margin: 6px 0 0; max-width: 42ch; color: var(--muted); font-size: .88rem; line-height: 1.55 }
 .sp-news__form { display: flex; gap: 8px; margin-top: 14px; max-width: 380px }
-.sp-news__form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; background: #fff; border: 1px solid var(--border-strong); border-radius: 11px; font-size: .9rem; color: var(--ink); outline: none; transition: border-color .2s }
+.sp-news__form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; background: #fff; border: 1px solid var(--border-strong); border-radius: 0; font-size: .9rem; color: var(--ink); outline: none; transition: border-color .2s }
 .sp-news__form input:focus { border-color: var(--accent) }
-.sp-news__form button { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; white-space: nowrap; background: var(--grad-accent, var(--accent-deep)); color: #fff; border: 0; border-radius: 11px; font-family: var(--font-display); font-weight: 650; font-size: .9rem; cursor: pointer; transition: filter .2s, transform .2s }
-.sp-news__form button:hover { filter: brightness(1.06); transform: translateY(-1px) }
-.sp-news__form button:disabled { opacity: .7; cursor: default }
+/* The site's one button style (.sp .sp-btn below); only the size is set here. */
+.sp-news__form button { height: 44px; padding: 0 18px; white-space: nowrap }
 .sp-news__done { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; max-width: 380px; color: var(--green, #16a34a); font-size: .9rem; font-weight: 600 }
 .sp-news__err { flex-basis: 100%; margin: 0; color: var(--red, #e5484d); font-size: .82rem }
 @media (max-width: 680px) { .sp-news__form, .sp-news__done { max-width: none; width: 100% } }

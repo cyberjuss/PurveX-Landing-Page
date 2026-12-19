@@ -71,7 +71,7 @@ export function LeadMagnet() {
                 aria-label="Email"
                 required
               />
-              <button className="lm__btn" type="submit" disabled={state === "loading"}>
+              <button className="sp-btn sp-btn--lg lm__btn" type="submit" disabled={state === "loading"}>
                 {state === "loading" ? "Sending…" : <>Get the checklist <ArrowRight size={15} /></>}
               </button>
               {msg && state === "error" && <p className="lm__err">{msg}</p>}
@@ -117,11 +117,10 @@ const LM_CSS = `
 .lm__title { margin: 0 0 12px; font-family: var(--font-display, system-ui, sans-serif); font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: var(--ink, #0f172a); }
 .lm__lead { margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: var(--muted, #475569); }
 .lm__form { display: flex; gap: 10px; flex-wrap: wrap; }
-.lm__field { flex: 1; min-width: 200px; box-sizing: border-box; padding: 13px 14px; border: 1px solid rgba(15,23,42,0.16); background: #fff; color: var(--ink, #0f172a); font: inherit; font-size: 15px; }
+.lm__field { flex: 1; min-width: 200px; box-sizing: border-box; height: 50px; padding: 0 14px; border-radius: 0; border: 1px solid rgba(15,23,42,0.16); background: #fff; color: var(--ink, #0f172a); font: inherit; font-size: 15px; }
 .lm__field:focus { outline: none; border-color: var(--accent, #5546e0); box-shadow: 0 0 0 3px rgba(85,70,224,0.12); }
-.lm__btn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 13px 22px; border: 0; background: var(--accent, #5546e0); color: #fff; font: inherit; font-size: 15px; font-weight: 650; text-decoration: none; cursor: pointer; transition: filter .2s ease; }
-.lm__btn:hover { filter: brightness(1.07); }
-.lm__btn:disabled { opacity: 0.6; cursor: default; }
+/* The site's one button style (.sp .sp-btn in chrome.tsx); it only keeps its label on one line. */
+.lm__btn { white-space: nowrap; }
 .lm__done { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .lm__done p { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 600; color: var(--ink, #0f172a); }
 .lm__err { flex-basis: 100%; margin: 4px 0 0; font-size: 13.5px; color: #c0362c; }

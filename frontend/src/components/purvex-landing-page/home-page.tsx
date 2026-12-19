@@ -425,7 +425,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <Link href="/about" className="pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
+        <Link href="/about" className="sp-btn sp-btn--lg pz-mission__link">Our mission and story <ArrowRight size={15} /></Link>
       </section>
 
       {/* ── How it works ── */}
@@ -688,8 +688,8 @@ const HP_CSS = `
 .pz-mission::after { bottom: 0 }
 .pz-mission .pz-h2 { max-width: 24ch; margin-left: auto; margin-right: auto }
 .pz-mission__lead { margin: 20px auto 0; max-width: 54ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.6 }
-.pz-mission__link { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; padding: 12px 22px; background: #fff; border: 1px solid var(--border-strong); font-family: var(--font-display); font-weight: 650; font-size: .95rem; color: var(--accent-deep); text-decoration: none; transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease) }
-.pz-mission__link:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba(85,70,224,.4) }
+/* The site's one button style (.sp .sp-btn in chrome.tsx); only the spacing is set here. */
+.pz-mission__link { margin-top: 30px }
 .pz-mission__link svg { transition: transform .2s var(--ease) }
 .pz-mission__link:hover svg { transform: translateX(2px) }
 
