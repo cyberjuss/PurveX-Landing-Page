@@ -904,8 +904,15 @@ const HP_CSS = `
 }
 @media (max-width: 640px) { .pz-steps { grid-template-columns: 1fr } }
 @media (max-width: 680px) {
-  .pz-hero { padding-top: 48px }
-  .pz-sec { padding-top: 72px }
+  /* Phones: tighter rhythm, and cards sized by their content, not a desktop minimum. */
+  .pz-hero { padding-top: 28px }
+  .pz-stage { margin-top: 32px }
+  .pz-sec { padding-top: 52px }
+  .pz-mission { padding-top: 44px; padding-bottom: 44px }
+  .pz-mission + .pz-sec { padding-top: 36px }
+  .pz-steps { margin-top: 26px; gap: 12px }
+  .pz-step { min-height: 0; padding: 20px 18px 18px }
+  .pz-step p { font-size: .95rem }
   .pz-hero__cta .sp-btn { width: 100% }
 }
 

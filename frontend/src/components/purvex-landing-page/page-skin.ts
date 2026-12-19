@@ -298,7 +298,9 @@ export const PG_CSS = `
   .pg-close { grid-template-columns: 1fr; gap: 22px; padding: 48px 0 0 }
 }
 @media (max-width: 680px) {
-  .pg-section { padding-top: 84px }
+  /* Phones: desktop-sized gaps read as empty screens. */
+  .pg-section { padding-top: 56px }
+  .pg-head { margin-bottom: 22px }
   .pg-close { margin-top: 64px; padding: 40px 0 0 }
   .pg-close__book { width: 100%; justify-content: center }
   .pg-hero__actions { flex-direction: column }
