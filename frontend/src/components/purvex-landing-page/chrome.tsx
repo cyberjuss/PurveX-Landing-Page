@@ -35,8 +35,11 @@ type NavMenu = {
 
 const NAV_MENUS: NavMenu[] = [
   { key: "home", label: "Home", href: "/" },
-  { key: "training", label: "Training", href: "/cybersecurity-training" },
 ];
+// The desktop bar shows every menu but Home (the logo is Home). With none
+// left, it renders no empty nav landmark. Training is reached from the
+// homepage's Start training button and the footer.
+const BAR_MENUS = NAV_MENUS.filter((menu) => menu.key !== "home");
 
 export function SiteChrome({
   active,
@@ -162,17 +165,19 @@ export function SiteChrome({
             <span>PurveX</span>
           </Link>
 
-          <nav className="sp-nav__links" aria-label="Primary">
-            {NAV_MENUS.filter((menu) => menu.key !== "home").map((menu) => (
-              <Link
-                key={menu.key}
-                href={menu.href}
-                className={`sp-nav__link${active === menu.key ? " sp-nav__link--active" : ""}`}
-              >
-                {menu.label}
-              </Link>
-            ))}
-          </nav>
+          {BAR_MENUS.length > 0 && (
+            <nav className="sp-nav__links" aria-label="Primary">
+              {BAR_MENUS.map((menu) => (
+                <Link
+                  key={menu.key}
+                  href={menu.href}
+                  className={`sp-nav__link${active === menu.key ? " sp-nav__link--active" : ""}`}
+                >
+                  {menu.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           <div className="sp-nav__right">
             <a href={BOOKING_URL} target="_blank" rel="noreferrer" className="sp-nav__book">
