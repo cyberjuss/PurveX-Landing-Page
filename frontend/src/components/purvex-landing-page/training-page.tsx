@@ -630,6 +630,10 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
           .tp-course > li > i { position: absolute; left: 0; top: 0; margin: 0 }
           .tp-dc { grid-template-columns: minmax(0, 1fr) }
         }
+        /* Phones: every button full width, like the pricing and closing buttons. */
+        @media (max-width: 680px) {
+          .tp-dc__cta { display: flex; width: 100% }
+        }
         @media (max-width: 640px) {
           .tp-feature-list { grid-template-columns: 1fr }
           .tp-dc__window { grid-template-columns: 48px minmax(0, 1fr) }
