@@ -3,12 +3,11 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare, Sparkles, Wrench } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare, Sparkles } from "lucide-react";
 import { type PhaseDef } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
 import { slugify, useAcademyProgress } from "./academy-progress";
 import { isPhaseLocked } from "@/lib/academy-locks";
-import { useLessonSteps } from "./lesson-steps-store";
 
 // Heads the challenges that come from the Home Lab sittings, in the Challenges
 // list. Not "Home Lab", which already names the list of sittings themselves.
@@ -18,7 +17,6 @@ const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
 export function AcademySidebar({ phases, onNavigate, discord = false }: { phases: PhaseDef[]; onNavigate?: () => void; discord?: boolean }) {
   const pathname = usePathname();
   const { isComplete, isPhaseComplete, requirements, stepsDone, stepsTotal } = useAcademyProgress();
-  const lesson = useLessonSteps();
   // What the reader chose for each group (a phase or a Home Lab list): open
   // or closed. A group with no choice follows the page, open when you are
   // inside it. This used to store "the opposite of the default", so a phase
@@ -221,39 +219,6 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                     </em>
                   ) : null}
                 </Link>
-              )}
-              {/* The open week's steps, under its row, as the SOC Center lists
-                  its cases under the phase. */}
-              {active && lesson && lesson.href === href && lesson.steps.length > 0 && (
-                <ol className="ax-substeps" aria-label={`${label} steps`}>
-                  {lesson.steps.map((st, i) => {
-                    const on = lesson.active === i;
-                    return (
-                      <li key={`${st.kind}:${st.label}`}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            lesson.go(i);
-                            onNavigate?.();
-                          }}
-                          className={`ax-substep${on ? " is-on" : ""}${st.done ? " is-done" : ""}`}
-                          aria-current={on ? "step" : undefined}
-                        >
-                          <i aria-hidden>
-                            {st.kind === "challenge" ? (
-                              <Flag className="h-2.5 w-2.5" />
-                            ) : st.kind === "troubleshooting" ? (
-                              <Wrench className="h-2.5 w-2.5" />
-                            ) : st.done && !on ? (
-                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                            ) : null}
-                          </i>
-                          <span>{st.label}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
               )}
             </li>
           );

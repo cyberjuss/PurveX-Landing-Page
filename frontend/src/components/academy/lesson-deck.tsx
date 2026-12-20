@@ -39,6 +39,7 @@ export function LessonDeck({
   bannerCredit,
   interactive,
   bannerId,
+  afterQuestion,
 }: {
   label: string;
   markdown: string;
@@ -67,6 +68,8 @@ export function LessonDeck({
   interactive?: string[];
   /** Per-tab banner identity: topic glyph, photo crop and accent. */
   bannerId?: BannerIdentity;
+  /** Scroll mode: shown straight after the question slide (the week's map). */
+  afterQuestion?: ReactNode;
 }) {
   const lesson = useMemo(() => splitLessonIntoDeck(markdown, label), [markdown, label]);
   // The week opens on its essential question, as a slide of its own before
@@ -439,6 +442,7 @@ export function LessonDeck({
                 <span className="lk-banner__credit">{bannerCredit}</span>
               )}
             </section>
+            {s.question && afterQuestion}
             </Fragment>
           );
         })}

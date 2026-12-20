@@ -11,14 +11,102 @@
 .ax-weekbar .ax-titleblock h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.08; font-weight: 720; letter-spacing: -0.025em; }
 .ax-weekbar .ax-entryhead .ax-titleblock p { margin-top: 8px; font-size: var(--ty-body); color: var(--rd-ink-2); }
 
-/* The week's steps live in the course rail (academy-sidebar.tsx), so with the
-   rail open on a wide screen the strip goes, and the question card drops
-   the list the rail already shows. Collapsed rail or phone: the strip stays. */
 .ax-console { display: block; }
-@media (min-width: 1024px) {
-  .academy-bg[data-rail="open"] .ax-lesson--console > .ax-lesshead { display: none; }
-  .academy-bg[data-rail="open"] .ax-lesson--console .lk-question__path { display: none; }
+
+/* ---- The pinned bar: back, where you are, next ----
+   Under the top bar while you read. The middle opens every chapter of the
+   week, so any of them is one click away without scrolling back up. */
+.ax-wkbar {
+  position: sticky; top: var(--ax-chrome, 65px); z-index: 6;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: stretch;
+  margin-bottom: 28px; border: 1px solid var(--rd-line);
+  background: var(--pvrx-bg-light, #fff);
 }
+.ax-wkbar > button { border: 0; background: none; font: inherit; color: var(--rd-ink-2); cursor: pointer; }
+.ax-wkbar > button:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: -2px; }
+.ax-wkbar > button:disabled { opacity: 0.35; cursor: default; }
+.ax-wkbar svg { width: 16px; height: 16px; flex: none; }
+.ax-wkbar__step { display: grid; place-items: center; border-right: 1px solid var(--rd-line) !important; }
+.ax-wkbar__step:hover:not(:disabled) { color: var(--rd-accent); }
+.ax-wkbar__where {
+  position: relative; display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 0 16px; height: 52px; text-align: left;
+}
+.ax-wkbar__where:hover .ax-wkbar__all, .ax-wkbar__where[aria-expanded="true"] .ax-wkbar__all { color: var(--rd-accent); }
+.ax-wkbar__n { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; font-weight: 600; color: var(--rd-accent); }
+.ax-wkbar__n span { color: var(--rd-ink-3); font-weight: 400; }
+.ax-wkbar__label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--rd-ink); }
+.ax-wkbar__all { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--rd-ink-3); white-space: nowrap; }
+.ax-wkbar__where[aria-expanded="true"] .ax-wkbar__all svg { transform: rotate(180deg); }
+.ax-wkbar__meter { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; }
+.ax-wkbar__meter i { display: block; height: 100%; background: linear-gradient(90deg, #7c6cff, #5546e0); transition: width 400ms var(--ax-ease); }
+.ax-wkbar__next {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 260px; padding: 0 16px 0 18px;
+  color: #fff !important; font-size: 14px; font-weight: 600;
+  background: linear-gradient(135deg, #7c6cff, #5546e0) !important; box-shadow: 0 8px 22px -14px rgba(85, 70, 224, 0.5);
+}
+.ax-wkbar__next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-wkbar__next:hover:not(:disabled) { filter: brightness(1.08); }
+.ax-wkbar__menu {
+  position: absolute; left: 43px; right: 0; top: 100%; margin: 0; padding: 6px; list-style: none;
+  max-height: min(70vh, 520px); overflow-y: auto;
+  border: 1px solid var(--rd-line); border-top: 0; background: var(--pvrx-bg-light, #fff);
+  box-shadow: 0 24px 48px -24px rgba(10, 10, 30, 0.45);
+}
+.ax-wkbar__menu button {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 12px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--rd-ink-2); cursor: pointer;
+}
+.ax-wkbar__menu button:hover { background: var(--rt-rail, var(--rd-surface)); color: var(--rd-ink); }
+.ax-wkbar__menu button.is-on { color: var(--rd-accent); font-weight: 600; background: color-mix(in srgb, var(--rd-accent) 8%, transparent); }
+.ax-wkbar__menu i {
+  display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--rd-line);
+  font: 600 11px var(--font-mono, ui-monospace, monospace); font-style: normal; color: var(--rd-ink-3);
+}
+.ax-wkbar__menu i svg { width: 13px; height: 13px; }
+.ax-wkbar__menu .is-done i { border-color: transparent; color: #fff; background: var(--rd-good, #0f9f6e); }
+.ax-wkbar__menu .is-on i { border-color: transparent; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); }
+.ax-wkbar__menu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-wkbar__menu em { font-style: normal; font-size: 12px; color: var(--rd-ink-3); }
+@media (max-width: 640px) {
+  .ax-wkbar__all { display: none; }
+  .ax-wkbar__next span { display: none; }
+  .ax-wkbar__next { padding: 0 14px; }
+  .ax-wkbar__menu { left: -1px; right: -1px; }
+}
+
+/* ---- The week's map: every chapter as a card, under the question ---- */
+.ax-wkmap { margin: 28px 0 8px; }
+.ax-wkmap__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.ax-wkmap__head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--rd-ink); }
+.ax-wkmap__head p { font-size: 13px; color: var(--rd-ink-3); }
+.ax-wkmap__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ax-wkmap__grid > li { display: flex; }
+.ax-wkcard {
+  display: grid; grid-template-rows: auto 1fr auto; gap: 10px; width: 100%; min-height: 128px; padding: 16px;
+  border: 1px solid var(--rd-line); background: var(--pvrx-bg-light, #fff); text-align: left; font: inherit; cursor: pointer;
+  transition: border-color var(--ax-dur-fast) var(--ax-ease), transform var(--ax-dur-fast) var(--ax-ease);
+}
+.ax-wkcard:hover { border-color: var(--rd-accent); transform: translateY(-2px); }
+.ax-wkcard:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 2px; }
+.ax-wkcard__n {
+  display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--rd-line);
+  font: 600 12px var(--font-mono, ui-monospace, monospace); font-style: normal; color: var(--rd-ink-3);
+}
+.ax-wkcard__n svg { width: 15px; height: 15px; }
+.ax-wkcard__label { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--rd-ink); }
+.ax-wkcard__meta { font-style: normal; font-size: 12px; color: var(--rd-ink-3); }
+.ax-wkcard.is-on { border-color: var(--rd-accent); box-shadow: inset 0 0 0 1px var(--rd-accent); }
+.ax-wkcard.is-done .ax-wkcard__n { border: 0; color: #fff; background: var(--rd-good, #0f9f6e); }
+.ax-wkcard.is-on .ax-wkcard__n { border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); box-shadow: 0 8px 22px -14px rgba(85, 70, 224, 0.5); }
+.ax-wkcard.is-done .ax-wkcard__meta { color: var(--rd-good, #0f9f6e); font-weight: 600; }
+.ax-wkcard--quiz, .ax-wkcard--challenge, .ax-wkcard--troubleshooting { background: var(--rt-rail, var(--rd-surface)); }
+
+/* ---- A chapter's number over each section on the long page ---- */
+.ax-chap { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 13px; color: var(--rd-ink-3); }
+.ax-chap b { font-weight: 600; color: var(--rd-accent); }
+.ax-chap::after { content: ""; flex: 1; height: 1px; background: var(--rd-line); order: 1; }
+.ax-chap__done { order: 2; color: var(--rd-good, #0f9f6e); font-weight: 600; }
 
 /* ---- One clean page, not a stack of boxes ----
    Reading sections run on the page itself, divided by hairlines. Only the
@@ -108,3 +196,11 @@
 /* A section's banner is its heading on the long page: shorter, so ten of them
    do not read as ten posters. */
 .ax-lesson--console .ax-longread .lk-banner--img { min-height: clamp(120px, 16vh, 170px); }
+
+/* Phones: the map as two tight columns, not a column of tall cards. */
+@media (max-width: 640px) {
+  .ax-wkmap__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ax-wkcard { min-height: 0; gap: 8px; padding: 12px; }
+  .ax-wkcard__n { width: 26px; height: 26px; font-size: 11px; }
+  .ax-wkcard__label { font-size: 14px; }
+}
