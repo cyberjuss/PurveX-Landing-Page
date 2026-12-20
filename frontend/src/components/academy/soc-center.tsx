@@ -7,12 +7,14 @@
 // the map lives inside the academy shell and the sidebar is AcademySidebar.
 
 import { useEffect, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import {
   Anchor, ArrowRight, Cable, Check, ChevronDown, Database, ExternalLink, Flame, KeyRound, Loader2, Lock,
-  Moon, Network, Radar, Search, Server, Shield, Sun, Swords, Terminal, TrendingUp, Trophy, Upload, type LucideIcon,
+  Moon, Network, Radar, Search, Server, Shield, Sparkles, Sun, Swords, Terminal, TrendingUp, Trophy, Upload, type LucideIcon,
 } from "lucide-react";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { SocMission } from "./soc-mission";
+import { PhaseNotify } from "./phase-notify";
 import "./soc-mission.css";
 import "./soc-center.css";
 
@@ -42,7 +44,13 @@ const SETUP: { icon: LucideIcon; title: string; done: string; doing: string }[] 
 
 type View = "map" | "setup" | "mission";
 
-export function SocCenter({ demo = false }: { demo?: boolean }) {
+/**
+ * demo: the design review at /dev/soc-center. preview: the live portal at
+ * /range/phase-2 while the Sentinel back end is being built: Case 1 plays on
+ * sample data, setup and Cases 2 to 7 say they open with Phase 2, and the
+ * student can ask to be emailed when it does.
+ */
+export function SocCenter({ demo = false, preview = false }: { demo?: boolean; preview?: boolean }) {
   const theme = useAcademyTheme();
   const [view, setView] = useState<View>("map");
   const [connected, setConnected] = useState(false);
@@ -71,8 +79,11 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
     document.documentElement.dataset.academyTheme = theme === "dark" ? "light" : "dark";
   };
 
-  const caseState = (c: Case): "closed" | "open" | "locked" => (c.n <= closed ? "closed" : c.n === closed + 1 && connected ? "open" : "locked");
-  const lockedWhy = (c: Case) => (!connected && c.n === 1 ? "Connect your lab first" : `Unlocks when Case ${c.n - 1} is closed`);
+  const caseState = (c: Case): "closed" | "open" | "locked" => {
+    if (preview) return c.n === 1 ? "open" : "locked";
+    return c.n <= closed ? "closed" : c.n === closed + 1 && connected ? "open" : "locked";
+  };
+  const lockedWhy = (c: Case) => (preview ? "Opens with Phase 2" : !connected && c.n === 1 ? "Connect your lab first" : `Unlocks when Case ${c.n - 1} is closed`);
   const challengeOpen = closed >= CASES.length;
   const openCase = (c: Case) => caseState(c) === "open" && setView("mission");
 
@@ -80,9 +91,10 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
     return (
       <SocMission
         demo={demo}
+        preview={preview}
         onExit={() => setView("map")}
         onNext={() => {
-          setClosed((n) => Math.max(n, 1));
+          if (!preview) setClosed((n) => Math.max(n, 1));
           setView("map");
         }}
       />
@@ -94,13 +106,15 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
   return (
     <div className="sm-app sc-app" data-academy-theme={theme}>
       <header className="sm-top">
-        <div className="sm-logo" aria-hidden>R</div>
+        {preview ? <Link href="/range" className="sm-logo" aria-label="Range home">R</Link> : <div className="sm-logo" aria-hidden>R</div>}
         <div className="sm-top__text">
           <p className="sm-top__kicker">Range · Phase 2 · Threat Detection &amp; Log Analysis</p>
           <p className="sm-top__name">SOC Center</p>
         </div>
         <div className="sm-top__right">
-          {connected ? (
+          {preview ? (
+            <span className="sm-status sm-status--preview"><span className="sm-dot" />Preview · sample data</span>
+          ) : connected ? (
             <span className="sm-status" title={`Lab ${HOST} and Sentinel workspace ${WORKSPACE}`}><span className="sm-dot sm-dot--good" />Lab and Sentinel connected</span>
           ) : (
             <span className="sm-status sc-status--off"><span className="sm-dot" />Sentinel not connected</span>
@@ -120,15 +134,19 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
         {/* Stand-in for AcademySidebar: Phase 2 lists its cases the way Phase 1 lists its weeks. */}
         <nav className="sm-rail sc-rail" aria-label="Range">
           <p className="sm-label">Your training</p>
-          <div className="sc-phase sc-phase--done"><Check size={13} strokeWidth={3} /> Phase 1 · Fundamentals</div>
+          {preview ? (
+            <Link href="/range/phase-1" className="sc-phase sc-phase--link">Phase 1 · Fundamentals</Link>
+          ) : (
+            <div className="sc-phase sc-phase--done"><Check size={13} strokeWidth={3} /> Phase 1 · Fundamentals</div>
+          )}
           <button type="button" className="sc-phase sc-phase--on" onClick={() => setPhaseOpen((o) => !o)} aria-expanded={phaseOpen}>
             <ChevronDown size={14} className={phaseOpen ? undefined : "sc-rot"} /> Phase 2 · Threat Detection &amp; Log Analysis
           </button>
           {phaseOpen && (
             <ul className="sc-nav">
               <li>
-                <button type="button" className={view === "setup" ? "sc-nav__item is-on" : "sc-nav__item"} onClick={() => setView("setup")}>
-                  <span className={connected ? "sc-nav__ic is-done" : "sc-nav__ic"}>{connected ? <Check size={12} strokeWidth={3} /> : <Cable size={12} />}</span>
+                <button type="button" className={view === "setup" ? "sc-nav__item is-on" : "sc-nav__item"} onClick={() => setView("setup")} disabled={preview} title={preview ? "Opens with Phase 2" : undefined}>
+                  <span className={connected ? "sc-nav__ic is-done" : "sc-nav__ic"}>{connected ? <Check size={12} strokeWidth={3} /> : preview ? <Lock size={11} /> : <Cable size={12} />}</span>
                   Connect your lab
                 </button>
               </li>
@@ -157,7 +175,11 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
               </li>
             </ul>
           )}
-          <div className="sc-phase sc-phase--locked"><Lock size={12} /> Phase 3 · Coming soon</div>
+          {preview ? (
+            <Link href="/range/phase-3" className="sc-phase sc-phase--locked sc-phase--link"><Lock size={12} /> Phase 3 · Coming soon</Link>
+          ) : (
+            <div className="sc-phase sc-phase--locked"><Lock size={12} /> Phase 3 · Coming soon</div>
+          )}
         </nav>
 
         <main className="sm-main">
@@ -168,7 +190,17 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
                 <h1 className="sm-h">SOC Center</h1>
                 <p className="sm-lead">Seven cases follow one intrusion from the first look around to the final damage, one stage of the kill chain at a time. Each case runs on your own lab and Sentinel workspace, and closing one opens the next.</p>
 
-                {!connected ? (
+                {preview ? (
+                  <div className="sm-card sc-setup-cta sc-preview">
+                    <span className="sc-setup-cta__ic"><Sparkles size={20} /></span>
+                    <span className="sc-setup-cta__t">
+                      <strong>Phase 2 is in preview</strong>
+                      <span>Try Case 1 now on sample data. Connecting your own lab to Sentinel, and Cases 2 to 7, open when Phase 2 launches.</span>
+                    </span>
+                    <button type="button" className="sm-btn sm-btn--prim" onClick={() => setView("mission")}>Try Case 1 <ArrowRight size={16} /></button>
+                    <div className="sc-preview__notify"><PhaseNotify phase="phase-2" /></div>
+                  </div>
+                ) : !connected ? (
                   <div className="sm-card sc-setup-cta">
                     <span className="sc-setup-cta__ic"><Cable size={20} /></span>
                     <span className="sc-setup-cta__t">
@@ -188,7 +220,7 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
                 <div className="sc-chain" aria-label={`${closed} of ${CASES.length} cases closed`}>
                   <div className="sc-chain__row"><span>Kill chain</span><b>{closed} of {CASES.length} cases closed</b></div>
                   <div className="sc-chain__bar">
-                    {CASES.map((c) => <i key={c.n} title={c.stage} className={c.n <= closed ? "on" : c.n === closed + 1 && connected ? "now" : undefined} />)}
+                    {CASES.map((c) => <i key={c.n} title={c.stage} className={c.n <= closed ? "on" : c.n === closed + 1 && (connected || preview) ? "now" : undefined} />)}
                   </div>
                 </div>
 
@@ -207,7 +239,7 @@ export function SocCenter({ demo = false }: { demo?: boolean }) {
                           {st !== "locked" && <p className="sc-case__teaser">{c.teaser}</p>}
                           <div className="sc-case__foot">
                             {st === "open" && <button type="button" className="sm-btn sm-btn--prim sm-btn--sm" onClick={() => openCase(c)}>Open the case <ArrowRight size={14} /></button>}
-                            {st === "open" && <span className="sc-case__meta"><span className="sm-mono">{c.incident}</span> · about 45 minutes</span>}
+                            {st === "open" && <span className="sc-case__meta"><span className="sm-mono">{c.incident}</span> · about 45 minutes{preview ? " · preview on sample data" : ""}</span>}
                             {st === "closed" && <span className="sc-case__meta sc-case__meta--ok"><Check size={12} strokeWidth={3} /> Closed · Verified by Range</span>}
                             {st === "locked" && <span className="sc-case__meta"><Lock size={11} /> {lockedWhy(c)}</span>}
                           </div>
