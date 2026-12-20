@@ -210,6 +210,7 @@ html[data-academy-theme="dark"] .hl-note,
 /* Two actions at opposite ends rather than two words joined by a pipe. */
 .hl__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: -2px; }
 .hl .hl__link--end { margin-left: auto; }
+.hl a.hl__link { text-decoration: none; }
 .hl .hl__link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 600; letter-spacing: 0.04em; color: var(--hl-ink-3); cursor: pointer; transition: color var(--ax-dur-fast); }
 .hl .hl__link:hover:not(:disabled) { color: var(--hl-ink); }
 .hl .hl__link--warn:hover:not(:disabled) { color: var(--hl-bad); }
