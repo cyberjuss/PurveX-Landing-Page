@@ -757,3 +757,10 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-defender { gap: 6px; }
 .sm-defender svg:last-child { opacity: 0.6; }
 @media (max-width: 820px) { .sm-defender span, .sm-defender svg:last-child { display: none; } }
+
+/* Preview mode (live portal before the Sentinel back end exists) */
+.sm-status--preview { color: var(--rd-accent); }
+.sm-status--preview .sm-dot { background: var(--rd-accent); }
+.sm-preview { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 22px; padding: 10px 14px; border: 1px dashed color-mix(in srgb, var(--rd-accent) 45%, var(--rd-line)); background: color-mix(in srgb, var(--rd-accent) 4%, var(--bg)); font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-2); }
+.sm-preview svg { flex: none; margin-top: 2px; color: var(--rd-accent); }
+.sm-preview strong { color: var(--rd-ink); }

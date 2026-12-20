@@ -247,7 +247,15 @@ function KqlInline({ code }: { code: string }) {
   );
 }
 
-export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; onExit?: () => void; onNext?: () => void }) {
+/**
+ * demo: the design review controls (/dev). preview: the live portal before the
+ * Sentinel back end exists, Case 1 on sample data, with the steps that would
+ * wait on the student's lab simulated by a labelled button and nothing saved.
+ */
+export function SocMission({ demo = false, preview = false, onExit, onNext }: { demo?: boolean; preview?: boolean; onExit?: () => void; onNext?: () => void }) {
+  // Controls that stand in for the student's real lab and workspace.
+  const sim = demo || preview;
+  const simTag = preview ? "Preview" : "Demo";
   const theme = useAcademyTheme();
   const [step, setStep] = useState<StepId>(1);
   const [done, setDone] = useState<Set<StepId>>(new Set());
@@ -544,7 +552,11 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
           <p className="sm-top__name">{DEMO.incident} · {DEMO.title}</p>
         </div>
         <div className="sm-top__right">
-          <span className="sm-status" title={`Lab ${DEMO.host} and Sentinel workspace ${DEMO.workspace}`}><span className="sm-dot sm-dot--good" />Lab and Sentinel connected</span>
+          {preview ? (
+            <span className="sm-status sm-status--preview"><span className="sm-dot" />Preview · sample data</span>
+          ) : (
+            <span className="sm-status" title={`Lab ${DEMO.host} and Sentinel workspace ${DEMO.workspace}`}><span className="sm-dot sm-dot--good" />Lab and Sentinel connected</span>
+          )}
           <a className="sm-btn sm-btn--sm sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab" aria-label="Open Microsoft Defender in a new tab">
             <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
           </a>
@@ -607,6 +619,12 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
 
         <main className="sm-main" ref={mainRef}>
           <div className="sm-main__inner sm-enter" key={complete ? "done" : step}>
+            {preview && (
+              <p className="sm-preview">
+                <Sparkles size={14} />
+                <span><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. The steps that wait on your own lab and Sentinel workspace are simulated with a button.</span>
+              </p>
+            )}
             {step === 1 && !complete && (
               <section>
                 <p className="sm-eyebrow">Case 1 of 7 · Reconnaissance · about 45 minutes</p>
@@ -861,9 +879,9 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
                       ))}
                     </ol>
                   </div>
-                  {demo && (
+                  {sim && (
                     <p className="sm-demo-ans">
-                      <span>Demo answers</span>
+                      <span>{preview ? "Sample answers" : "Demo answers"}</span>
                       {V.answerHint.split(" · ").map((a) => <code key={a}>{a}</code>)}
                     </p>
                   )}
@@ -931,7 +949,7 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
                   </div>
                 )}
                 <div className="sm-actions">
-                  {!ruleFound && demo && <button type="button" className="sm-btn sm-btn--demo" onClick={() => setRuleFound(true)}>Demo: I saved my rule</button>}
+                  {!ruleFound && sim && <button type="button" className="sm-btn sm-btn--demo" onClick={() => setRuleFound(true)}>{simTag}: I saved my rule</button>}
                   {ruleFound && pipe === "idle" && <button type="button" className="sm-btn sm-btn--prim" onClick={() => setPipe("replay")}><Zap size={16} /> Run the live test</button>}
                   {pipe === "pass" && <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(4)}>Take the incident</button>}
                   {pipe === "pass" && upNext(4)}
@@ -994,7 +1012,7 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
                       <button type="button" className="sm-btn sm-btn--prim" disabled={checking} onClick={() => { setChecking(true); setTimeout(() => { setTriaged(true); setChecking(false); }, 1200); }}>
                         {checking ? <><Loader2 size={16} className="sm-spin" /> Checking your incident</> : "Check triage"}
                       </button>
-                      {demo && <span className="sm-actions__note">Demo: all checks pass.</span>}
+                      {sim && <span className="sm-actions__note">{simTag}: all checks pass.</span>}
                     </>
                   ) : (
                     <><button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(5)}>Write the report</button>{upNext(5)}</>
@@ -1112,7 +1130,9 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
                 </span>
                 <span className="sm-done__seal"><Burst count={20} /><Trophy size={34} /></span>
                 <h1 className="sm-done__h">Case closed</h1>
-                <p className="sm-p">Five pieces of work from this case have been added to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report.</p>
+                <p className="sm-p">{preview
+                  ? "That was the full case on sample data. When Phase 2 opens, you'll work it on your own lab and Sentinel workspace, and five pieces of work go to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report."
+                  : "Five pieces of work from this case have been added to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report."}</p>
                 <div className="sm-done__noor">{noor("14:34", <p>{NOOR_CLOSE[decision || "contain"]} Your rule stays on in production, so next time we&apos;ll know within five minutes.</p>)}</div>
                 <div className="sm-stats">
                   <div className="sm-stat"><b>{fmtClock(elapsed)}</b><span>Mission time</span></div>
@@ -1121,15 +1141,21 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
                   <div className="sm-stat"><b>Strong</b><span>Coach grade</span></div>
                 </div>
                 <div className="sm-pcard">
-                  <div className="sm-pcard__top"><span>Added to your portfolio</span><span className="sm-pcard__badge"><Check size={11} strokeWidth={3} /> Verified by Range</span></div>
+                  <div className="sm-pcard__top"><span>{preview ? "Goes to your portfolio when Phase 2 opens" : "Added to your portfolio"}</span><span className="sm-pcard__badge"><Check size={11} strokeWidth={3} /> Verified by Range</span></div>
                   <div className="sm-pcard__body">
                     <p className="sm-pcard__t">Detection: {DEMO.rule.name}</p>
                     <p className="sm-pcard__s">Detected a new attack variant and ignored approved admin activity. The KQL, test results, the incident it raised and your report are attached.</p>
                   </div>
                 </div>
                 <div className="sm-actions">
-                  <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Next case: Credential access <ArrowRight size={16} /></button>
-                  <button type="button" className="sm-btn">View my portfolio</button>
+                  {preview ? (
+                    <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Back to the SOC Center <ArrowRight size={16} /></button>
+                  ) : (
+                    <>
+                      <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Next case: Credential access <ArrowRight size={16} /></button>
+                      <button type="button" className="sm-btn">View my portfolio</button>
+                    </>
+                  )}
                 </div>
               </section>
             )}
@@ -1142,7 +1168,7 @@ export function SocMission({ demo = false, onExit, onNext }: { demo?: boolean; o
         <div className="sm-toast" key={toast.n} role="status">
           <span className="sm-toast__ic"><toast.icon size={17} /></span>
           <span className="sm-toast__t"><strong>{toast.title}</strong><span>{toast.sub}</span></span>
-          <span className="sm-toast__ok"><Check size={14} strokeWidth={3} /> Verified</span>
+          <span className="sm-toast__ok"><Check size={14} strokeWidth={3} /> {preview ? "Preview" : "Verified"}</span>
         </div>
       )}
 

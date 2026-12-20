@@ -183,7 +183,7 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
                 <span className="ax-path__title">
                   {copy.title}
                   {locked ? (
-                    <em className="ax-tag">Coming soon</em>
+                    <em className="ax-tag">{copy.slug === "phase-2" ? "Preview" : "Coming soon"}</em>
                   ) : soon ? (
                     <em className="ax-tag">In preparation</em>
                   ) : phase && isPhaseComplete(phase.slug) ? (
