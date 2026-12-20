@@ -226,7 +226,7 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
             <li key={copy.slug} className="ax-rise" style={{ ["--ax-i" as string]: i + 1 }}>
               {locked ? (
                 // A coming-soon phase still opens its page, which offers the email.
-                <Link href={copy.href} className="ax-path__row ax-path__row--soon">
+                <Link href={copy.href} className={`ax-path__row ax-path__row--soon${copy.slug === "phase-2" ? " ax-path__row--preview" : ""}`}>
                   {row}
                 </Link>
               ) : soon ? (

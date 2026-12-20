@@ -6,6 +6,8 @@ import "./academy-goals.css";
 import "./academy-findings.css";
 import "./academy-missions.css";
 import "./academy-lessons.css";
+// Last: the SOC Center look across the portal, over everything above.
+import "./range-theme.css";
 
 export default async function AcademyLayout({ children }: { children: React.ReactNode }) {
   // Don't gate sign-in behind the class passcode. The shell shows sign-in first,

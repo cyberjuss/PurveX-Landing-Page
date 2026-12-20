@@ -106,7 +106,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
               key={phase.slug}
               href={`/range/${phase.slug}`}
               onClick={onNavigate}
-              className="flex items-center justify-between gap-2 font-mono text-[13.5px] font-bold uppercase tracking-[0.08em] text-[var(--rd-ink-3)] transition hover:text-[var(--rd-ink)]"
+              className="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--rd-ink-3)] transition hover:text-[var(--rd-ink)]"
               title={phase.slug === "phase-2" ? "Preview · Try the SOC Center on sample data" : "Coming soon · Get an email when it opens"}
             >
               <span className="truncate">{phase.label} · {phase.title}</span>
@@ -230,7 +230,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
               type="button"
               onClick={() => toggle(labsKey, labsOpen)}
               aria-expanded={labsOpen}
-              className={`ax-subhead flex w-full items-center justify-between gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.1em] transition ${
+              className={`ax-subhead flex w-full items-center justify-between gap-2 text-[13px] font-semibold transition ${
                 labsOpen ? "text-[var(--rd-accent)]" : "text-[var(--rd-ink-3)] hover:text-[var(--rd-accent)]"
               }`}
             >
@@ -260,7 +260,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
               type="button"
               onClick={() => toggle(challengesKey, challengesOpen)}
               aria-expanded={challengesOpen}
-              className={`ax-subhead flex w-full items-center justify-between gap-2 font-mono text-[12px] font-bold uppercase tracking-[0.1em] transition ${
+              className={`ax-subhead flex w-full items-center justify-between gap-2 text-[13px] font-semibold transition ${
                 challengesOpen ? "text-[var(--rd-accent)]" : "text-[var(--rd-ink-3)] hover:text-[var(--rd-accent)]"
               }`}
             >
@@ -307,8 +307,8 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                 type="button"
                 onClick={() => toggle(phase.slug, phaseOpen)}
                 aria-expanded={phaseOpen}
-                className={`flex min-w-0 flex-1 items-center gap-2 text-left font-mono text-[13.5px] font-bold uppercase tracking-[0.08em] transition ${
-                  phaseActive ? "text-[var(--rd-accent)]" : "text-[var(--rd-ink-3)] hover:text-[var(--rd-accent)]"
+                className={`flex min-w-0 flex-1 items-center gap-2 text-left text-[14px] font-semibold transition ${
+                  phaseActive ? "text-[var(--rd-ink)]" : "text-[var(--rd-ink-2)] hover:text-[var(--rd-accent)]"
                 }`}
               >
                 {headerContent}
@@ -359,7 +359,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
           target="_blank"
           rel="noreferrer"
           onClick={onNavigate}
-          className="flex items-center gap-2 font-mono text-[13.5px] font-bold uppercase tracking-[0.08em] text-[var(--rd-ink-3)] transition hover:text-[var(--rd-accent)]"
+          className="flex items-center gap-2 text-[14px] font-semibold text-[var(--rd-ink-3)] transition hover:text-[var(--rd-accent)]"
         >
           <MessagesSquare className="h-3 w-3 shrink-0" />
           <span className="truncate">Community — Discord</span>
