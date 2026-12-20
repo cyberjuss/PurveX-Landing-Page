@@ -109,7 +109,7 @@ function ticketOf(title: string) {
 
 function MissionStrip({ results }: { results: Results }) {
   return (
-    <div className="rd-strip" aria-label="Mission results">
+    <div className="rd-strip" aria-label="Case results">
       {CHALLENGES.map((ch) => (
         <div key={ch.key} className="rd-strip__group">
           {Object.values(MISSION_CATALOG)
@@ -240,7 +240,7 @@ export function ReadinessDashboard() {
   const toggleLog = (key: string) => setOpenLog((prev) => ({ ...prev, [key]: !prev[key] }));
 
   function reset() {
-    if (!window.confirm("Reset your readiness score? Every mission result is cleared")) return;
+    if (!window.confirm("Reset your readiness score? Every case result is cleared")) return;
     clearResults();
     window.dispatchEvent(new Event(RESULTS_CHANGED_EVENT));
     academyFetch("/academy/api/progress", {
@@ -319,7 +319,7 @@ export function ReadinessDashboard() {
         <div className="rd-evidence">
           <div className="rd-evidence__head">
             <span>
-              <strong>{s.finished}</strong> of {s.total} missions on record
+              <strong>{s.finished}</strong> of {s.total} cases on record
             </span>
             <span className="rd-legend">
               <span><i className="rd-tone-good" />Clean</span>
@@ -335,11 +335,11 @@ export function ReadinessDashboard() {
       {/* Rank and competencies */}
       <RankAndBadges results={results} badges={badges} />
 
-      {/* Mission log */}
+      {/* Case log */}
       <section className="rd-sec">
         <div className="rd-sec__head">
           <span className="rd-sec__n">03</span>
-          <h2>Mission log</h2>
+          <h2>Case log</h2>
           <p>Every attempt as a hiring manager sees it</p>
         </div>
         <div data-tour="ready-log" className="rd-logs">

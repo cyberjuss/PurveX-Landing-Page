@@ -298,3 +298,20 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 .academy-bg .ax-labweek { font-size: 13px; }
 .academy-bg aside[data-tour="menu-desktop"] .text-\[10px\],
 .ax-drawer .text-\[10px\] { font-size: 11px; }
+
+/* ---- One main button (audit, 2026-12-20) ----
+   Every primary action in the portal is the same size as the home page's:
+   44px tall, note-size text, semibold. The week bar's next button is part of
+   the bar and keeps the bar's height. */
+.academy-bg :is(.rd-cta--primary, .sc-hero .sm-btn--prim, .sc-case .sm-btn--prim, .cc-go, .ax-first-step__go, .ax-continue__go) {
+  height: 44px; padding: 0 20px; font-size: var(--ty-note); font-weight: 600; letter-spacing: 0;
+}
+.academy-bg .ax-wkbar__next { font-weight: 600; }
+
+/* ---- Square corners, the last few (audit, 2026-12-20) ----
+   The rank seals on Readiness stay round: they are emblems, not boxes. */
+.academy-bg :is(
+  .ad-decision__q, .ad-decision__box, .ad-code__copy, .ad-cmd__copy, .ad-shots__btn,
+  .ad-trouble__img, .rd-stamp, .ax-complete__box, [class*="rd-tone-"], code, pre
+),
+.academy-bg .academy-prose img { border-radius: 0; }

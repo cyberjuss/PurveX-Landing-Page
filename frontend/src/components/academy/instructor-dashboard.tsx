@@ -228,7 +228,7 @@ function StudentDetail({ s, classId }: { s: Student; classId: string }) {
     <div className="iv-detail">
       <div className="iv-detail__grid">
         <section>
-          <h3>Open missions</h3>
+          <h3>Open cases</h3>
           {s.stuck.length === 0 ? (
             <p className="iv-detail__none">Nothing open · Every attempted mission is solved</p>
           ) : (

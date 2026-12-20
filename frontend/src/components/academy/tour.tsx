@@ -79,9 +79,9 @@ const HOME: Tour = {
     {
       sel: '[data-tour="start"]',
       icon: Route,
-      title: "Start with the first lesson",
-      body: "Start with the lesson shown, then follow the course in order. Daily Desk tickets are extra practice.",
-      go: "Begin the lesson",
+      title: "Start with the first week",
+      body: "Start with the week shown, then follow the course in order. Desk tickets are extra practice.",
+      go: "Start the week",
     },
     {
       sel: '[data-tour="readiness"]',
@@ -300,7 +300,7 @@ const READINESS: Tour = {
     {
       sel: '[data-tour="ready-log"]',
       icon: FileText,
-      title: "Mission log",
+      title: "Case log",
       body: "Every attempt as a hiring manager sees it",
     },
   ],
