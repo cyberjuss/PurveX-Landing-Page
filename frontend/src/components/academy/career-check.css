@@ -518,11 +518,15 @@
 .cc-jd--alt[open] .cc-jd__chev { transform: rotate(180deg); }
 
 /* Grade mode with goal roles set: one line, no box. */
-.cc-goalline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: var(--ty-note); color: var(--rd-ink-2); }
-.cc-goalline > svg { flex: none; color: var(--rd-good); }
-.cc-goalline b { font-weight: 600; color: var(--rd-ink); }
-.cc-goalline small { font-size: var(--ty-small); color: var(--rd-ink-3); }
-.cc-goalline small::before { content: "·"; margin-right: 8px; }
+.cc-goalline__row { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--ty-body); color: var(--rd-ink); }
+.cc-goalline__row > svg { flex: none; color: var(--rd-good); }
+.cc-goalline__row b { min-width: 0; font-weight: 650; }
+.cc-goalline__edit {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 0;
+  border: 0; background: none; font: inherit; font-size: var(--ty-small); font-weight: 600;
+  color: var(--rd-accent); cursor: pointer;
+}
+.cc-goalline__edit:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* A rewrite in the student's own words */
 .cc-edit { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--rd-line); border-radius: 8px; background: var(--rd-surface, transparent); font: inherit; color: inherit; resize: vertical; }
 .cc-edit:focus { outline: none; border-color: var(--rd-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 22%, transparent); }
