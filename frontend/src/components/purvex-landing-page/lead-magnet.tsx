@@ -121,6 +121,12 @@ const LM_CSS = `
 .lm__field:focus { outline: none; border-color: var(--accent, #5546e0); box-shadow: 0 0 0 3px rgba(85,70,224,0.12); }
 /* The site's one button style (.sp .sp-btn in chrome.tsx); it only keeps its label on one line. */
 .lm__btn { white-space: nowrap; }
+/* Phones: email and button stacked, both full width, like the footer form. */
+@media (max-width: 680px) {
+  .lm__form { flex-direction: column; }
+  .lm__field { flex: none; width: 100%; min-width: 0; }
+  .lm__btn { width: 100%; justify-content: center; }
+}
 .lm__done { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .lm__done p { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 600; color: var(--ink, #0f172a); }
 .lm__err { flex-basis: 100%; margin: 4px 0 0; font-size: 13.5px; color: #c0362c; }
