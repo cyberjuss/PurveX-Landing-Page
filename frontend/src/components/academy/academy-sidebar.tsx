@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, MessagesSquare } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare, Sparkles } from "lucide-react";
 import { type PhaseDef } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
 import { slugify, useAcademyProgress } from "./academy-progress";
@@ -57,6 +57,9 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
         </span>
       </div>
 
+      {/* The SOC Center's rail heading. Negative margin pulls it to the list. */}
+      <p className="ax-railabel">Your training</p>
+
       {phases.map((phase) => {
         const entries = entriesOf(phase);
         // /academy/${phase.slug} redirects straight into a week, so that
@@ -75,28 +78,14 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
         const phaseOpen = openOf(phase.slug, phaseActive);
         const phaseDone = isPhaseComplete(phase.slug);
         const headerContent = (
-          <span className="flex min-w-0 items-center gap-1.5">
-            {phaseDone && (
-              <span className="ax-check ax-check--done" title={`${phase.label} complete`}>
-                <Check className="h-2.5 w-2.5" strokeWidth={3} />
-              </span>
+          <span className="flex min-w-0 items-center gap-2">
+            {phaseDone ? (
+              <Check className="ax-phaseic ax-phaseic--done h-3.5 w-3.5 shrink-0" strokeWidth={3} aria-label={`${phase.label} complete`} />
+            ) : (
+              <ChevronDown className={`ax-phaseic h-3.5 w-3.5 shrink-0 transition-transform duration-300 ${phaseOpen ? "" : "-rotate-90"}`} aria-hidden />
             )}
-            <span className="truncate">{phase.label} — {phase.title}</span>
+            <span className="ax-phasename">{phase.label} · {phase.title}</span>
           </span>
-        );
-        // The chevron is its own control. Inside the link it navigated to the
-        // phase instead of collapsing it, so a phase you were reading could
-        // never be shut however the open state was worked out.
-        const phaseCaret = (
-          <button
-            type="button"
-            className="ax-phasecaret"
-            aria-expanded={phaseOpen}
-            aria-label={`${phaseOpen ? "Collapse" : "Expand"} ${phase.label}`}
-            onClick={() => toggle(phase.slug, phaseOpen)}
-          >
-            <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${phaseOpen ? "" : "-rotate-90"}`} />
-          </button>
         );
         if (isPhaseLocked(phase.slug)) {
           // Coming soon: one link to the phase page, which says what it covers
@@ -106,10 +95,13 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
               key={phase.slug}
               href={`/range/${phase.slug}`}
               onClick={onNavigate}
-              className="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--rd-ink-3)] transition hover:text-[var(--rd-ink)]"
+              className="ax-phaselock flex items-center justify-between gap-2 text-[14px] font-medium text-[var(--rd-ink-3)] transition hover:text-[var(--rd-ink)]"
               title={phase.slug === "phase-2" ? "Preview · Try the SOC Center on sample data" : "Coming soon · Get an email when it opens"}
             >
-              <span className="truncate">{phase.label} · {phase.title}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                {phase.slug === "phase-2" ? <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden /> : <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+                <span className="ax-phasename">{phase.label} · {phase.title}</span>
+              </span>
               {/* Phase 2 opens as a playable preview of the SOC Center (see app/academy/phase-2/page.tsx). */}
               <span className="shrink-0 rounded-full border border-[var(--rd-line)] px-1.5 py-px text-[10px] tracking-[0.06em]">{phase.slug === "phase-2" ? "Preview" : "Soon"}</span>
             </Link>
@@ -185,11 +177,12 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
         // Open when you are inside one of them, or when you have opened it by
         // hand. Collapsed otherwise, so four sittings do not crowd the weeks.
         const labsOpen = openOf(labsKey, labs.some((l) => pathname === `/range/${phase.slug}/${l.slug}`));
-        const row = (entry: PhaseDef["weeks"][number]) => {
+        const row = (entry: PhaseDef["weeks"][number], n: number) => {
           const href = `/range/${phase.slug}/${entry.slug}`;
           // Each sitting is titled "Home Lab — X". The group heading carries
           // the prefix so the row keeps only the part that differs.
-          const label = entry.title.replace(/^Home Lab\s*[—-]\s*/, "");
+          // The tile carries the number now, so "Week 2 —" goes from the name.
+          const label = entry.title.replace(/^Home Lab\s*[—-]\s*/, "").replace(/^Week\s+\d+\s*[—–-]\s*/, "");
           const active = pathname === href;
           const done = isComplete(phase.slug, entry.slug);
           // What the week actually asks of you: its quiz, labs and challenges.
@@ -201,6 +194,9 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
             <li key={entry.slug}>
               {soon ? (
                 <span className="ax-week ax-week--soon">
+                  <span className="ax-week__ic" aria-hidden>
+                    <Lock className="h-3 w-3" />
+                  </span>
                   <span className="ax-week__name truncate">{label}</span>
                   <em className="ax-week__tag">Soon</em>
                 </span>
@@ -211,9 +207,12 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                   className={`ax-week${active ? " ax-week--on" : ""}${done ? " ax-week--done" : ""}`}
                 >
                   {active && <span className="ax-week__bar" aria-hidden />}
+                  <span className={`ax-week__ic${done ? " is-done" : ""}`} aria-hidden>
+                    {done ? <Check className="h-3 w-3" strokeWidth={3} /> : n + 1}
+                  </span>
                   <span className="ax-week__name truncate">{label}</span>
                   {done ? (
-                    <Check className="ax-week__tick h-4 w-4" strokeWidth={2.5} aria-label="Complete" />
+                    <span className="sr-only">Complete</span>
                   ) : reqs.length > 0 ? (
                     <em className="ax-week__count">
                       {met}<span>/{reqs.length}</span>
@@ -246,7 +245,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
               }`}
             >
               <ul className="ax-list flex flex-col overflow-hidden">
-                {labs.map(row)}
+                {labs.map((l, i) => row(l, i))}
               </ul>
             </div>
           </div>
@@ -283,6 +282,9 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                 {g.items.map((item) => (
                   <li key={item.key}>
                     <Link href={item.href} onClick={onNavigate} className="ax-week">
+                      <span className="ax-week__ic" aria-hidden>
+                        <Flag className="h-3 w-3" />
+                      </span>
                       <span className="ax-week__name truncate">{item.label}</span>
                     </Link>
                   </li>
@@ -324,7 +326,6 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                   <ArrowUpRight className="h-3 w-3" />
                 </Link>
               )}
-              {phaseCaret}
             </span>
             {/* Week lists stay collapsed for every phase you're not
                 currently in (or haven't manually opened) -- otherwise the
@@ -342,7 +343,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                   actually present for a given phase. */}
               <div className="flex min-h-0 flex-col gap-[10px] overflow-hidden">
                 <ul className="ax-list flex flex-col">
-                  {phase.weeks.map(row)}
+                  {phase.weeks.map((w, i) => row(w, i))}
                 </ul>
                 {labSection}
                 {challengesSection}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { type PhaseDef } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
 import { READINESS_PATH, useResults } from "@/lib/academy-client";
@@ -135,6 +135,9 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
 
       {!returning && firstOpen && (
         <Link href={firstOpen.href} className="ax-first-step" data-tour="start">
+          <span className="ax-continue__ic" aria-hidden>
+            <Play className="h-5 w-5" />
+          </span>
           <span className="ax-first-step__copy">
             <span className="rd-kicker">Start here · Your first lesson</span>
             <strong>{firstOpen.title}</strong>
@@ -146,6 +149,9 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
 
       {pin?.kind === "last" && (
         <Link href={pin.href} className="ax-continue ax-rise" style={{ ["--ax-i" as string]: 0 }}>
+          <span className="ax-continue__ic" aria-hidden>
+            <Play className="h-5 w-5" />
+          </span>
           <span className="ax-continue__text">
             <span className="rd-kicker">Pick up where you left off</span>
             <strong>{pin.title}</strong>

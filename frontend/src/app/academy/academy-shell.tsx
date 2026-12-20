@@ -59,6 +59,27 @@ type AnswerReply = {
   shareWin?: { challenge: string; title: string };
 };
 
+// The top bar names where you are, as the SOC Center's does: a quiet trail
+// over the page's own name. The course home keeps the course's title.
+const PAGE_NAMES: Record<string, string> = {
+  readiness: "Readiness",
+  drill: "Daily Desk",
+  portfolio: "Portfolio",
+  shift: "Shift",
+  instructor: "Instructor",
+};
+function crumbFor(pathname: string, phases: PhaseDef[]): { kicker: string; name: string } {
+  const parts = pathname.replace(/^\/range\/?/, "").split("/").filter(Boolean);
+  const phase = parts[0] ? phases.find((p) => p.slug === parts[0]) : undefined;
+  if (phase) {
+    const entry = parts[1] ? [...phase.weeks, ...(phase.homeLabs ?? [])].find((e) => e.slug === parts[1]) : undefined;
+    if (entry) return { kicker: `Range · ${phase.label} · ${phase.title}`, name: entry.title.replace(/^Home Lab\s*[—-]\s*/, "") };
+    return { kicker: `Range · ${phase.label}`, name: phase.title };
+  }
+  if (parts[0] && PAGE_NAMES[parts[0]]) return { kicker: "Range · 101", name: PAGE_NAMES[parts[0]] };
+  return { kicker: "Range · 101", name: "Think Like a SOC Analyst" };
+}
+
 export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[]; children: React.ReactNode; unlocked: boolean }) {
   const pathname = usePathname();
   // The course sidebar is itself a "pick a phase, then a week" nav -- on the
@@ -69,11 +90,13 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   // second copy of the page you're looking at.
   const isReadiness = pathname === READINESS_PATH;
   const isDrill = pathname === "/range/drill";
-  const isProof = pathname === "/range/portfolio";
   const isHome = pathname === "/range";
   // A week's page: /range/phase-1/week-2 and the like, not the section index.
   const isLesson = /^\/range\/[^/]+\/[^/]+$/.test(pathname);
-  const showSidebar = pathname !== "/range" && !isReadiness && !isDrill && !isProof;
+  // On every page now, as the SOC Center keeps its rail: the course is always
+  // one look away, the home page included.
+  const showSidebar = true;
+  const crumb = crumbFor(pathname, phases);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const [collapsed, setCollapsed] = useState(false);
@@ -1653,8 +1676,8 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
               <Link href="/range" className="ax-brand">
                 <span className="ax-brand__logo" aria-hidden>R</span>
                 <span className="ax-brand__text">
-                  <span className="ax-brand__kicker">Range · 101</span>
-                  <span className="ax-brand__name">Think Like a SOC Analyst</span>
+                  <span className="ax-brand__kicker">{crumb.kicker}</span>
+                  <span className="ax-brand__name">{crumb.name}</span>
                 </span>
               </Link>
             </div>
@@ -1702,7 +1725,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
             aria-hidden={!showSidebar}
             className={`hidden shrink-0 overflow-hidden bg-white transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)] lg:sticky lg:top-[var(--ax-chrome,69px)] lg:block lg:h-[calc(100vh-var(--ax-chrome,69px))] ${
               showSidebar ? "border-r border-[var(--pvrx-border-light)]" : "border-r-0"
-            } ${!showSidebar ? "lg:w-0" : collapsed ? "lg:w-14" : "lg:w-[27rem]"}`}
+            } ${!showSidebar ? "lg:w-0" : collapsed ? "lg:w-14" : "lg:w-[19rem]"}`}
           >
             <button
               type="button"
