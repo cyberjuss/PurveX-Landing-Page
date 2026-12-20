@@ -673,7 +673,7 @@ export function HostedLabMenu() {
         </li>
         {bothMachines && (
           <li>
-            <em>DESKTOP</em>
+            <em>Desktop</em>
             <strong>Ubuntu 24.04</strong>
             <small>{LINUX_SPEC}</small>
           </li>

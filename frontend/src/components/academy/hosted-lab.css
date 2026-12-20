@@ -1,15 +1,18 @@
 /* Hosted lab: the lab menu, the question-strip chip, the setup note.
-   Same language as Range's report and account menu: white in light mode,
-   black in dark mode, square corners, flat color. The menu renders at page
-   level, so the theme comes from <html data-academy-theme>. */
+   In the SOC Center's language (soc-mission.css): square, hairlines, the sans
+   in sentence case, mono only for names a machine reads (the domain, the
+   password), the purple gradient on the one main action. The menu renders at
+   page level, so the theme comes from <html data-academy-theme>. */
 .hl,
 .hl-note {
   --hl-bg: #ffffff;
-  --hl-soft: #f4f5f9;
+  --hl-soft: #f7f8fc;
   --hl-ink: #0f172a;
-  --hl-ink-2: #334155;
-  --hl-ink-3: #64748b;
-  --hl-line: rgba(15, 23, 42, 0.12);
+  --hl-ink-2: #475569;
+  --hl-ink-3: #8a94a8;
+  --hl-line: rgba(15, 23, 42, 0.09);
+  --hl-grad: linear-gradient(135deg, #7c6cff, #5546e0);
+  --hl-glow: 0 8px 22px -14px rgba(85, 70, 224, 0.5);
   --hl-accent: #5546e0;
   --hl-accent-hi: #4636c9;
   --hl-run: #16a34a;
@@ -24,14 +27,14 @@ html[data-academy-theme="dark"] .hl-note,
 .academy-bg[data-academy-theme="dark"] .hl,
 .academy-bg[data-academy-theme="dark"] .hl-note {
   --hl-bg: #000000;
-  --hl-soft: #0c0d14;
+  --hl-soft: #08080d;
   --hl-ink: #e8eef8;
-  --hl-ink-2: #b9c2d6;
-  --hl-ink-3: #7f889c;
-  --hl-line: rgba(255, 255, 255, 0.18);
-  /* The portal's purple in both themes. */
-  --hl-accent: #5546e0;
-  --hl-accent-hi: #4636c9;
+  --hl-ink-2: #9aa8bc;
+  --hl-ink-3: #6b768a;
+  --hl-line: rgba(255, 255, 255, 0.1);
+  --hl-accent: #9a8cff;
+  --hl-accent-hi: #b3a8ff;
+  --hl-glow: 0 8px 24px -14px rgba(124, 108, 255, 0.6);
   --hl-run: #22c55e;
   --hl-run-hi: #16a34a;
   --hl-wait: #9d93ff;
@@ -63,9 +66,9 @@ html[data-academy-theme="dark"] .hl-note,
 /* Identity row: what it is on the left, whether it is up on the right. */
 .hl__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
 .hl__id { display: grid; gap: 2px; min-width: 0; }
-.hl .hl__kicker { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hl-ink-3); }
+.hl .hl__kicker { margin: 0; font-size: var(--ty-micro); font-weight: 600; color: var(--hl-ink-3); }
 .hl .hl__domain { margin: 3px 0 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); color: var(--hl-ink-3); }
-.hl .hl__title { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-body); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.2; color: var(--hl-ink); }
+.hl .hl__title { margin: 0; font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--hl-ink); }
 
 
 @keyframes hl-pulse { 50% { opacity: 0.25; } }
@@ -77,17 +80,17 @@ html[data-academy-theme="dark"] .hl-note,
 .hl .hl__rigs { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .hl .hl__rigs li {
   display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px;
-  padding: 7px 2px; font-family: var(--font-mono, ui-monospace, monospace);
+  padding: 7px 2px;
 }
 .hl .hl__rigs em {
   display: inline-grid; place-items: center; justify-self: start;
-  min-width: 4.6rem; padding: 4px 8px;
-  font-style: normal; font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.14em;
+  min-width: 4.6rem; padding: 3px 8px;
+  font-style: normal; font-size: var(--ty-micro); font-weight: 600;
   color: var(--hl-accent);
-  background: color-mix(in srgb, var(--hl-accent) var(--sf-mark-fill, 14%), transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hl-accent) var(--sf-mark-line, 30%), transparent);
+  border: 1px solid color-mix(in srgb, var(--hl-accent) 40%, var(--hl-line));
+  background: color-mix(in srgb, var(--hl-accent) 6%, transparent);
 }
-.hl .hl__rigs strong { font-size: var(--ty-note); font-weight: 600; letter-spacing: 0.01em; color: var(--hl-ink); }
+.hl .hl__rigs strong { font-size: var(--ty-note); font-weight: 600; color: var(--hl-ink); }
 .hl .hl__rigs small { font-size: var(--ty-small); color: var(--hl-ink-3); white-space: nowrap; }
 
 /* The Ubuntu sudo password. A plain row rather than a card: it is the thing on
@@ -96,8 +99,7 @@ html[data-academy-theme="dark"] .hl-note,
 .hl .hl__creds { margin: -2px 0; }
 .hl .hl__creds__row {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small);
-  letter-spacing: 0.04em; color: var(--hl-ink-2);
+  font-size: var(--ty-small); color: var(--hl-ink-2);
 }
 .hl .hl__creds__row > span { margin-right: auto; }
 .hl .hl__creds code { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-note); color: var(--hl-ink); }
@@ -109,9 +111,8 @@ html[data-academy-theme="dark"] .hl-note,
 .hl .hl__creds__secret {
   display: block; margin-top: 9px; padding: 9px 11px;
   overflow-wrap: anywhere; user-select: all;
-  font-size: var(--ty-body); letter-spacing: 0.02em; color: var(--hl-ink);
-  background: color-mix(in srgb, var(--hl-accent) var(--sf-mark-fill, 14%), transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hl-accent) var(--sf-mark-line, 30%), transparent);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-body); color: var(--code-ink, #e2e8f0);
+  background: #0c1222;
   animation: hl-secret-in var(--ax-dur, 240ms) var(--ax-ease, ease-out) both;
 }
 @keyframes hl-secret-in { from { opacity: 0; transform: translateY(-3px); } }
@@ -119,12 +120,12 @@ html[data-academy-theme="dark"] .hl-note,
 .hl .hl__creds__btn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 12px;
   border: 1px solid var(--hl-line); background: none; color: var(--hl-ink-2);
-  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+  font-size: var(--ty-small); font-weight: 600; cursor: pointer;
   transition: border-color var(--ax-dur) var(--ax-ease),
               color var(--ax-dur) var(--ax-ease),
               background var(--ax-dur) var(--ax-ease);
 }
-.hl .hl__creds__btn:hover:not(:disabled) { border-color: var(--hl-accent); color: var(--hl-ink); background: color-mix(in srgb, var(--hl-accent) 8%, transparent); }
+.hl .hl__creds__btn:hover:not(:disabled) { border-color: var(--hl-accent); color: var(--hl-accent); }
 .hl .hl__creds__btn:disabled { opacity: 0.55; cursor: default; }
 .hl .hl__creds__err { margin: 7px 0 0; font-size: var(--ty-micro); line-height: 1.4; color: var(--hl-bad); }
 @media (pointer: coarse) { .hl .hl__creds__btn { min-height: 44px; } }
@@ -133,14 +134,13 @@ html[data-academy-theme="dark"] .hl-note,
    name, not a band across the panel. Still a meter -- it is running out. */
 .hl .hl__hours {
   display: flex; align-items: center; gap: 12px; margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker);
-  font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hl-ink-3);
+  font-size: var(--ty-small); font-weight: 500; color: var(--hl-ink-3);
 }
 .hl .hl__hours > span:first-child { flex: none; }
-.hl .hl__hours em { flex: none; font-style: normal; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; color: var(--hl-ink-2); }
+.hl .hl__hours em { flex: none; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hl-ink); }
 .hl .hl__hours em i { font-style: normal; color: var(--hl-ink-3); }
-.hl .hl__meter { display: block; flex: 1; min-width: 0; height: 4px; background: color-mix(in srgb, var(--hl-ink) 14%, transparent); overflow: hidden; }
-.hl .hl__meter i { display: block; height: 100%; background: var(--hl-accent); }
+.hl .hl__meter { display: block; flex: 1; min-width: 0; height: 6px; background: var(--hl-line); overflow: hidden; }
+.hl .hl__meter i { display: block; height: 100%; background: var(--hl-grad); }
 
 .hl .hl__legacy { margin: 0; font-size: var(--ty-small); line-height: 1.5; color: var(--hl-ink-3); }
 
@@ -153,13 +153,13 @@ html[data-academy-theme="dark"] .hl-note,
 .hl__track { display: grid; gap: 10px; }
 /* The track is drawn, not just the fill: an unlit 4px rule on a dark panel was
    invisible, so a 5% fill looked like a stray dash rather than early progress. */
-.hl__bar { height: 5px; background: color-mix(in srgb, var(--hl-ink) 14%, transparent); overflow: hidden; }
-.hl__bar span { display: block; height: 100%; background: var(--hl-wait); transition: width 1s linear; }
+.hl__bar { height: 6px; background: var(--hl-line); overflow: hidden; }
+.hl__bar span { display: block; height: 100%; background: var(--hl-grad); transition: width 1s linear; }
 .hl .hl__steps { display: grid; grid-template-columns: 1fr; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .hl .hl__steps li { display: flex; align-items: center; gap: 9px; margin: 0; font-size: var(--ty-note); color: var(--hl-ink-3); }
 .hl .hl__steps i { flex: none; width: 13px; height: 13px; border: 1.5px solid var(--hl-line); }
 .hl .hl__steps li.is-done { color: var(--hl-ink-2); }
-.hl .hl__steps li.is-done i { border-color: var(--hl-accent); background: var(--hl-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.hl .hl__steps li.is-done i { border-color: var(--rd-good, #0f9f6e); background: var(--rd-good, #0f9f6e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
 .hl .hl__steps li.is-now { color: var(--hl-ink-2); font-weight: 600; }
 .hl .hl__steps li.is-now i { border-color: var(--hl-wait); border-radius: 50%; border-top-color: transparent; animation: hl-spin 0.9s linear infinite; }
 @keyframes hl-spin { to { transform: rotate(360deg); } }
@@ -176,7 +176,7 @@ html[data-academy-theme="dark"] .hl-note,
 
 /* Footer */
 .hl__foot { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 4px; }
-.hl .hl__note { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); line-height: 1.5; color: var(--hl-ink-2); }
+.hl .hl__note { margin: 0; font-size: var(--ty-small); line-height: 1.5; color: var(--hl-ink-2); }
 .hl__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hl .hl__go,
 .hl .hl__ghost {
@@ -184,35 +184,36 @@ html[data-academy-theme="dark"] .hl-note,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
+  height: 44px;
   margin: 0;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font: inherit;
   font-size: var(--ty-note);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 600;
   cursor: pointer;
   transition: background var(--ax-dur) var(--ax-ease),
               border-color var(--ax-dur) var(--ax-ease),
-              color var(--ax-dur) var(--ax-ease);
+              color var(--ax-dur) var(--ax-ease),
+              filter var(--ax-dur) var(--ax-ease),
+              transform var(--ax-dur) var(--ax-ease);
 }
-.hl .hl__go { flex: 1; border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); }
-.hl .hl__go:hover:not(:disabled) { filter: brightness(1.12); }
-.hl .hl__ghost { flex: 0 0 auto; min-width: 88px; border: 1px solid var(--hl-line); background: none; color: var(--hl-ink-2); }
-.hl .hl__ghost:hover:not(:disabled) { border-color: var(--hl-ink-3); color: var(--hl-ink); background: var(--hl-soft); }
+.hl .hl__go { flex: 1; border: 0; color: #fff; background: var(--hl-grad); box-shadow: var(--hl-glow); }
+.hl .hl__go:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.hl .hl__go:active:not(:disabled) { transform: none; }
+.hl .hl__ghost { flex: 0 0 auto; min-width: 88px; border: 1px solid var(--hl-line); background: var(--hl-bg); color: var(--hl-ink); }
+.hl .hl__ghost:hover:not(:disabled) { border-color: var(--hl-accent); color: var(--hl-accent); }
 .hl .hl__go:disabled,
 .hl .hl__ghost:disabled { cursor: default; opacity: 0.6; }
 .hl button:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 2px; }
 .hl .hl__error { margin: 0; padding: 10px 12px; font-size: var(--ty-note); color: var(--hl-bad); border: 1px solid color-mix(in srgb, var(--hl-bad) 40%, transparent); }
 /* Quiet footer: the two things you rarely need, side by side and out of the way. */
 /* Two actions at opposite ends rather than two words joined by a pipe. */
-.hl__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: -2px; }
+.hl__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 0; padding-top: 14px; border-top: 1px solid var(--hl-line); }
 .hl .hl__link--end { margin-left: auto; }
 .hl a.hl__link { text-decoration: none; }
-.hl .hl__link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 600; letter-spacing: 0.04em; color: var(--hl-ink-3); cursor: pointer; transition: color var(--ax-dur-fast); }
-.hl .hl__link:hover:not(:disabled) { color: var(--hl-ink); }
+.hl .hl__link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--ty-small); font-weight: 600; color: var(--hl-ink-2); cursor: pointer; transition: color var(--ax-dur-fast); }
+.hl .hl__link:hover:not(:disabled) { color: var(--hl-accent); }
 .hl .hl__link--warn:hover:not(:disabled) { color: var(--hl-bad); }
 .hl .hl__link:disabled { opacity: 0.5; cursor: default; }
 
@@ -242,12 +243,12 @@ html[data-academy-theme="dark"] .hl-note,
   color: var(--hl-ink);
   background: var(--hl-bg);
 }
-.hl-note .hl-note__mark { display: grid; place-items: center; width: 40px; height: 40px; color: #fff; background: var(--hl-accent); }
+.hl-note .hl-note__mark { display: grid; place-items: center; width: 40px; height: 40px; color: #fff; background: var(--hl-grad); box-shadow: var(--hl-glow); }
 .hl-note .hl-note__text { display: grid; gap: 3px; min-width: 0; }
 .hl-note .hl-note__title { margin: 0; font-size: var(--ty-lead); font-weight: 650; color: var(--hl-ink); }
 .hl-note .hl-note__body { margin: 0; max-width: 62ch; font-size: var(--ty-note); line-height: 1.5; color: var(--hl-ink-2); }
-.hl-note .hl-note__go { display: inline-flex; align-items: center; gap: 6px; height: 42px; margin: 0; padding: 0 18px; border: 0; border-radius: 0; font: inherit; font-size: var(--ty-body); font-weight: 650; white-space: nowrap; color: #fff; background: var(--hl-accent); cursor: pointer; }
-.hl-note .hl-note__go:hover:not(:disabled) { background: var(--hl-accent-hi); }
+.hl-note .hl-note__go { display: inline-flex; align-items: center; gap: 6px; height: 42px; margin: 0; padding: 0 18px; border: 0; border-radius: 0; font: inherit; font-size: var(--ty-body); font-weight: 650; white-space: nowrap; color: #fff; background: var(--hl-grad); box-shadow: var(--hl-glow); cursor: pointer; }
+.hl-note .hl-note__go:hover:not(:disabled) { filter: brightness(1.08); }
 .hl-note .hl-note__go:disabled { opacity: 0.7; cursor: default; }
 @media (max-width: 600px) {
   .hl-note { grid-template-columns: auto 1fr; }
