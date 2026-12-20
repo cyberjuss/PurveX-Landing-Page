@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, Copy, Eye, EyeOff, Info, LifeBuoy, Loader2, RotateCcw, Server, Waypoints } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Eye, EyeOff, Info, LifeBuoy, Loader2, RotateCcw, Server, Shield, Waypoints } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
 import { openHelp } from "@/components/academy/get-help";
 import { LabBriefing, labBriefed, markLabBriefed } from "@/components/academy/lab-briefing";
@@ -770,6 +770,10 @@ export function HostedLabMenu() {
             <Waypoints className="h-3 w-3" aria-hidden /> Integration
           </button>
         )}
+        {/* Microsoft Defender, where the lab's logs are hunted in Sentinel (Phase 2). */}
+        <a className="hl__link" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab">
+          <Shield className="h-3 w-3" aria-hidden /> Defender <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </a>
         <button type="button" className="hl__link hl__link--end" onClick={() => openHelp("lab")}>
           <LifeBuoy className="h-3 w-3" aria-hidden /> Help
         </button>
