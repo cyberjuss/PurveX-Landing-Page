@@ -58,7 +58,7 @@ export function WeekBar({
   const doneCount = steps.filter((s) => s.done).length;
   if (!current) return null;
   return (
-    <div className="ax-wkbar" ref={wrap}>
+    <div className="ax-wkbar" ref={wrap} data-tour="week-bar">
       <button type="button" className="ax-wkbar__step" onClick={() => prev?.go()} disabled={!prev} aria-label={prev ? `Back: ${prev.label}` : "Back"}>
         <ChevronLeft aria-hidden />
       </button>
@@ -118,7 +118,7 @@ export function WeekMap({ steps, active, onGo }: { steps: WeekStep[]; active: nu
   const left = steps.filter((s) => !s.done).reduce((n, s) => n + (parseInt(s.meta, 10) || 0) * (s.meta.endsWith("min") ? 1 : 0), 0);
   const pct = steps.length ? doneCount / steps.length : 0;
   return (
-    <nav className="ax-wkmap" aria-label="This week">
+    <nav className="ax-wkmap" aria-label="This week" data-tour="week-map">
       <header className="ax-wkmap__head">
         <svg className="ax-wkmap__ring" viewBox="0 0 40 40" aria-hidden>
           <circle cx="20" cy="20" r="16" />

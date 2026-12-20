@@ -149,7 +149,7 @@ function RankAndBadges({ results, badges }: { results: Results; badges: Competen
           </strong>
           <span>{RANKS[held]?.soon ? "The next rank opens with the next phase" : RANKS[held] ? `Next ${RANKS[held].title} · ${RANKS[held].earn}` : "You hold the top rank open today"}</span>
         </div>
-        <ol className="rb-ladder" aria-label="Rank ladder">
+        <ol data-tour="ready-rank" className="rb-ladder" aria-label="Rank ladder">
           {RANKS.map((r, i) => (
             <li key={r.id} className={i < held ? "is-held" : r.soon ? "is-soon" : ""} aria-current={i === held - 1 ? "step" : undefined}>
               <i aria-hidden />
@@ -168,7 +168,7 @@ function RankAndBadges({ results, badges }: { results: Results; badges: Competen
           Core job skills proven in your lab · {earned} of {badges.length} earned
         </p>
       </div>
-      <ul className="rb-grid">
+      <ul data-tour="ready-comps" className="rb-grid">
         {badges.map((b) => {
           const status = b.tier ? TIER_LABEL[b.tier] : b.proven > 0 ? "In progress" : "Not started";
           return (
@@ -255,7 +255,7 @@ export function ReadinessDashboard() {
       {/* Masthead */}
       <header className="rd-mast">
         <div className="rd-hero">
-          <div className="rd-hero__score">
+          <div data-tour="ready-score" className="rd-hero__score">
             <p className="rd-kicker">Readiness</p>
             <p className={`rd-bignum rd-text-${scoreTone}`}>
               {s.finished === 0 ? "––" : s.overall}
@@ -342,7 +342,7 @@ export function ReadinessDashboard() {
           <h2>Mission log</h2>
           <p>Every attempt as a hiring manager sees it</p>
         </div>
-        <div className="rd-logs">
+        <div data-tour="ready-log" className="rd-logs">
         {CHALLENGES.map((ch) => {
           const list = Object.values(MISSION_CATALOG).filter((m) => m.challenge === ch.key);
           const done = list.filter((m) => missionPoints(results[m.id]) !== null).length;

@@ -192,3 +192,38 @@
   .tour__btns { width: 100%; }
   .tour .tour__go { flex: 1; justify-content: center; }
 }
+
+/* ---- Pointing at a control --------------------------------------------
+   The lit control keeps its own look; the dim comes from a shadow spread out
+   from its outline, so only the control shows through. The card sits beside
+   it and slides with it from step to step. */
+.tour--lit { display: block; padding: 0; }
+.tour--lit .tour__scrim { background: transparent; backdrop-filter: none; }
+.tour__spot {
+  position: fixed;
+  pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.68);
+  outline: 2px solid var(--tour-accent);
+  transition: top 0.28s var(--ax-ease), left 0.28s var(--ax-ease), width 0.28s var(--ax-ease), height 0.28s var(--ax-ease);
+}
+.tour--lit .tour__card {
+  position: fixed;
+  transition: top 0.28s var(--ax-ease), left 0.28s var(--ax-ease);
+}
+.tour--lit .tour__main { padding: 18px 20px 20px; }
+.tour--lit .tour .tour__ic,
+.tour.tour--lit .tour__ic { width: 40px; height: 40px; margin-bottom: 12px; }
+.tour--lit .tour__main h2 { font-size: var(--ty-h3, 1.25rem); }
+.tour--lit .tour__lede { margin-top: 8px; font-size: var(--ty-body, 0.95rem); line-height: 1.55; }
+.tour--lit .tour__strip { padding: 11px 16px; }
+.tour--lit .tour__foot { padding: 11px 16px; }
+.tour--lit .tour__back,
+.tour--lit .tour__go { height: 36px; padding: 0 14px; }
+.tour .tour__count {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-small);
+  color: var(--tour-ink-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour__spot, .tour--lit .tour__card { transition: none; }
+}

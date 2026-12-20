@@ -69,7 +69,7 @@ export function PhaseEntry({ phase, entry }: { phase: PhaseDef; entry: WeekDef }
             <h1>{heading}</h1>
             <p>{entry.summary}</p>
           </div>
-          {sections.length > 0 && <MarkCompleteButton phaseSlug={phase.slug} entrySlug={entry.slug} />}
+          {sections.length > 0 && <div data-tour="complete"><MarkCompleteButton phaseSlug={phase.slug} entrySlug={entry.slug} /></div>}
         </div>
       </header>
 

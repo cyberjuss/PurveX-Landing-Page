@@ -16,6 +16,12 @@ const LABS_DONE_KEY = "academy-labs-done-v1";
 
 // Onboarding "seen" flags carried on the account, mapped to the localStorage
 // keys their synchronous readers (e.g. labBriefed()) still use.
+/** Tells the walkthrough the account's flags are in localStorage now. */
+function markPortalSynced() {
+  (window as { __purvexPortalSynced?: boolean }).__purvexPortalSynced = true;
+  window.dispatchEvent(new Event("purvex:portal-synced"));
+}
+
 const FLAG_LOCAL_KEYS: Record<string, string> = {
   labBrief: "purvex.lab.brief.v1",
 };
@@ -231,7 +237,8 @@ export function AcademyProgressProvider({ phases, children }: { phases: PhaseDef
         if (portal.lastStop) setLastStopState((prev) => prev ?? parseLastStop(portal.lastStop!));
         if (portal.flags) {
           for (const [flag, on] of Object.entries(portal.flags)) {
-            const lsKey = FLAG_LOCAL_KEYS[flag];
+            // Tour flags are stored under their own localStorage key.
+            const lsKey = FLAG_LOCAL_KEYS[flag] ?? (flag.startsWith("purvex.tour.") ? flag : undefined);
             if (on && lsKey) {
               try { window.localStorage.setItem(lsKey, "1"); } catch {}
             }
@@ -241,6 +248,9 @@ export function AcademyProgressProvider({ phases, children }: { phases: PhaseDef
         // Offline or no account -- localStorage remains the source of truth.
       } finally {
         if (!cancelled) setServerSynced(true);
+        // The walkthrough waits for this, so a student on a new device is not
+        // shown a tour their account has already seen.
+        markPortalSynced();
       }
     })();
     return () => { cancelled = true; };

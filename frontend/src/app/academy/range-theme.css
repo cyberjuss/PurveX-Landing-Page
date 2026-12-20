@@ -48,11 +48,12 @@ html[data-academy-theme="dark"] {
 .academy-bg > header .rounded-full { border-radius: 0; }
 
 /* ---- Course rail: grey, with the console's nav rows ---- */
-.academy-bg aside[data-tour="menu-desktop"] { background: var(--rt-rail); }
+/* Outranks the dark theme's .bg-white -> #000, so the rail wears the SOC Center's rail colour in both themes. */
+.academy-bg[data-academy-theme] aside[data-tour="menu-desktop"] { background: var(--rt-rail); }
 .academy-bg aside[data-tour="menu-desktop"] > button { border-bottom-color: var(--rd-line); }
 .academy-bg aside[data-tour="menu-desktop"] > button:hover { background: var(--pvrx-bg-light, #fff); }
 .academy-bg[data-academy-theme="dark"] aside[data-tour="menu-desktop"] > button:hover { background: #000; }
-.ax-drawer__panel { background: var(--rt-rail); }
+.ax-drawer__panel, .academy-bg[data-academy-theme] .ax-drawer__panel { background: var(--rt-rail); }
 
 .ax-prog__row span { font-size: var(--ty-micro, 0.75rem); font-weight: 600; }
 .ax-prog__row em { font-family: var(--font-sans), system-ui, sans-serif; font-size: 1.05rem; letter-spacing: 0; }

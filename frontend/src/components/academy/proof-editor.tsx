@@ -495,7 +495,7 @@ export function ProofEditor() {
       </header>
 
       {showcase && (
-        <div className="pf-views" role="tablist" aria-label="View">
+        <div className="pf-views" data-tour="pf-views" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "edit"} onClick={() => setView("edit")}>
             Portfolio
           </button>
@@ -551,7 +551,7 @@ export function ProofEditor() {
         <>
           <section className="pf-sec">
             <SecHead icon={Share2}>Share your portfolio</SecHead>
-            <div className="pf-share">
+            <div data-tour="pf-share" className="pf-share">
               <div className="pf-vis">
                 <div>
                   <b>{settings.published ? "Public" : "Private"}</b>
