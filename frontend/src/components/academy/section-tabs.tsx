@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import "./lesson-console.css";
 import { WeekBar, WeekMap, type WeekStep } from "./week-nav";
 import { Markdown } from "@/lib/markdown";
@@ -396,35 +397,41 @@ export function SectionTabs({
 
   const banner = bannerForTab(phaseSlug, entrySlug, active);
   const bannerId = bannerIdentity(entrySlug, current.label);
-  // After the last reading section: the quiz, a challenge, or the next week.
-  const afterReading: TrailLink | null =
-    items[sections.length] !== undefined
-      ? { label: items[sections.length].label, go: () => goTo(sections.length) }
-      : nextWeek
-        ? { label: nextWeek.label, go: () => router.push(nextWeek.href) }
-        : null;
+  // What follows a section on the long page: the next chapter, the quiz or
+  // challenge after the last one, or else the next week.
+  const upNext = (i: number) => {
+    const it = items[i + 1];
+    if (it)
+      return {
+        kicker: it.kind === "section" ? `Chapter ${pad(i + 2)}` : it.kind === "quiz" ? "Quiz" : it.kind === "challenge" ? "Challenge" : "Troubleshooting",
+        label: it.label,
+        meta: steps[i + 1].meta,
+        go: () => goTo(i + 1),
+      };
+    if (nextWeek) return { kicker: "Next week", label: nextWeek.label, meta: "", go: () => router.push(nextWeek.href) };
+    return null;
+  };
   const map = <WeekMap steps={steps} active={active} onGo={goTo} />;
   const longRead = (
     <div className="ax-longread">
       {sections.map((sec, i) => {
         const deck = sec.label !== "Resources" && isDeckable(sec.markdown);
-        const last = i === sections.length - 1;
         const bn = bannerForTab(phaseSlug, entrySlug, i);
         const bid = bannerIdentity(entrySlug, sec.label);
         const meta = lessonMeta(phaseSlug, entrySlug, sec.label);
         // The first section opens on the week's question as a photo card; the map follows it.
         const heroFirst = i === 0 && deck && Boolean(essentialQuestion) && Boolean(bn.image);
+        const kicker = (
+          <>
+            Chapter {pad(i + 1)} · {steps[i].meta}
+            {done.has(sec.label) && <span className="ax-chapdone"> · Done</span>}
+          </>
+        );
+        const nx = upNext(i);
         return (
           <section key={sec.label} data-step={i} className="ax-longread__part" aria-label={sec.label}>
             {/* The map sits under the week's question; with no question, it leads. */}
             {i === 0 && !heroFirst && map}
-            {!heroFirst && (
-            <p className="ax-chap">
-              <b>Chapter {pad(i + 1)}</b>
-              <span>{steps[i].meta}</span>
-              {done.has(sec.label) && <span className="ax-chap__done">Done</span>}
-            </p>
-            )}
             {HOSTED_SETUP_TABS.has(sec.label) && <HostedLabSetupNote />}
             {deck ? (
               <LessonDeck
@@ -440,24 +447,25 @@ export function SectionTabs({
                 label={sec.label}
                 markdown={sec.markdown}
                 storageKey={sec.label}
-                nextBeyond={last ? afterReading : null}
+                bannerKicker={kicker}
               />
             ) : (
               <>
-                <LessonBanner label={sec.label} bannerImage={bn.image} bannerCredit={bn.credit} id={bid} />
+                <LessonBanner label={sec.label} bannerImage={bn.image} bannerCredit={bn.credit} id={bid} kicker={kicker} />
                 {sec.label === "Resources" ? (
                   <ResourcesView markdown={sec.markdown} fallback={<Markdown content={sec.markdown} />} />
                 ) : (
                   <Markdown content={sec.markdown} />
                 )}
-                {last && afterReading && (
-                  <div className="lk__scrollfoot">
-                    <button type="button" className="lk__scrollnav lk__scrollnav--next" onClick={() => afterReading.go()}>
-                      {afterReading.label} &rarr;
-                    </button>
-                  </div>
-                )}
               </>
+            )}
+            {nx && (
+              <button type="button" className="ax-upnext" onClick={nx.go}>
+                <span className="ax-upnext__k">Up next · {nx.kicker}</span>
+                <span className="ax-upnext__t">{nx.label}</span>
+                {nx.meta && <span className="ax-upnext__m">{nx.meta}</span>}
+                <ChevronRight className="ax-upnext__go" aria-hidden />
+              </button>
             )}
           </section>
         );
