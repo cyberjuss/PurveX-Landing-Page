@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { curlyQuotes } from "@/lib/typography";
 import { BannerGlyph, type BannerIdentity } from "./banner-glyphs";
 
@@ -14,12 +15,15 @@ export function LessonBanner({
   bannerImage,
   bannerCredit,
   id,
+  kicker,
 }: {
   label: string;
   bannerImage?: string;
   bannerCredit?: string;
   /** Per-tab identity: glyph, photo crop and accent. */
   id?: BannerIdentity;
+  /** The small line over the title; the chapter and its length on the week page. */
+  kicker?: ReactNode;
 }) {
   return (
     <header
@@ -39,7 +43,7 @@ export function LessonBanner({
       )}
       {id && bannerImage && <BannerGlyph id={id.glyph} className="lk-banner__glyph" />}
       <div className="lk-banner__inner">
-        <span className="lk-banner__kicker">PurveX Range</span>
+        <span className="lk-banner__kicker">{kicker ?? "PurveX Range"}</span>
         <h1 className="lk-banner__title">{curlyQuotes(label)}</h1>
       </div>
       {bannerCredit && <span className="lk-banner__credit">{bannerCredit}</span>}

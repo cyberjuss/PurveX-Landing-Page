@@ -40,6 +40,7 @@ export function LessonDeck({
   interactive,
   bannerId,
   afterQuestion,
+  bannerKicker,
 }: {
   label: string;
   markdown: string;
@@ -70,6 +71,8 @@ export function LessonDeck({
   bannerId?: BannerIdentity;
   /** Scroll mode: shown straight after the question slide (the week's map). */
   afterQuestion?: ReactNode;
+  /** Scroll mode: the banner's small line (the chapter number and length). */
+  bannerKicker?: ReactNode;
 }) {
   const lesson = useMemo(() => splitLessonIntoDeck(markdown, label), [markdown, label]);
   // The week opens on its essential question, as a slide of its own before
@@ -323,7 +326,7 @@ export function LessonDeck({
     const heroQuestion = Boolean(question) && Boolean(bannerImage);
     return (
       <div className="lk lk--scroll" ref={deckRef}>
-        {!heroQuestion && <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} id={bannerId} />}
+        {!heroQuestion && <LessonBanner label={label} bannerImage={bannerImage} bannerCredit={bannerCredit} id={bannerId} kicker={bannerKicker} />}
         {slides.map((s, i) => {
           const sc = scenes[Math.min(i, scenes.length - 1)];
           const showHead = Boolean(s.recap) || Boolean(s.activity) || s.title !== label;
@@ -406,10 +409,13 @@ export function LessonDeck({
                     ) : (
                       s.title !== label && <span className="rd-kicker">{label}</span>
                     )}
-                    <h2 className="lk__title">
-                      {curlyQuotes(s.recap ? `What ${label} taught you` : s.activity ? label : s.title)}
-                      {s.cont ? <span className="lk__cont"> (cont.)</span> : null}
-                    </h2>
+                    {/* On the long page the banner above already names the section. */}
+                    {!(scroll && s.activity) && (
+                      <h2 className="lk__title">
+                        {curlyQuotes(s.recap ? `What ${label} taught you` : s.activity ? label : s.title)}
+                        {s.cont ? <span className="lk__cont"> (cont.)</span> : null}
+                      </h2>
+                    )}
                   </header>
                 )}
                 {video && i === firstReal && <div className="lk__video">{video}</div>}
