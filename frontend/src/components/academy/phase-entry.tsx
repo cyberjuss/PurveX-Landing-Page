@@ -55,13 +55,27 @@ export function PhaseEntry({ phase, entry }: { phase: PhaseDef; entry: WeekDef }
     (s) => !s.label.startsWith("Challenge:") && !s.label.startsWith("Troubleshooting:")
   );
 
+  // The console's context line names the phase and the week, so the heading
+  // itself drops the "Week 1 —" it would otherwise repeat.
+  const weekNo = phase.weeks.findIndex((w) => w.slug === entry.slug) + 1;
+  const heading = weekNo > 0 ? entry.title.replace(/^Week\s+\d+\s*[—–-]\s*/, "") : entry.title;
+
   return (
     <div className="rd">
       <RecordLastStop phaseSlug={phase.slug} entrySlug={entry.slug} />
-      <header className="rd-mast">
+      <header className="rd-mast ax-weekbar">
         <div className="ax-entryhead">
           <div className="ax-titleblock">
-            <h1>{entry.title}</h1>
+            <span className="ax-weekbar__kicker">
+              {phase.label} · {phase.title}
+              {weekNo > 0 && (
+                <>
+                  <i aria-hidden />
+                  Week {weekNo} of {phase.weeks.length}
+                </>
+              )}
+            </span>
+            <h1>{heading}</h1>
             <p>{entry.summary}</p>
           </div>
           {sections.length > 0 && <MarkCompleteButton phaseSlug={phase.slug} entrySlug={entry.slug} />}
