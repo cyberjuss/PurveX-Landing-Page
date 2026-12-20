@@ -196,34 +196,121 @@
 /* ---- Pointing at a control --------------------------------------------
    The lit control keeps its own look; the dim comes from a shadow spread out
    from its outline, so only the control shows through. The card sits beside
-   it and slides with it from step to step. */
+   it with a small pointer, and both glide to the next control. */
 .tour--lit { display: block; padding: 0; }
 .tour--lit .tour__scrim { background: transparent; backdrop-filter: none; }
 .tour__spot {
   position: fixed;
-  pointer-events: none;
-  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.68);
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.7);
   outline: 2px solid var(--tour-accent);
-  transition: top 0.28s var(--ax-ease), left 0.28s var(--ax-ease), width 0.28s var(--ax-ease), height 0.28s var(--ax-ease);
+  pointer-events: none;
+  animation: tour-dim 0.35s var(--ax-ease) both;
+  transition: top 0.32s var(--ax-ease), left 0.32s var(--ax-ease), width 0.32s var(--ax-ease), height 0.32s var(--ax-ease);
 }
+/* A ring that breathes once on arrival, so the eye finds the control. */
+.tour__spot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  outline: 2px solid var(--tour-accent);
+  animation: tour-ping 1.1s var(--ax-ease) 0.25s both;
+}
+.tour__spot.is-live { pointer-events: auto; cursor: pointer; }
+.tour__spot.is-live:hover { outline-width: 3px; }
+@keyframes tour-dim { from { box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0); } }
+@keyframes tour-ping { from { opacity: 0.9; outline-offset: 0; } to { opacity: 0; outline-offset: 10px; } }
+
+.tour__tip {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  background: var(--tour-bg);
+  transform: rotate(45deg);
+  border: 1px solid var(--tour-line);
+  transition: top 0.32s var(--ax-ease), left 0.32s var(--ax-ease);
+  z-index: 1;
+}
+.tour__tip--below { border-right: 0; border-bottom: 0; }
+.tour__tip--above { border-left: 0; border-top: 0; background: var(--tour-strip); }
+.tour__tip--right { border-right: 0; border-top: 0; }
+.tour__tip--left { border-left: 0; border-bottom: 0; }
+
 .tour--lit .tour__card {
   position: fixed;
-  transition: top 0.28s var(--ax-ease), left 0.28s var(--ax-ease);
+  transition: top 0.32s var(--ax-ease), left 0.32s var(--ax-ease);
 }
-.tour--lit .tour__main { padding: 18px 20px 20px; }
-.tour--lit .tour .tour__ic,
-.tour.tour--lit .tour__ic { width: 40px; height: 40px; margin-bottom: 12px; }
-.tour--lit .tour__main h2 { font-size: var(--ty-h3, 1.25rem); }
-.tour--lit .tour__lede { margin-top: 8px; font-size: var(--ty-body, 0.95rem); line-height: 1.55; }
+.tour--lit .tour__card::before { top: -70%; }
 .tour--lit .tour__strip { padding: 11px 16px; }
-.tour--lit .tour__foot { padding: 11px 16px; }
-.tour--lit .tour__back,
-.tour--lit .tour__go { height: 36px; padding: 0 14px; }
+.tour--lit .tour__main { padding: 16px 18px 18px; }
+.tour--lit .tour__head { display: flex; align-items: center; gap: 12px; }
+.tour.tour--lit .tour__ic { width: 34px; height: 34px; margin: 0; flex: none; }
+.tour--lit .tour__main h2 { font-size: 1.15rem; line-height: 1.25; }
+.tour.tour--lit .tour__lede { margin-top: 10px; font-size: 0.95rem; line-height: 1.55; }
+.tour--lit .tour__foot { padding: 10px 16px; gap: 12px; }
+.tour.tour--lit .tour__back,
+.tour.tour--lit .tour__go { height: 34px; padding: 0 14px; }
+.tour.tour--lit .tour__back { width: 34px; padding: 0; justify-content: center; }
+
+/* How far through: a hairline under the strip that fills step by step. */
+.tour__bar { display: block; height: 2px; background: var(--tour-line-2); }
+.tour__bar > span { display: block; height: 100%; background: var(--tour-accent); transition: width 0.32s var(--ax-ease); }
+
 .tour .tour__count {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: var(--ty-small);
   color: var(--tour-ink-3);
+  white-space: nowrap;
 }
+.tour--lit .tour__dots { display: none; }
+.tour--lit .tour__count { margin-right: auto; }
+
+/* Open the lit control from the card. */
+.tour .tour__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--ty-note);
+  font-weight: 650;
+  color: var(--tour-accent);
+  cursor: pointer;
+}
+.tour .tour__open:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The hand-off to the next area's walkthrough. */
+.tour .tour__onward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border: 0;
+  background: color-mix(in srgb, var(--tour-accent) 14%, transparent);
+  font: inherit;
+  color: var(--tour-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ax-dur) var(--ax-ease);
+}
+.tour .tour__onward:hover { background: color-mix(in srgb, var(--tour-accent) 24%, transparent); }
+.tour .tour__onward span {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-kicker);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tour-accent);
+}
+.tour .tour__onward strong { margin-right: auto; font-weight: 650; }
+.tour .tour__onward svg { color: var(--tour-accent); transition: transform var(--ax-dur) var(--ax-ease); }
+.tour .tour__onward:hover svg { transform: translateX(3px); }
+
 @media (prefers-reduced-motion: reduce) {
-  .tour__spot, .tour--lit .tour__card { transition: none; }
+  .tour__spot, .tour__tip, .tour--lit .tour__card, .tour__bar > span { transition: none; }
+  .tour__spot, .tour__spot::after { animation: none; }
 }
