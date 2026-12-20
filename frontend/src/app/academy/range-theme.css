@@ -42,10 +42,10 @@ html[data-academy-theme="dark"] {
 @media (min-width: 640px) { .ax-brand__text { display: flex; } }
 .ax-brand__kicker { font-size: var(--ty-micro, 0.75rem); line-height: 1.3; color: var(--rd-ink-3); }
 .ax-brand__name { margin-top: 1px; font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--rd-ink); white-space: nowrap; }
-/* The bar's controls: soft rounded squares, like the week page. */
+/* Every control in the bar is a square, like the rest of the site. */
 .academy-bg > header .rounded-md,
 .academy-bg > header .rounded-lg,
-.academy-bg > header .rounded-full { border-radius: 10px; }
+.academy-bg > header .rounded-full { border-radius: 0; }
 
 /* ---- Course rail: grey, with the console's nav rows ---- */
 .academy-bg aside[data-tour="menu-desktop"] { background: var(--rt-rail); }
@@ -271,14 +271,14 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 .ax-substep b { position: absolute; left: 30px; right: 8px; bottom: 0; height: 2px; background: color-mix(in srgb, var(--rd-accent) 16%, transparent); }
 .ax-substep b::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--fill, 1) * 100%); background: var(--rd-accent); transition: width var(--ax-dur-slow, 0.5s) var(--ax-ease, ease); }
 
-/* ---- Softer, not boxy: the rail's tiles and rows round off to match the week page ---- */
-.ax-week { border-radius: 10px; }
-.ax-week__ic { border-radius: 7px; }
-.ax-brand__logo { border-radius: 10px; }
+/* ---- Rail rows and tiles: square, filled rather than outlined ---- */
+.ax-week { border-radius: 0; }
+.ax-week__ic { border-radius: 0; }
+.ax-brand__logo { border-radius: 0; background: none; box-shadow: none; object-fit: contain; }
 .ax-week--on { box-shadow: none; background: color-mix(in srgb, var(--rd-accent) 10%, transparent) !important; }
 
-/* The profile badge, the account panel and the rail's meter: round. */
-.ax-avatar { border-radius: 999px !important; }
-[data-ax-account] { border-radius: 16px; overflow: hidden; }
-.ax-prog__bar { border-radius: 999px; overflow: hidden; }
-.ax-prog__bar i { border-radius: 999px; }
+/* The profile badge, the account panel and the rail's meter: square, like every control. */
+.ax-avatar { border-radius: 0; }
+[data-ax-account] { border-radius: 0; overflow: hidden; }
+.ax-prog__bar { border-radius: 0; overflow: hidden; }
+.ax-prog__bar i { border-radius: 0; }
