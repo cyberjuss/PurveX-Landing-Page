@@ -10,7 +10,7 @@ html[data-academy-theme] {
   --rt-rail: #f7f8fc;
 }
 html[data-academy-theme="dark"] {
-  --rt-rail: #08080d;
+  --rt-rail: #040406;
 }
 
 /* ---- Page texture: the console's dot grid, not the purple blur ---- */
@@ -283,3 +283,18 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 [data-ax-account] { border-radius: 0; overflow: hidden; }
 .ax-prog__bar { border-radius: 0; overflow: hidden; }
 .ax-prog__bar i { border-radius: 0; }
+
+/* ---- Rail type, a size up (user: "words should be bigger") ---- */
+.academy-bg .ax-railabel { font-size: 13px; }
+.academy-bg .ax-prog__row span { font-size: 13px; }
+.academy-bg .ax-prog__row em { font-size: 1.2rem; }
+.academy-bg .ax-phaserow > button,
+.academy-bg .ax-phaselock { font-size: 15px; }
+.academy-bg .ax-week { font-size: 15px; padding: 8px; }
+.academy-bg .ax-week__count { font-size: 13px; }
+.academy-bg .ax-week__tag { font-size: 12px; }
+.academy-bg .ax-week__ic { width: 24px; height: 24px; font-size: 12px; }
+.academy-bg .ax-subhead { font-size: 14px; }
+.academy-bg .ax-labweek { font-size: 13px; }
+.academy-bg aside[data-tour="menu-desktop"] .text-\[10px\],
+.ax-drawer .text-\[10px\] { font-size: 11px; }

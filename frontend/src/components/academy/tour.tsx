@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,7 +43,14 @@ import "./tour.css";
 // private window does not show it again. "Show me around this page" in the
 // account menu runs the current page's one again.
 
-type Tile = { sel?: string; icon: LucideIcon; title: string; body: string };
+type Tile = {
+  sel?: string;
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  /** Offers to open the lit control: the label on that button. */
+  go?: string;
+};
 type Tour = {
   key: string;
   when: (path: string) => boolean;
@@ -55,6 +62,8 @@ type Tour = {
   tiles: Tile[];
   /** Other walkthroughs this one already covers, marked seen with it. */
   covers?: string[];
+  /** Where the walkthrough suggests going next, offered on its last step. */
+  next?: { label: string; href: string };
 };
 
 const RAIL = '[data-tour="menu-desktop"], [data-tour="menu"]';
@@ -72,24 +81,27 @@ const HOME: Tour = {
       icon: Route,
       title: "Start with the first lesson",
       body: "Start with the lesson shown, then follow the course in order. Daily Desk tickets are extra practice.",
+      go: "Begin the lesson",
     },
     {
       sel: '[data-tour="readiness"]',
       icon: Gauge,
       title: "Readiness",
       body: "One score out of 100 · Open it to see what is behind",
+      go: "Open Readiness",
     },
     {
       sel: '[data-tour="drills"]',
       icon: Flame,
       title: "The Desk",
       body: "Your ticket queue · A new ticket every day",
+      go: "Open the Desk",
     },
     {
       sel: '[data-tour="path"]',
       icon: Route,
       title: "The course",
-      body: "Fundamentals then a live directory then alerts and logs",
+      body: "Three phases in order · Fundamentals, then threat detection, then incident response",
     },
     {
       sel: '[data-tour="lab"]',
@@ -150,6 +162,7 @@ const DRILLS: Tour = {
   min: 3,
   kicker: "Getting started",
   title: "The Desk",
+  next: { label: "Readiness", href: "/range/readiness" },
   tiles: [
     {
       sel: '[data-tour="case"]',
@@ -181,6 +194,7 @@ const LESSON: Tour = {
   kicker: "Getting started",
   title: "Reading a week",
   covers: [PORTAL_KEY],
+  next: { label: "The Desk", href: "/range/drill" },
   tiles: [
     {
       sel: '[data-tour="week-bar"]',
@@ -233,8 +247,9 @@ const PHASE2: Tour = {
     {
       sel: '[data-tour="soc-try"]',
       icon: PlayCircle,
-      title: "Try Case 1 now",
+      title: "Case 1 plays now",
       body: "Runs on sample data in a Sentinel console · Nothing to set up",
+      go: "Try Case 1",
     },
     {
       sel: '[data-tour="soc-chain"]',
@@ -269,6 +284,7 @@ const READINESS: Tour = {
   min: 2,
   kicker: "Getting started",
   title: "Readiness",
+  next: { label: "Portfolio", href: "/range/portfolio" },
   tiles: [
     {
       sel: '[data-tour="ready-score"]',
@@ -303,6 +319,7 @@ const PORTFOLIO: Tour = {
   min: 2,
   kicker: "Getting started",
   title: "Portfolio",
+  next: { label: "Phase 2", href: "/range/phase-2" },
   tiles: [
     {
       sel: '[data-tour="pf-views"]',
@@ -425,22 +442,47 @@ function reveal(el: HTMLElement, ch: number) {
   window.scrollTo({ top: window.scrollY + y, behavior: reduce ? "auto" : "smooth" });
 }
 
+type Side = "below" | "above" | "right" | "left" | "over";
+
 /** Where the card goes: under the control, else over it, else beside it. */
-function place(b: Box, cw: number, ch: number) {
+function place(b: Box, cw: number, ch: number): { top: number; left: number; side: Side } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const x = (v: number) => Math.min(Math.max(v, EDGE), vw - cw - EDGE);
   const y = (v: number) => Math.min(Math.max(v, EDGE), vh - ch - EDGE);
   const below = b.top + b.height + GAP;
-  if (below + ch <= vh - EDGE) return { top: below, left: x(b.left) };
+  if (below + ch <= vh - EDGE) return { top: below, left: x(b.left), side: "below" };
   const above = b.top - GAP - ch;
-  if (above >= EDGE) return { top: above, left: x(b.left) };
+  if (above >= EDGE) return { top: above, left: x(b.left), side: "above" };
   const right = b.left + b.width + GAP;
-  if (right + cw <= vw - EDGE) return { top: y(b.top), left: right };
+  if (right + cw <= vw - EDGE) return { top: y(b.top), left: right, side: "right" };
   const left = b.left - GAP - cw;
-  if (left >= EDGE) return { top: y(b.top), left };
-  return { top: vh - ch - EDGE, left: x((vw - cw) / 2) };
+  if (left >= EDGE) return { top: y(b.top), left, side: "left" };
+  return { top: vh - ch - EDGE, left: x((vw - cw) / 2), side: "over" };
 }
+
+/** The small pointer on the card's edge, aimed at the middle of the control. */
+function caret(b: Box, at: { top: number; left: number; side: Side }, cw: number, ch: number) {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+  const cx = clamp(b.left + b.width / 2, at.left + 22, at.left + cw - 22);
+  const cy = clamp(b.top + Math.min(b.height, 120) / 2, at.top + 22, at.top + ch - 22);
+  switch (at.side) {
+    case "below":
+      return { left: cx - 6, top: at.top - 6 };
+    case "above":
+      return { left: cx - 6, top: at.top + ch - 6 };
+    case "right":
+      return { left: at.left - 6, top: cy - 6 };
+    case "left":
+      return { left: at.left + cw - 6, top: cy - 6 };
+    default:
+      return null;
+  }
+}
+
+/** A walkthrough's "Next stop" leaves this, so the next page runs its own
+ *  walkthrough even if it was seen before. */
+const CHAIN = "purvex.tour.chain";
 
 /** The card is portaled to <body>, a sibling of .academy-bg rather than a child,
  *  so the portal's tokens are out of scope. Only the brand accent is copied
@@ -467,6 +509,7 @@ function useAcademySkin(): { skin: React.CSSProperties; theme: "light" | "dark" 
 
 export function AcademyTour() {
   const pathname = usePathname() ?? "";
+  const router = useRouter();
   const { skin } = useAcademySkin();
   const [run, setRun] = useState<{ tour: Tour; steps: Tile[] } | null>(null);
   const [i, setI] = useState(0);
@@ -474,6 +517,7 @@ export function AcademyTour() {
   const [box, setBox] = useState<Box | null>(null);
   const [cardH, setCardH] = useState(230);
   const card = useRef<HTMLDivElement>(null);
+  const goBtn = useRef<HTMLButtonElement>(null);
   const path = useRef(pathname);
   const forced = useRef(false);
   // The account's seen walkthroughs are copied into the browser when the
@@ -517,40 +561,62 @@ export function AcademyTour() {
 
   useEffect(() => {
     if (!synced) return;
+    // Arriving from another page's "Next stop" runs this page's walkthrough
+    // even if it was seen before.
+    let chained = false;
+    try {
+      const to = window.sessionStorage.getItem(CHAIN);
+      if (to && pathname.replace(/\/$/, "") === to) {
+        window.sessionStorage.removeItem(CHAIN);
+        chained = true;
+      }
+    } catch {
+      /* no session storage: no hand-off */
+    }
     // The first walkthrough that fits this page, and only if it is unseen.
     // Falling through to PORTAL after a page's own one was seen would show the
     // same course menu twice.
     const tour = TOURS.find((t) => t.when(pathname));
-    if (!tour || seen(tour.key)) return;
+    if (!tour || (seen(tour.key) && !chained && !forced.current)) return;
     // The page needs a moment to finish rendering before its controls can be
     // found. A replay is a deliberate click, so it waits far less.
     const id = window.setTimeout(() => {
       const steps = tour.tiles.filter((t) => !t.sel || findTarget(t.sel));
-      const min = forced.current ? 1 : tour.min;
+      const min = forced.current || chained ? 1 : tour.min;
       forced.current = false;
       if (steps.length >= min) {
         setI(0);
         setRun({ tour, steps });
       } else markSeen(tour.key);
-    }, replay ? 80 : 900);
+    }, replay ? 80 : chained ? 600 : 900);
     return () => window.clearTimeout(id);
   }, [pathname, replay, synced]);
 
-  // Light the current step's control and keep the light on it while the page
-  // scrolls into place or reflows. One measure a frame is cheap and catches
-  // sticky bars and smooth scrolling that events alone would miss.
+  // A walkthrough belongs to its page: leaving the page ends it.
+  useEffect(() => {
+    setRun((r) => (r && !r.tour.when(pathname) ? null : r));
+  }, [pathname]);
+
+  // Light the current step's control and keep the light on it. It is measured
+  // while the page scrolls into place, then only when something moves:
+  // a scroll, a resize, or the control itself changing size.
   const step = run?.steps[i];
   useEffect(() => {
     if (!step) return;
     const el = findTarget(step.sel);
-    if (!el || window.innerWidth < NARROW) {
-      const raf = window.requestAnimationFrame(() => setBox(null));
+    let raf = 0;
+    if (!el) {
+      raf = window.requestAnimationFrame(() => setBox(null));
       return () => window.cancelAnimationFrame(raf);
     }
-    reveal(el, cardH);
-    let raf = 0;
+    if (window.innerWidth >= NARROW) reveal(el, cardH);
     let last = "";
-    const tick = () => {
+    const measure = () => {
+      if (window.innerWidth < NARROW) {
+        if (last !== "none") setBox(null);
+        last = "none";
+        return;
+      }
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       const top = Math.max(r.top - PAD, 4);
@@ -561,19 +627,49 @@ export function AcademyTour() {
         last = sig;
         setBox(next);
       }
-      raf = window.requestAnimationFrame(tick);
     };
-    raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
-  // cardH is read once per step on purpose: re-scrolling as the card is
-  // measured would jolt the page.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Smooth scrolling fires no event at its end, so follow it frame by frame
+    // for as long as a scroll takes, then fall back to events.
+    const until = performance.now() + 900;
+    const follow = () => {
+      measure();
+      if (performance.now() < until) raf = window.requestAnimationFrame(follow);
+    };
+    raf = window.requestAnimationFrame(follow);
+    const onMove = () => {
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(measure);
+    };
+    window.addEventListener("scroll", onMove, { passive: true, capture: true });
+    window.addEventListener("resize", onMove);
+    const ro = new ResizeObserver(onMove);
+    ro.observe(el);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onMove, { capture: true });
+      window.removeEventListener("resize", onMove);
+      ro.disconnect();
+    };
+    // cardH is read once per step on purpose: re-scrolling as the card is
+    // measured would jolt the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
   const lit = box !== null;
   useLayoutEffect(() => {
     if (card.current) setCardH(card.current.offsetHeight);
   }, [i, run, lit]);
+
+  // Keyboard users land on the main button of every step, and get their place
+  // back when the walkthrough ends.
+  useEffect(() => {
+    if (!run) return;
+    const before = document.activeElement as HTMLElement | null;
+    return () => before?.focus?.({ preventScroll: true });
+  }, [run]);
+  useEffect(() => {
+    goBtn.current?.focus({ preventScroll: true });
+  }, [i, run]);
 
   useEffect(() => {
     if (!run) return;
@@ -601,43 +697,87 @@ export function AcademyTour() {
     setRun(null);
     setBox(null);
   };
+  // Opens the lit control itself: the walkthrough ends and the student is
+  // where the step was pointing.
+  const open = () => {
+    const el = findTarget(step.sel);
+    close();
+    el?.click();
+  };
+  const onward = (href: string) => {
+    try {
+      window.sessionStorage.setItem(CHAIN, href);
+    } catch {
+      /* the next page's own first-visit rule still applies */
+    }
+    close();
+    router.push(href);
+  };
 
   const steps = run.steps;
   const last = i + 1 === steps.length;
   const Icon = step.icon;
   const cw = Math.min(CARD_W, window.innerWidth - EDGE * 2);
   const at = box ? place(box, cw, cardH) : null;
+  const tip = box && at ? caret(box, at, cw, cardH) : null;
+  const next = last ? run.tour.next : undefined;
 
   return createPortal(
     <div className={`tour${box ? " tour--lit" : ""}`} style={skin} role="dialog" aria-modal="true" aria-labelledby="tour-title">
       {/* Clicks outside the card do nothing: Skip and Escape close it, so a
           stray click does not throw away a walkthrough that shows once. */}
       <div className="tour__scrim" aria-hidden="true" />
-      {box && <div className="tour__spot" style={box} aria-hidden="true" />}
+      {box && (
+        <div
+          className={`tour__spot${step.go ? " is-live" : ""}`}
+          style={box}
+          aria-hidden="true"
+          onClick={step.go ? open : undefined}
+          title={step.go}
+        />
+      )}
+      {tip && at && <span className={`tour__tip tour__tip--${at.side}`} style={tip} aria-hidden="true" />}
 
       <div className="tour__card" ref={card} style={at ? { top: at.top, left: at.left, width: cw } : undefined}>
         <header className="tour__strip">
           <span className="tour__kicker">{run.tour.kicker}</span>
           <strong>{run.tour.title}</strong>
-          <span className="tour__count">
-            {i + 1} / {steps.length}
-          </span>
           <button type="button" className="tour__skip" onClick={close}>
             Skip
           </button>
         </header>
+        <span className="tour__bar" aria-hidden="true">
+          <span style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
+        </span>
 
         {/* key on the index so each step fades in rather than swapping text
             under a static frame. */}
-        <div className="tour__main" key={i}>
-          <span className="tour__ic" aria-hidden="true">
-            <Icon className={box ? "h-5 w-5" : "h-7 w-7"} />
-          </span>
-          <h2 id="tour-title">{step.title}</h2>
+        <div className="tour__main" key={i} aria-live="polite">
+          <div className="tour__head">
+            <span className="tour__ic" aria-hidden="true">
+              <Icon className={box ? "h-[18px] w-[18px]" : "h-7 w-7"} />
+            </span>
+            <h2 id="tour-title">{step.title}</h2>
+          </div>
           <p className="tour__lede">{step.body}</p>
+          {step.go && (
+            <button type="button" className="tour__open" onClick={open}>
+              {step.go} <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+          {next && (
+            <button type="button" className="tour__onward" onClick={() => onward(next.href)}>
+              <span>Next stop</span>
+              <strong>{next.label}</strong>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         <footer className="tour__foot">
+          <span className="tour__count">
+            {i + 1} of {steps.length}
+          </span>
           <span className="tour__dots">
             {steps.map((st, n) => (
               <button
@@ -652,13 +792,13 @@ export function AcademyTour() {
           </span>
           <span className="tour__btns">
             {i > 0 && (
-              <button type="button" className="tour__back" onClick={() => setI(Math.max(0, i - 1))}>
-                <ArrowLeft className="h-4 w-4" /> Back
+              <button type="button" className="tour__back" onClick={() => setI(Math.max(0, i - 1))} aria-label="Back">
+                <ArrowLeft className="h-4 w-4" />
               </button>
             )}
-            <button type="button" className="tour__go" onClick={() => (last ? close() : setI(i + 1))}>
-              {last ? "Got it" : "Next"}
-              <ArrowRight className="h-4 w-4" />
+            <button ref={goBtn} type="button" className="tour__go" onClick={() => (last ? close() : setI(i + 1))}>
+              {last ? "Done" : "Next"}
+              {!last && <ArrowRight className="h-4 w-4" />}
             </button>
           </span>
         </footer>
