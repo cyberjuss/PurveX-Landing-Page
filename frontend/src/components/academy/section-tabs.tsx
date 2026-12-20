@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import "./lesson-console.css";
-import { WeekBar, WeekMap, type WeekStep } from "./week-nav";
+import { WeekBar, type WeekStep } from "./week-nav";
 import { Markdown } from "@/lib/markdown";
 import { CHALLENGE_PATHS, HANDS_ON_CHALLENGES, MISSION_CATALOG, challengeAt } from "@/lib/academy-missions";
 import { QuizBlock } from "./quiz";
@@ -412,7 +412,6 @@ export function SectionTabs({
     if (nextWeek) return { kicker: "Next week", label: nextWeek.label, meta: "", image: undefined, go: () => router.push(nextWeek.href) };
     return null;
   };
-  const map = <WeekMap steps={steps} active={active} onGo={goTo} />;
   const longRead = (
     <div className="ax-longread">
       {sections.map((sec, i) => {
@@ -420,8 +419,6 @@ export function SectionTabs({
         const bn = bannerForTab(phaseSlug, entrySlug, i);
         const bid = bannerIdentity(entrySlug, sec.label);
         const meta = lessonMeta(phaseSlug, entrySlug, sec.label);
-        // The first section opens on the week's question as a photo card; the map follows it.
-        const heroFirst = i === 0 && deck && Boolean(essentialQuestion) && Boolean(bn.image);
         const kicker = (
           <>
             <span className="ax-chip">Chapter {pad(i + 1)}</span>
@@ -432,8 +429,6 @@ export function SectionTabs({
         const nx = upNext(i);
         return (
           <section key={sec.label} data-step={i} className="ax-longread__part" aria-label={sec.label}>
-            {/* The map sits under the week's question; with no question, it leads. */}
-            {i === 0 && !heroFirst && map}
             {HOSTED_SETUP_TABS.has(sec.label) && <HostedLabSetupNote />}
             {deck ? (
               <LessonDeck
@@ -445,7 +440,6 @@ export function SectionTabs({
                 interactive={meta?.interactive}
                 weekScenes={scenesByTab[deckTabs.findIndex((d) => d.label === sec.label)]}
                 question={i === 0 ? essentialQuestion ?? undefined : undefined}
-                afterQuestion={i === 0 ? map : undefined}
                 label={sec.label}
                 markdown={sec.markdown}
                 storageKey={sec.label}

@@ -361,7 +361,7 @@ export function AcademyProfileMenu({ onSignOut }: { onSignOut: () => void }) {
                   window.dispatchEvent(new Event("purvex:tour-replay"));
                 }}
               >
-                <Compass className="h-3.5 w-3.5" /> Show me around this page
+                <Compass className="h-3.5 w-3.5" /> Guide
               </button>
               <button type="button" className="ax-account__out" onClick={onSignOut}>
                 <LogOut className="h-3.5 w-3.5" /> Sign out

@@ -40,7 +40,7 @@ import "./tour.css";
 //
 // Each area's walkthrough shows once, the first time that area is opened, and
 // is remembered on the account as well as in the browser, so a new device or a
-// private window does not show it again. "Show me around this page" in the
+// private window does not show it again. "Guide" in the
 // account menu runs the current page's one again.
 
 type Tile = {
@@ -113,7 +113,7 @@ const HOME: Tour = {
       sel: '[data-tour="account"]',
       icon: Headset,
       title: "Account",
-      body: "Coach · Readiness · Portfolio · Get help · Show me around · Sign out",
+      body: "Coach · Readiness · Portfolio · Get help · Guide · Sign out",
     },
   ],
 };
@@ -143,7 +143,7 @@ const PORTAL: Tour = {
       sel: '[data-tour="account"]',
       icon: Headset,
       title: "Account",
-      body: "Coach · Readiness · Portfolio · Get help · Show me around · Sign out",
+      body: "Coach · Readiness · Portfolio · Get help · Guide · Sign out",
     },
     {
       sel: '[data-tour="theme"]',
@@ -185,8 +185,7 @@ const DRILLS: Tour = {
   ],
 };
 
-// A week's page: one long page, with a pinned chapter bar and a map of the
-// week near the top.
+// A week's page: one long page of chapters under a pinned chapter bar.
 const LESSON: Tour = {
   key: "purvex.tour.walk.week",
   when: (p) => /^\/range\/phase-[^/]+\/[^/]+\/?$/.test(p),
@@ -201,12 +200,6 @@ const LESSON: Tour = {
       icon: LayoutList,
       title: "The chapter bar",
       body: "Stays pinned while you read · Back, next, and every chapter under All chapters",
-    },
-    {
-      sel: '[data-tour="week-map"]',
-      icon: Route,
-      title: "This week at a glance",
-      body: "Every chapter, quiz and case · Click one to jump to it",
     },
     {
       sel: '[data-tour="complete"]',
@@ -541,7 +534,7 @@ export function AcademyTour() {
     };
   }, [synced]);
 
-  // "Show me around this page" runs this page's walkthrough again.
+  // "Guide" runs this page's walkthrough again.
   useEffect(() => {
     const onReplay = () => {
       const tour = TOURS.find((t) => t.when(path.current));

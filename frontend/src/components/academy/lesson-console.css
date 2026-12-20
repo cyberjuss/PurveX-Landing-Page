@@ -216,6 +216,22 @@
 /* ---- The week as one long page: each section follows the last ---- */
 .ax-longread { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); }
 .ax-longread__part { scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px); }
+/* Chapters are told apart by a rule across the page with a short accent at
+   its start, and the room around it, so one never runs into the next. */
+.ax-longread__part + .ax-longread__part {
+  position: relative;
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 1px solid var(--rd-line);
+}
+.ax-longread__part + .ax-longread__part::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 56px;
+  height: 3px;
+  background: var(--rd-accent);
+}
 /* A section's banner is its heading on the long page: shorter, so ten of them
    do not read as ten posters. */
 .ax-lesson--console .ax-longread .lk-banner--img { min-height: clamp(120px, 16vh, 170px); }
@@ -273,8 +289,16 @@
 .ax-lesson--console .lk--scroll > .lk__page:is(.lk__slide--activity, .lk__slide--recap, .lk__page--interactive) {
   border-radius: 0; background: var(--soft-fill);
 }
-/* Reading pages part with space, not rules. */
-.ax-lesson--console .lk--scroll > .lk__page { border-top: 0; }
+/* Reading pages part with a hairline (user: "no separation between
+   sections"). None above the chapter's first page or a soft panel, or
+   straight after one: the panel's own fill already parts them. */
+.ax-lesson--console .lk--scroll > .lk__page { border-top: 1px solid var(--rd-line); }
+.ax-lesson--console .lk--scroll > .lk__page:first-child,
+.ax-lesson--console .lk--scroll > .lk-banner + .lk__page,
+.ax-lesson--console .lk--scroll > .lk__page--qhero,
+.ax-lesson--console .lk--scroll > .lk__page--qhero + .lk__page,
+.ax-lesson--console .lk--scroll > .lk__page:is(.lk__slide--activity, .lk__slide--recap, .lk__page--interactive),
+.ax-lesson--console .lk--scroll > .lk__page:is(.lk__slide--activity, .lk__slide--recap, .lk__page--interactive) + .lk__page { border-top: 0; }
 
 /* Answers: rounded rows on a fill, a round letter. */
 .ax-lesson--console .lkc__opt { border: 0; border-radius: 0; background: color-mix(in srgb, var(--rd-ink) 5%, transparent); }
