@@ -62,7 +62,7 @@ export async function POST(request: Request) {
   if (body.action === "check") {
     const live = await loadLabLive(userId);
     if (!(challengeOpen(live.challengeAt) && live.challengeCode)) {
-      return NextResponse.json({ ...(await state(userId)), error: "No open challenge · Start a new one" }, { status: 400 });
+      return NextResponse.json({ ...(await state(userId)), error: "No open case · Start a new one" }, { status: 400 });
     }
     await touchLabLive(userId, LIVE_MINUTES);
     const challengeMs = Date.parse(live.challengeAt as string);

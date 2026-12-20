@@ -1,6 +1,6 @@
 ### Tools You Will Use
 
-This week's challenge uses the two tools network and security teams reach for most often, so install both on your domain controller from their official sites, nmap.org and wireshark.org. One rule comes first, though: only scan machines you own or have written permission to test.
+This week's case uses the two tools network and security teams reach for most often, so install both on your domain controller from their official sites, nmap.org and wireshark.org. One rule comes first, though: only scan machines you own or have written permission to test.
 
 **Nmap** asks a machine which ports are open. Running `nmap -sT -sV <IP address>` connects to each port and asks what is listening, and every port comes back in one of three states:
 
@@ -18,7 +18,7 @@ This week's challenge uses the two tools network and security teams reach for mo
 | `http` | Unencrypted web traffic |
 | `tcp.port == 443` | Anything on port 443 |
 
-One detail will matter in the challenge. Traffic between two programs on the same machine never touches the network card, so to see it, you capture on **Adapter for loopback traffic capture**.
+One detail will matter in the case. Traffic between two programs on the same machine never touches the network card, so to see it, you capture on **Adapter for loopback traffic capture**.
 
 Finally, `Resolve-DnsName <name>` in PowerShell shows you which address a name points to. **Try it** with `Resolve-DnsName $env:COMPUTERNAME` and check that the address matches your domain controller.
 

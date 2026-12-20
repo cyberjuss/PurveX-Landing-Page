@@ -1,6 +1,6 @@
 ### Tools You'll Use
 
-This week's challenge has you working on your own domain controller in an admin PowerShell window, using these commands.
+This week's case has you working on your own domain controller in an admin PowerShell window, using these commands.
 
 | Command | What it does |
 | :---- | :---- |
@@ -44,6 +44,6 @@ Get-FileHash = Check two copies of a file match
 
 <div class="pv-tolab">
 <span class="pv-tolab__label">Take it to the lab</span>
-<a href="/range/phase-1/week-1#the-weekend-incident-report">Challenge · The Weekend Incident Report</a>
+<a href="/range/phase-1/week-1#the-weekend-incident-report">Case · The Weekend Incident Report</a>
 <span class="pv-tolab__skill">Proves · Tell confidentiality, integrity and availability apart on a real incident</span>
 </div>

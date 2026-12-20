@@ -239,7 +239,7 @@ export function ChallengeRecorder({ label, challenge = null }: { label: string; 
           </button>
         ) : (
           <button type="button" className="ad-record__btn" onClick={start}>
-            <Circle className="h-3.5 w-3.5" aria-hidden /> Record your challenge
+            <Circle className="h-3.5 w-3.5" aria-hidden /> Record your case
           </button>
         )}
         <button
@@ -281,8 +281,8 @@ export function ChallengeRecorder({ label, challenge = null }: { label: string; 
         <div id={helpId} className="ad-record__guide" role="region" aria-label="How to record a challenge">
           <p className="ad-record__guide-title">How to record a challenge</p>
           <ol>
-            <li>Click <strong>Record your challenge</strong> and choose your screen or window</li>
-            <li>Work the challenge as usual</li>
+            <li>Click <strong>Record your case</strong> and choose your screen or window</li>
+            <li>Work the case as usual</li>
             <li>
               Click <strong>Stop recording</strong>. The video saves to your Downloads folder.
             </li>

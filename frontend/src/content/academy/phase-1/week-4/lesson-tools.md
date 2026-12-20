@@ -1,6 +1,6 @@
 ### Tools You'll Use
 
-This week's challenge is an access review, which means gathering evidence from the Security log and then fixing group membership in Active Directory.
+This week's case is an access review, which means gathering evidence from the Security log and then fixing group membership in Active Directory.
 
 For the evidence, you'll use **Event Viewer**. Open it with Win+R and `eventvwr.msc`, go to **Windows Logs → Security**, then choose **Filter Current Log** and type the event ID you want. The two you'll use most are these:
 
@@ -11,7 +11,7 @@ For the evidence, you'll use **Event Viewer**. Open it with Win+R and `eventvwr.
 
 When you need a count rather than a list, `Get-WinEvent` runs the same search in PowerShell.
 
-For the fixes, these Active Directory commands cover everything the challenge asks of you:
+For the fixes, these Active Directory commands cover everything the case asks of you:
 
 | Command | What it does |
 | :---- | :---- |
@@ -39,6 +39,6 @@ Get-ADPrincipalGroupMembership = What can this one user reach?
 
 <div class="pv-tolab">
 <span class="pv-tolab__label">Take it to the lab</span>
-<a href="/range/phase-1/week-4#the-quarterly-access-review">Challenge · The Quarterly Access Review</a>
+<a href="/range/phase-1/week-4#the-quarterly-access-review">Case · The Quarterly Access Review</a>
 <span class="pv-tolab__skill">Proves · Give an account only the access its job needs</span>
 </div>

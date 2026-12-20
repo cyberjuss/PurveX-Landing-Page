@@ -18,7 +18,7 @@ Sign in to the domain controller as `PURVEXFINANCIAL\Administrator` and run the 
 
 * It asks for one starting password. Everyone must change it at first sign-in
 * Safe to run again. It only adds what is missing
-* The download also plants the challenge objects. Add `-NoCTF` to skip them
+* The download also plants the case objects. Add `-NoCTF` to skip them
 
 **Coach sync (download only)**
 
@@ -2606,7 +2606,7 @@ if (-not $IncludeCTF) {
 
 Won't run? See the Check the Build tab.
 
-**Challenge objects the download plants**
+**Case objects the download plants**
 
 - A service-account OU and a backup service account
 - A leftover intern account

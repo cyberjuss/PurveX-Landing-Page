@@ -51,7 +51,7 @@ You might wonder why there are only two access level groups when there are three
 
 ### Ticket Queue Objects
 
-Finally, the Range download also plants the objects every challenge needs, so your directory will hold more accounts and computers than the baseline above. Treat them as work to do rather than as part of the baseline. The first ones you'll meet belong to the Ticket Queue:
+Finally, the Range download also plants the objects every case needs, so your directory will hold more accounts and computers than the baseline above. Treat them as work to do rather than as part of the baseline. The first ones you'll meet belong to the Ticket Queue:
 
 - The `All Employees` and `Finance Reports` groups in `AccessLevels`
 - `old.intern` in IT and `svc-backup-job` in `OU=ServiceAccounts`

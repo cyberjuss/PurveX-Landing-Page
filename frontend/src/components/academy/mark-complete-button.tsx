@@ -17,7 +17,7 @@ export function MarkCompleteButton({ phaseSlug, entrySlug }: { phaseSlug: string
     const hint = done ? "Complete" : `Still to do: ${left.join(", ")}`;
     // Says what is counted, so ticked section tabs above never read as the week being done.
     const challenges = reqs.filter((r) => r.label !== "Quiz").length;
-    const parts = [challenges ? (challenges === 1 ? "Challenge" : "Challenges") : "", reqs.some((r) => r.label === "Quiz") ? "quiz" : ""].filter(Boolean);
+    const parts = [challenges ? (challenges === 1 ? "Case" : "Cases") : "", reqs.some((r) => r.label === "Quiz") ? "quiz" : ""].filter(Boolean);
     const what = parts.join(" and ").replace(/^quiz/, "Quiz");
     return (
       <span className={`ax-complete ax-complete--auto ${done ? "ax-complete--done" : ""}`} title={hint} aria-label={hint}>

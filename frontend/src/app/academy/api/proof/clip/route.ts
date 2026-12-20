@@ -26,7 +26,7 @@ async function auth(request: Request, requirePro: boolean) {
   const student = await getAcademyStudent(request);
   if (!student) return { error: NextResponse.json({ error: "Sign in first" }, { status: 401 }) } as const;
   if (requirePro && !(await isRangePro(student))) {
-    return { error: NextResponse.json(proRequired("Adding a challenge clip to your profile"), { status: 403 }) } as const;
+    return { error: NextResponse.json(proRequired("Adding a case clip to your profile"), { status: 403 }) } as const;
   }
   if (!clipsAvailable()) return { error: NextResponse.json({ error: "Clip uploads aren't switched on yet" }, { status: 503 }) } as const;
   return { student } as const;
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
-  if (!isChallengeKey(body.challenge)) return NextResponse.json({ error: "That isn't a challenge" }, { status: 400 });
+  if (!isChallengeKey(body.challenge)) return NextResponse.json({ error: "That isn't a case" }, { status: 400 });
   const size = Number(body.sizeBytes);
   const seconds = Number.isFinite(Number(body.durationSec)) ? Number(body.durationSec) : 0;
   if (!Number.isFinite(size) || size <= 0) return NextResponse.json({ error: "The recording is empty" }, { status: 400 });

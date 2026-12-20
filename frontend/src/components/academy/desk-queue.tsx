@@ -171,7 +171,7 @@ export function DeskQueue({
         <div>
           <dt>Rank</dt>
           <dd className="dk-kpis__word">{rank ? <Link href={rank.href}>{rank.title}</Link> : "Unranked"}</dd>
-          <span className="dk-kpis__note">from finished challenges</span>
+          <span className="dk-kpis__note">from closed cases</span>
         </div>
       </dl>
 

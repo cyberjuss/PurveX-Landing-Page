@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
   const finished = finishedChallenges(await loadProgress(student.id));
   const challenge = finished.find((k) => k === body.challenge);
-  if (!challenge) return NextResponse.json({ error: "That challenge is not finished yet" }, { status: 400 });
+  if (!challenge) return NextResponse.json({ error: "That case is not closed yet" }, { status: 400 });
 
   const { profile, failed } = await readProfile(student.id);
   if (failed || !profile) return NextResponse.json({ error: "Couldn't load your profile · Try again" }, { status: 503 });
