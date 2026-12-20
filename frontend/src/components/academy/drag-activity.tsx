@@ -607,7 +607,7 @@ function ChoiceActivity({ activity }: { activity: Extract<DeckActivity, { kind: 
       <p className="lkd__prompt">{curlyQuotes(dropLonePeriod(activity.prompt))}</p>
       <p className="lkd__how">{predict ? "Make your best guess before you read on" : "Pick the best answer"}</p>
       <ul className="lkc__opts">
-        {options.map((o) => {
+        {options.map((o, k) => {
           const picked = tried.includes(o.i);
           const state = !picked && !(done && o.correct)
             ? ""
@@ -626,7 +626,7 @@ function ChoiceActivity({ activity }: { activity: Extract<DeckActivity, { kind: 
                 aria-pressed={picked}
               >
                 <span className="lkc__mark" aria-hidden>
-                  {state === " is-right" ? <Check className="h-4 w-4" /> : state === " is-wrong" ? "✗" : null}
+                  {state === " is-right" ? <Check className="h-4 w-4" /> : state === " is-wrong" ? "✗" : String.fromCharCode(65 + k)}
                 </span>
                 <span>{curlyQuotes(o.text)}</span>
               </button>
