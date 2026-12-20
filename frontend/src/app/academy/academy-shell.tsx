@@ -1651,7 +1651,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       <AcademyGoalsProvider value={{ profile: profile ?? null, editGoals: () => setEditingGoals(true) }}>
       <CoachProvider profile={profile ?? null}>
         <AskCoachBridge />
-      <div className="academy-bg min-h-dvh" data-academy-theme={theme}>
+      <div className="academy-bg min-h-dvh" data-academy-theme={theme} data-rail={collapsed ? "closed" : "open"}>
         <header
           ref={headerRef}
           className={`sticky top-0 z-40 overflow-visible border-b bg-white transition-shadow ${

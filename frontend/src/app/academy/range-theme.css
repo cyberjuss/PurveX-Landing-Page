@@ -181,3 +181,25 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
   .ax-home .ax-path__row { grid-template-columns: 44px minmax(0, 1fr); }
   .ax-home .ax-path__count { display: none; }
 }
+
+/* ---- The open week's steps, nested under its row in the rail ---- */
+.ax-substeps { margin: 2px 0 6px 18px; padding: 0 0 0 12px; list-style: none; border-left: 1px solid var(--rd-line); }
+.ax-substep {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 5px 8px; border: 0; background: none; text-align: left;
+  font: inherit; font-size: 13px; line-height: 1.3; color: var(--rd-ink-3); cursor: pointer;
+  transition: color var(--ax-dur-fast) var(--ax-ease), background var(--ax-dur-fast) var(--ax-ease);
+}
+.ax-substep span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-substep:hover { color: var(--rd-ink); }
+.ax-substep:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: -2px; }
+.ax-substep i { flex: none; display: grid; place-items: center; width: 14px; height: 14px; font-style: normal; color: var(--rd-ink-3); }
+.ax-substep i:empty::before { content: ""; width: 5px; height: 5px; background: currentColor; opacity: 0.45; }
+.ax-substep.is-done { color: var(--rd-ink-2); }
+.ax-substep.is-done i { color: var(--rd-good, #0f9f6e); }
+.ax-substep.is-on { color: var(--rd-ink); font-weight: 600; }
+.ax-substep.is-on i { color: var(--rd-accent); }
+.ax-substep.is-on i:empty::before { width: 7px; height: 7px; opacity: 1; background: linear-gradient(135deg, #7c6cff, #5546e0); }
+/* How far into the open step's slides you are. */
+.ax-substep b { position: absolute; left: 30px; right: 8px; bottom: 0; height: 2px; background: color-mix(in srgb, var(--rd-accent) 16%, transparent); }
+.ax-substep b::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--fill, 1) * 100%); background: var(--rd-accent); transition: width var(--ax-dur-slow, 0.5s) var(--ax-ease, ease); }
