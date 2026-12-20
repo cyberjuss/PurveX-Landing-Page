@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import "./lesson-console.css";
-import { clearLessonSteps, setLessonSteps } from "./lesson-steps-store";
-import { Check, ChevronLeft, ChevronRight, Flag, Wrench } from "lucide-react";
+import { WeekBar, WeekMap, type WeekStep } from "./week-nav";
 import { Markdown } from "@/lib/markdown";
 import { CHALLENGE_PATHS, HANDS_ON_CHALLENGES, MISSION_CATALOG, challengeAt } from "@/lib/academy-missions";
 import { QuizBlock } from "./quiz";
@@ -131,20 +130,14 @@ export function SectionTabs({
   const current = items[active];
   const currentChallenge =
     current.kind === "challenge" ? challengeAt(`/range/${phaseSlug}/${entrySlug}`, slugify(current.label.replace(/^Challenge:\s*/, ""))) : null;
-  // Reading sections show as slides. Challenges page their own tickets, and
-  // a resources list reads better as one list than split across slides.
-  const asDeck = current.kind === "section" && current.label !== "Resources" && isDeckable(current.markdown);
   // The week's reading sections run as one long page; the quiz, challenges and
   // troubleshooting still open on their own. The view only changes between
   // those, never while the reader scrolls from one section to the next.
   const reading = current.kind === "section";
   const viewKey = reading ? "read" : `item:${active}`;
   const pendingScroll = useRef<number | null>(null);
-  // How far into the current deck the reader is (0 to 1), for the active
-  // tab's underline, and which sections they have read to the end, for the
-  // ticks. Finished sections are remembered per week in this browser.
+  // Which sections they have read to the end, for the ticks. Finished sections are remembered per week in this browser.
   const doneKey = `academy-tabs-done:${phaseSlug}/${entrySlug}`;
-  const [fills, setFills] = useState<Record<string, number>>({});
   const [done, setDone] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     try {
@@ -154,8 +147,6 @@ export function SectionTabs({
   useEffect(() => {
     const onProgress = (e: Event) => {
       const { label, index, total } = (e as CustomEvent<{ label: string; index: number; total: number }>).detail;
-      const f = total > 1 ? (index + 1) / total : 1;
-      setFills((prev) => (prev[label] === f ? prev : { ...prev, [label]: f }));
       if (index < total - 1) return;
       setDone((prev) => {
         if (prev.has(label)) return prev;
@@ -218,111 +209,24 @@ export function SectionTabs({
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [phaseSlug, entrySlug, current.kind, current.label]);
-  // The strip's own buttons: every section, the quiz, the challenge and any
-  // troubleshooting item gets a tab, so the material a student is reading
-  // points straight to its challenge (a Flag tab at the end) rather than
-  // hiding it in the sidebar -- and the challenge, with the lesson's own tabs
-  // still on the strip beside it, points back the same way. The sidebar's
-  // Challenges list still links here too; both reach the same tab.
-  const visibleTabs: {
-    key: string;
-    label: string;
-    icon: Item["kind"];
-    isActive: boolean;
-    isDone: boolean;
-    onClick: () => void;
-    numberIndex?: number;
-  }[] = [];
-  items.forEach((item, i) => {
-    visibleTabs.push({
-      key: item.label,
-      label: item.label,
-      icon: item.kind,
-      isActive: active === i,
-      isDone: done.has(item.label),
-      onClick: () => goTo(i),
-      numberIndex: i,
-    });
-  });
-  const visibleActiveIndex = visibleTabs.findIndex((t) => t.isActive);
+  // The week's chapters, for the pinned bar and the map: reading time for a
+  // section, the question count for the quiz.
+  const steps: WeekStep[] = items.map((it) => ({
+    label: it.label,
+    kind: it.kind,
+    done: done.has(it.label),
+    meta:
+      it.kind === "quiz"
+        ? `${quiz?.questions.length ?? 0} questions`
+        : it.kind === "challenge"
+          ? "Hands-on"
+          : it.kind === "troubleshooting"
+            ? "Fixes"
+            : `${Math.max(1, Math.round(it.markdown.split(/\s+/).length / 200))} min`,
+  }));
 
   const prevItem = active > 0 ? items[active - 1] : null;
   const nextItem = active < items.length - 1 ? items[active + 1] : null;
-  // One underline that slides to the tab you pick, rather than one tab's line
-  // switching off as another's switches on. Placed straight on the element, so
-  // a resize or a late font load re-measures without a render.
-  const tabsRef = useRef<HTMLElement>(null);
-  const barRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const nav = tabsRef.current;
-    const bar = barRef.current;
-    if (!nav || !bar) return;
-    const place = () => {
-      const tab = nav.querySelectorAll<HTMLElement>('[role="tab"]')[visibleActiveIndex];
-      // A guard for any moment no visible tab is active: hide the line rather
-      // than leave it stranded under the last one.
-      bar.style.visibility = tab ? "" : "hidden";
-      if (!tab) return;
-      // Measured from the boxes rather than offsetLeft/offsetWidth, which round
-      // to whole pixels and left the line a pixel short of the tab's own.
-      const t = tab.getBoundingClientRect();
-      const n = nav.getBoundingClientRect();
-      bar.style.transform = `translateX(${t.left - n.left + nav.scrollLeft + 10}px)`;
-      bar.style.width = `${Math.max(0, t.width - 20)}px`;
-      // The first placement lands without sliding in from the left edge.
-      if (!bar.dataset.ready) requestAnimationFrame(() => (bar.dataset.ready = "1"));
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(nav);
-    return () => ro.disconnect();
-  }, [visibleActiveIndex, visibleTabs.length]);
-
-  // Ten sections do not fit across a laptop, so the strip scrolls. Nothing said
-  // so: the last tabs sat past the right edge with no hint and no way to reach
-  // them without a horizontal wheel. The arrows appear on whichever side still
-  // has tabs, and the one you are on is pulled into view when it changes.
-  const [edges, setEdges] = useState({ start: false, end: false });
-  const measure = useCallback(() => {
-    const nav = tabsRef.current;
-    if (!nav) return;
-    const max = nav.scrollWidth - nav.clientWidth;
-    setEdges({ start: nav.scrollLeft > 1, end: nav.scrollLeft < max - 1 });
-  }, []);
-  useEffect(() => {
-    const nav = tabsRef.current;
-    if (!nav) return;
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(nav);
-    nav.addEventListener("scroll", measure, { passive: true });
-    return () => {
-      ro.disconnect();
-      nav.removeEventListener("scroll", measure);
-    };
-  }, [measure, visibleTabs.length]);
-
-  // Only the strip moves. scrollIntoView would take the page with it, and this
-  // strip is sticky, so the lesson would jump under the reader's eyes.
-  useEffect(() => {
-    const nav = tabsRef.current;
-    const tab = nav?.querySelectorAll<HTMLElement>('[role="tab"]')[visibleActiveIndex];
-    if (!nav || !tab) return;
-    const pad = 24;
-    const left = tab.offsetLeft - pad;
-    const right = tab.offsetLeft + tab.offsetWidth + pad - nav.clientWidth;
-    const to = nav.scrollLeft > left ? left : nav.scrollLeft < right ? right : null;
-    if (to === null) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    nav.scrollTo({ left: Math.max(0, to), behavior: reduce ? "auto" : "smooth" });
-  }, [visibleActiveIndex]);
-
-  const roll = (dir: 1 | -1) => {
-    const nav = tabsRef.current;
-    if (!nav) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    nav.scrollBy({ left: dir * Math.max(160, nav.clientWidth * 0.7), behavior: reduce ? "auto" : "smooth" });
-  };
 
   function goTo(i: number) {
     if (items[i]?.kind === "section") {
@@ -499,6 +403,7 @@ export function SectionTabs({
       : nextWeek
         ? { label: nextWeek.label, go: () => router.push(nextWeek.href) }
         : null;
+  const map = <WeekMap steps={steps} active={active} onGo={goTo} />;
   const longRead = (
     <div className="ax-longread">
       {sections.map((sec, i) => {
@@ -507,8 +412,19 @@ export function SectionTabs({
         const bn = bannerForTab(phaseSlug, entrySlug, i);
         const bid = bannerIdentity(entrySlug, sec.label);
         const meta = lessonMeta(phaseSlug, entrySlug, sec.label);
+        // The first section opens on the week's question as a photo card; the map follows it.
+        const heroFirst = i === 0 && deck && Boolean(essentialQuestion) && Boolean(bn.image);
         return (
           <section key={sec.label} data-step={i} className="ax-longread__part" aria-label={sec.label}>
+            {/* The map sits under the week's question; with no question, it leads. */}
+            {i === 0 && !heroFirst && map}
+            {!heroFirst && (
+            <p className="ax-chap">
+              <b>Chapter {pad(i + 1)}</b>
+              <span>{steps[i].meta}</span>
+              {done.has(sec.label) && <span className="ax-chap__done">Done</span>}
+            </p>
+            )}
             {HOSTED_SETUP_TABS.has(sec.label) && <HostedLabSetupNote />}
             {deck ? (
               <LessonDeck
@@ -520,7 +436,7 @@ export function SectionTabs({
                 interactive={meta?.interactive}
                 weekScenes={scenesByTab[deckTabs.findIndex((d) => d.label === sec.label)]}
                 question={i === 0 ? essentialQuestion ?? undefined : undefined}
-                weekPath={i === 0 ? sections.slice(1).map((x) => x.label).filter((l) => l !== "Resources") : undefined}
+                afterQuestion={i === 0 ? map : undefined}
                 label={sec.label}
                 markdown={sec.markdown}
                 storageKey={sec.label}
@@ -575,73 +491,10 @@ export function SectionTabs({
       </>
     );
 
-  // The course rail lists this week's steps under the week (lesson-steps-store).
-  const goRef = useRef(goTo);
-  goRef.current = goTo;
-  const here = `/range/${phaseSlug}/${entrySlug}`;
-  const stepsKey = items.map((it) => `${it.kind}:${it.label}:${done.has(it.label) ? 1 : 0}`).join("|");
-  const deckFill = current.kind === "section" && asDeck ? fills[current.label] ?? 0 : 1;
-  useEffect(() => {
-    setLessonSteps({
-      href: here,
-      steps: items.map((it) => ({ label: it.label, kind: it.kind, done: done.has(it.label) })),
-      active,
-      fill: deckFill,
-      go: (i) => goRef.current(i),
-    });
-    // items and done are captured through stepsKey.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [here, stepsKey, active, deckFill]);
-  useEffect(() => () => clearLessonSteps(here), [here]);
 
   return (
     <div className="ax-lesson ax-lesson--console">
-      {/* One horizontal strip instead of a column of its own. The course rail
-          already occupies the left of the screen, so a second vertical list
-          beside it left the lesson reading in two thirds of the width. */}
-      {/* A page of challenges only has no tabs to show, and an empty strip still drew its line. */}
-      {visibleTabs.length > 0 && (
-      <div className={`ax-lesshead${edges.start ? " has-start" : ""}${edges.end ? " has-end" : ""}`}>
-        {edges.start && (
-          <button type="button" className="ax-lessroll ax-lessroll--start" aria-label="Earlier sections" onClick={() => roll(-1)}>
-            <ChevronLeft className="h-4 w-4" aria-hidden />
-          </button>
-        )}
-        {edges.end && (
-          <button type="button" className="ax-lessroll ax-lessroll--end" aria-label="Later sections" onClick={() => roll(1)}>
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
-        )}
-        <nav ref={tabsRef} className="ax-lesstabs" role="tablist" aria-label="Sections">
-        <span
-          ref={barRef}
-          className="ax-lesstabs__bar"
-          aria-hidden
-          style={{ ["--fill" as string]: deckFill }}
-        />
-        {visibleTabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={tab.isActive}
-            onClick={tab.onClick}
-            className={`ax-lesstab ${tab.isActive ? "ax-lesstab--on" : ""}${tab.isDone ? " is-done" : ""}`}
-            aria-label={tab.isDone ? `${tab.label}, finished` : undefined}
-          >
-            {tab.icon === "challenge" ? (
-              <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            ) : tab.icon === "troubleshooting" ? (
-              <Wrench className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            ) : (
-              <i aria-hidden>{tab.isDone && !tab.isActive ? <Check strokeWidth={3} /> : pad((tab.numberIndex ?? 0) + 1)}</i>
-            )}
-            <span>{tab.label}</span>
-          </button>
-        ))}
-        </nav>
-      </div>
-      )}
+      <WeekBar steps={steps} active={active} onGo={goTo} prev={prevTrail} next={nextTrail} />
 
       <div className="ax-console">
       <div className="ax-lessbody" ref={bodyRef}>
