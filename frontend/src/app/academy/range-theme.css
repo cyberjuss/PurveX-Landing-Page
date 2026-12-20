@@ -276,3 +276,9 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 .ax-week__ic { border-radius: 7px; }
 .ax-brand__logo { border-radius: 10px; }
 .ax-week--on { box-shadow: none; background: color-mix(in srgb, var(--rd-accent) 10%, transparent) !important; }
+
+/* The profile badge, the account panel and the rail's meter: round. */
+.ax-avatar { border-radius: 999px !important; }
+[data-ax-account] { border-radius: 16px; overflow: hidden; }
+.ax-prog__bar { border-radius: 999px; overflow: hidden; }
+.ax-prog__bar i { border-radius: 999px; }

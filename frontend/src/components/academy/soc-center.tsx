@@ -18,6 +18,7 @@ import { SocMission } from "./soc-mission";
 import { PhaseNotify } from "./phase-notify";
 import "./soc-mission.css";
 import "./soc-center.css";
+import { socCaseHash } from "./soc-outline";
 
 type Case = { n: number; stage: string; tactic: string; icon: LucideIcon; incident: string; title: string; teaser: string };
 
@@ -52,19 +53,15 @@ type View = "map" | "setup" | "mission";
  * student can ask to be emailed when it does.
  */
 export function SocCenter({ demo = false, preview = false }: { demo?: boolean; preview?: boolean }) {
-  const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
-  if (!preview) return <SocCenterView demo={demo} preview={false} />;
-  // In the portal the page sits inside the shell's page-transition wrapper,
-  // whose transform turns position: fixed into a box the size of that wrapper
-  // (zero high here), so the full-screen console vanished. Rendered on <body>
-  // it covers the window as it does on its own page.
-  if (!onClient) return null;
-  return createPortal(<SocCenterView demo={demo} preview />, document.body);
+  // In the portal (preview) the SOC Center sits inside the portal's own frame:
+  // its top bar and course rail, no second set of its own.
+  return <SocCenterView demo={demo} preview={preview} embedded={preview} />;
 }
 
 const noSubscribe = () => () => {};
 
-function SocCenterView({ demo, preview }: { demo: boolean; preview: boolean }) {
+function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; preview: boolean; embedded?: boolean }) {
+  const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   const theme = useAcademyTheme();
   const [view, setView] = useState<View>("map");
   const [connected, setConnected] = useState(false);
@@ -86,8 +83,28 @@ function SocCenterView({ demo, preview }: { demo: boolean; preview: boolean }) {
   }, [setupRunning, setupIdx]);
 
   useEffect(() => {
-    document.querySelector(".sc-app .sm-main")?.scrollTo({ top: 0 });
-  }, [view]);
+    if (embedded) window.scrollTo({ top: 0, behavior: "instant" });
+    else document.querySelector(".sc-app .sm-main")?.scrollTo({ top: 0 });
+  }, [view, embedded]);
+
+  // The rail links to a case by hash (/range/phase-2#case-1).
+  useEffect(() => {
+    if (!embedded) return;
+    const read = () => {
+      if (window.location.hash === `#${socCaseHash(1)}`) setView("mission");
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    window.addEventListener("purvex:locationchange", read);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("purvex:locationchange", read);
+    };
+  }, [embedded]);
+  const leaveCase = () => {
+    if (embedded && window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    setView("map");
+  };
 
   const toggleTheme = () => {
     document.documentElement.dataset.academyTheme = theme === "dark" ? "light" : "dark";
@@ -102,23 +119,29 @@ function SocCenterView({ demo, preview }: { demo: boolean; preview: boolean }) {
   const openCase = (c: Case) => caseState(c) === "open" && setView("mission");
 
   if (view === "mission") {
-    return (
+    const mission = (
       <SocMission
         demo={demo}
         preview={preview}
-        onExit={() => setView("map")}
+        onExit={leaveCase}
         onNext={() => {
           if (!preview) setClosed((n) => Math.max(n, 1));
-          setView("map");
+          leaveCase();
         }}
       />
     );
+    // A case is a full-screen console. In the portal the page sits inside the
+    // shell's page-transition wrapper, whose transform would trap a fixed
+    // layer, so it goes on <body>.
+    if (!embedded) return mission;
+    return onClient ? createPortal(mission, document.body) : null;
   }
 
   const setupDone = setupIdx >= SETUP.length && queried;
 
   return (
-    <div className="sm-app sc-app" data-academy-theme={theme}>
+    <div className={`sm-app sc-app${embedded ? " sc-app--embedded" : ""}`} data-academy-theme={theme}>
+      {!embedded && (
       <header className="sm-top">
         {preview ? <Link href="/range" className="sm-logo" aria-label="Range home">R</Link> : <div className="sm-logo" aria-hidden>R</div>}
         <div className="sm-top__text">
@@ -143,9 +166,11 @@ function SocCenterView({ demo, preview }: { demo: boolean; preview: boolean }) {
           )}
         </div>
       </header>
+      )}
 
       <div className="sm-body">
         {/* Stand-in for AcademySidebar: Phase 2 lists its cases the way Phase 1 lists its weeks. */}
+        {!embedded && (
         <nav className="sm-rail sc-rail" aria-label="Range">
           <p className="sm-label">Your training</p>
           {preview ? (
@@ -195,11 +220,20 @@ function SocCenterView({ demo, preview }: { demo: boolean; preview: boolean }) {
             <div className="sc-phase sc-phase--locked"><Lock size={12} /> Phase 3 · Coming soon</div>
           )}
         </nav>
+        )}
 
         <main className="sm-main">
           <div className="sm-main__inner sm-enter" key={view}>
             {view === "map" && (
               <section>
+                {embedded && (
+                  <div className="sc-embedbar">
+                    <span className="sm-status sm-status--preview"><span className="sm-dot" />Preview · sample data</span>
+                    <a className="sm-btn sm-btn--sm sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab">
+                      <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
+                    </a>
+                  </div>
+                )}
                 <p className="sm-eyebrow">Phase 2</p>
                 <h1 className="sm-h">SOC Center</h1>
                 <p className="sm-lead">Seven cases follow one intrusion from the first look around to the final damage, one stage of the kill chain at a time. Each case runs on your own lab and Sentinel workspace, and closing one opens the next.</p>

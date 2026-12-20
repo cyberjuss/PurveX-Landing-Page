@@ -1,13 +1,14 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare, Sparkles, Swords } from "lucide-react";
 import { type PhaseDef } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
 import { slugify, useAcademyProgress } from "./academy-progress";
 import { isPhaseLocked } from "@/lib/academy-locks";
+import { SOC_STAGES, socCaseHash } from "./soc-outline";
 
 // Heads the challenges that come from the Home Lab sittings, in the Challenges
 // list. Not "Home Lab", which already names the list of sittings themselves.
@@ -16,6 +17,18 @@ const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
 
 export function AcademySidebar({ phases, onNavigate, discord = false }: { phases: PhaseDef[]; onNavigate?: () => void; discord?: boolean }) {
   const pathname = usePathname();
+  // The hash picks a case on the SOC Center page, so the rail can light it.
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(window.location.hash.replace(/^#/, ""));
+    read();
+    window.addEventListener("hashchange", read);
+    window.addEventListener("purvex:locationchange", read);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("purvex:locationchange", read);
+    };
+  }, [pathname]);
   const { isComplete, isPhaseComplete, requirements, stepsDone, stepsTotal } = useAcademyProgress();
   // What the reader chose for each group (a phase or a Home Lab list): open
   // or closed. A group with no choice follows the page, open when you are
@@ -87,6 +100,75 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
             <span className="ax-phasename">{phase.label} · {phase.title}</span>
           </span>
         );
+        if (phase.slug === "phase-2" && isPhaseLocked(phase.slug)) {
+          // Phase 2 in preview: the name opens its list here in the rail, the
+          // way Phase 1 lists its weeks. The SOC Center opens inside the
+          // portal; Case 1 plays on sample data, the rest say when they open.
+          const socHref = `/range/${phase.slug}`;
+          const onSoc = pathname === socHref;
+          const socOpen = openOf(phase.slug, onSoc);
+          const lockedRow = (key: string, label: string) => (
+            <li key={key}>
+              <span className="ax-week ax-week--soon" title="Opens with Phase 2">
+                <span className="ax-week__ic" aria-hidden>
+                  <Lock className="h-3 w-3" />
+                </span>
+                <span className="ax-week__name truncate">{label}</span>
+              </span>
+            </li>
+          );
+          return (
+            <div key={phase.slug}>
+              <span className="ax-phaserow">
+                <button
+                  type="button"
+                  onClick={() => toggle(phase.slug, socOpen)}
+                  aria-expanded={socOpen}
+                  className={`flex min-w-0 flex-1 items-center gap-2 text-left text-[14px] font-semibold transition ${
+                    onSoc ? "text-[var(--rd-ink)]" : "text-[var(--rd-ink-2)] hover:text-[var(--rd-accent)]"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ChevronDown className={`ax-phaseic h-3.5 w-3.5 shrink-0 transition-transform duration-300 ${socOpen ? "" : "-rotate-90"}`} aria-hidden />
+                    <span className="ax-phasename">{phase.label} · {phase.title}</span>
+                  </span>
+                </button>
+                <span className="shrink-0 rounded-full border border-[var(--rd-line)] px-1.5 py-px text-[10px] tracking-[0.06em] text-[var(--rd-ink-3)]">Preview</span>
+              </span>
+              <div
+                className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(.16,1,.3,1)] ${
+                  socOpen ? "mt-2.5 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="flex min-h-0 flex-col overflow-hidden">
+                  <ul className="ax-list flex flex-col">
+                    <li>
+                      <Link href={socHref} onClick={onNavigate} className={`ax-week${onSoc && hash === "" ? " ax-week--on" : ""}`}>
+                        <span className="ax-week__ic" aria-hidden>
+                          <Swords className="h-3 w-3" />
+                        </span>
+                        <span className="ax-week__name truncate">SOC Center</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href={`${socHref}#${socCaseHash(1)}`}
+                        onClick={onNavigate}
+                        className={`ax-week${onSoc && hash === socCaseHash(1) ? " ax-week--on" : ""}`}
+                      >
+                        <span className="ax-week__ic" aria-hidden>1</span>
+                        <span className="ax-week__name truncate">Case 1 · {SOC_STAGES[0]}</span>
+                        <em className="ax-week__tag">Try it</em>
+                      </Link>
+                    </li>
+                    {SOC_STAGES.slice(1).map((stage, k) => lockedRow(stage, `Case ${k + 2} · ${stage}`))}
+                    {lockedRow("challenge-center", "Challenge Center")}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          );
+        }
         if (isPhaseLocked(phase.slug)) {
           // Coming soon: one link to the phase page, which says what it covers
           // and offers to email the student the day it opens.
