@@ -63,7 +63,7 @@ type AnswerReply = {
 // over the page's own name. The course home keeps the course's title.
 const PAGE_NAMES: Record<string, string> = {
   readiness: "Readiness",
-  drill: "Daily Desk",
+  drill: "The Desk",
   portfolio: "Portfolio",
   shift: "Shift",
   instructor: "Instructor",
@@ -96,7 +96,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   const isPortfolio = pathname.startsWith("/range/portfolio");
   const isShift = pathname.startsWith("/range/shift");
   // Everywhere but the home page, whose own path list already is the course
-  // map, the Daily Desk and the Shift, workspaces of their own that need the
+  // map, the Desk and the Shift, workspaces of their own that need the
   // width, and Readiness and Portfolio, which are about the student, not the
   // course (the user's call on all five).
   const showSidebar = !isHome && !isDrill && !isShift && !isReadiness && !isPortfolio;

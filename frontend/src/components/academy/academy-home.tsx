@@ -139,11 +139,11 @@ export function AcademyHome({ phases }: { phases: PhaseDef[] }) {
             <Play className="h-5 w-5" />
           </span>
           <span className="ax-first-step__copy">
-            <span className="rd-kicker">Start here · Your first lesson</span>
+            <span className="rd-kicker">Start here · Your first week</span>
             <strong>{firstOpen.title}</strong>
-            <span>Start with this lesson, then work through the course in order. Daily Desk tickets are extra practice.</span>
+            <span>Start with this week, then work through the course in order. Desk tickets are extra practice.</span>
           </span>
-          <span className="ax-first-step__go">Begin lesson <ArrowRight className="h-4 w-4" /></span>
+          <span className="ax-first-step__go">Start the week <ArrowRight className="h-4 w-4" /></span>
         </Link>
       )}
 
