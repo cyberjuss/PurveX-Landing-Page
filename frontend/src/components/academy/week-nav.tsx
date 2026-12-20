@@ -115,17 +115,25 @@ export function WeekBar({
 /** The week laid out as numbered chapter cards, at the top of the reading. */
 export function WeekMap({ steps, active, onGo }: { steps: WeekStep[]; active: number; onGo: (i: number) => void }) {
   const doneCount = steps.filter((s) => s.done).length;
+  const left = steps.filter((s) => !s.done).reduce((n, s) => n + (parseInt(s.meta, 10) || 0) * (s.meta.endsWith("min") ? 1 : 0), 0);
+  const pct = steps.length ? doneCount / steps.length : 0;
   return (
     <nav className="ax-wkmap" aria-label="This week">
       <header className="ax-wkmap__head">
-        <h2>This week</h2>
-        <p>
-          {doneCount} of {steps.length} done
-        </p>
+        <svg className="ax-wkmap__ring" viewBox="0 0 40 40" aria-hidden>
+          <circle cx="20" cy="20" r="16" />
+          <circle cx="20" cy="20" r="16" className="is-fill" style={{ strokeDasharray: `${pct * 100.5} 100.5` }} />
+        </svg>
+        <div>
+          <h2>This week</h2>
+          <p>
+            {doneCount} of {steps.length} done{left > 0 ? ` · about ${left} min of reading left` : ""}
+          </p>
+        </div>
       </header>
       <ol className="ax-wkmap__grid">
         {steps.map((s, i) => (
-          <li key={`${s.kind}:${s.label}`}>
+          <li key={`${s.kind}:${s.label}`} style={{ ["--i" as string]: i }}>
             <button
               type="button"
               onClick={() => onGo(i)}

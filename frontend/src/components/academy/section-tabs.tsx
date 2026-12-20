@@ -406,9 +406,10 @@ export function SectionTabs({
         kicker: it.kind === "section" ? `Chapter ${pad(i + 2)}` : it.kind === "quiz" ? "Quiz" : it.kind === "challenge" ? "Challenge" : "Troubleshooting",
         label: it.label,
         meta: steps[i + 1].meta,
+        image: it.kind === "section" ? bannerForTab(phaseSlug, entrySlug, i + 1).image : undefined,
         go: () => goTo(i + 1),
       };
-    if (nextWeek) return { kicker: "Next week", label: nextWeek.label, meta: "", go: () => router.push(nextWeek.href) };
+    if (nextWeek) return { kicker: "Next week", label: nextWeek.label, meta: "", image: undefined, go: () => router.push(nextWeek.href) };
     return null;
   };
   const map = <WeekMap steps={steps} active={active} onGo={goTo} />;
@@ -423,8 +424,9 @@ export function SectionTabs({
         const heroFirst = i === 0 && deck && Boolean(essentialQuestion) && Boolean(bn.image);
         const kicker = (
           <>
-            Chapter {pad(i + 1)} · {steps[i].meta}
-            {done.has(sec.label) && <span className="ax-chapdone"> · Done</span>}
+            <span className="ax-chip">Chapter {pad(i + 1)}</span>
+            <span className="ax-chip">{steps[i].meta}</span>
+            {done.has(sec.label) && <span className="ax-chip ax-chip--done">Done</span>}
           </>
         );
         const nx = upNext(i);
@@ -460,7 +462,8 @@ export function SectionTabs({
               </>
             )}
             {nx && (
-              <button type="button" className="ax-upnext" onClick={nx.go}>
+              <button type="button" className={`ax-upnext${nx.image ? " has-img" : ""}`} onClick={nx.go}>
+                {nx.image && <img className="ax-upnext__img" src={nx.image} alt="" loading="lazy" referrerPolicy="no-referrer" aria-hidden />}
                 <span className="ax-upnext__k">Up next · {nx.kicker}</span>
                 <span className="ax-upnext__t">{nx.label}</span>
                 {nx.meta && <span className="ax-upnext__m">{nx.meta}</span>}

@@ -299,3 +299,69 @@
 .ax-lesson--console .lk__level { border-radius: 999px; }
 .ax-lesson--console .lk__prose :not(pre) > code { border-radius: 6px; }
 .ax-lesson--console .lk__prose pre { border-radius: 12px; }
+
+/* ---- Quality pass ----
+   Small, finished details: chips for labels, a ring for the week's progress,
+   cards that settle in and lift, the next chapter's photo on its card. */
+
+/* Chapter chips on the banner: glass pills instead of a dash and dots. */
+.ax-lesson--console .ax-longread .lk-banner__kicker { gap: 6px; flex-wrap: wrap; }
+.ax-lesson--console .ax-longread .lk-banner__kicker::before { display: none; }
+.ax-chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: #fff;
+  background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.ax-chip:first-child { background: color-mix(in srgb, var(--tab-accent, #7c6cff) 55%, transparent); }
+.ax-chip--done { color: #b6f5d8; background: rgba(16, 185, 129, 0.22); box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.35); }
+.ax-lesson--console .lk-banner__title { text-wrap: balance; }
+
+/* Section labels inside the reading ("Predict first", "In 30 seconds"): pills. */
+.ax-lesson--console .lk__head > .rd-kicker {
+  display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 5px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--rd-accent) 12%, transparent); color: var(--rd-accent);
+  font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: none;
+}
+.ax-lesson--console .lk__head > .rd-kicker .lk__level { padding: 2px 8px; font-size: 11px; background: color-mix(in srgb, var(--rd-accent) 16%, transparent); }
+
+/* The week's ring. */
+.ax-wkmap__head { justify-content: flex-start; align-items: center; gap: 14px; }
+.ax-wkmap__head h2 { font-size: 20px; }
+.ax-wkmap__head p { margin-top: 2px; }
+.ax-wkmap__ring { width: 44px; height: 44px; flex: none; transform: rotate(-90deg); }
+.ax-wkmap__ring circle { fill: none; stroke: color-mix(in srgb, var(--rd-ink) 10%, transparent); stroke-width: 4; }
+.ax-wkmap__ring circle.is-fill { stroke: #7c6cff; stroke-linecap: round; transition: stroke-dasharray 600ms var(--ax-ease); }
+
+/* Cards settle in one after another, and lift a little under the pointer. */
+@keyframes ax-settle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ax-wkmap__grid > li { animation: ax-settle 420ms var(--ax-ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.ax-wkcard { transition: background var(--ax-dur-fast) var(--ax-ease), transform 220ms var(--ax-ease), box-shadow 220ms var(--ax-ease); }
+.ax-wkcard:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -20px rgba(60, 50, 160, 0.45); }
+.ax-wkcard.is-on:hover { box-shadow: inset 0 0 0 1.5px var(--rd-accent), 0 16px 30px -20px rgba(60, 50, 160, 0.45); }
+@media (prefers-reduced-motion: reduce) {
+  .ax-wkmap__grid > li { animation: none; }
+  .ax-wkcard:hover, .ax-upnext:hover .ax-upnext__go { transform: none; }
+}
+
+/* Up next carries the next chapter's photo on its right, fading into the card. */
+.ax-upnext { position: relative; overflow: hidden; isolation: isolate; min-height: 112px; }
+.ax-upnext__img {
+  position: absolute; inset: 0 0 0 auto; z-index: -1; width: 46%; height: 100%; object-fit: cover; opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%);
+  filter: saturate(0.8); transition: opacity 260ms var(--ax-ease), transform 600ms var(--ax-ease);
+}
+.ax-upnext:hover .ax-upnext__img { opacity: 0.75; transform: scale(1.03); }
+.ax-upnext__go { position: relative; }
+
+/* Light pages: a breath of shadow so soft cards still sit on the page. */
+.academy-bg[data-academy-theme="light"] .ax-wkcard,
+.academy-bg[data-academy-theme="light"] .ax-upnext,
+.academy-bg[data-academy-theme="light"] .ax-lesson--console .lk--scroll > .lk__page:is(.lk__slide--activity, .lk__slide--recap, .lk__page--interactive) {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
+}
+.academy-bg[data-academy-theme="light"] .ax-wkcard.is-on { box-shadow: inset 0 0 0 1.5px var(--rd-accent), 0 10px 24px -18px rgba(85, 70, 224, 0.35); }
+
+/* Smoother photos on load. */
+.ax-lesson--console .lk-banner__bg { transition: transform 900ms var(--ax-ease); }
+.ax-lesson--console .lk-banner:hover .lk-banner__bg { transform: scale(1.02); }
