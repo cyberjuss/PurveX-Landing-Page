@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, GraduationCap, Home, Loader2, Menu, Moon, Sun, X } from "lucide-react";
+import { ChevronLeft, Home, Loader2, Menu, Moon, Sun, X } from "lucide-react";
 import type { PhaseDef } from "@/lib/academy-content";
 import { AcademyAccountProvider, AcademyGoalsProvider, AcademyProfileMenu, accountFirstName, type AcademyStudent } from "@/components/academy/academy-account";
 import { hasHostedLab, HostedLabButton, startHostedLabNow } from "@/components/academy/hosted-lab-button";
@@ -1649,13 +1649,12 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
                   <Menu className="h-[18px] w-[18px]" />
                 </button>
               )}
-              <Link href="/range" className="flex items-center gap-2.5 font-display text-base font-semibold tracking-tight text-slate-900">
-                <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#5546e0] text-white">
-                  <GraduationCap className="h-[18px] w-[18px]" />
-                </span>
-                <span className="hidden sm:inline">
-                  Think Like a SOC Analyst
-                  <span className="ml-2 font-mono text-xs font-normal text-[var(--rd-ink-3)]">101</span>
+              {/* The SOC Center's mark and two-line title (see range-theme.css). */}
+              <Link href="/range" className="ax-brand">
+                <span className="ax-brand__logo" aria-hidden>R</span>
+                <span className="ax-brand__text">
+                  <span className="ax-brand__kicker">Range · 101</span>
+                  <span className="ax-brand__name">Think Like a SOC Analyst</span>
                 </span>
               </Link>
             </div>
