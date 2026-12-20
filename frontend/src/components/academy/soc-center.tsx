@@ -6,7 +6,8 @@
 // mission console itself. Demo data only, like soc-mission.tsx; in the portal
 // the map lives inside the academy shell and the sidebar is AcademySidebar.
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   Anchor, ArrowRight, Cable, Check, ChevronDown, Database, ExternalLink, Flame, KeyRound, Loader2, Lock,
@@ -51,6 +52,19 @@ type View = "map" | "setup" | "mission";
  * student can ask to be emailed when it does.
  */
 export function SocCenter({ demo = false, preview = false }: { demo?: boolean; preview?: boolean }) {
+  const onClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+  if (!preview) return <SocCenterView demo={demo} preview={false} />;
+  // In the portal the page sits inside the shell's page-transition wrapper,
+  // whose transform turns position: fixed into a box the size of that wrapper
+  // (zero high here), so the full-screen console vanished. Rendered on <body>
+  // it covers the window as it does on its own page.
+  if (!onClient) return null;
+  return createPortal(<SocCenterView demo={demo} preview />, document.body);
+}
+
+const noSubscribe = () => () => {};
+
+function SocCenterView({ demo, preview }: { demo: boolean; preview: boolean }) {
   const theme = useAcademyTheme();
   const [view, setView] = useState<View>("map");
   const [connected, setConnected] = useState(false);
