@@ -143,7 +143,7 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
     <div className={`sm-app sc-app${embedded ? " sc-app--embedded" : ""}`} data-academy-theme={theme}>
       {!embedded && (
       <header className="sm-top">
-        {preview ? <Link href="/range" className="sm-logo" aria-label="Range home">R</Link> : <div className="sm-logo" aria-hidden>R</div>}
+        {preview ? <Link href="/range" className="sm-logo" aria-label="Range home"><img src="/purvex-favicon.svg?v=3" alt="" width={34} height={34} /></Link> : <div className="sm-logo" aria-hidden><img src="/purvex-favicon.svg?v=3" alt="" width={34} height={34} /></div>}
         <div className="sm-top__text">
           <p className="sm-top__kicker">Range · Phase 2 · Threat Detection &amp; Log Analysis</p>
           <p className="sm-top__name">SOC Center</p>

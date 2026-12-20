@@ -546,7 +546,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             <ArrowLeft size={17} />
           </button>
         )}
-        <div className="sm-logo" aria-hidden>R</div>
+        <div className="sm-logo" aria-hidden><img src="/purvex-favicon.svg?v=3" alt="" width={34} height={34} /></div>
         <div className="sm-top__text">
           <p className="sm-top__kicker">{DEMO.week}</p>
           <p className="sm-top__name">{DEMO.incident} · {DEMO.title}</p>

@@ -228,77 +228,77 @@
   .ax-wkcard__label { font-size: 14px; }
 }
 
-/* ---- Softer, not boxy ----
-   Rounded corners, fills instead of outlines, and shadows only where
-   something floats. Scoped to the week page. */
+/* ---- Calm, not boxy ----
+   Square corners like the rest of the site (the user's call), but fills
+   instead of outlines, and shadows only where something floats. */
 .ax-lesson--console { --soft-r: 16px; --soft-r-sm: 10px; --soft-fill: color-mix(in srgb, var(--rd-ink) 4%, transparent); }
 
 /* The pinned bar floats as one rounded strip. */
 .ax-wkbar {
-  border: 0; border-radius: 14px; overflow: visible;
+  border: 0; border-radius: 0; overflow: visible;
   background: color-mix(in srgb, var(--pvrx-bg-light, #fff) 100%, transparent);
   backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--rd-line) 70%, transparent), 0 14px 34px -22px rgba(10, 10, 40, 0.55);
   margin-top: 4px;
 }
-.ax-wkbar__step { border-right: 0 !important; border-radius: 14px 0 0 14px; }
+.ax-wkbar__step { border-right: 0 !important; border-radius: 0; }
 .ax-wkbar__step:hover:not(:disabled) { background: var(--soft-fill); }
-.ax-wkbar__next { border-radius: 0 14px 14px 0; }
-.ax-wkbar__meter { left: 14px; right: 14px; bottom: 0; border-radius: 2px; overflow: hidden; }
+.ax-wkbar__next { border-radius: 0; }
+.ax-wkbar__meter { left: 14px; right: 14px; bottom: 0; border-radius: 0; overflow: hidden; }
 .ax-wkbar__menu {
-  left: 0; top: calc(100% + 8px); border: 0; border-radius: 14px; padding: 8px;
+  left: 0; top: calc(100% + 8px); border: 0; border-radius: 0; padding: 8px;
   box-shadow: 0 0 0 1px var(--rd-line), 0 28px 60px -24px rgba(10, 10, 40, 0.55);
 }
-.ax-wkbar__menu button { border-radius: var(--soft-r-sm); }
-.ax-wkbar__menu i { border-radius: 8px; }
+.ax-wkbar__menu button { border-radius: 0; }
+.ax-wkbar__menu i { border-radius: 0; }
 
 /* The map: soft tiles, no outlines. */
-.ax-wkcard { border: 0; border-radius: var(--soft-r); background: var(--soft-fill); }
+.ax-wkcard { border: 0; border-radius: 0; background: var(--soft-fill); }
 .ax-wkcard:hover { background: color-mix(in srgb, var(--rd-accent) 9%, transparent); }
 .ax-wkcard.is-on { box-shadow: inset 0 0 0 1.5px var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 8%, transparent); }
 .ax-wkcard--quiz, .ax-wkcard--challenge, .ax-wkcard--troubleshooting { background: color-mix(in srgb, var(--rd-accent) 5%, transparent); }
-.ax-wkcard__n { border: 0; border-radius: 9px; background: color-mix(in srgb, var(--rd-ink) 7%, transparent); }
+.ax-wkcard__n { border: 0; border-radius: 0; background: color-mix(in srgb, var(--rd-ink) 7%, transparent); }
 
 /* Up next: a soft rounded card with a round button. */
-.ax-upnext { border: 0; border-radius: var(--soft-r); background: color-mix(in srgb, var(--rd-accent) 7%, transparent); padding: 22px 24px; }
+.ax-upnext { border: 0; border-radius: 0; background: color-mix(in srgb, var(--rd-accent) 7%, transparent); padding: 22px 24px; }
 .ax-upnext:hover { background: color-mix(in srgb, var(--rd-accent) 12%, transparent); }
-.ax-upnext__go { border-radius: 999px; }
+.ax-upnext__go { border-radius: 0; }
 
 /* Banners, the question card and photos: rounded. */
-.ax-lesson--console .lk-banner, .ax-lesson--console .lk--scroll > .lk__page--qhero { border: 0; border-radius: 20px; overflow: hidden; }
-.ax-lesson--console .lk__art, .ax-lesson--console .lk__art * { border-radius: 14px; }
+.ax-lesson--console .lk-banner, .ax-lesson--console .lk--scroll > .lk__page--qhero { border: 0; border-radius: 0; overflow: hidden; }
+.ax-lesson--console .lk__art, .ax-lesson--console .lk__art * { border-radius: 0; }
 .ax-lesson--console .lk__art { overflow: hidden; border: 0; }
 
 /* Activity, recap and interactive panels: rounded fills. */
 .ax-lesson--console .lk--scroll > .lk__page:is(.lk__slide--activity, .lk__slide--recap, .lk__page--interactive) {
-  border-radius: 20px; background: var(--soft-fill);
+  border-radius: 0; background: var(--soft-fill);
 }
 /* Reading pages part with space, not rules. */
 .ax-lesson--console .lk--scroll > .lk__page { border-top: 0; }
 
 /* Answers: rounded rows on a fill, a round letter. */
-.ax-lesson--console .lkc__opt { border: 0; border-radius: 12px; background: color-mix(in srgb, var(--rd-ink) 5%, transparent); }
+.ax-lesson--console .lkc__opt { border: 0; border-radius: 0; background: color-mix(in srgb, var(--rd-ink) 5%, transparent); }
 .ax-lesson--console .lkc__opt:hover:not([aria-disabled="true"]) { background: color-mix(in srgb, var(--rd-accent) 10%, transparent); box-shadow: none; }
 .ax-lesson--console .lkc__opt.is-right { background: color-mix(in srgb, var(--rd-good, #0f9f6e) 14%, transparent); }
 .ax-lesson--console .lkc__opt.is-wrong { background: color-mix(in srgb, var(--rd-bad) 12%, transparent); }
 .ax-lesson--console .lkc__opt.is-chosen { background: color-mix(in srgb, var(--rd-accent) 12%, transparent); }
-.ax-lesson--console .lkc__mark { border: 0; border-radius: 999px; background: color-mix(in srgb, var(--rd-ink) 8%, transparent); }
-.ax-lesson--console .lkc__explain, .ax-lesson--console .lkc__why { border-radius: 12px; }
+.ax-lesson--console .lkc__mark { border: 0; border-radius: 0; background: color-mix(in srgb, var(--rd-ink) 8%, transparent); }
+.ax-lesson--console .lkc__explain, .ax-lesson--console .lkc__why { border-radius: 0; }
 
 /* Flip cards, tiles, buckets and small controls. */
-.ax-lesson--console :is(.lk-flip, .lk-flip__face, .lk-flip__back) { border-radius: 14px; }
+.ax-lesson--console :is(.lk-flip, .lk-flip__face, .lk-flip__back) { border-radius: 0; }
 .ax-lesson--console .lk-flip__face { box-shadow: none; background: var(--soft-fill); }
 .ax-lesson--console .lk-flip:hover .lk-flip__face { box-shadow: inset 0 0 0 1.5px var(--rd-accent); }
 .ax-lesson--console .lk-flip__back { box-shadow: none; background: color-mix(in srgb, var(--rd-accent) 10%, var(--pvrx-bg-light, #fff)); }
-.ax-lesson--console .lk-tiles > li { border: 0; border-radius: 14px; background: var(--soft-fill); }
+.ax-lesson--console .lk-tiles > li { border: 0; border-radius: 0; background: var(--soft-fill); }
 .ax-lesson--console .lk-tiles > li:hover { box-shadow: inset 0 0 0 1.5px var(--rd-accent); }
-.ax-lesson--console .lkd__bucket { border-radius: 14px; }
-.ax-lesson--console :is(.lkd__item, .lkd__chip) { border-radius: 10px; }
-.ax-lesson--console .lk-fliphead button { border-radius: 999px; }
-.ax-lesson--console .lk-ico { border-radius: 12px; border: 0; }
-.ax-lesson--console .lk__level { border-radius: 999px; }
-.ax-lesson--console .lk__prose :not(pre) > code { border-radius: 6px; }
-.ax-lesson--console .lk__prose pre { border-radius: 12px; }
+.ax-lesson--console .lkd__bucket { border-radius: 0; }
+.ax-lesson--console :is(.lkd__item, .lkd__chip) { border-radius: 0; }
+.ax-lesson--console .lk-fliphead button { border-radius: 0; }
+.ax-lesson--console .lk-ico { border-radius: 0; border: 0; }
+.ax-lesson--console .lk__level { border-radius: 0; }
+.ax-lesson--console .lk__prose :not(pre) > code { border-radius: 0; }
+.ax-lesson--console .lk__prose pre { border-radius: 0; }
 
 /* ---- Quality pass ----
    Small, finished details: chips for labels, a ring for the week's progress,
@@ -308,7 +308,7 @@
 .ax-lesson--console .ax-longread .lk-banner__kicker { gap: 6px; flex-wrap: wrap; }
 .ax-lesson--console .ax-longread .lk-banner__kicker::before { display: none; }
 .ax-chip {
-  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 0;
   font-size: 12px; font-weight: 600; color: #fff;
   background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -319,7 +319,7 @@
 
 /* Section labels inside the reading ("Predict first", "In 30 seconds"): pills. */
 .ax-lesson--console .lk__head > .rd-kicker {
-  display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 5px 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 5px 12px; border-radius: 0;
   background: color-mix(in srgb, var(--rd-accent) 12%, transparent); color: var(--rd-accent);
   font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: none;
 }

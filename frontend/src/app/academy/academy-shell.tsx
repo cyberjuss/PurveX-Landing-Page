@@ -1675,7 +1675,8 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
               )}
               {/* The SOC Center's mark and two-line title (see range-theme.css). */}
               <Link href="/range" className="ax-brand">
-                <span className="ax-brand__logo" aria-hidden>R</span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG mark, nothing to optimize */}
+                <img className="ax-brand__logo" src="/purvex-favicon.svg?v=3" alt="" width={36} height={36} />
                 <span className="ax-brand__text">
                   <span className="ax-brand__kicker">{crumb.kicker}</span>
                   <span className="ax-brand__name">{crumb.name}</span>
@@ -1743,7 +1744,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
             </div>
           </aside>
 
-          <main className={`min-w-0 flex-1 px-4 sm:px-6 lg:px-10 ${isHome ? "py-5" : "py-6"}`}>
+          <main className={`min-w-0 flex-1 px-4 sm:px-6 lg:px-10 ${isHome ? "pt-5 pb-20" : "pt-6 pb-16"}`}>
             {/* A lesson is wider than the rest: it carries an "On this page"
                 rail beside the reading column, and 4xl left no room for it. */}
             {/* Route changes run as a view transition: the page leaving lifts
