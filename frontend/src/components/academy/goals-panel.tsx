@@ -360,8 +360,8 @@ export function GoalsPanel({
                   <label className="gp-check">
                     <input type="checkbox" checked={shareWins} onChange={(e) => setShareWins(e.target.checked)} />
                     <span>
-                      <strong>Post my finished challenges</strong>
-                      <span>First name and challenge only</span>
+                      <strong>Post my closed cases</strong>
+                      <span>First name and case only</span>
                     </span>
                   </label>
                 </li>

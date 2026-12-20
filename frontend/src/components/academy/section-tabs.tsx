@@ -403,7 +403,7 @@ export function SectionTabs({
     const it = items[i + 1];
     if (it)
       return {
-        kicker: it.kind === "section" ? `Chapter ${pad(i + 2)}` : it.kind === "quiz" ? "Quiz" : it.kind === "challenge" ? "Challenge" : "Troubleshooting",
+        kicker: it.kind === "section" ? `Chapter ${pad(i + 2)}` : it.kind === "quiz" ? "Quiz" : it.kind === "challenge" ? "Case" : "Troubleshooting",
         label: it.label,
         meta: steps[i + 1].meta,
         image: it.kind === "section" ? bannerForTab(phaseSlug, entrySlug, i + 1).image : undefined,

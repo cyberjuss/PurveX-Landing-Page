@@ -182,7 +182,7 @@ const LESSON: Tour = {
     {
       icon: LayoutList,
       title: "Tabs across the top",
-      body: "Read the lesson, try the challenge, then check your understanding with the quiz",
+      body: "Read the lesson, work the case, then check your understanding with the quiz",
     },
     {
       icon: CheckSquare,

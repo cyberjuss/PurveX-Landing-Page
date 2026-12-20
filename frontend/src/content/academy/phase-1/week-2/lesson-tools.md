@@ -1,6 +1,6 @@
 ### Tools You'll Use
 
-This week's challenge asks you to tell encoded, encrypted and hashed values apart in real files, so let's set up the two tools you'll lean on.
+This week's case asks you to tell encoded, encrypted and hashed values apart in real files, so let's set up the two tools you'll lean on.
 
 The first is **CyberChef**, a free tool from GCHQ that runs in your browser at gchq.github.io/CyberChef. You paste a value into **Input**, drag steps into the **Recipe**, and read the result in **Output**. These are the three steps you'll need:
 
@@ -38,6 +38,6 @@ SHA2 (256) = A file you need to verify
 
 <div class="pv-tolab">
 <span class="pv-tolab__label">Take it to the lab</span>
-<a href="/range/phase-1/week-2#tuesday-after-the-breach">Challenge · Tuesday After the Breach</a>
+<a href="/range/phase-1/week-2#tuesday-after-the-breach">Case · Tuesday After the Breach</a>
 <span class="pv-tolab__skill">Proves · Tell encoding, encryption and hashing apart in a breach</span>
 </div>

@@ -677,11 +677,11 @@ export function sanitizeResults(raw: unknown, trustLabOk = false): Results {
 }
 
 export const LEVELS: Record<Summary["level"], { label: string; note: string }> = {
-  none: { label: "Not started", note: "Answer missions in Operation Day One, the Ticket Queue and the weekly challenges to build your score." },
+  none: { label: "Not started", note: "Answer missions in Operation Day One, the Ticket Queue and the weekly cases to build your score." },
   progress: { label: "In progress", note: "Readiness counts every mission, so it grows as you finish more. Accuracy shows how you did on the ones you finished." },
   ready: { label: "Ready", note: "You scored 85 or more with every skill at 65 or better, so keep going as new phases open." },
   almost: { label: "Almost Ready", note: "You have a solid base, so tighten the focus areas below and retake the missions you missed." },
-  practice: { label: "Keep Practicing", note: "You have made a start, so work through the focus areas below and retake the challenges." },
+  practice: { label: "Keep Practicing", note: "You have made a start, so work through the focus areas below and retake the cases." },
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

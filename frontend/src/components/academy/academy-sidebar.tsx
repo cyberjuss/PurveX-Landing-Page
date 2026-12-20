@@ -162,7 +162,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                       </Link>
                     </li>
                     {SOC_STAGES.slice(1).map((stage, k) => lockedRow(stage, `Case ${k + 2} · ${stage}`))}
-                    {lockedRow("challenge-center", "Challenge Center")}
+                    {lockedRow("solo-cases", "Solo Cases")}
                   </ul>
                 </div>
               </div>
@@ -347,7 +347,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <Flag className="h-3 w-3 shrink-0" aria-hidden />
-                <span className="truncate">Challenges</span>
+                <span className="truncate">Cases</span>
               </span>
               <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-300 ${challengesOpen ? "" : "-rotate-90"}`} />
             </button>

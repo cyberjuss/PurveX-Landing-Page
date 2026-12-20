@@ -78,7 +78,7 @@ export function ShareWinPrompt() {
     <dialog ref={dialog} className="pq" aria-labelledby="sw-title" onClose={close}>
       {ask && state !== "posted" && (
         <div className="pq__body">
-          <span className="pq__ok">🎉 Challenge complete · {ask.title}</span>
+          <span className="pq__ok">🎉 Case closed · {ask.title}</span>
           <h2 id="sw-title">Share it in #wins?</h2>
           <p>
             Post one line in the Range Discord with your first name and <b>{ask.title}</b>. Nothing else about you or your answers is shared. Your

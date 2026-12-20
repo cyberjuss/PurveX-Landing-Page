@@ -32,7 +32,7 @@ This week, we will take those pieces one at a time:
 <li>How TLS wraps a connection once it is up</li>
 </ul>
 
-After that, the challenge puts you on the job, cleaning up after a network change that went wrong in your own lab. Nothing you find there will be labeled "malicious." Instead, you will be looking for what does not fit, and that only works once you know what normal looks like at each layer.
+After that, the case puts you on the job, cleaning up after a network change that went wrong in your own lab. Nothing you find there will be labeled "malicious." Instead, you will be looking for what does not fit, and that only works once you know what normal looks like at each layer.
 
 By the end of the week, every conversation in a capture should answer four questions for you:
 

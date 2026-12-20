@@ -984,9 +984,9 @@ export function ProofEditor() {
             </ul>
           </section>
           <section className="pf-sec">
-            <PanelCard icon={Video} title="Challenge clips" count={(data.clips ?? []).length} sub="Recorded solves on your profile, each with a Verified solve stamp" onOpen={() => setPanel("clips")} />
-            <SidePanel open={panel === "clips"} title="Challenge clips" onClose={closePanel}>
-            <PanelHero icon={Video} kicker="Verified solves" title={`${(data.clips ?? []).length} ${(data.clips ?? []).length === 1 ? "clip" : "clips"} on your profile`} sub="Record a challenge, get a question right while recording, then choose Add to my profile when you stop" />
+            <PanelCard icon={Video} title="Case clips" count={(data.clips ?? []).length} sub="Recorded solves on your profile, each with a Verified solve stamp" onOpen={() => setPanel("clips")} />
+            <SidePanel open={panel === "clips"} title="Case clips" onClose={closePanel}>
+            <PanelHero icon={Video} kicker="Verified solves" title={`${(data.clips ?? []).length} ${(data.clips ?? []).length === 1 ? "clip" : "clips"} on your profile`} sub="Record a case, get a question right while recording, then choose Add to my profile when you stop" />
             {(data.clips ?? []).length > 0 && (
               <ul className="pf-shots">
                 {(data.clips ?? []).map((c) => (

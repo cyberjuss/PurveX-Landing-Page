@@ -1,7 +1,7 @@
 "use client";
 
 // Phase 2 SOC Center, as the student meets it in Range: the mission map (seven
-// cases, one per kill chain stage, then the Challenge Center), the one-time
+// cases, one per kill chain stage, then Solo Cases), the one-time
 // setup that connects their lab to their own Sentinel workspace, and the
 // mission console itself. Demo data only, like soc-mission.tsx; in the portal
 // the map lives inside the academy shell and the sidebar is AcademySidebar.
@@ -209,7 +209,7 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
               <li>
                 <button type="button" className={`sc-nav__item sc-nav__item--case ${challengeOpen ? "is-open" : "is-locked"}`} disabled={!challengeOpen}>
                   <span className="sc-nav__ic">{challengeOpen ? <Trophy size={12} /> : <Lock size={11} />}</span>
-                  Challenge Center
+                  Solo Cases
                 </button>
               </li>
             </ul>
@@ -226,19 +226,34 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
           <div className="sm-main__inner sm-enter" key={view}>
             {view === "map" && (
               <section>
-                {embedded && (
-                  <div className="sc-embedbar">
-                    <span className="sm-status sm-status--preview"><span className="sm-dot" />Preview · sample data</span>
-                    <a className="sm-btn sm-btn--sm sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab">
-                      <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
-                    </a>
-                  </div>
+                {embedded && preview ? (
+                  <header className="sc-hero">
+                    <Radar className="sc-hero__glyph" aria-hidden />
+                    <div className="sc-hero__chips">
+                      <span className="sc-chip sc-chip--live"><span className="sm-dot" />Preview · sample data</span>
+                      <span className="sc-chip">{CASES.length} cases</span>
+                      <span className="sc-chip">Microsoft Sentinel</span>
+                    </div>
+                    <h1 className="sc-hero__h">SOC Center</h1>
+                    <p className="sc-hero__lead">Seven cases follow one intrusion from the first look around to the final damage, one stage of the kill chain at a time. Each case runs on your own lab and Sentinel workspace, and closing one opens the next.</p>
+                    <div className="sc-hero__actions">
+                      <button type="button" className="sm-btn sm-btn--prim" onClick={() => setView("mission")}>Try Case 1 <ArrowRight size={16} /></button>
+                      <a className="sm-btn sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab">
+                        <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
+                      </a>
+                      <div className="sc-hero__notify"><PhaseNotify phase="phase-2" /></div>
+                    </div>
+                    <p className="sc-hero__note"><Sparkles size={13} aria-hidden /> Case 1 plays now on sample data. Your own lab, and Cases 2 to 7, open when Phase 2 launches.</p>
+                  </header>
+                ) : (
+                  <>
+                    <p className="sm-eyebrow">Phase 2</p>
+                    <h1 className="sm-h">SOC Center</h1>
+                    <p className="sm-lead">Seven cases follow one intrusion from the first look around to the final damage, one stage of the kill chain at a time. Each case runs on your own lab and Sentinel workspace, and closing one opens the next.</p>
+                  </>
                 )}
-                <p className="sm-eyebrow">Phase 2</p>
-                <h1 className="sm-h">SOC Center</h1>
-                <p className="sm-lead">Seven cases follow one intrusion from the first look around to the final damage, one stage of the kill chain at a time. Each case runs on your own lab and Sentinel workspace, and closing one opens the next.</p>
 
-                {preview ? (
+                {embedded && preview ? null : preview ? (
                   <div className="sm-card sc-setup-cta sc-preview">
                     <span className="sc-setup-cta__ic"><Sparkles size={20} /></span>
                     <span className="sc-setup-cta__t">
@@ -265,12 +280,30 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
                   </div>
                 )}
 
+                {embedded && (
+                  <div className="sc-kc" aria-label={`Kill chain: ${closed} of ${CASES.length} cases closed`}>
+                    <div className="sc-kc__row"><h2>The kill chain</h2><span>{closed} of {CASES.length} cases closed</span></div>
+                    <ol>
+                      {CASES.map((c) => {
+                        const st = caseState(c);
+                        return (
+                          <li key={c.n} className={`is-${st}`}>
+                            <span className="sc-kc__n">{st === "closed" ? <Check size={13} strokeWidth={3} /> : st === "open" ? <c.icon size={14} /> : c.n}</span>
+                            <span className="sc-kc__t">{c.stage}</span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                )}
+                {!embedded && (
                 <div className="sc-chain" aria-label={`${closed} of ${CASES.length} cases closed`}>
                   <div className="sc-chain__row"><span>Kill chain</span><b>{closed} of {CASES.length} cases closed</b></div>
                   <div className="sc-chain__bar">
                     {CASES.map((c) => <i key={c.n} title={c.stage} className={c.n <= closed ? "on" : c.n === closed + 1 && (connected || preview) ? "now" : undefined} />)}
                   </div>
                 </div>
+                )}
 
                 <ol className="sc-cases">
                   {CASES.map((c, i) => {
@@ -299,13 +332,13 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
                     <span className="sc-case__node">{challengeOpen ? <Trophy size={17} /> : <Lock size={14} />}</span>
                     <div className="sc-case__card sc-cc">
                       <p className="sc-cc__k">After the seventh case</p>
-                      <p className="sc-cc__t">Challenge Center</p>
+                      <p className="sc-cc__t">Solo Cases</p>
                       <p className="sc-cc__s">Cases with the guidance removed. An alert arrives and nothing else: no briefing from Noor, no steps, attacks that cross several stages, and hints that cost you. This is where you show you can work a case on your own.</p>
                       <ul className="sc-cc__tags">
                         <li>Alert only</li><li>Multi-stage attacks</li><li>Limited Coach</li><li>Ranked</li>
                       </ul>
                       {challengeOpen ? (
-                        <button type="button" className="sm-btn sm-btn--sm sc-cc__go">Enter the Challenge Center <ArrowRight size={14} /></button>
+                        <button type="button" className="sm-btn sm-btn--sm sc-cc__go">Start a solo case <ArrowRight size={14} /></button>
                       ) : (
                         <span className="sc-case__meta"><Lock size={11} /> Unlocks when all seven cases are closed</span>
                       )}
@@ -329,7 +362,7 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
                 <h1 className="sm-h">Connect your lab to Sentinel</h1>
                 <p className="sm-lead">Every case in the SOC Center is investigated in your own Microsoft Sentinel workspace, fed by your own {HOST}. Range sets it up for you; you finish by confirming you can query it.</p>
 
-                <ol className="sc-steps">
+                <ol className="sc-kc">
                   {SETUP.map((s, i) => {
                     const st = i < setupIdx ? "done" : setupRunning && i === setupIdx ? "run" : "wait";
                     return (

@@ -274,7 +274,7 @@ export function MissionPager({
       .map((m) => m.getAttribute("data-id"))
       .filter((id): id is string => Boolean(id));
     if (!ids.length) return;
-    if (!window.confirm("Reset this challenge? Every ticket in it starts over · Your lab is not changed")) return;
+    if (!window.confirm("Reset this case? Every ticket in it starts over · Your lab is not changed")) return;
     resetTickets(ids);
   }, [missions, resetTickets]);
 
@@ -322,7 +322,7 @@ export function MissionPager({
         createPortal(
           <div className="ad-steps">
             <span className="ad-steps__summary" role="status" aria-live="polite">
-              {done === total ? `Challenge complete · ${done} of ${total} solved` : `${done} of ${total} solved`}
+              {done === total ? `Case closed · ${done} of ${total} solved` : `${done} of ${total} solved`}
             </span>
             <span className="ad-steps__chips" role="tablist" aria-label={`Question ${at + 1} of ${total}, ${done} solved`}>
               {solved.map((ok, i) => (
@@ -381,7 +381,7 @@ export function MissionPager({
         <div className="ad-challenge-actions">
           {showTicketReset ? (
             <button type="button" className="ad-challenge-reset" onClick={paging ? resetTicket : resetChallenge}>
-              {paging ? "Reset this ticket" : "Reset challenge"}
+              {paging ? "Reset this ticket" : "Reset case"}
             </button>
           ) : null}
           {/* The whole-challenge reset lives on the brief. A challenge with no

@@ -932,7 +932,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
       const title = card.dataset.title || "this ticket";
       const task = card.dataset.task ? ` The task: "${card.dataset.task}".` : "";
       const reveal = card.dataset.reveal ? ` What was revealed: "${card.dataset.reveal}".` : "";
-      return { title, tail: ` Context -- challenge "${title}".${task}${reveal}` };
+      return { title, tail: ` Context -- case "${title}".${task}${reveal}` };
     };
     const askCoach = (question: string) => {
       window.dispatchEvent(new CustomEvent("academy:ask-coach", { detail: { question } }));
@@ -1449,7 +1449,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
         window.dispatchEvent(
           new CustomEvent("academy:ask-coach", {
             detail: {
-              question: `I'm working on the challenge "${title}".${task}${tried}${ask}`,
+              question: `I'm working on the case "${title}".${task}${tried}${ask}`,
             },
           })
         );
