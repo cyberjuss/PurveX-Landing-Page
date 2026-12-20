@@ -7,6 +7,7 @@ import { academyFetch, localDay } from "@/lib/academy-client";
 import { ROLES, type RoleId } from "@/lib/academy-certs";
 import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, LETTER_LINE, letterGrade, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type CareerMarket, type CareerMode, type JobWindow, type Letter, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import { aliasesOf, docText, hasSkill, isCert, isJobTitle, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
+import { useAcademyGoals } from "@/components/academy/academy-account";
 import "./career-check.css";
 
 // Resume check, two tools on one resume:
@@ -642,6 +643,7 @@ export function CareerCheck({
   onSaveResume?: (file: File) => Promise<boolean>;
 }) {
   const ids = useId();
+  const { editGoals } = useAcademyGoals();
   const [source, setSource] = useState<ResumeSource>(hasResume ? "uploaded" : "file");
   const [dragging, setDragging] = useState(false);
   const [saveToo, setSaveToo] = useState(!hasResume);
@@ -1193,13 +1195,18 @@ export function CareerCheck({
 
           {mode === "grade" ? (
             goalRoles.length ? (
-              <p className="cc-goalline">
-                <Check className="h-4 w-4" aria-hidden />
-                <span>
-                  Graded for <b>{goalLabels.join(", ")}</b>
+              // Wears the same field box as the role picker below, so the
+              // panel reads the same whichever one shows.
+              <div className="cc-target cc-goalline">
+                <span className="cc-label">Grading for</span>
+                <span className="cc-goalline__row">
+                  <Check className="h-4 w-4" aria-hidden />
+                  <b>{goalLabels.join(", ")}</b>
+                  <button type="button" className="cc-goalline__edit" onClick={editGoals}>
+                    Change <Pencil className="h-3.5 w-3.5" aria-hidden />
+                  </button>
                 </span>
-                <small>Change in Goals</small>
-              </p>
+              </div>
             ) : (
               <div className="cc-target">
                 <span className="cc-label">Role to grade for</span>

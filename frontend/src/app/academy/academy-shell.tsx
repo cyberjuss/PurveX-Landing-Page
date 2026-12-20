@@ -94,11 +94,12 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   // A week's page: /range/phase-1/week-2 and the like, not the section index.
   const isLesson = /^\/range\/[^/]+\/[^/]+$/.test(pathname);
   const isPortfolio = pathname.startsWith("/range/portfolio");
+  const isShift = pathname.startsWith("/range/shift");
   // Everywhere but the home page, whose own path list already is the course
-  // map, the Daily Desk, a workspace of its own that needs the width, and
-  // Readiness and Portfolio, which are about the student, not the course
-  // (the user's call on all four).
-  const showSidebar = !isHome && !isDrill && !isReadiness && !isPortfolio;
+  // map, the Daily Desk and the Shift, workspaces of their own that need the
+  // width, and Readiness and Portfolio, which are about the student, not the
+  // course (the user's call on all five).
+  const showSidebar = !isHome && !isDrill && !isShift && !isReadiness && !isPortfolio;
   const crumb = crumbFor(pathname, phases);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
