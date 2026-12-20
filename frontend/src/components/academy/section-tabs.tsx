@@ -462,7 +462,7 @@ export function SectionTabs({
               </>
             )}
             {nx && (
-              <button type="button" className={`ax-upnext${nx.image ? " has-img" : ""}`} onClick={nx.go}>
+              <button type="button" className={`ax-upnext${nx.image ? " has-img" : ""}`} onClick={nx.go} data-tour="up-next">
                 {nx.image && <img className="ax-upnext__img" src={nx.image} alt="" loading="lazy" referrerPolicy="no-referrer" aria-hidden />}
                 <span className="ax-upnext__k">Up next · {nx.kicker}</span>
                 <span className="ax-upnext__t">{nx.label}</span>

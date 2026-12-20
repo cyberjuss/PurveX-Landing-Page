@@ -293,7 +293,7 @@ function ShiftIntro({ theme, labState, busy, error, queued, onStart, onStartLab,
           You are on the desk for 30 minutes · Three incidents fire into your lab · Close all three by priority before the shift ends
         </p>
 
-        <ul className="sh-rules">
+        <ul data-tour="shift-rules" className="sh-rules">
           <li>
             <span className="sh-rules__ic"><ShieldAlert className="h-4 w-4" /></span>
             <strong>Real attacks hit your own lab</strong>

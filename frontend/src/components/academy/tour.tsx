@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import {
@@ -26,25 +26,22 @@ import {
   Timer,
   type LucideIcon,
 } from "lucide-react";
+import { persistPortalFlag } from "@/lib/academy-client";
 import "./tour.css";
 
-// First-run explainers. A short run of cards, each one in the middle of the
-// screen, that say what is on the page and then get out of the way.
+// First-run walkthroughs, one for each area of the portal.
 //
-// Two things this deliberately is not. It does not walk the page: nothing is
-// anchored to a control, nothing is spotlit, and the card never moves, so
-// there is no measuring, no caret and no scrolling the reader somewhere they
-// did not ask to go. And it is not a single card either, because one card
-// holding six tiles is a wall of small print nobody reads. One idea a card,
-// a few cards a page, always in the same place.
+// Each step points at the real thing on the page: the control is lit and the
+// card sits beside it. A step whose target is not on the page is dropped before
+// the run starts, so the walkthrough never describes furniture that is not
+// there (an Explore account has no lab button, a locked week has no quiz).
+// A step with no target, or any step on a phone, shows as a card in the middle
+// of the screen instead.
 //
-// There is one card per area rather than one for the whole portal, because the
-// home page and a lesson page share almost no furniture. Each remembers itself
-// separately, so someone who starts on a lesson still gets the home card later.
-//
-// A step whose target is not on the page is dropped before the run starts. An
-// Explore account has no lab button, and describing furniture that is not there
-// is worse than saying nothing.
+// Each area's walkthrough shows once, the first time that area is opened, and
+// is remembered on the account as well as in the browser, so a new device or a
+// private window does not show it again. "Show me around this page" in the
+// account menu runs the current page's one again.
 
 type Tile = { sel?: string; icon: LucideIcon; title: string; body: string };
 type Tour = {
@@ -56,10 +53,15 @@ type Tour = {
   kicker: string;
   title: string;
   tiles: Tile[];
+  /** Other walkthroughs this one already covers, marked seen with it. */
+  covers?: string[];
 };
 
+const RAIL = '[data-tour="menu-desktop"], [data-tour="menu"]';
+const PORTAL_KEY = "purvex.tour.walk.portal";
+
 const HOME: Tour = {
-  key: "purvex.tour.home.v4",
+  key: "purvex.tour.walk.home",
   when: (p) => p === "/range" || p === "/range/",
   min: 3,
   kicker: "Getting started",
@@ -99,7 +101,7 @@ const HOME: Tour = {
       sel: '[data-tour="account"]',
       icon: Headset,
       title: "Account",
-      body: "Coach · Readiness · Portfolio · Get help · Sign out",
+      body: "Coach · Readiness · Portfolio · Get help · Show me around · Sign out",
     },
   ],
 };
@@ -107,17 +109,17 @@ const HOME: Tour = {
 // Shown on any other page in the portal, where the body changes but the header
 // and the course menu do not.
 const PORTAL: Tour = {
-  key: "purvex.tour.portal.v2",
+  key: PORTAL_KEY,
   when: (p) => p.startsWith("/range") && p.replace(/\/$/, "") !== "/range",
   min: 2,
   kicker: "Getting started",
   title: "Around the portal",
   tiles: [
     {
-      sel: '[data-tour="menu-desktop"], [data-tour="menu"]',
+      sel: RAIL,
       icon: ListTree,
       title: "Course menu",
-      body: "Every lesson in order · Finished ones are ticked",
+      body: "Every week in order · Finished ones are ticked",
     },
     {
       sel: '[data-tour="lab"]',
@@ -129,7 +131,7 @@ const PORTAL: Tour = {
       sel: '[data-tour="account"]',
       icon: Headset,
       title: "Account",
-      body: "Coach · Readiness · Portfolio · Get help · Sign out",
+      body: "Coach · Readiness · Portfolio · Get help · Show me around · Sign out",
     },
     {
       sel: '[data-tour="theme"]',
@@ -143,7 +145,7 @@ const PORTAL: Tour = {
 // The drills page carries four separate things, and the numbered rows do not
 // say much about what any of them are until you open one.
 const DRILLS: Tour = {
-  key: "purvex.tour.drills.v3",
+  key: "purvex.tour.walk.desk",
   when: (p) => p.startsWith("/range/drill"),
   min: 3,
   kicker: "Getting started",
@@ -170,57 +172,124 @@ const DRILLS: Tour = {
   ],
 };
 
-// A week's page. The tabs across the top are the part nobody finds on their
-// own, because a week looks like one page until you notice it is eleven.
+// A week's page: one long page, with a pinned chapter bar and a map of the
+// week near the top.
 const LESSON: Tour = {
-  key: "purvex.tour.lesson.v1",
+  key: "purvex.tour.walk.week",
   when: (p) => /^\/range\/phase-[^/]+\/[^/]+\/?$/.test(p),
   min: 3,
   kicker: "Getting started",
   title: "Reading a week",
+  covers: [PORTAL_KEY],
   tiles: [
     {
+      sel: '[data-tour="week-bar"]',
       icon: LayoutList,
-      title: "Tabs across the top",
-      body: "Read the lesson, work the case, then check your understanding with the quiz",
+      title: "The chapter bar",
+      body: "Stays pinned while you read · Back, next, and every chapter under All chapters",
     },
     {
+      sel: '[data-tour="week-map"]',
+      icon: Route,
+      title: "This week at a glance",
+      body: "Every chapter, quiz and case · Click one to jump to it",
+    },
+    {
+      sel: '[data-tour="complete"]',
       icon: CheckSquare,
-      title: "Mark complete",
-      body: "Tick the week off when you are done",
+      title: "Finishing the week",
+      body: "Shows what is left · Ticks itself once the case and quiz are done",
     },
     {
+      sel: '[data-tour="up-next"]',
       icon: ArrowRight,
-      title: "Previous and next",
-      body: "Move to the next or last week from the foot of the page",
+      title: "Up next",
+      body: "The end of each chapter takes you straight to the next",
     },
     {
-      sel: '[data-tour="menu-desktop"], [data-tour="menu"]',
+      sel: RAIL,
       icon: ListTree,
       title: "Course menu",
       body: "Every week in order · Finished ones are ticked",
+    },
+    {
+      sel: '[data-tour="lab"]',
+      icon: Server,
+      title: "Your lab",
+      body: "Start or open your lab from any page",
+    },
+  ],
+};
+
+// Phase 2: the SOC Center, inside the portal.
+const PHASE2: Tour = {
+  key: "purvex.tour.walk.soc",
+  when: (p) => /^\/range\/phase-2\/?$/.test(p),
+  min: 2,
+  kicker: "Phase 2 preview",
+  title: "SOC Center",
+  covers: [PORTAL_KEY],
+  tiles: [
+    {
+      sel: '[data-tour="soc-try"]',
+      icon: PlayCircle,
+      title: "Try Case 1 now",
+      body: "Runs on sample data in a Sentinel console · Nothing to set up",
+    },
+    {
+      sel: '[data-tour="soc-chain"]',
+      icon: Route,
+      title: "The kill chain",
+      body: "Seven cases follow one intrusion, one stage each · Closing one opens the next",
+    },
+    {
+      sel: '[data-tour="soc-cases"] .is-open',
+      icon: Flag,
+      title: "The cases",
+      body: "Case 1 is open · Cases 2 to 7 and Solo Cases open when Phase 2 launches",
+    },
+    {
+      sel: '[data-tour="soc-notify"]',
+      icon: Clock,
+      title: "Hear when it opens",
+      body: "One email when Phase 2 launches",
+    },
+    {
+      sel: '[data-tour="rail-phase-2"]',
+      icon: ListTree,
+      title: "Phase 2 in the menu",
+      body: "Opens the cases here in the side panel · Jump straight to one",
     },
   ],
 };
 
 const READINESS: Tour = {
-  key: "purvex.tour.readiness.v1",
+  key: "purvex.tour.walk.readiness",
   when: (p) => p.startsWith("/range/readiness"),
   min: 2,
   kicker: "Getting started",
   title: "Readiness",
   tiles: [
     {
+      sel: '[data-tour="ready-score"]',
       icon: Gauge,
       title: "One score",
       body: "Out of 100 · It starts at zero and climbs as you work",
     },
     {
-      icon: Route,
-      title: "Competencies",
-      body: "Each one measured against the bar for a Tier 1 hire",
+      sel: '[data-tour="ready-rank"]',
+      icon: BadgeCheck,
+      title: "Rank",
+      body: "Where you stand now and what the next rank takes",
     },
     {
+      sel: '[data-tour="ready-comps"]',
+      icon: Route,
+      title: "Competencies",
+      body: "Core job skills, each proven in your own lab",
+    },
+    {
+      sel: '[data-tour="ready-log"]',
       icon: FileText,
       title: "Mission log",
       body: "Every attempt as a hiring manager sees it",
@@ -229,12 +298,18 @@ const READINESS: Tour = {
 };
 
 const PORTFOLIO: Tour = {
-  key: "purvex.tour.portfolio.v1",
+  key: "purvex.tour.walk.portfolio",
   when: (p) => p.startsWith("/range/portfolio"),
   min: 2,
   kicker: "Getting started",
   title: "Portfolio",
   tiles: [
+    {
+      sel: '[data-tour="pf-views"]',
+      icon: Image,
+      title: "Two views",
+      body: "Edit your portfolio, or see it the way an employer will",
+    },
     {
       icon: FileText,
       title: "Resume bullets",
@@ -246,20 +321,27 @@ const PORTFOLIO: Tour = {
       body: "Evidence from your own lab that a hiring manager can see",
     },
     {
+      sel: '[data-tour="pf-share"]',
       icon: BadgeCheck,
-      title: "Part of Range Pro",
-      body: "Pro turns your verified work into a public page employers can check",
+      title: "Share it",
+      body: "Publish a public page employers can check",
     },
   ],
 };
 
 const SHIFT: Tour = {
-  key: "purvex.tour.shift.v1",
+  key: "purvex.tour.walk.shift",
   when: (p) => p.startsWith("/range/shift"),
   min: 2,
   kicker: "Getting started",
   title: "Shift",
   tiles: [
+    {
+      sel: '[data-tour="shift-rules"]',
+      icon: ShieldAlert,
+      title: "How a shift runs",
+      body: "Thirty minutes · Three incidents fire into your own lab",
+    },
     {
       icon: Ticket,
       title: "Tickets arrive on their own",
@@ -271,7 +353,7 @@ const SHIFT: Tour = {
       body: "Critical first then High then Routine",
     },
     {
-      icon: ShieldAlert,
+      icon: Server,
       title: "Fixed in the lab not on paper",
       body: "A ticket closes when the change is real in your directory",
     },
@@ -279,13 +361,8 @@ const SHIFT: Tour = {
 };
 
 // Most specific first. PORTAL is the fallback for any page in the portal
-// that has no card of its own, so it has to stay last.
-const TOURS: Tour[] = [HOME, DRILLS, READINESS, PORTFOLIO, SHIFT, LESSON, PORTAL];
-
-// One welcome, not one per page. Once the portal has shown the tour the first
-// time, this flag stops any other tour from firing on a first visit to drills,
-// labs and the rest. Cleared by a replay.
-const PORTAL_TOURED = "academy-toured-v1";
+// that has no walkthrough of its own, so it has to stay last.
+const TOURS: Tour[] = [HOME, DRILLS, READINESS, PORTFOLIO, SHIFT, PHASE2, LESSON, PORTAL];
 
 /** Storage can throw in a private window, so a failed read means "show it". */
 function seen(key: string): boolean {
@@ -295,22 +372,74 @@ function seen(key: string): boolean {
     return false;
   }
 }
+/** Remembered here and on the account, so another device does not repeat it. */
 function markSeen(key: string) {
   try {
     window.localStorage.setItem(key, "1");
   } catch {
-    /* a card that repeats beats one that crashes */
+    /* a walkthrough that repeats beats one that crashes */
   }
+  persistPortalFlag(key);
 }
 
-/** True when the selector matches something actually rendered. A hidden element
- *  still matches, so size is what decides. */
-function present(sel: string): boolean {
-  for (const el of Array.from(document.querySelectorAll(sel))) {
+/** The first element the selector matches that is actually rendered. A hidden
+ *  element still matches, so size is what decides. */
+function findTarget(sel?: string): HTMLElement | null {
+  if (!sel) return null;
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) return true;
+    if (r.width > 0 && r.height > 0) return el;
   }
-  return false;
+  return null;
+}
+
+/** Below this width every step is a centred card: there is no room beside a
+ *  control for a card that does not cover it. */
+const NARROW = 720;
+const CARD_W = 380;
+const GAP = 14;
+const EDGE = 12;
+/** Room the lit outline gets around its control. */
+const PAD = 6;
+
+type Box = { top: number; left: number; width: number; height: number };
+
+/** Brings the control into view, with room above or below it for the card,
+ *  clear of the sticky header. */
+function reveal(el: HTMLElement, ch: number) {
+  const r = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  const chrome = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ax-chrome")) || 72;
+  // Controls in a fixed header or drawer do not move with the page.
+  for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    if (getComputedStyle(n).position === "fixed") return;
+  }
+  const room = vh - chrome - 2 * EDGE;
+  const need = r.height + GAP + ch;
+  const fits = r.bottom + GAP + ch <= vh - EDGE || r.top - GAP - ch >= chrome + EDGE;
+  if (r.top >= chrome + EDGE && r.bottom <= vh - EDGE && fits) return;
+  // Room for both: the pair sits mid-screen. Too tall for both: the top of the
+  // control sits under the header and the card goes where it can.
+  const y = need <= room ? r.top - chrome - EDGE - (room - need) / 2 : r.top - chrome - 24;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: window.scrollY + y, behavior: reduce ? "auto" : "smooth" });
+}
+
+/** Where the card goes: under the control, else over it, else beside it. */
+function place(b: Box, cw: number, ch: number) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const x = (v: number) => Math.min(Math.max(v, EDGE), vw - cw - EDGE);
+  const y = (v: number) => Math.min(Math.max(v, EDGE), vh - ch - EDGE);
+  const below = b.top + b.height + GAP;
+  if (below + ch <= vh - EDGE) return { top: below, left: x(b.left) };
+  const above = b.top - GAP - ch;
+  if (above >= EDGE) return { top: above, left: x(b.left) };
+  const right = b.left + b.width + GAP;
+  if (right + cw <= vw - EDGE) return { top: y(b.top), left: right };
+  const left = b.left - GAP - cw;
+  if (left >= EDGE) return { top: y(b.top), left };
+  return { top: vh - ch - EDGE, left: x((vw - cw) / 2) };
 }
 
 /** The card is portaled to <body>, a sibling of .academy-bg rather than a child,
@@ -342,22 +471,44 @@ export function AcademyTour() {
   const [run, setRun] = useState<{ tour: Tour; steps: Tile[] } | null>(null);
   const [i, setI] = useState(0);
   const [replay, setReplay] = useState(0);
+  const [box, setBox] = useState<Box | null>(null);
+  const [cardH, setCardH] = useState(230);
+  const card = useRef<HTMLDivElement>(null);
+  const path = useRef(pathname);
+  const forced = useRef(false);
+  // The account's seen walkthroughs are copied into the browser when the
+  // portal loads. Wait for that, or a new device would repeat them.
+  const [synced, setSynced] = useState(
+    () => typeof window !== "undefined" && Boolean((window as { __purvexPortalSynced?: boolean }).__purvexPortalSynced)
+  );
 
   useEffect(() => {
+    path.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    if (synced) return;
+    const on = () => setSynced(true);
+    window.addEventListener("purvex:portal-synced", on);
+    const id = window.setTimeout(on, 4000);
+    return () => {
+      window.removeEventListener("purvex:portal-synced", on);
+      window.clearTimeout(id);
+    };
+  }, [synced]);
+
+  // "Show me around this page" runs this page's walkthrough again.
+  useEffect(() => {
     const onReplay = () => {
-      for (const t of TOURS) {
-        try {
-          window.localStorage.removeItem(t.key);
-        } catch {
-          /* nothing to clear */
-        }
-      }
-      // Clear the one-welcome flag too, or a replay would be suppressed.
+      const tour = TOURS.find((t) => t.when(path.current));
+      if (!tour) return;
       try {
-        window.localStorage.removeItem(PORTAL_TOURED);
+        window.localStorage.removeItem(tour.key);
       } catch {
         /* nothing to clear */
       }
+      forced.current = true;
+      setSynced(true);
       setReplay((n) => n + 1);
     };
     window.addEventListener("purvex:tour-replay", onReplay);
@@ -365,31 +516,70 @@ export function AcademyTour() {
   }, []);
 
   useEffect(() => {
-    // Shown once for the whole portal, on the first page that can display it.
-    if (seen(PORTAL_TOURED)) return;
-    const tour = TOURS.find((t) => t.when(pathname) && !seen(t.key));
-    if (!tour) return;
-    // The page needs a moment to finish rendering before its furniture can be
+    if (!synced) return;
+    // The first walkthrough that fits this page, and only if it is unseen.
+    // Falling through to PORTAL after a page's own one was seen would show the
+    // same course menu twice.
+    const tour = TOURS.find((t) => t.when(pathname));
+    if (!tour || seen(tour.key)) return;
+    // The page needs a moment to finish rendering before its controls can be
     // found. A replay is a deliberate click, so it waits far less.
     const id = window.setTimeout(() => {
-      const steps = tour.tiles.filter((t) => !t.sel || present(t.sel));
-      if (steps.length >= tour.min) {
+      const steps = tour.tiles.filter((t) => !t.sel || findTarget(t.sel));
+      const min = forced.current ? 1 : tour.min;
+      forced.current = false;
+      if (steps.length >= min) {
         setI(0);
         setRun({ tour, steps });
-        // From here on the portal counts as toured, so no other page's tour
-        // fires. A page that could not show its tour does not burn this, so
-        // the welcome still appears on the next page that can.
-        markSeen(PORTAL_TOURED);
       } else markSeen(tour.key);
-    }, replay ? 80 : 700);
+    }, replay ? 80 : 900);
     return () => window.clearTimeout(id);
-  }, [pathname, replay]);
+  }, [pathname, replay, synced]);
+
+  // Light the current step's control and keep the light on it while the page
+  // scrolls into place or reflows. One measure a frame is cheap and catches
+  // sticky bars and smooth scrolling that events alone would miss.
+  const step = run?.steps[i];
+  useEffect(() => {
+    if (!step) return;
+    const el = findTarget(step.sel);
+    if (!el || window.innerWidth < NARROW) {
+      const raf = window.requestAnimationFrame(() => setBox(null));
+      return () => window.cancelAnimationFrame(raf);
+    }
+    reveal(el, cardH);
+    let raf = 0;
+    let last = "";
+    const tick = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const top = Math.max(r.top - PAD, 4);
+      const bottom = Math.min(r.bottom + PAD, vh - 4);
+      const next = { top, left: r.left - PAD, width: r.width + PAD * 2, height: Math.max(bottom - top, 24) };
+      const sig = `${Math.round(next.top)},${Math.round(next.left)},${Math.round(next.width)},${Math.round(next.height)}`;
+      if (sig !== last) {
+        last = sig;
+        setBox(next);
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  // cardH is read once per step on purpose: re-scrolling as the card is
+  // measured would jolt the page.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  const lit = box !== null;
+  useLayoutEffect(() => {
+    if (card.current) setCardH(card.current.offsetHeight);
+  }, [i, run, lit]);
 
   useEffect(() => {
     if (!run) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        markSeen(run.tour.key);
+        finish(run.tour);
         setRun(null);
       }
       if (e.key === "ArrowRight") setI((n) => Math.min(run.steps.length - 1, n + 1));
@@ -404,36 +594,44 @@ export function AcademyTour() {
     };
   }, [run]);
 
-  if (!run || typeof document === "undefined") return null;
+  if (!run || !step || typeof document === "undefined") return null;
 
   const close = () => {
-    markSeen(run.tour.key);
+    finish(run.tour);
     setRun(null);
+    setBox(null);
   };
 
   const steps = run.steps;
-  const step = steps[i];
   const last = i + 1 === steps.length;
   const Icon = step.icon;
+  const cw = Math.min(CARD_W, window.innerWidth - EDGE * 2);
+  const at = box ? place(box, cw, cardH) : null;
 
   return createPortal(
-    <div className="tour" style={skin} role="dialog" aria-modal="true" aria-labelledby="tour-title">
-      <button type="button" className="tour__scrim" aria-label="Close" onClick={close} />
+    <div className={`tour${box ? " tour--lit" : ""}`} style={skin} role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      {/* Clicks outside the card do nothing: Skip and Escape close it, so a
+          stray click does not throw away a walkthrough that shows once. */}
+      <div className="tour__scrim" aria-hidden="true" />
+      {box && <div className="tour__spot" style={box} aria-hidden="true" />}
 
-      <div className="tour__card">
+      <div className="tour__card" ref={card} style={at ? { top: at.top, left: at.left, width: cw } : undefined}>
         <header className="tour__strip">
           <span className="tour__kicker">{run.tour.kicker}</span>
           <strong>{run.tour.title}</strong>
+          <span className="tour__count">
+            {i + 1} / {steps.length}
+          </span>
           <button type="button" className="tour__skip" onClick={close}>
             Skip
           </button>
         </header>
 
-        {/* key on the index so each card fades in rather than swapping text
+        {/* key on the index so each step fades in rather than swapping text
             under a static frame. */}
         <div className="tour__main" key={i}>
           <span className="tour__ic" aria-hidden="true">
-            <Icon className="h-7 w-7" />
+            <Icon className={box ? "h-5 w-5" : "h-7 w-7"} />
           </span>
           <h2 id="tour-title">{step.title}</h2>
           <p className="tour__lede">{step.body}</p>
@@ -458,12 +656,8 @@ export function AcademyTour() {
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
             )}
-            <button
-              type="button"
-              className="tour__go"
-              onClick={() => (last ? close() : setI(i + 1))}
-            >
-              {last ? "Get started" : "Next"}
+            <button type="button" className="tour__go" onClick={() => (last ? close() : setI(i + 1))}>
+              {last ? "Got it" : "Next"}
               <ArrowRight className="h-4 w-4" />
             </button>
           </span>
@@ -472,4 +666,10 @@ export function AcademyTour() {
     </div>,
     document.body
   );
+}
+
+/** Marks a walkthrough seen, with any it already covers. */
+function finish(tour: Tour) {
+  markSeen(tour.key);
+  for (const k of tour.covers ?? []) markSeen(k);
 }

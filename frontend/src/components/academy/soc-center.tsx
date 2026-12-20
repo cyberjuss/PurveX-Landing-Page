@@ -237,11 +237,11 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
                     <h1 className="sc-hero__h">SOC Center</h1>
                     <p className="sc-hero__lead">Seven cases follow one intrusion from the first look around to the final damage, one stage of the kill chain at a time. Each case runs on your own lab and Sentinel workspace, and closing one opens the next.</p>
                     <div className="sc-hero__actions">
-                      <button type="button" className="sm-btn sm-btn--prim" onClick={() => setView("mission")}>Try Case 1 <ArrowRight size={16} /></button>
+                      <button type="button" className="sm-btn sm-btn--prim" onClick={() => setView("mission")} data-tour="soc-try">Try Case 1 <ArrowRight size={16} /></button>
                       <a className="sm-btn sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab">
                         <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
                       </a>
-                      <div className="sc-hero__notify"><PhaseNotify phase="phase-2" /></div>
+                      <div className="sc-hero__notify" data-tour="soc-notify"><PhaseNotify phase="phase-2" /></div>
                     </div>
                     <p className="sc-hero__note"><Sparkles size={13} aria-hidden /> Case 1 plays now on sample data. Your own lab, and Cases 2 to 7, open when Phase 2 launches.</p>
                   </header>
@@ -281,7 +281,7 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
                 )}
 
                 {embedded && (
-                  <div className="sc-kc" aria-label={`Kill chain: ${closed} of ${CASES.length} cases closed`}>
+                  <div className="sc-kc" data-tour="soc-chain" aria-label={`Kill chain: ${closed} of ${CASES.length} cases closed`}>
                     <div className="sc-kc__row"><h2>The kill chain</h2><span>{closed} of {CASES.length} cases closed</span></div>
                     <ol>
                       {CASES.map((c) => {
@@ -305,7 +305,7 @@ function SocCenterView({ demo, preview, embedded = false }: { demo: boolean; pre
                 </div>
                 )}
 
-                <ol className="sc-cases">
+                <ol className="sc-cases" data-tour="soc-cases">
                   {CASES.map((c, i) => {
                     const st = caseState(c);
                     return (

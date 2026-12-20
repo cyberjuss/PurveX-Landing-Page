@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CreditCard, Sparkles, Headset, LifeBuoy, LogOut, Target, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Compass, CreditCard, Sparkles, Headset, LifeBuoy, LogOut, Target, Users } from "lucide-react";
 import { useCoach } from "@/components/academy/coach-context";
 import { openHelp } from "@/components/academy/get-help";
 import type { StudentProfile } from "@/lib/academy-certs";
@@ -352,6 +352,16 @@ export function AcademyProfileMenu({ onSignOut }: { onSignOut: () => void }) {
                 }}
               >
                 <LifeBuoy className="h-3.5 w-3.5" /> Get help
+              </button>
+              <button
+                type="button"
+                className="ax-account__out"
+                onClick={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new Event("purvex:tour-replay"));
+                }}
+              >
+                <Compass className="h-3.5 w-3.5" /> Show me around this page
               </button>
               <button type="button" className="ax-account__out" onClick={onSignOut}>
                 <LogOut className="h-3.5 w-3.5" /> Sign out

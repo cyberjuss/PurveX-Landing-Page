@@ -119,7 +119,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
           );
           return (
             <div key={phase.slug}>
-              <span className="ax-phaserow">
+              <span className="ax-phaserow" data-tour="rail-phase-2">
                 <button
                   type="button"
                   onClick={() => toggle(phase.slug, socOpen)}
