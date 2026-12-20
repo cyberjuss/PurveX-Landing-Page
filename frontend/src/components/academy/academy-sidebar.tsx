@@ -249,7 +249,6 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                             ) : null}
                           </i>
                           <span>{st.label}</span>
-                          {on && <b style={{ ["--fill" as string]: lesson.fill }} aria-hidden />}
                         </button>
                       </li>
                     );

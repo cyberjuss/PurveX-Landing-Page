@@ -128,20 +128,23 @@ export function SectionTabs({
   const [dir, setDir] = useState<1 | -1>(1);
   const [quizFoot, setQuizFoot] = useState<HTMLElement | null>(null);
   const [challengeFoot, setChallengeFoot] = useState<HTMLElement | null>(null);
-  // Set only by Previous, so stepping back out of a section lands on the last
-  // slide of the one before it. Clicking a tab still opens at the first.
-  const [fromNext, setFromNext] = useState(false);
   const current = items[active];
   const currentChallenge =
     current.kind === "challenge" ? challengeAt(`/range/${phaseSlug}/${entrySlug}`, slugify(current.label.replace(/^Challenge:\s*/, ""))) : null;
   // Reading sections show as slides. Challenges page their own tickets, and
   // a resources list reads better as one list than split across slides.
   const asDeck = current.kind === "section" && current.label !== "Resources" && isDeckable(current.markdown);
+  // The week's reading sections run as one long page; the quiz, challenges and
+  // troubleshooting still open on their own. The view only changes between
+  // those, never while the reader scrolls from one section to the next.
+  const reading = current.kind === "section";
+  const viewKey = reading ? "read" : `item:${active}`;
+  const pendingScroll = useRef<number | null>(null);
   // How far into the current deck the reader is (0 to 1), for the active
   // tab's underline, and which sections they have read to the end, for the
   // ticks. Finished sections are remembered per week in this browser.
   const doneKey = `academy-tabs-done:${phaseSlug}/${entrySlug}`;
-  const [fill, setFill] = useState(0);
+  const [fills, setFills] = useState<Record<string, number>>({});
   const [done, setDone] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     try {
@@ -151,7 +154,8 @@ export function SectionTabs({
   useEffect(() => {
     const onProgress = (e: Event) => {
       const { label, index, total } = (e as CustomEvent<{ label: string; index: number; total: number }>).detail;
-      setFill(total > 1 ? (index + 1) / total : 1);
+      const f = total > 1 ? (index + 1) / total : 1;
+      setFills((prev) => (prev[label] === f ? prev : { ...prev, [label]: f }));
       if (index < total - 1) return;
       setDone((prev) => {
         if (prev.has(label)) return prev;
@@ -170,7 +174,6 @@ export function SectionTabs({
   // memory, so a picture shown in one tab does not come back in the next.
   const deckTabs = useMemo(() => sections.filter((s) => s.label !== "Resources" && isDeckable(s.markdown)), [sections]);
   const scenesByTab = useMemo(() => weekScenes(deckTabs), [deckTabs]);
-  const tabScenes = asDeck ? scenesByTab[deckTabs.findIndex((s) => s.label === current.label)] : undefined;
   const { setPlace } = useCoach();
   const { setLastStop } = useAcademyProgress();
   useEffect(() => {
@@ -321,8 +324,17 @@ export function SectionTabs({
     nav.scrollBy({ left: dir * Math.max(160, nav.clientWidth * 0.7), behavior: reduce ? "auto" : "smooth" });
   };
 
-  function goTo(i: number, atEnd = false) {
-    setFromNext(atEnd);
+  function goTo(i: number) {
+    if (items[i]?.kind === "section") {
+      // A reading section: scroll to it on the long page, opening the page first
+      // when the quiz or a challenge was showing.
+      setActive(i);
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, "", i === 0 ? pathname + search : `${pathname}${search}#${slugify(items[i].label)}`);
+      if (reading) scrollToPart(i);
+      else pendingScroll.current = i;
+      return;
+    }
     setDir(i >= active ? 1 : -1);
     setActive(i);
     // Keep the tab in the URL so a refresh or shared link reopens it.
@@ -331,7 +343,7 @@ export function SectionTabs({
   }
 
   const prevTrail: TrailLink | null = prevItem
-    ? { label: prevItem.label, go: () => goTo(active - 1, true) }
+    ? { label: prevItem.label, go: () => goTo(active - 1) }
     : prevWeek
       ? { label: prevWeek.label, go: () => router.push(prevWeek.href) }
       : null;
@@ -346,7 +358,11 @@ export function SectionTabs({
     // reading it here flipped the page you were leaving to its first tab.
     const here = window.location.pathname;
     const apply = () => {
-      if (window.location.pathname === here) setActive(indexForHash(window.location.hash, items));
+      if (window.location.pathname !== here) return;
+      const i = indexForHash(window.location.hash, items);
+      setActive(i);
+      // A link to a later reading section lands on the long page at that section.
+      if (i > 0 && items[i]?.kind === "section") pendingScroll.current = i;
     };
     apply();
     // A cross-page link to a challenge (the sidebar's Challenges list) lands on
@@ -376,9 +392,77 @@ export function SectionTabs({
 
   const skipScroll = useRef(true);
   const bodyRef = useRef<HTMLDivElement>(null);
+  // Scrolling the long page to a section. The spy below stands down while the
+  // scroll is under way, so the panel does not flicker through the sections
+  // the page passes on its way.
+  const spyHold = useRef(0);
+  function scrollToPart(i: number) {
+    const el = document.querySelector<HTMLElement>(`.ax-longread [data-step="${i}"]`);
+    if (!el) return;
+    // A short way glides; a long way jumps, as a glide across a long week
+    // takes seconds and reads as the section being slow to arrive.
+    const far = Math.abs(el.getBoundingClientRect().top) > window.innerHeight * 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    spyHold.current = Date.now() + (far || reduce ? 150 : 900);
+    if (far || reduce) {
+      // "instant", not "auto": the page sets scroll-behavior: smooth, and auto would follow it.
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - margin, behavior: "instant" });
+    } else el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  // Opening the long page from the quiz or a challenge, or from a link, lands on the section asked for.
+  // No cleanup on purpose: the spy re-rendering the page must not cancel the jump.
+  const skipHead = useRef(false);
+  useEffect(() => {
+    if (!reading || pendingScroll.current === null) return;
+    const i = pendingScroll.current;
+    pendingScroll.current = null;
+    spyHold.current = Date.now() + 1500;
+    skipHead.current = true;
+    window.setTimeout(() => scrollToPart(i), 80);
+    // scrollToPart reads only the DOM.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewKey, active]);
+  // The section in view is the current one, so the panel follows the reader.
+  useEffect(() => {
+    if (!reading) return;
+    let raf = 0;
+    let retry = 0;
+    const spy = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        // Held while a jump is under way; look again once it has settled.
+        const wait = spyHold.current - Date.now();
+        if (wait > 0) {
+          window.clearTimeout(retry);
+          retry = window.setTimeout(spy, wait + 40);
+          return;
+        }
+        const parts = Array.from(document.querySelectorAll<HTMLElement>(".ax-longread [data-step]"));
+        if (parts.length === 0) return;
+        const line = 180;
+        let at = Number(parts[0].dataset.step);
+        for (const part of parts) if (part.getBoundingClientRect().top <= line) at = Number(part.dataset.step);
+        // At the very bottom the last section is current, however short it is.
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) at = Number(parts[parts.length - 1].dataset.step);
+        setActive((prev) => (prev === at ? prev : at));
+      });
+    };
+    window.addEventListener("scroll", spy, { passive: true });
+    spy();
+    return () => {
+      window.removeEventListener("scroll", spy);
+      cancelAnimationFrame(raf);
+      window.clearTimeout(retry);
+    };
+  }, [reading]);
   useEffect(() => {
     if (skipScroll.current) {
       skipScroll.current = false;
+      return;
+    }
+    if (skipHead.current) {
+      skipHead.current = false;
       return;
     }
     const head = document.querySelector(".ax-entryhead");
@@ -391,7 +475,8 @@ export function SectionTabs({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const far = Math.abs(top) > window.innerHeight;
     head.scrollIntoView({ block: "start", behavior: reduce || far ? "auto" : "smooth" });
-  }, [active]);
+     
+  }, [viewKey]);
 
   useEffect(() => {
     const id = window.location.hash.replace(/^#/, "");
@@ -407,38 +492,68 @@ export function SectionTabs({
 
   const banner = bannerForTab(phaseSlug, entrySlug, active);
   const bannerId = bannerIdentity(entrySlug, current.label);
-  const panel =
-    current.kind === "quiz" ? (
+  // After the last reading section: the quiz, a challenge, or the next week.
+  const afterReading: TrailLink | null =
+    items[sections.length] !== undefined
+      ? { label: items[sections.length].label, go: () => goTo(sections.length) }
+      : nextWeek
+        ? { label: nextWeek.label, go: () => router.push(nextWeek.href) }
+        : null;
+  const longRead = (
+    <div className="ax-longread">
+      {sections.map((sec, i) => {
+        const deck = sec.label !== "Resources" && isDeckable(sec.markdown);
+        const last = i === sections.length - 1;
+        const bn = bannerForTab(phaseSlug, entrySlug, i);
+        const bid = bannerIdentity(entrySlug, sec.label);
+        const meta = lessonMeta(phaseSlug, entrySlug, sec.label);
+        return (
+          <section key={sec.label} data-step={i} className="ax-longread__part" aria-label={sec.label}>
+            {HOSTED_SETUP_TABS.has(sec.label) && <HostedLabSetupNote />}
+            {deck ? (
+              <LessonDeck
+                scroll
+                bannerImage={bn.image}
+                bannerCredit={bn.credit}
+                bannerId={bid}
+                objectives={meta?.objectives}
+                interactive={meta?.interactive}
+                weekScenes={scenesByTab[deckTabs.findIndex((d) => d.label === sec.label)]}
+                question={i === 0 ? essentialQuestion ?? undefined : undefined}
+                weekPath={i === 0 ? sections.slice(1).map((x) => x.label).filter((l) => l !== "Resources") : undefined}
+                label={sec.label}
+                markdown={sec.markdown}
+                storageKey={sec.label}
+                nextBeyond={last ? afterReading : null}
+              />
+            ) : (
+              <>
+                <LessonBanner label={sec.label} bannerImage={bn.image} bannerCredit={bn.credit} id={bid} />
+                {sec.label === "Resources" ? (
+                  <ResourcesView markdown={sec.markdown} fallback={<Markdown content={sec.markdown} />} />
+                ) : (
+                  <Markdown content={sec.markdown} />
+                )}
+                {last && afterReading && (
+                  <div className="lk__scrollfoot">
+                    <button type="button" className="lk__scrollnav lk__scrollnav--next" onClick={() => afterReading.go()}>
+                      {afterReading.label} &rarr;
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+  const panel = reading ? (
+    longRead
+  ) : current.kind === "quiz" ? (
       <QuizBlock quiz={quiz!} actionHost={quizFoot} nextBeyond={nextTrail} />
     ) : (
       <>
-        {current.kind === "section" && HOSTED_SETUP_TABS.has(current.label) && <HostedLabSetupNote />}
-        {asDeck ? (
-          <LessonDeck
-            // Scroll mode is the reading experience for every lesson now, not
-            // just Week 1. Sections without lesson meta get the scroll layout
-            // and progressive reveal with a gradient banner and no objectives
-            // or widgets; the ones that have meta keep their banner image,
-            // objectives box and interactive widgets.
-            scroll
-            bannerImage={banner.image}
-            bannerCredit={banner.credit}
-            bannerId={bannerId}
-            objectives={lessonMeta(phaseSlug, entrySlug, current.label)?.objectives}
-            interactive={lessonMeta(phaseSlug, entrySlug, current.label)?.interactive}
-            weekScenes={tabScenes}
-            question={active === 0 ? essentialQuestion ?? undefined : undefined}
-            weekPath={active === 0 ? sections.slice(1).map((s) => s.label).filter((l) => l !== "Resources") : undefined}
-            key={current.label}
-            label={current.label}
-            markdown={current.markdown}
-            storageKey={current.label}
-            startAtEnd={fromNext}
-            prevBeyond={prevTrail}
-            nextBeyond={nextTrail}
-          />
-        ) : (
-        <>
         {/* Non-deck pages (challenges, resources, mission briefs) carry the
             same titled banner as the lessons, so every page wears one header. */}
         <LessonBanner
@@ -455,14 +570,8 @@ export function SectionTabs({
           recordLabel={currentChallenge && HANDS_ON_CHALLENGES.has(currentChallenge) ? current.label.replace(/^Challenge:\s*/, "") : undefined}
           recordChallenge={currentChallenge}
         >
-          {current.kind === "section" && current.label === "Resources" ? (
-            <ResourcesView markdown={current.markdown} fallback={<Markdown content={current.markdown} />} />
-          ) : (
-            <Markdown content={current.markdown} />
-          )}
+          <Markdown content={current.markdown} />
         </MissionPager>
-        </>
-        )}
       </>
     );
 
@@ -471,7 +580,7 @@ export function SectionTabs({
   goRef.current = goTo;
   const here = `/range/${phaseSlug}/${entrySlug}`;
   const stepsKey = items.map((it) => `${it.kind}:${it.label}:${done.has(it.label) ? 1 : 0}`).join("|");
-  const deckFill = current.kind === "section" && asDeck ? fill : 1;
+  const deckFill = current.kind === "section" && asDeck ? fills[current.label] ?? 0 : 1;
   useEffect(() => {
     setLessonSteps({
       href: here,
@@ -508,7 +617,7 @@ export function SectionTabs({
           ref={barRef}
           className="ax-lesstabs__bar"
           aria-hidden
-          style={{ ["--fill" as string]: current.kind === "section" && asDeck ? fill : 1 }}
+          style={{ ["--fill" as string]: deckFill }}
         />
         {visibleTabs.map((tab) => (
           <button
@@ -538,7 +647,7 @@ export function SectionTabs({
       <div className="ax-lessbody" ref={bodyRef}>
       <div className="ax-panel">
         <div className="overflow-hidden py-2 sm:py-4">
-          <div key={current.label} className={dir === 1 ? "ax-enter-fwd" : "ax-enter-back"}>
+          <div key={viewKey} className={dir === 1 ? "ax-enter-fwd" : "ax-enter-back"}>
             {panel}
           </div>
         </div>
@@ -551,7 +660,7 @@ export function SectionTabs({
           <div ref={setQuizFoot} />
         ) : current.kind === "challenge" ? (
           <div ref={setChallengeFoot} />
-        ) : asDeck ? null : (
+        ) : reading ? null : (
           <TrailDock
             prev={prevTrail ? { go: prevTrail.go } : null}
             next={nextTrail ? { go: nextTrail.go } : null}

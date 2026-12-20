@@ -101,3 +101,10 @@
 .ax-lesson--console .lk__prose { font-size: 17px; line-height: 1.7; }
 .ax-lesson--console .lk__body { grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: clamp(24px, 3.4vw, 44px); }
 .ax-lesson--console :is(.lk__slide--media, .lk__slide--activity, .lk__page--interactive) .lk__body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- The week as one long page: each section follows the last ---- */
+.ax-longread { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); }
+.ax-longread__part { scroll-margin-top: calc(var(--ax-chrome, 65px) + 16px); }
+/* A section's banner is its heading on the long page: shorter, so ten of them
+   do not read as ten posters. */
+.ax-lesson--console .ax-longread .lk-banner--img { min-height: clamp(120px, 16vh, 170px); }
