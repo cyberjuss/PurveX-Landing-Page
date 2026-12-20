@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import "./lesson-console.css";
 import { Check, ChevronLeft, ChevronRight, Flag, Wrench } from "lucide-react";
 import { Markdown } from "@/lib/markdown";
 import { CHALLENGE_PATHS, HANDS_ON_CHALLENGES, MISSION_CATALOG, challengeAt } from "@/lib/academy-missions";
@@ -464,8 +465,47 @@ export function SectionTabs({
       </>
     );
 
+  // The console rail's count: how many of the week's reading steps are read
+  // to the end. Challenges and troubleshooting count on the week's own line.
+  const readCount = numberedItems.filter((it) => done.has(it.label)).length;
+  const stepButton = (item: Item, i: number) => {
+    const on = active === i;
+    const isDone = done.has(item.label);
+    return (
+      <li key={item.label}>
+        <button
+          type="button"
+          onClick={() => goTo(i)}
+          className={`ax-step${on ? " is-on" : ""}${isDone ? " is-done" : ""}`}
+          aria-current={on ? "step" : undefined}
+          aria-label={isDone ? `${item.label}, finished` : undefined}
+        >
+          <i aria-hidden>
+            {item.kind === "challenge" ? (
+              <Flag />
+            ) : item.kind === "troubleshooting" ? (
+              <Wrench />
+            ) : isDone && !on ? (
+              <Check strokeWidth={3} />
+            ) : (
+              pad(i + 1)
+            )}
+          </i>
+          <span className="ax-step__label">{item.label}</span>
+          {on && (
+            <span
+              className="ax-step__fill"
+              aria-hidden
+              style={{ ["--fill" as string]: item.kind === "section" && asDeck ? fill : 1 }}
+            />
+          )}
+        </button>
+      </li>
+    );
+  };
+
   return (
-    <div className="ax-lesson">
+    <div className="ax-lesson ax-lesson--console">
       {/* One horizontal strip instead of a column of its own. The course rail
           already occupies the left of the screen, so a second vertical list
           beside it left the lesson reading in two thirds of the width. */}
@@ -513,6 +553,32 @@ export function SectionTabs({
       </div>
       )}
 
+      <div className="ax-console">
+      {/* The console rail: the week's steps down the side, as the SOC
+          Center's case console lists its own. Wide screens only; narrower
+          ones keep the strip above. */}
+      {visibleTabs.length > 0 && (
+        <aside className="ax-steps" aria-label="Your steps">
+          <div className="ax-steps__head">
+            <span>Your steps</span>
+            <b>
+              {readCount} of {numberedItems.length}
+            </b>
+          </div>
+          <span className="ax-steps__meter" aria-hidden>
+            <i style={{ width: `${numberedItems.length ? (readCount / numberedItems.length) * 100 : 0}%` }} />
+          </span>
+          <ol className="ax-steps__list">{numberedItems.map((item, i) => stepButton(item, i))}</ol>
+          {challengeItems.length + troubleshootingItems.length > 0 && (
+            <>
+              <p className="ax-steps__group">Put it to work</p>
+              <ol className="ax-steps__list">
+                {[...challengeItems, ...troubleshootingItems].map((item, j) => stepButton(item, numberedItems.length + j))}
+              </ol>
+            </>
+          )}
+        </aside>
+      )}
       <div className="ax-lessbody" ref={bodyRef}>
       <div className="ax-panel">
         <div className="overflow-hidden py-2 sm:py-4">
@@ -536,6 +602,7 @@ export function SectionTabs({
             center={<span className="ax-panel__count">{`${pad(active + 1)} / ${pad(items.length)}`}</span>}
           />
         )}
+      </div>
       </div>
       </div>
     </div>
