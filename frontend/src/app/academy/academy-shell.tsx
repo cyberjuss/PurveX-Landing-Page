@@ -93,9 +93,9 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   const isHome = pathname === "/range";
   // A week's page: /range/phase-1/week-2 and the like, not the section index.
   const isLesson = /^\/range\/[^/]+\/[^/]+$/.test(pathname);
-  // On every page now, as the SOC Center keeps its rail: the course is always
-  // one look away, the home page included.
-  const showSidebar = true;
+  // Everywhere but the home page, whose own path list already is the course
+  // map (the user's call: no panel on the home page).
+  const showSidebar = !isHome;
   const crumb = crumbFor(pathname, phases);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
