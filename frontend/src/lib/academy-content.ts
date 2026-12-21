@@ -223,8 +223,34 @@ const phase1HomeLabs: HomeLabDef[] = [
 // Kill Chain, each built like a Phase 1 week: lessons, then one case worked in
 // the student's own home lab against evidence the build script plants
 // (INC-1072 to INC-1080). Rewritten 2026-12-21; the earlier version is in git
-// at commit 0fef357f.
+// at commit 0fef357f. Week 0 sets up the job before the kill chain starts: the
+// analyst's role and AI, the five Ws, triage, tickets and metrics, with its own
+// case on INC-1096.
 const phase2Weeks: WeekDef[] = [
+  {
+    slug: "week-0",
+    title: "Week 0 — The SOC Analyst",
+    summary: "Work an alert with the five Ws and write a ticket nobody has to ask about",
+    objectives: [
+      "Describe the SOC analyst's job in 2026 and where AI fits",
+      "Answer who, what, when, where and why with evidence",
+      "Triage an alert and decide when to escalate",
+      "Check an AI summary against the evidence",
+      "Write a ticket and report time to detect",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-0/lesson-overview.md" },
+      { label: "The SOC Analyst in 2026", file: "phase-2/week-0/lesson-soc-analyst.md" },
+      { label: "The Five Ws", file: "phase-2/week-0/lesson-five-ws.md" },
+      { label: "Triage and Escalation", file: "phase-2/week-0/lesson-triage.md" },
+      { label: "Working With AI", file: "phase-2/week-0/lesson-ai.md" },
+      { label: "Writing the Ticket", file: "phase-2/week-0/lesson-ticket.md" },
+      { label: "Metrics and Shifts", file: "phase-2/week-0/lesson-metrics.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-0/lesson-tools.md" },
+      { label: "Challenge: The First Alert", file: "phase-2/week-0/challenge-the-first-alert.md" },
+      { label: "Resources", file: "phase-2/week-0/resources.md" },
+    ],
+  },
   {
     slug: "week-1",
     title: "Week 1 — Reconnaissance",

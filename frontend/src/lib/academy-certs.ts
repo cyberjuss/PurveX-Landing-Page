@@ -206,6 +206,15 @@ export const MISSION_DOMAINS: Record<string, string[]> = {
   "cd-05": ["cy-ops", "sp-arch"],
   "cd-06": ["sp-concepts", "cy-ops"],
   "cd-07": ["sp-ops", "sp-concepts"],
+  // Phase 2's Week 0 case: security operations and incident handling.
+  "soc-01": ["cy-ops", "sp-threats"],
+  "soc-02": ["cy-ops", "sp-threats"],
+  "soc-03": ["cy-ops", "sp-threats"],
+  "soc-04": ["cy-ops", "sp-threats"],
+  "soc-05": ["cy-ops", "sp-threats"],
+  "soc-06": ["cy-ops", "sp-threats"],
+  "soc-07": ["cy-ops", "sp-threats"],
+  "soc-08": ["cy-ops", "sp-threats"],
   // Phase 2's seven kill chain weeks (2026-12-21). Same domain-mapping
   // reasoning as everything above: cy-ops for hands-on tool use,
   // sp-threats/cy-vuln for reasoning about an attacker's behavior, cy-ir for

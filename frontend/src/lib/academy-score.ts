@@ -200,6 +200,15 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   // map is dropped every time progress is read back (sanitizeResults), so the
   // solve vanished on reload and its challenge could never complete.
   // check:range:challenges now fails if a challenge question is left out.
+  // Phase 2's Week 0 case: five Ws investigation, then triage.
+  "soc-01": "investigation",
+  "soc-02": "investigation",
+  "soc-03": "investigation",
+  "soc-04": "investigation",
+  "soc-05": "triage",
+  "soc-06": "triage",
+  "soc-07": "triage",
+  "soc-08": "triage",
   // Phase 2's seven kill chain weeks (2026-12-21).
   "rec-01": "logs",
   "rec-02": "logs",

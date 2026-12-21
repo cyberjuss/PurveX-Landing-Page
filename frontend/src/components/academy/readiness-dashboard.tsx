@@ -39,6 +39,7 @@ const CHALLENGES: { key: MissionCatalogEntry["challenge"]; label: string; blurb:
   { key: "tuesday-after-breach", label: "Tuesday After the Breach", blurb: "Decode, crack and contain on one IT desk morning" },
   { key: "network-change", label: "The Three-Minute Job", blurb: "Trace a cron job leaking a password and shut it down" },
   { key: "access-review", label: "The Quarterly Access Review", blurb: "Find and remove access that should not exist" },
+  { key: "first-alert", label: "The First Alert", blurb: "Week 0: one alert worked with the five Ws" },
   { key: "domain-recon", label: "Names That Don't Exist", blurb: "Week 1: reconnaissance in the sign-in log" },
   { key: "know-the-payload", label: "What They Built", blurb: "Week 2: what a suspicious file really is" },
   { key: "the-disguised-attachment", label: "The Rebalance Summary", blurb: "Week 3: how a disguised attachment arrived" },
