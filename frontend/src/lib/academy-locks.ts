@@ -13,11 +13,11 @@ export const PHASE_PREVIEW: Record<string, { label: string; title: string; summa
   "phase-2": {
     label: "Phase 2",
     title: "Threat Detection & Log Analysis",
-    summary: "An alert fires. Read the host, the account and the log before you decide what happened.",
+    summary: "Follow one intrusion through all seven stages of the Cyber Kill Chain, in your own lab.",
     points: [
-      "Work a SOC alert queue",
-      "Write detections in KQL",
-      "Trace four real attack campaigns",
+      "Read failed sign-ins, Sysmon and Kerberos events",
+      "Find persistence and cut a beacon's line",
+      "Map every finding to MITRE ATT&CK",
     ],
   },
   "phase-3": {

@@ -101,17 +101,6 @@ const CATALOG: Record<string, Entry> = {
       sys: [["a", "Implemented"], ["s", "a fine-grained password policy for admin accounts,"], ["r", "requiring longer passwords than standard users."]],
     },
   },
-  "lockout-threshold": {
-    title: "Tuned a detection-style threshold for a high-value department",
-    actions: ["Weighed the trade-off between a lockout threshold strict enough to resist password guessing and loose enough not to lock out typo-prone users", "Created a fine-grained password policy for a department handling client funds", "Set the lockout threshold within a defensible band, applying the same reasoning used to tune a SIEM detection threshold"],
-    keywords: ["Fine-Grained Password Policies (FGPP)", "Detection Tuning", "False Positive / False Negative Trade-off"],
-    group: "Identity and Access Management (IAM)",
-    bullets: {
-      soc: [["a", "Tuned"], ["s", "a department's lockout threshold"], ["r", "to balance guessing resistance against false lockouts, the same trade-off behind a detection threshold."]],
-      help: [["a", "Set"], ["s", "a stricter password policy for a high-value department"], ["r", "without increasing routine lockout tickets."]],
-      sys: [["a", "Implemented"], ["s", "a fine-grained password policy"], ["t", "scoped to one department"], ["a", "with a lockout threshold chosen for a defensible balance,"], ["r", "deterring guesses without avoidable staff lockouts."]],
-    },
-  },
   "harden-account": {
     title: "Remediated a Kerberos pre-authentication weakness",
     actions: ["Identified an account without Kerberos pre-authentication, exposed to offline password cracking", "Required pre-authentication and a password, so no one on the network can request crackable data for it"],
@@ -469,8 +458,6 @@ export const PROOF_TICKETS: Record<string, { job: string; label: string }> = {
   "tq-17": { job: "firewall-rule", label: "Service ticket INC-1053" },
   "tq-18": { job: "gpo-scope", label: "Service ticket INC-1054" },
   "tq-19": { job: "quarantine-file", label: "Service ticket INC-1055" },
-  "zt-02": { job: "firewall-rule", label: "Service ticket INC-1067" },
-  "cp-04": { job: "firewall-rule", label: "Service ticket INC-1069" },
   "tq-20": { job: "dns-fix", label: "Service ticket INC-1056" },
   "tq-21": { job: "lockout-policy", label: "Service ticket INC-1059" },
   "tq-22": { job: "enable-auditing", label: "Service ticket INC-1060" },
@@ -480,14 +467,6 @@ export const PROOF_TICKETS: Record<string, { job: string; label: string }> = {
   "w2-02": { job: "verify-build-integrity", label: "Service ticket INC-1058" },
   "w4-03": { job: "access-audit", label: "Service ticket INC-1071" },
   "w3-04": { job: "contain-wire-credential", label: "Incident ticket INC-1057" },
-  "sl-03": { job: "enable-account", label: "Service ticket INC-1072" },
-  "pi-02": { job: "firewall-rule", label: "Service ticket INC-1075" },
-  "ao-02": { job: "quarantine-file", label: "Service ticket INC-1076" },
-  "od-05": { job: "firewall-rule", label: "Service ticket INC-1077" },
-  "od-07": { job: "quarantine-file", label: "Service ticket INC-1078" },
-  "rk-03": { job: "reduce-kerberoast-exposure", label: "Service ticket INC-1079" },
-  "rk-05": { job: "enable-auditing", label: "Service ticket INC-1080" },
-  "la2-04": { job: "enable-script-block-logging", label: "Lab: Turn On Script Logging" },
   "tq-12": { job: "server-admin-request", label: "Service ticket INC-1048" },
   "tq-14": { job: "computer-ou", label: "Service ticket INC-1050" },
   "cd-07": { job: "scoped-access-group", label: "Client data review" },
@@ -632,42 +611,33 @@ const LAB_PASS_SKILLS: Record<LabPassId, string[]> = {
 };
 
 /**
- * Phase 2's hands-on labs (soc-mindset, Malware, Log Analysis Fundamentals,
- * Write a Detection) each name one real tool, not a generic "did a CTF"
- * signal the way `didCtf` below does. Most are read-only or a transient
- * event, so there is nothing a server-side pull could confirm after the
- * fact, and they can't earn a Verified Work bullet the way a Ticket Queue
- * change does. They can still earn their place in the Skills list the
- * moment the student actually solves the mission, the same low bar `didCtf`
- * already uses below. Turn On Script Logging is a real exception: it is a
- * registry change the lab can and does verify, so it earns a full
- * Verified Work entry through PROOF_TICKETS/CATALOG instead and is left
- * out of this list to avoid tagging the same skill twice.
+ * Missions that each name one real tool or skill, not a generic "did a CTF"
+ * signal the way `didCtf` below does. Most are read-only, so there is
+ * nothing a server-side pull could confirm after the fact, and they can't
+ * earn a Verified Work bullet the way a Ticket Queue change does. They earn
+ * their place in the Skills list the moment the student solves the mission,
+ * the same low bar `didCtf` already uses below.
  */
 const MISSION_SKILL_TAGS: { id: string; bucket: "monitoring" | "network" | "response"; label: string }[] = [
   { id: "w1-05", bucket: "response", label: "Risk Assessment and Triage" },
   { id: "w1-02", bucket: "response", label: "File Integrity Verification" },
-  { id: "bt-03", bucket: "response", label: "Access Baseline Remediation" },
-  { id: "th-01", bucket: "response", label: "Fine-Grained Password Policy" },
-  // mw2-02 renamed to la2-10 2026-12-18 (Malware week removed; its
-  // process-tree challenge moved into Log Analysis Fundamentals). mw2-04
-  // earned the "Windows Defender / EDR" tag on the EICAR/signature
-  // challenge, which was removed with the week and has no replacement.
-  { id: "la2-10", bucket: "monitoring", label: "Sysmon" },
-  { id: "la2-02", bucket: "monitoring", label: "Cross-Host Log Correlation" },
   { id: "w3-01", bucket: "network", label: "Scheduled Job Discovery" },
   { id: "w3-02", bucket: "network", label: "Nmap" },
   { id: "w3-03", bucket: "network", label: "Wireshark" },
   { id: "w3-05", bucket: "network", label: "Secure Protocol Selection" },
   { id: "w2-01", bucket: "response", label: "CyberChef" },
   { id: "w4-06", bucket: "monitoring", label: "Windows Security Event Logs" },
-  { id: "sm2-04", bucket: "network", label: "Windows Firewall" },
   { id: "w4-04", bucket: "response", label: "Privileged Access Review" },
   { id: "w4-05", bucket: "network", label: "Broken Access Control (OWASP)" },
-  { id: "sm2-02", bucket: "monitoring", label: "5 W's Incident Documentation" },
-  { id: "la2-04", bucket: "monitoring", label: "PowerShell Script Block Logging" },
-  { id: "nm-02", bucket: "network", label: "Network Baselining" },
-  { id: "tr-08", bucket: "monitoring", label: "KQL Detection Writing (TRACE)" },
+  // Phase 2's kill chain weeks.
+  { id: "rec-07", bucket: "monitoring", label: "MITRE ATT&CK Mapping" },
+  { id: "rec-06", bucket: "monitoring", label: "Sysmon" },
+  { id: "wpn-05", bucket: "response", label: "Threat Intelligence (VirusTotal)" },
+  { id: "dlv-05", bucket: "response", label: "Email Header Analysis (SPF, DKIM, DMARC)" },
+  { id: "exp-07", bucket: "monitoring", label: "Kerberoasting Detection" },
+  { id: "ins-01", bucket: "response", label: "Persistence Hunting" },
+  { id: "cnc-08", bucket: "network", label: "Windows Firewall" },
+  { id: "aoo-04", bucket: "monitoring", label: "DCSync Detection" },
 ];
 
 export function buildSkills(items: WorkItem[], hasLab: boolean, didCtf: boolean, results: Results = {}): { group: string; items: string[] }[] {
