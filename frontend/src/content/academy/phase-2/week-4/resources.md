@@ -1,6 +1,7 @@
 1. [CISA, NSA and partners: Detecting and Mitigating Active Directory Compromises](https://www.cisa.gov/resources-tools/resources/detecting-and-mitigating-active-directory-compromises)
 2. [Microsoft Learn: Group Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview)
 3. [MITRE ATT&CK: Credential Access (TA0006)](https://attack.mitre.org/tactics/TA0006/)
+4. [MITRE ATT&CK: Brute Force, Password Spraying (T1110.003)](https://attack.mitre.org/techniques/T1110/003/)
 
 ### Sources for this week's facts
 

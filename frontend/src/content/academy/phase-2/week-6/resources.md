@@ -1,6 +1,7 @@
 1. [MITRE ATT&CK: Command and Control (TA0011)](https://attack.mitre.org/tactics/TA0011/)
 2. [Active Countermeasures: RITA, beacon analysis](https://github.com/activecm/rita)
 3. [Microsoft Learn: New-NetFirewallRule](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule)
+4. [MITRE ATT&CK: Application Layer Protocol (T1071)](https://attack.mitre.org/techniques/T1071/)
 
 ### Sources for this week's facts
 

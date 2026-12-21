@@ -41,7 +41,7 @@ None of these places is suspicious in itself. What you are looking for is an ent
 - **Created recently**, close to the time of the initial access
 - **Running with the highest rights**, when the job it claims to do needs none
 
-One trait is a lead. Three or four together, on an entry nobody in IT recognises, is persistence until someone proves otherwise.
+One trait is a lead. Three or four together, on an entry nobody in IT recognizes, is persistence until someone proves otherwise.
 
 ```check
 prompt: A task named GoogleUpdateTaskMachineCore runs GoogleUpdate.exe from Program Files once a day. What is it most likely to be?

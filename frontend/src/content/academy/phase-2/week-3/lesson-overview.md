@@ -24,22 +24,11 @@ We will cover:
 <li>How attachments are disguised, and what Windows does and does not warn about</li>
 </ul>
 
-The case puts you back on the rebalance summary from last week. This time the question is not what it is, but how it arrived, when, and what the firm needs to change so the next one never lands.
+In the case, you will go back to the rebalance summary from Week 2. This time the question is not what it is, but who sent it, when it landed, whether there is more than one copy, and what the firm needs to change so the next one never lands.
 
-By the end of the week, every suspicious delivery should answer four questions for you:
-
-<ul>
-<li>Who sent it, really?</li>
-<li>When did it land, and where?</li>
-<li>Is there more than one copy?</li>
-<li>What would have stopped it?</li>
-</ul>
-
-```order
-prompt: Put the steps for handling a reported suspicious email in a sensible order.
+```sort
+prompt: Does it stop delivery? Sort each control.
 level: 2
-Leave the message and attachment where they are
-Read the headers for the real sender
-Find every other mailbox or share that received a copy
-Block what made it through, then tell the people it reached
+Stops delivery: A mail filter that enforces DMARC | A rule that blocks .exe attachments | Staff who report lookalike senders
+Too late for delivery: Disabling an account after a bad sign-in | Removing an attacker's scheduled task | Blocking a beacon's outbound connection
 ```

@@ -2,7 +2,7 @@
 prompt: Domain controllers copy changes to each other all day, including password hashes. What happens if an ordinary account is given the right to ask for those copies?
 * It can pull every password hash in the domain, without ever signing in to the domain controller :: That is DCSync. The domain controller hands the data over because the request looks like normal replication.
 Nothing, only domain controllers can replicate :: Replication is controlled by permissions, not by what the computer is. Any account with the right permissions can ask.
-why: DCSync abuses a feature, not a bug. The defence is knowing exactly who holds replication rights and noticing when anyone else uses them.
+why: DCSync abuses a feature, not a bug. The defense is knowing exactly who holds replication rights and noticing when anyone else uses them.
 ```
 
 ### DCSync

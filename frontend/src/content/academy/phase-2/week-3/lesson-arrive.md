@@ -2,7 +2,7 @@
 prompt: What is the most common way a payload reaches an employee at a financial firm?
 * Email :: Phishing, with an attachment or a link, has been the leading way in for years. Everyone has an inbox and everyone opens mail from strangers as part of the job.
 A USB stick left in the car park :: It happens, but it is rare compared with email, which reaches every employee every day.
-why: Email reaches every employee, costs almost nothing to send and can be tailored using the research from the reconnaissance stage. That is why most delivery defences sit on the mail flow.
+why: Email reaches every employee, costs almost nothing to send and can be tailored using the research from the reconnaissance stage. That is why most delivery defenses sit on the mail flow.
 ```
 
 ### How Payloads Arrive
@@ -19,7 +19,7 @@ Delivery is any way the attacker gets their weapon in front of the target. ATT&C
 | Drive-by download | A compromised website that delivers malware to visitors | T1189 |
 | Supply chain | A trusted vendor's software or update carrying the payload | T1195 |
 
-Notice that the routes split into two families. Some need a person to act, by opening a file or clicking a link, while others need no person at all, only a flaw or a working password. The first family is defended by mail filtering and by people who recognise a lure, and the second by patching, multi-factor authentication and not exposing what does not need exposing.
+Notice that the routes split into two families. Some need a person to act, by opening a file or clicking a link, while others need no person at all, only a flaw or a working password. The first family is defended by mail filtering and by people who recognize a lure, and the second by patching, multi-factor authentication and not exposing what does not need exposing.
 
 ```match
 prompt: Match each delivery to its route.

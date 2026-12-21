@@ -1,6 +1,7 @@
 1. [CISA, NSA and partners: Detecting and Mitigating Active Directory Compromises](https://www.cisa.gov/resources-tools/resources/detecting-and-mitigating-active-directory-compromises)
 2. [Lockheed Martin: The Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html)
 3. [CISA: #StopRansomware Guide](https://www.cisa.gov/stopransomware/ransomware-guide)
+4. [MITRE ATT&CK: Exfiltration Over Web Service (T1567)](https://attack.mitre.org/techniques/T1567/)
 
 ### Sources for this week's facts
 

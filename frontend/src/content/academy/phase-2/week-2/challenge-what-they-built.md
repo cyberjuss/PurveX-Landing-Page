@@ -163,16 +163,16 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The engines name it EICAR, a harmless file that the antivirus industry agreed every product should flag, so teams can test their defences safely. In this training lab it stands in for real malware. On the job, a hash lookup like this is often the fastest answer you will get, because someone else has usually met the file first.</p>
+<p>The engines name it EICAR, a harmless file that the antivirus industry agreed every product should flag, so teams can test their defenses safely. In this training lab it stands in for real malware. On the job, a hash lookup like this is often the fastest answer you will get, because someone else has usually met the file first.</p>
 </div>
 </div>
 </div>
 </div>
 
 <div class="ad-mission" data-id="wpn-06" data-attempts="0">
-<span class="ad-mission__num">Ticket 06 · Apply it · CVSS · High · NVD</span>
+<span class="ad-mission__num">Ticket 06 · Apply it · CVSS · High · NVD · INC-1074</span>
 <h4>The Flaw They Used Last Time</h4>
-<p><strong>Marcus Lee · Threat Intel · 10:00 AM</strong><br>"The group that favours lures like this used an Outlook flaw against another firm last quarter: CVE-2023-23397. Every one of our laptops runs Outlook. How serious is it on paper?"</p>
+<p><strong>Marcus Lee · Threat Intel · 10:00 AM</strong><br>"The group that favors lures like this used an Outlook flaw against another firm last quarter: CVE-2023-23397. Every one of our laptops runs Outlook. How serious is it on paper?"</p>
 <p><strong>Task:</strong> Look up CVE-2023-23397 on NVD.<br>Report its CVSS 3.x base score.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Flaw They Used Last Time" placeholder="a score like 7.5" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -230,11 +230,11 @@
 
 <div class="ad-mission ad-mission--capstone" data-id="wpn-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 08 · Stretch · Response · Report to Threat Intel · INC-1074</span>
-<h4>Turn It Into Defence</h4>
+<h4>Turn It Into Defense</h4>
 <p><strong>Marcus Lee · Threat Intel · 10:30 AM</strong><br>"Summing up: a disguised file, a hash, and a group known for a Critical Outlook flaw. What do we do with it now?"<br><strong>A</strong> Block the hash, confirm the Outlook patch on every laptop, and leave the sample in place for the delivery investigation<br><strong>B</strong> Delete the sample so nobody opens it, then close the ticket<br><strong>C</strong> Run the sample on a spare laptop to see what it does</p>
 <p><strong>Task:</strong> Select the right response, then enter the corresponding letter.</p>
 <div class="ad-guess">
-<input type="text" class="ad-guess__input" aria-label="Answer for Turn It Into Defence" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" class="ad-guess__input" aria-label="Answer for Turn It Into Defense" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{a}">Submit</button>
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>

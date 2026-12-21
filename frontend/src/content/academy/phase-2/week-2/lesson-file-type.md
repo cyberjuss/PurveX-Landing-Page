@@ -33,7 +33,7 @@ D0 CF 11 E0 = An older Office document
 
 ### Hashes: A File's Fingerprint
 
-Once you know what a file is, you want a way to recognise it again. A hash does that. You met hashing in Phase 1, Week 2: a hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
+Once you know what a file is, you want a way to recognize it again. A hash does that. You met hashing in Phase 1, Week 2: a hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
 
 That makes a hash the standard way to share a sample without sharing the file. You can paste a SHA-256 hash into a threat intelligence service and see whether anyone else has met it, add it to a block list so every copy is stopped, or search the firm's machines for it.
 
@@ -65,7 +65,7 @@ why: Hashes are exact. They are excellent for finding copies of a known file and
 
 It is tempting to open a suspicious file just to see what it does. On a work machine that is how an investigation becomes an incident. Analysts examine samples statically, reading their contents, hash and metadata without executing them, and leave running them to a sandbox built for the purpose.
 
-In this phase, every sample planted in your lab is harmless by design, but the habits you practise on it are the ones you will use on real malware. So treat it exactly as you would treat the real thing.
+In this phase, every sample planted in your lab is harmless by design, but the habits you practice on it are the ones you will use on real malware. So treat it exactly as you would treat the real thing.
 
 ```check
 prompt: You need to know whether a suspicious .exe from the Wealth Management share is malicious. What do you do first?

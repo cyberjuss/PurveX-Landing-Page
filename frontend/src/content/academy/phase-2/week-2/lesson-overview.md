@@ -14,9 +14,9 @@ why: Weaponization leaves no trace on your network. What you get instead is the 
 
 Last week the attacker learned who works at PurveX and which names are real. Weaponization is what they do with that research: they build the thing they intend to send. That might be a document that runs code when it is opened, a program dressed up as a PDF, or an exploit for a flaw in software the firm uses.
 
-All of it happens on the attacker's side, so there is nothing for your logs to catch while it is being built. That does not leave you powerless, though, because a finished weapon can be studied. When the mail gateway catches a suspicious attachment, or another firm publishes what hit them, an analyst can work out what it is, fingerprint it, and make sure the next copy is recognised on arrival.
+All of it happens on the attacker's side, so there is nothing for your logs to catch while it is being built. That does not leave you powerless, though, because a finished weapon can be studied. When the mail gateway catches a suspicious attachment, or another firm publishes what hit them, an analyst can work out what it is, fingerprint it, and make sure the next copy is recognized on arrival.
 
-This week covers:
+We will cover:
 
 <ul>
 <li>What attackers build, and how the parts fit together</li>
@@ -26,10 +26,9 @@ This week covers:
 
 In the case, Threat Intel hands you an attachment the mail gateway caught on its way to Wealth Management. You will examine it in your lab without ever running it, and turn what you find into something the firm can block.
 
-```check
-prompt: Which of these can a SOC do about the weaponization stage?
+```sort
+prompt: Can the SOC study it? Sort each part of weaponization.
 level: 1
-* Study a caught sample and block anything that matches it :: The attacker's build is invisible, but the result can be fingerprinted and recognised next time.
-Watch the attacker build it in the firm's logs :: The build happens on the attacker's machines, which the firm never sees.
-why: You work on the output of weaponization, not the process. That is still worth a lot, because the same weapon is usually sent more than once.
+Can be studied: A caught attachment's first bytes | A sample's SHA-256 hash | Another firm's published analysis of the same lure
+Never seen: The attacker writing the payload | The attacker testing it against antivirus | The attacker choosing which exploit to buy
 ```

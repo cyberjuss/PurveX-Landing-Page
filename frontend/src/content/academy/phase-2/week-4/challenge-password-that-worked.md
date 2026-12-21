@@ -168,7 +168,7 @@
 </div>
 
 <div class="ad-mission" data-id="exp-06" data-attempts="0" data-hands-on="false">
-<span class="ad-mission__num">Ticket 06 · Apply it · Triage Decision · Critical · Active Directory Users and Computers · INC-1072</span>
+<span class="ad-mission__num">Ticket 06 · Apply it · Triage Decision · Critical · Incident Response · INC-1072</span>
 <h4>Normal, or Just Explained?</h4>
 <p><strong>Alex Rivera · IT · 8:45 AM</strong><br>"Hang on, svc-night-index's Description says 'Runs the nightly index maintenance job. Signs in once, outside normal hours.' Isn't that just the job running?"<br><strong>A</strong> Yes, the Description explains it, so close the ticket<br><strong>B</strong> The Description explains the hour, not the timing or the route, so confirm with the job's owner that the job ran from that source before closing<br><strong>C</strong> Disable all six spray targets straight away</p>
 <p><strong>Task:</strong> Decide what the Description does and does not explain, then enter the corresponding letter.</p>
@@ -227,7 +227,7 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="exp-08" data-attempts="0">
-<span class="ad-mission__num">Ticket 08 · Stretch · Hardening · Active Directory Users and Computers · INC-1079</span>
+<span class="ad-mission__num">Ticket 08 · Stretch · Hardening · Report to IT · INC-1079</span>
 <h4>Nothing Left to Roast</h4>
 <p><strong>Alex Rivera · IT · 9:30 AM</strong><br>"svc-reports? The monthly reporting job moved to the new reporting server's managed account last month. Its Description is just out of date. Nothing should be using it now."</p>
 <p><strong>Task:</strong> Disable svc-reports, without deleting it, and remove its SPN, <code>REPORTS/svc-reports.purvexfinancial.local</code>. Then find the ATT&amp;CK sub-technique for the attack you just closed.<br>Report its ID.</p>
@@ -241,7 +241,7 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="T1558">That is the parent, Steal or Forge Kerberos Tickets. Report the sub-technique.</div>
-<div class="ad-miss" data-guess="T1110.003">That is the spray from earlier in this case. Riley wants the attack on svc-reports.</div>
+<div class="ad-miss" data-guess="T1110.003">That is the spray from earlier in this case. This ticket is about the attack on svc-reports.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

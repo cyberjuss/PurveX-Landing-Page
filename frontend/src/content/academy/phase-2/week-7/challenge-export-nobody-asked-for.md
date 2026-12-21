@@ -134,7 +134,7 @@
 </div>
 
 <div class="ad-mission" data-id="aoo-05" data-attempts="0" data-hands-on="false">
-<span class="ad-mission__num">Ticket 05 · Apply it · DCSync · High · Active Directory · INC-1080</span>
+<span class="ad-mission__num">Ticket 05 · Apply it · DCSync · High · Reference · INC-1080</span>
 <h4>The Right That Matters</h4>
 <p><strong>Riley Grant · Tier 2 Lead · 9:15 AM</strong><br>"ezra.lund's request carried two GUIDs. Which one is the right that actually hands over password hashes?"<br><strong>A</strong> 1131f6aa-…, DS-Replication-Get-Changes<br><strong>B</strong> 1131f6ad-…, DS-Replication-Get-Changes-All<br><strong>C</strong> Neither, password hashes are never replicated</p>
 <p><strong>Task:</strong> Select the right, then enter the corresponding letter.</p>

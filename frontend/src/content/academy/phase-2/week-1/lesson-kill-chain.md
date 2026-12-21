@@ -48,7 +48,7 @@ Second, it tells you where to look next. When you find evidence at one stage, th
 
 ### The Kill Chain and MITRE ATT&CK
 
-You will also meet MITRE ATT&CK, a public catalogue of real attacker behaviour. Where the kill chain gives you seven broad stages, ATT&CK breaks behaviour into fourteen tactics (the goal, such as Discovery or Persistence) and hundreds of techniques (the specific method, such as a scheduled task). Each technique has an ID, like T1053.005 for a scheduled task, which gives analysts a shared name for exactly what they found.
+You will also meet MITRE ATT&CK, a public catalog of real attacker behavior. Where the kill chain gives you seven broad stages, ATT&CK breaks behavior into fourteen tactics (the goal, such as Discovery or Persistence) and hundreds of techniques (the specific method, such as a scheduled task). Each technique has an ID, like T1053.005 for a scheduled task, which gives analysts a shared name for exactly what they found.
 
 The two models fit together rather than compete. The kill chain is the story of the intrusion, start to finish, while ATT&CK is the dictionary you use to name each step precisely. In this phase, you will place every finding on the chain and name it in ATT&CK, which is how real SOC tickets and reports are written.
 

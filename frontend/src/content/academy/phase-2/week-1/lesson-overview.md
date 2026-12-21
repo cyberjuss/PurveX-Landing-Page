@@ -12,7 +12,7 @@ why: Reconnaissance is mostly done in public, on systems the firm does not own. 
 
 ### Overview
 
-In Phase 1 you learned the firm you protect, built its domain controller and worked its help desk. That work taught you what normal looks like at PurveX Financial, which is exactly what you need now, because Phase 2 is about the other side of the desk. An attacker has picked the firm, and your job as a Tier 1 analyst in the security operations centre (SOC) is to notice them, understand how far they got and stop them going further.
+In Phase 1 you learned the firm you protect, built its domain controller and worked its help desk. That work taught you what normal looks like at PurveX Financial, which is exactly what you need now, because Phase 2 is about the other side of the desk. An attacker has picked the firm, and your job as a Tier 1 analyst in the security operations center (SOC) is to notice them, understand how far they got and stop them going further.
 
 To do that without drowning in events, analysts lean on a model of how an intrusion unfolds. The one this phase follows is the Cyber Kill Chain, which splits an attack into seven stages. You will spend one week on each stage, and every week ends with a case worked in your own lab against evidence that is already sitting in your domain controller's logs.
 
@@ -24,22 +24,11 @@ This week starts where every attack starts, with research. We will cover:
 <li>How to read a failed sign-in event and what its status codes reveal</li>
 </ul>
 
-The case then hands you a burst of failed sign-ins from your own Security log. Nothing in those events is labelled as an attack, so you will have to read the codes and decide what the pattern means.
+In the case, you will read a burst of failed sign-ins from your own Security log. Nothing in those events is labeled as an attack, so you will have to read the codes and decide whether someone is guessing names, guessing passwords, or simply forgetting one.
 
-By the end of the week, you should be able to look at a run of failed sign-ins and answer three questions:
-
-<ul>
-<li>Do these accounts exist?</li>
-<li>Is someone guessing names, guessing passwords, or simply forgetting one?</li>
-<li>Has anything succeeded yet?</li>
-</ul>
-
-Those answers decide whether you log it and keep watching, or escalate it now.
-
-```order
-prompt: Put the questions in the order an analyst asks them about a burst of failed sign-ins.
+```sort
+prompt: Can the SOC see it? Sort each piece of an attacker's research.
 level: 1
-Do the accounts being tried actually exist?
-Is it names being guessed, or passwords?
-Has any attempt from the same source succeeded?
+In the firm's logs: Failed sign-ins for names that do not exist | A scan of the firm's public servers | A Domain Admins lookup run from inside the network
+Out of sight: Reading staff profiles on LinkedIn | Searching the firm's job adverts | Looking up the firm's public domain records
 ```
