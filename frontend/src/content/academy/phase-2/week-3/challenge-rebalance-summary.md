@@ -88,7 +88,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Use the Get-ChildItem and Get-FileHash command from Tools You'll Use, with the hash from last week's case pasted in. A renamed copy has a different name but the same hash.</p>
+<p>Use the Get-ChildItem and Get-FileHash command from Tools You'll Use, with the hash from Week 2's case pasted in. A renamed copy has a different name but the same hash.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="2">Check what matched. Invoice_0923.pdf.exe on the Finance share uses the same trick but has different contents, so its hash is different.</div>

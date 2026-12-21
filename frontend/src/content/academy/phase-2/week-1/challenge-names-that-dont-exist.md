@@ -35,7 +35,7 @@
 </ul>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="6">Those six are real accounts with the wrong password, a different batch with a different code. Count only the names that do not exist.</div>
+<div class="ad-miss" data-guess="6">Those are real accounts with the wrong password, a different batch with a different code. Count only the names that do not exist.</div>
 <div class="ad-miss" data-guess="10|11|12">That counts every failure in the log. Keep only the ones whose Sub Status says the user does not exist.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -164,11 +164,11 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Use the same table as before. The other batch is six real accounts, each tried once.</p>
+<p>Use the same table as before. The other batch is real accounts, each tried once.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="0xC0000064|C0000064">That is the code for the made-up names. Look at the failures on the six real accounts.</div>
-<div class="ad-miss" data-guess="0xC0000234|C0000234">That code is a locked account, which belongs to a different account in the log. Look at the six that were each tried once.</div>
+<div class="ad-miss" data-guess="0xC0000064|C0000064">That is the code for the made-up names. Look at the failures on the real accounts.</div>
+<div class="ad-miss" data-guess="0xC0000234|C0000234">That code is a locked account, which belongs to a different account in the log. Look at the real accounts that were each tried once.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>
@@ -177,14 +177,14 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>0xC000006A means the account is real and the password was wrong. Six real accounts, one attempt each, is password spraying, which means someone already has a list of real names and is trying a common password against all of them. That is an attempt to get in, and Week 4 is about exactly this batch. For now, the point is that one log held two different stages, and only the status codes separated them.</p>
+<p>0xC000006A means the account is real and the password was wrong. Real accounts, one attempt each, is password spraying, which means someone already has a list of real names and is trying a common password against all of them. That is an attempt to get in, and Week 4 is about exactly this batch. For now, the point is that one log held two different stages, and only the status codes separated them.</p>
 </div>
 </div>
 </div>
 </div>
 
 <div class="ad-mission" data-id="rec-06" data-attempts="0">
-<span class="ad-mission__num">Ticket 06 · Apply it · Discovery · Medium · Sysmon</span>
+<span class="ad-mission__num">Ticket 06 · Apply it · Discovery · Medium · Sysmon · INC-1073</span>
 <h4>What Asking Looks Like</h4>
 <p><strong>Riley Grant · Tier 2 Lead · 9:10 AM</strong><br>"If any of this gets in, the next thing they'll do is ask the domain who the admins are. I want you to know what that looks like in Sysmon before you ever see it for real."</p>
 <p><strong>Task:</strong> On your domain controller, run <code>net group "Domain Admins" /domain</code>, then find it in the Sysmon log.<br>Report the program that net.exe itself started.</p>
@@ -219,7 +219,7 @@
 </div>
 
 <div class="ad-mission" data-id="rec-07" data-attempts="0">
-<span class="ad-mission__num">Ticket 07 · Apply it · ATT&amp;CK · Medium · MITRE ATT&amp;CK</span>
+<span class="ad-mission__num">Ticket 07 · Apply it · ATT&amp;CK · Medium · MITRE ATT&amp;CK · INC-1073</span>
 <h4>Name It Precisely</h4>
 <p><strong>Riley Grant · Tier 2 Lead · 9:25 AM</strong><br>"Tickets get searched by technique later. If that admin lookup ever shows up from a Finance laptop, what technique ID goes on it?"</p>
 <p><strong>Task:</strong> Find the ATT&amp;CK technique for listing the members of a domain group.<br>Report its ID, including the sub-technique.</p>

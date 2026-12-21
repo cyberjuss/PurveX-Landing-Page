@@ -61,12 +61,12 @@ why: Exposure plus active exploitation beats a high score on software you do not
 
 ### From Intelligence to Something You Can Block
 
-Weaponization ends with a finished weapon, and the most useful thing a defender can do at this stage is make sure that weapon is recognised on arrival. Every fact you collect becomes an indicator, something specific another tool can look for:
+Weaponization ends with a finished weapon, and the most useful thing a defender can do at this stage is make sure that weapon is recognized on arrival. Every fact you collect becomes an indicator, something specific another tool can look for:
 
 - **The file hash**, for the mail gateway and endpoint block lists
 - **The real file type and the name pattern**, for an email rule that catches the next variant
 - **The CVE**, for patching, which removes the flaw the weapon needs
-- **The ATT&CK technique**, so the next report about the same behaviour is linked to this one
+- **The ATT&CK technique**, so the next report about the same behavior is linked to this one
 
 ```check
 prompt: Threat Intel confirms a caught attachment targets a known Outlook flaw that is already patched at PurveX, and gives you its hash. What is the best next step?

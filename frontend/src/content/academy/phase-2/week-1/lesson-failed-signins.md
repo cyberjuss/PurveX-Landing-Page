@@ -23,7 +23,7 @@ Most of the investigation lives in the Sub Status code. The Status field usually
 
 ### The Status Codes Worth Knowing
 
-You will not need to memorise every code Windows can produce. A handful cover almost everything you will see, and each one points at a different kind of activity:
+You will not need to memorize every code Windows can produce. A handful cover almost everything you will see, and each one points at a different kind of activity:
 
 | Code | Meaning | What it usually suggests |
 | :---- | :---- | :---- |
@@ -65,10 +65,10 @@ What breaks that pattern is shape rather than volume:
 - **Failures with no success afterwards**, because nobody real gave up trying to work
 
 ```check
-prompt: The log shows 0xC000006A failures for six different real staff accounts, one attempt each, all from one address within a minute. What is this most likely to be?
+prompt: The log shows 0xC000006A failures for five different real staff accounts, one attempt each, all from one address within a minute. What is this most likely to be?
 level: 2
 * Password spraying: one likely password tried across many real accounts :: Real names, one try each, one source. That is someone with a username list testing a single password.
-Six people mistyping their passwords :: Six people would fail from six different machines at different times, and each would then succeed.
+Five people mistyping their passwords :: Five people would fail from five different machines at different times, and each would then succeed.
 Reconnaissance of which names exist :: These names already exist, which is why the code is 0xC000006A and not 0xC0000064.
 why: The Sub Status says the accounts are real, and the shape says one source tried each once. That combination is password spraying, which you will meet properly in Week 4.
 ```

@@ -1,6 +1,7 @@
 1. [MITRE ATT&CK: Initial Access (TA0001)](https://attack.mitre.org/tactics/TA0001/)
 2. [Microsoft: Message Header Analyzer](https://mha.azurewebsites.net/)
 3. [CISA: Avoiding Social Engineering and Phishing Attacks](https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks)
+4. [NIST SP 800-177: Trustworthy Email](https://csrc.nist.gov/pubs/sp/800/177/r1/final)
 
 ### Sources for this week's facts
 

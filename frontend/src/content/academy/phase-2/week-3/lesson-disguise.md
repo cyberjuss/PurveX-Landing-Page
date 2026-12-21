@@ -1,6 +1,6 @@
 ```predict
 prompt: A file is named Summary.pdf.exe. With Windows' default settings, what does a user see in File Explorer?
-* Summary.pdf :: Explorer hides extensions it recognises by default, so the real .exe ending disappears and .pdf is left looking like the extension.
+* Summary.pdf :: Explorer hides extensions it recognizes by default, so the real .exe ending disappears and .pdf is left looking like the extension.
 Summary.pdf.exe :: That is the full name, but Explorer hides known extensions unless someone changes the setting.
 why: One default setting does half the attacker's work for them. The real extension is hidden, and the fake one is left in plain view.
 ```
@@ -8,7 +8,7 @@ why: One default setting does half the attacker's work for them. The real extens
 ### Disguised Attachments
 <!-- art: lie -->
 
-Windows decides what to do with a file from its last extension, the letters after the final dot. File Explorer hides that extension by default for file types it recognises, which is meant to make names tidier. It also means that a file named Summary.pdf.exe is displayed as Summary.pdf, and if the attacker gives it a PDF icon as well, nothing on screen says it is a program.
+Windows decides what to do with a file from its last extension, the letters after the final dot. File Explorer hides that extension by default for file types it recognizes, which is meant to make names tidier. It also means that a file named Summary.pdf.exe is displayed as Summary.pdf, and if the attacker gives it a PDF icon as well, nothing on screen says it is a program.
 
 This trick is common enough to have its own ATT&CK sub-technique, Masquerading: Double File Extension (T1036.007). These are the variations you will meet:
 
@@ -17,7 +17,7 @@ This trick is common enough to have its own ATT&CK sub-technique, Masquerading: 
 - **Padding with spaces**, such as report.pdf followed by many spaces then .exe, so the end is cut off in a narrow window
 - **A right-to-left override**, an invisible Unicode character that reverses the text after it, so a name ending in "fdp.exe" can be displayed ending in "exe.pdf"
 
-The defence against all of them is the same. Read the full name in a place that does not tidy it up, such as PowerShell, and check what the file really is from its contents, as you did last week.
+The defense against all of them is the same. Read the full name in a place that does not tidy it up, such as PowerShell, and check what the file really is from its contents, as you did last week.
 
 ```check
 prompt: Explorer shows Q3_Summary.pdf with a PDF icon. What is the quickest reliable way to see its real extension?

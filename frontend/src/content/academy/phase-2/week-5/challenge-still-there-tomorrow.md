@@ -97,7 +97,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Highest means it runs with full administrator rights on the domain controller. Today the task only tests a connection, but whoever controls what it runs can change that to anything, with those rights, every 15 minutes. A name that lies, a hidden window, an outside address and admin rights: four traits together, on a task nobody in IT recognises.</p>
+<p>Highest means it runs with full administrator rights on the domain controller. Today the task only tests a connection, but whoever controls what it runs can change that to anything, with those rights, every 15 minutes. A name that lies, a hidden window, an outside address and admin rights: four traits together, on a task nobody in IT recognizes.</p>
 </div>
 </div>
 </div>
@@ -127,14 +127,14 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Task Scheduler runs inside svchost.exe, so svchost starting a hidden PowerShell with an outside address is the signature Marcus can hunt for everywhere, whatever the task is called. That is the value of a process chain: it describes behaviour, which an attacker cannot rename the way they rename a task.</p>
+<p>Task Scheduler runs inside svchost.exe, so svchost starting a hidden PowerShell with an outside address is the signature Marcus can hunt for everywhere, whatever the task is called. That is the value of a process chain: it describes behavior, which an attacker cannot rename the way they rename a task.</p>
 </div>
 </div>
 </div>
 </div>
 
 <div class="ad-mission" data-id="ins-05" data-attempts="0">
-<span class="ad-mission__num">Ticket 05 · Apply it · Account Manipulation · Critical · Active Directory · INC-1070</span>
+<span class="ad-mission__num">Ticket 05 · Apply it · Account Manipulation · Critical · PowerShell · INC-1070</span>
 <h4>A Grant With No Paperwork</h4>
 <p><strong>Devon Brooks · Compliance · 9:00 AM</strong><br>"Our quarterly review shows Server Admins grew this week. Every grant needs a change ticket. One of these doesn't have one."</p>
 <p><strong>Task:</strong> List the members of Server Admins with their Descriptions and find the grant that has no change ticket.<br>Report the account name.</p>
@@ -163,7 +163,7 @@
 </div>
 
 <div class="ad-mission" data-id="ins-06" data-attempts="0" data-hands-on="false">
-<span class="ad-mission__num">Ticket 06 · Apply it · Windows Events · Medium · Event Viewer · INC-1070</span>
+<span class="ad-mission__num">Ticket 06 · Apply it · Windows Events · Medium · Reference · INC-1070</span>
 <h4>Who Made the Change?</h4>
 <p><strong>Riley Grant · Tier 2 Lead · 9:15 AM</strong><br>"The membership tells us what. The domain controller's Security log tells us who added it. Server Admins is a global security group."</p>
 <p><strong>Task:</strong> Work out which event ID records a member being added to a global security group.<br>Report the event ID.</p>
@@ -224,7 +224,7 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="ins-08" data-attempts="0">
-<span class="ad-mission__num">Ticket 08 · Stretch · Containment · Active Directory · INC-1070</span>
+<span class="ad-mission__num">Ticket 08 · Stretch · Containment · Report to Tier 2 · INC-1070</span>
 <h4>Take Back the Keys</h4>
 <p><strong>Riley Grant · Tier 2 Lead · 9:40 AM</strong><br>"Ezra's on leave and IT has no record of the request. Pull the privilege now and we'll ask questions when he's back. Leave the account itself alone, we need its history. And leave the task running for now, Marcus wants to watch where it calls next week."</p>
 <p><strong>Task:</strong> Remove ezra.lund from Server Admins without disabling or deleting the account. Then find the ATT&amp;CK technique for adding an account to a privileged group.<br>Report its ID.</p>

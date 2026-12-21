@@ -66,5 +66,5 @@ level: 2
 * Record it as reconnaissance, note the source, and watch for a success :: Nothing has worked yet, so this is research. A later success from the same source is what makes it urgent.
 Reset every user's password straight away :: No real account was tried, so no real password is at risk.
 Close it, because failures mean the attack did not work :: Reconnaissance is meant to fail. It is the attacker learning, and the next step is coming.
-why: Reconnaissance tells you an attack is being prepared. Your job is to record it well enough that the next stage is recognised the moment it starts.
+why: Reconnaissance tells you an attack is being prepared. Your job is to record it well enough that the next stage is recognized the moment it starts.
 ```

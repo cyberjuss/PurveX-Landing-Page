@@ -224,7 +224,7 @@
 </div>
 
 <div class="ad-mission ad-mission--capstone" data-id="cnc-08" data-attempts="0">
-<span class="ad-mission__num">Ticket 08 · Stretch · Containment · Windows Firewall · INC-1075</span>
+<span class="ad-mission__num">Ticket 08 · Stretch · Containment · Report to Tier 2 · INC-1075</span>
 <h4>Cut the Line</h4>
 <p><strong>Riley Grant · Tier 2 Lead · 9:20 AM</strong><br>"Do it properly: a scoped block named for the ticket, and the attacker's allow rule turned off, not deleted."</p>
 <p><strong>Task:</strong> Create an enabled outbound block rule named <code>INC-1075 Beacon Block</code> for 203.0.113.91, and disable the Office Telemetry Upload rule. Then find the ATT&amp;CK tactic ID for Command and Control.<br>Report the tactic ID.</p>
