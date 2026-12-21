@@ -95,11 +95,13 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   const isLesson = /^\/range\/[^/]+\/[^/]+$/.test(pathname);
   const isPortfolio = pathname.startsWith("/range/portfolio");
   const isShift = pathname.startsWith("/range/shift");
+  // A Phase 2 case in the SOC Center console: a workspace of its own, like the Shift.
+  const isCaseConsole = /^\/range\/[^/]+\/[^/]+\/case$/.test(pathname);
   // Everywhere but the home page, whose own path list already is the course
   // map, the Desk and the Shift, workspaces of their own that need the
   // width, and Readiness and Portfolio, which are about the student, not the
   // course (the user's call on all five).
-  const showSidebar = !isHome && !isDrill && !isShift && !isReadiness && !isPortfolio;
+  const showSidebar = !isHome && !isDrill && !isShift && !isReadiness && !isPortfolio && !isCaseConsole;
   const crumb = crumbFor(pathname, phases);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);

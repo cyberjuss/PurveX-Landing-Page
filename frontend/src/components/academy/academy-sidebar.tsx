@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare, Radar } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Flag, Hammer, Lock, MessagesSquare } from "lucide-react";
 import { type PhaseDef } from "@/lib/academy-content";
 import { entriesOf } from "@/lib/academy-entries";
 import { slugify, useAcademyProgress } from "./academy-progress";
@@ -346,19 +346,6 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                 </ul>
                 {labSection}
                 {challengesSection}
-                {/* Phase 2 also has the SOC Center: its case map and console. */}
-                {phase.slug === "phase-2" && (
-                  <Link
-                    href="/range/phase-2/soc-center"
-                    onClick={onNavigate}
-                    className={`ax-subhead flex w-full items-center gap-1.5 text-[13px] font-semibold transition ${
-                      pathname === "/range/phase-2/soc-center" ? "text-[var(--rd-accent)]" : "text-[var(--rd-ink-3)] hover:text-[var(--rd-accent)]"
-                    }`}
-                  >
-                    <Radar className="h-3 w-3 shrink-0" aria-hidden />
-                    <span className="truncate">SOC Center</span>
-                  </Link>
-                )}
               </div>
             </div>
           </div>
