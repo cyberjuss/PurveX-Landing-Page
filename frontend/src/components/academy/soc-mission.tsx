@@ -96,6 +96,8 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const DEMO = caseDef;
   const VARIANTS = caseDef.variants;
   const P = caseDef.person;
+  // When the lead speaks: the brief, then each step, then the close.
+  const T = caseDef.clock ?? ["13:58", "13:59", "14:01", "14:12", "14:22", "14:27", "14:34"];
   const eventTime = (i: number) => `${caseDef.burstAt}:${String(12 + i * 9).padStart(2, "0")}`;
   // Controls that stand in for the student's real lab and workspace.
   const sim = demo || preview;
@@ -379,7 +381,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const raisedIdx = PIPE_ORDER.indexOf("raised");
   type LogRow = { t: string; e: ReactNode; i: LucideIcon };
   const caseLog = ([
-    started && { t: "13:58", i: MessageSquare, e: <>{DEMO.incident} assigned to you by {P.name}</> },
+    started && { t: T[0], i: MessageSquare, e: <>{DEMO.incident} assigned to you by {P.name}</> },
     done.has(2) && { t: "14:01", i: Terminal, e: <>Activity replayed on {DEMO.host}: {V.commands.length} events</> },
     ...DEMO.flags.map((f, i) => !!solved[f.id] && { t: `14:${String(5 + i * 2).padStart(2, "0")}`, i: [User, ListOrdered, Clock, Server][i] ?? Flag, e: f.log(V) }),
     ruleFound && { t: "14:16", i: ShieldCheck, e: <>Detection rule deployed</> },
@@ -620,7 +622,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                   <div className="sm-card sm-msg">
                     <div className="sm-avatar" aria-hidden>{P.initial}</div>
                     <div>
-                      <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {DEMO.burstAt === "14:00" ? "13:58" : "06:00"}</p>
+                      <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {T[0]}</p>
                       {DEMO.brief.map((p, i) => <p key={i}>{p}</p>)}
                     </div>
                   </div>
@@ -662,7 +664,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             {step === 2 && !complete && (
               <section>
                 {head(2)}
-                {noor("13:59", DEMO.msgs.replay)}
+                {noor(T[1], DEMO.msgs.replay)}
                 <p className="sm-lead">Range runs the recorded session on your {DEMO.host}, exactly as it happened. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
                   <div className="sm-attck__head">
@@ -747,7 +749,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             {step === 3 && !complete && (
               <section>
                 {head(3)}
-                {noor("14:01", DEMO.msgs.hunt)}
+                {noor(T[2], DEMO.msgs.hunt)}
                 <p className="sm-lead">Open your workspace in the Microsoft Defender portal and query your logs with KQL. Each answer comes from your own telemetry, so no two students share the same flags.</p>
                 {nudge}
                 <div className="sm-ctf">
@@ -882,7 +884,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             {step === 4 && !complete && (
               <section>
                 {head(4)}
-                {noor("14:12", DEMO.msgs.detect(V))}
+                {noor(T[3], DEMO.msgs.detect(V))}
                 <p className="sm-lead">{DEMO.ruleLead}</p>
                 {nudge}
                 {!ruleFound ? (
@@ -945,7 +947,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             {step === 5 && !complete && (
               <section>
                 {head(5)}
-                {noor("14:22", DEMO.msgs.triage)}
+                {noor(T[4], DEMO.msgs.triage)}
                 <p className="sm-lead">Work {DEMO.triageIncident} in the Defender portal as a Tier 1 analyst would. Range reads the owner, status, classification and comments you set there.</p>
                 {nudge}
                 <div className="sm-card sm-inc">
@@ -1002,7 +1004,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             {step === 6 && !complete && (
               <section>
                 {head(6)}
-                {noor("14:27", DEMO.msgs.report)}
+                {noor(T[5], DEMO.msgs.report)}
                 <p className="sm-lead">Range verifies your facts against what actually happened in your lab, and Coach assesses your reasoning.</p>
                 {nudge}
                 {!submitted ? (
@@ -1110,7 +1112,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                 <p className="sm-p">{preview
                   ? "That was the full case on sample data. When Phase 2 opens, you'll work it on your own lab and Sentinel workspace, and five pieces of work go to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report."
                   : "Five pieces of work from this case have been added to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report."}</p>
-                <div className="sm-done__noor">{noor("14:34", <p>{DEMO.close[decision || "contain"]} {DEMO.closeTail}</p>)}</div>
+                <div className="sm-done__noor">{noor(T[6], <p>{DEMO.close[decision || "contain"]} {DEMO.closeTail}</p>)}</div>
                 <div className="sm-stats">
                   <div className="sm-stat"><b>{fmtClock(elapsed)}</b><span>Mission time</span></div>
                   <div className="sm-stat"><b>{solvedCount}/{DEMO.flags.length}</b><span>Flags</span></div>
