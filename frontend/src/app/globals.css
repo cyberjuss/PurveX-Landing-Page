@@ -2857,7 +2857,7 @@ body:has(.lp) {
 /* .ax-drawer is excluded for the same reason: it's the fixed mobile course
    menu and has to sit above the sticky header, not inside a z-index: 1
    layer beneath it. */
-.academy-bg > *:not(header):not([data-pc-root]):not(.ad-hint-card):not(.ax-drawer) { position: relative; z-index: 1 }
+.academy-bg > *:not(header):not([data-pc-root]):not(.ad-hint-card):not(.ax-drawer):not(.sm-app) { position: relative; z-index: 1 }
 
 /* Academy lesson content -- rendered from marked's HTML output
    (src/lib/markdown.tsx), scoped so it doesn't leak into the rest of the
@@ -7412,3 +7412,8 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__input {
   border-color: #223047; background: #0d0b12; color: #e8eef8;
 }
+
+/* ==== A Phase 2 case on its week: the briefing, then Open case into the SOC Center console ==== */
+.ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 8px; }
+.ax-casebrief__go .rd-cta { text-decoration: none; }
+.ax-casebrief__meta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--rd-ink-3); }

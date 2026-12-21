@@ -6,6 +6,8 @@ import { ChevronRight } from "lucide-react";
 import "./lesson-console.css";
 import { WeekBar, type WeekStep } from "./week-nav";
 import { Markdown } from "@/lib/markdown";
+import { caseHref, caseTickets, splitCase } from "@/lib/academy-case";
+import { CaseBriefing } from "./case-briefing";
 import { CHALLENGE_PATHS, HANDS_ON_CHALLENGES, MISSION_CATALOG, challengeAt } from "@/lib/academy-missions";
 import { QuizBlock } from "./quiz";
 import { MissionPager } from "./mission-pager";
@@ -404,6 +406,16 @@ export function SectionTabs({
           bannerCredit={banner.credit}
           id={bannerId}
         />
+        {/* A Phase 2 case: the week shows its briefing, and Open case takes
+            the student into the SOC Center console for the tickets. */}
+        {current.kind === "challenge" && phaseSlug === "phase-2" ? (
+          <CaseBriefing
+            key={current.label}
+            brief={splitCase(current.markdown).brief}
+            href={caseHref(phaseSlug, entrySlug)}
+            ticketIds={caseTickets(current.markdown).map((t) => t.id)}
+          />
+        ) : (
         <MissionPager
           key={current.label}
           prevSection={prevTrail}
@@ -414,6 +426,7 @@ export function SectionTabs({
         >
           <Markdown content={current.markdown} />
         </MissionPager>
+        )}
       </>
     );
 
