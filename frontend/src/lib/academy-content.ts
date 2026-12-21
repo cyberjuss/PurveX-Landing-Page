@@ -219,12 +219,153 @@ const phase1HomeLabs: HomeLabDef[] = [
   },
 ];
 
-// Phase 2 -- Threat Detection & Log Analysis. Its content was removed on
-// 2026-12-19 to be rewritten; the phase stays locked and "coming soon", like
-// Phase 3. The last version of every week, lesson and campaign is in git at
-// commit 0fef357f (content/academy/phase-2 and these two lists), if any of it
-// is wanted back.
-const phase2Weeks: WeekDef[] = [];
+// Phase 2 -- Threat Detection & Log Analysis. One week per stage of the Cyber
+// Kill Chain, each built like a Phase 1 week: lessons, then one case worked in
+// the student's own home lab against evidence the build script plants
+// (INC-1072 to INC-1080). Rewritten 2026-12-21; the earlier version is in git
+// at commit 0fef357f.
+const phase2Weeks: WeekDef[] = [
+  {
+    slug: "week-1",
+    title: "Week 1 — Reconnaissance",
+    summary: "Find the part of an attacker's research that reaches your logs",
+    objectives: [
+      "Place an event at its stage of the kill chain",
+      "Tell the reconnaissance you can see from the kind you cannot",
+      "Read a failed sign-in's status codes",
+      "Find account-name guessing in your own Security log",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-1/lesson-overview.md" },
+      { label: "The Cyber Kill Chain", file: "phase-2/week-1/lesson-kill-chain.md" },
+      { label: "Reconnaissance", file: "phase-2/week-1/lesson-recon.md" },
+      { label: "Reading a Failed Sign-In", file: "phase-2/week-1/lesson-failed-signins.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-1/lesson-tools.md" },
+      { label: "Challenge: Names That Don't Exist", file: "phase-2/week-1/challenge-names-that-dont-exist.md" },
+      { label: "Resources", file: "phase-2/week-1/resources.md" },
+    ],
+  },
+  {
+    slug: "week-2",
+    title: "Week 2 — Weaponization",
+    summary: "Judge a payload and the flaw it targets before it reaches anyone",
+    objectives: [
+      "Tell a file's real type from its name",
+      "Fingerprint a file with its hash and check its reputation",
+      "Read a CVE's severity and whether it is being exploited",
+      "Turn what an attacker builds into something you can watch for",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-2/lesson-overview.md" },
+      { label: "What Gets Built", file: "phase-2/week-2/lesson-what-gets-built.md" },
+      { label: "A File's Real Type", file: "phase-2/week-2/lesson-file-type.md" },
+      { label: "Vulnerability Intelligence", file: "phase-2/week-2/lesson-vuln-intel.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-2/lesson-tools.md" },
+      { label: "Challenge: What They Built", file: "phase-2/week-2/challenge-what-they-built.md" },
+      { label: "Resources", file: "phase-2/week-2/resources.md" },
+    ],
+  },
+  {
+    slug: "week-3",
+    title: "Week 3 — Delivery",
+    summary: "Work out how a payload reached the firm and who it reached",
+    objectives: [
+      "Name the ways a payload reaches a target",
+      "Read a phishing email's headers for the real sender",
+      "Unmask a disguised attachment",
+      "Pin down when and where a delivery landed",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-3/lesson-overview.md" },
+      { label: "How Payloads Arrive", file: "phase-2/week-3/lesson-arrive.md" },
+      { label: "Reading a Phishing Email", file: "phase-2/week-3/lesson-email.md" },
+      { label: "Disguised Attachments", file: "phase-2/week-3/lesson-disguise.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-3/lesson-tools.md" },
+      { label: "Challenge: The Rebalance Summary", file: "phase-2/week-3/challenge-rebalance-summary.md" },
+      { label: "Resources", file: "phase-2/week-3/resources.md" },
+    ],
+  },
+  {
+    slug: "week-4",
+    title: "Week 4 — Exploitation",
+    summary: "Tell a guess that failed from one that got in",
+    objectives: [
+      "Explain what exploitation means for a person, a flaw and a password",
+      "Tell guessing, spraying and a lockout apart in the log",
+      "Spot a Kerberos ticket that can be cracked offline",
+      "Decide which failed sign-ins matter and which success matters more",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-4/lesson-overview.md" },
+      { label: "From Delivery to Execution", file: "phase-2/week-4/lesson-execution.md" },
+      { label: "Password Attacks", file: "phase-2/week-4/lesson-passwords.md" },
+      { label: "Kerberoasting", file: "phase-2/week-4/lesson-kerberoasting.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-4/lesson-tools.md" },
+      { label: "Challenge: The Password That Worked", file: "phase-2/week-4/challenge-password-that-worked.md" },
+      { label: "Resources", file: "phase-2/week-4/resources.md" },
+    ],
+  },
+  {
+    slug: "week-5",
+    title: "Week 5 — Installation",
+    summary: "Find what an attacker left behind so they could come back",
+    objectives: [
+      "Name the common ways an attacker stays on a machine",
+      "Read a scheduled task for what it really runs",
+      "Find a new account and who made it",
+      "Remove persistence without destroying the evidence",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-5/lesson-overview.md" },
+      { label: "Persistence", file: "phase-2/week-5/lesson-persistence.md" },
+      { label: "Scheduled Tasks", file: "phase-2/week-5/lesson-tasks.md" },
+      { label: "Accounts That Stay", file: "phase-2/week-5/lesson-accounts.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-5/lesson-tools.md" },
+      { label: "Challenge: Still There Tomorrow", file: "phase-2/week-5/challenge-still-there-tomorrow.md" },
+      { label: "Resources", file: "phase-2/week-5/resources.md" },
+    ],
+  },
+  {
+    slug: "week-6",
+    title: "Week 6 — Command and Control",
+    summary: "Find the line an attacker uses to give orders and cut it",
+    objectives: [
+      "Explain how an implant takes orders from outside",
+      "Recognise a beacon by its rhythm and destination",
+      "Read a process's command line for where it connects",
+      "Block a command channel in the right order",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-6/lesson-overview.md" },
+      { label: "How Implants Phone Home", file: "phase-2/week-6/lesson-phone-home.md" },
+      { label: "Beacons", file: "phase-2/week-6/lesson-beacons.md" },
+      { label: "Cutting the Line", file: "phase-2/week-6/lesson-cutting.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-6/lesson-tools.md" },
+      { label: "Challenge: Every Fifteen Minutes", file: "phase-2/week-6/challenge-every-fifteen-minutes.md" },
+      { label: "Resources", file: "phase-2/week-6/resources.md" },
+    ],
+  },
+  {
+    slug: "week-7",
+    title: "Week 7 — Actions on Objectives",
+    summary: "Find what the attacker came for and stop it leaving",
+    objectives: [
+      "Name what attackers come for in a firm like PurveX",
+      "Find data staged for theft",
+      "Explain DCSync and the audit setting that sees it",
+      "Trace an intrusion back through every stage",
+    ],
+    sections: [
+      { label: "Overview", file: "phase-2/week-7/lesson-overview.md" },
+      { label: "What Attackers Come For", file: "phase-2/week-7/lesson-objectives.md" },
+      { label: "Staging and Exfiltration", file: "phase-2/week-7/lesson-staging.md" },
+      { label: "DCSync", file: "phase-2/week-7/lesson-dcsync.md" },
+      { label: "Tools You'll Use", file: "phase-2/week-7/lesson-tools.md" },
+      { label: "Challenge: The Export Nobody Asked For", file: "phase-2/week-7/challenge-export-nobody-asked-for.md" },
+      { label: "Resources", file: "phase-2/week-7/resources.md" },
+    ],
+  },
+];
 
 const phase2Capstone: HomeLabDef[] = [];
 

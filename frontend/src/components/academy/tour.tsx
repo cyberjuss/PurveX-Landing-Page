@@ -228,49 +228,6 @@ const LESSON: Tour = {
   ],
 };
 
-// Phase 2: the SOC Center, inside the portal.
-const PHASE2: Tour = {
-  key: "purvex.tour.walk.soc",
-  when: (p) => /^\/range\/phase-2\/?$/.test(p),
-  min: 2,
-  kicker: "Phase 2 preview",
-  title: "SOC Center",
-  covers: [PORTAL_KEY],
-  tiles: [
-    {
-      sel: '[data-tour="soc-try"]',
-      icon: PlayCircle,
-      title: "Case 1 plays now",
-      body: "Runs on sample data in a Sentinel console · Nothing to set up",
-      go: "Try Case 1",
-    },
-    {
-      sel: '[data-tour="soc-chain"]',
-      icon: Route,
-      title: "The kill chain",
-      body: "Seven cases follow one intrusion, one stage each · Closing one opens the next",
-    },
-    {
-      sel: '[data-tour="soc-cases"] .is-open',
-      icon: Flag,
-      title: "The cases",
-      body: "Case 1 is open · Cases 2 to 7 and Solo Cases open when Phase 2 launches",
-    },
-    {
-      sel: '[data-tour="soc-notify"]',
-      icon: Clock,
-      title: "Hear when it opens",
-      body: "One email when Phase 2 launches",
-    },
-    {
-      sel: '[data-tour="rail-phase-2"]',
-      icon: ListTree,
-      title: "Phase 2 in the menu",
-      body: "Opens the cases here in the side panel · Jump straight to one",
-    },
-  ],
-};
-
 const READINESS: Tour = {
   key: "purvex.tour.walk.readiness",
   when: (p) => p.startsWith("/range/readiness"),
@@ -312,7 +269,6 @@ const PORTFOLIO: Tour = {
   min: 2,
   kicker: "Getting started",
   title: "Portfolio",
-  next: { label: "Phase 2", href: "/range/phase-2" },
   tiles: [
     {
       sel: '[data-tour="pf-views"]',
@@ -372,7 +328,7 @@ const SHIFT: Tour = {
 
 // Most specific first. PORTAL is the fallback for any page in the portal
 // that has no walkthrough of its own, so it has to stay last.
-const TOURS: Tour[] = [HOME, DRILLS, READINESS, PORTFOLIO, SHIFT, PHASE2, LESSON, PORTAL];
+const TOURS: Tour[] = [HOME, DRILLS, READINESS, PORTFOLIO, SHIFT, LESSON, PORTAL];
 
 /** Storage can throw in a private window, so a failed read means "show it". */
 function seen(key: string): boolean {

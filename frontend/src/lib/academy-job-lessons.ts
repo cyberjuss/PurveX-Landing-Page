@@ -58,10 +58,10 @@ const SKILL_LESSONS: Record<Skill, LessonLink> = {
   logs: L("week-4", "authentication", "Authentication"),
   access: L("week-4", "authorization", "Authorization"),
   risk: L("week-1", "risk", "Risk"),
-  investigation: L2("soc-mindset", null, "Think Like a SOC Analyst"),
-  triage: L2("soc-mindset", null, "Think Like a SOC Analyst"),
-  killchain: L2("kill-chain", null, "The Cyber Kill Chain"),
-  attack: L2("kill-chain", null, "The Cyber Kill Chain"),
+  investigation: L2("week-3", null, "Week 3: Delivery"),
+  triage: L2("week-4", null, "Week 4: Exploitation"),
+  killchain: L2("week-1", null, "Week 1: The Cyber Kill Chain"),
+  attack: L2("week-1", null, "Week 1: The Cyber Kill Chain"),
 };
 
 /** The lesson behind a ticket: its job's section when known, else its skill's. */
