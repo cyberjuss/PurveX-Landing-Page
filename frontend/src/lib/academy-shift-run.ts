@@ -140,7 +140,7 @@ export type PublicShift = {
 // ---- context --------------------------------------------------------------
 
 function phaseFor(results: Results): number {
-  const p2 = ["rec-01", "wpn-01", "dlv-01", "exp-01", "ins-01", "cnc-01", "aoo-01"].some((id) => results[id]?.solved);
+  const p2 = ["soc-01", "rec-01", "wpn-01", "dlv-01", "exp-01", "ins-01", "cnc-01", "aoo-01"].some((id) => results[id]?.solved);
   return p2 ? 2 : 1;
 }
 

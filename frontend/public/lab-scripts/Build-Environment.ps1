@@ -66,7 +66,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 39
+$PurvexScriptVersion = 40
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -679,6 +679,53 @@ function Ensure-OpenDoorTickets {
         }
     }
     catch { Write-Host "  Could not plant the open-door campaign tickets: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+
+# INC-1096: Phase 2's opening case, The First Alert. One overnight file on
+# the Finance share asking to change a vendor's bank details, owned by a real
+# Accounts Payable account and written well outside its working hours. It is plain
+# text and cannot run. The student works it with the five Ws; the AI summary
+# on the case page gets two of its facts wrong on purpose. Runs once, so a
+# student who already moved the file never finds it planted again.
+function Ensure-FirstAlertTicket {
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    param([hashtable]$DeptOUPaths)
+
+    if (Test-PurvexTicketMark "INC-1096") { return }
+    if (-not $PSCmdlet.ShouldProcess("$PurvexLabRoot\Shares\Finance", "Plant the first alert ticket")) { return }
+    Write-Host "`n== First alert ticket ==" -ForegroundColor Cyan
+
+    try {
+        Ensure-User -First "Nadia" -Last "Farouk" -SamAccountName "nadia.farouk" `
+            -Title "Accounts Payable Specialist" -Department "Finance and Accounting" `
+            -OUPath $DeptOUPaths["Finance and Accounting"].UsersOU -Groups @()
+        Ensure-UserDescription -SamAccountName "nadia.farouk" -Description "CTF-TICKET-1096: Accounts Payable Specialist. Works 08:00-17:00, Monday to Friday. A vendor bank change needs a call-back to the vendor and a second approver."
+
+        $finance = Join-Path $PurvexLabRoot "Shares\Finance"
+        New-Item -ItemType Directory -Path $finance -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $PurvexLabRoot "Quarantine") -Force | Out-Null
+        $file = Join-Path $finance "LedgerLine_Remittance_Update.txt"
+        Set-Content -LiteralPath $file -Encoding ASCII -Value @(
+            "PurveX training file. This is not a real payment request.",
+            "To: Accounts Payable",
+            "Please update the remittance details for LedgerLine to the account below, effective immediately, before Friday's payment run.",
+            "New bank: Corvane Bank. Account: 88213064. Sort code: 40-11-97.",
+            "Approved by:"
+        )
+        # icacls turns on the restore privilege itself, which an owner other
+        # than the caller needs; Set-Acl does not and is refused.
+        & icacls.exe $file /setowner "$($domain.NetBIOSName)\nadia.farouk" | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "could not set the file's owner" }
+        $item = Get-Item -LiteralPath $file
+        $item.CreationTime = Get-Date "2026-11-03 23:52"
+        $item.LastWriteTime = Get-Date "2026-11-03 23:52"
+        if (-not (Get-SmbShare -Name "Shares" -ErrorAction SilentlyContinue)) {
+            New-SmbShare -Name "Shares" -Path (Join-Path $PurvexLabRoot "Shares") -ReadAccess "Domain Users" -ErrorAction SilentlyContinue | Out-Null
+        }
+        Add-PurvexTicketMark "INC-1096"
+        Write-Host "  Planted INC-1096: $file" -ForegroundColor Green
+    }
+    catch { Write-Host "  Could not plant INC-1096: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 
 # Sysmon, so the lab has a real process-lineage and network-connection log
@@ -1740,6 +1787,7 @@ function Ensure-PurvexTicketObjects {
     Ensure-Sysmon
     Ensure-KerberoastingTickets -DeptOUPaths $DeptOUPaths -ServiceAccountsOU $ServiceAccountsOU
     Ensure-PhaseOneChallengeTickets -DeptOUPaths $DeptOUPaths -ServiceAccountsOU $ServiceAccountsOU
+    Ensure-FirstAlertTicket -DeptOUPaths $DeptOUPaths
 }
 
 function Ensure-CTFChallengeData {

@@ -12,7 +12,7 @@ why: Reconnaissance is mostly done in public, on systems the firm does not own. 
 
 ### Overview
 
-In Phase 1 you learned the firm you protect, built its domain controller and worked its help desk. That work taught you what normal looks like at PurveX Financial, which is exactly what you need now, because Phase 2 is about the other side of the desk. An attacker has picked the firm, and your job as a Tier 1 analyst in the security operations center (SOC) is to notice them, understand how far they got and stop them going further.
+Last week you learned the job: the five Ws, triage and escalation, checking an AI summary against the evidence, and writing a ticket nobody has to ask about. Now an attacker has picked PurveX Financial, and the rest of Phase 2 follows them from their first piece of research to what they came for. Every case from here on is worked the same way you worked The First Alert.
 
 To do that without drowning in events, analysts lean on a model of how an intrusion unfolds. The one this phase follows is the Cyber Kill Chain, which splits an attack into seven stages. You will spend one week on each stage, and every week ends with a case worked in your own lab against evidence that is already sitting in your domain controller's logs.
 

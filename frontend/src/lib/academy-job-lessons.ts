@@ -58,8 +58,8 @@ const SKILL_LESSONS: Record<Skill, LessonLink> = {
   logs: L("week-4", "authentication", "Authentication"),
   access: L("week-4", "authorization", "Authorization"),
   risk: L("week-1", "risk", "Risk"),
-  investigation: L2("week-3", null, "Week 3: Delivery"),
-  triage: L2("week-4", null, "Week 4: Exploitation"),
+  investigation: L2("week-0", "the-five-ws", "The Five Ws"),
+  triage: L2("week-0", "triage-and-escalation", "Triage and Escalation"),
   killchain: L2("week-1", null, "Week 1: The Cyber Kill Chain"),
   attack: L2("week-1", null, "Week 1: The Cyber Kill Chain"),
 };

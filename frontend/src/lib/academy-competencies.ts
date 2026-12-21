@@ -58,8 +58,9 @@ export const COMPETENCIES: Competency[] = [
     title: "Threat Detection and Triage",
     why: "Documents the 5 Ws and calls true or false positive before escalating",
     phase: "phase-2",
-    // One triage decision from each of Phase 2's kill chain weeks.
-    jobs: ["rec-08", "wpn-08", "dlv-08", "exp-06", "ins-05", "cnc-07", "aoo-04"],
+    // Week 0's close-or-escalate call, then one triage decision from each
+    // of Phase 2's kill chain weeks.
+    jobs: ["soc-06", "rec-08", "wpn-08", "dlv-08", "exp-06", "ins-05", "cnc-07", "aoo-04"],
   },
   {
     id: "attack-mapping",
