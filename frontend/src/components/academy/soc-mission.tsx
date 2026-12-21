@@ -305,6 +305,16 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   const [guideOpen, setGuideOpen] = useState(false);
   const [stuckOpen, setStuckOpen] = useState(false);
   const [previewHidden, setPreviewHidden] = useState(false);
+  // Step 1's checklist ticks "read" once the end of the brief has been on screen.
+  const [briefSeen, setBriefSeen] = useState(false);
+  const briefEnd = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = briefEnd.current;
+    if (!el || briefSeen) return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setBriefSeen(true); }, { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [step, briefSeen]);
   const [coachClosing, setCoachClosing] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const [coachMsgs, setCoachMsgs] = useState<CoachMsg[]>([]);
@@ -552,8 +562,8 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
       goal: "Find out what Noor is asking and take the case.",
       time: "3 min",
       todos: [
-        { icon: MessageSquare, text: "Read Noor's message", ok: started },
-        { icon: Server, text: `Note the host (${DEMO.host}) and your workspace`, ok: started },
+        { icon: MessageSquare, text: "Read Noor's message", ok: started || briefSeen },
+        { icon: Server, text: `Note the host (${DEMO.host}) and your workspace`, ok: started || briefSeen },
         { icon: Check, text: "Accept the case", ok: started },
       ],
     },
@@ -606,17 +616,24 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
   const head = (id: StepId) => {
     const S = STEPS[id - 1];
-    const G = GUIDE[id];
-    const now = G.todos.findIndex((t) => !t.ok);
     return (
       <header className="sm-stephead">
         <div className="sm-stephead__top">
           <span className="sm-stephead__ic" aria-hidden><S.icon size={22} /></span>
           <div>
-            <p className="sm-eyebrow">Step {id} of 6 <span className="sm-stephead__time"><Clock size={12} aria-hidden /> about {G.time}</span></p>
+            <p className="sm-eyebrow">Step {id} of 6 <span className="sm-stephead__time"><Clock size={12} aria-hidden /> about {GUIDE[id].time}</span></p>
             <h1 className="sm-h">{S.title}</h1>
           </div>
         </div>
+        {todoBox(id)}
+      </header>
+    );
+  };
+
+  const todoBox = (id: StepId) => {
+    const G = GUIDE[id];
+    const now = G.todos.findIndex((t) => !t.ok);
+    return (
         <div className="sm-todo">
           <p className="sm-todo__goal"><Target size={15} aria-hidden /><span><b>Your goal</b> {G.goal}</span></p>
           <ol className="sm-todo__list">
@@ -629,7 +646,6 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             ))}
           </ol>
         </div>
-      </header>
     );
   };
 
@@ -763,6 +779,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                 <p className="sm-eyebrow">Case 1 of 7 · Reconnaissance · about 45 minutes</p>
                 <h1 className="sm-h">{DEMO.title}</h1>
                 <p className="sm-lead">Earlier today, an account with no IT responsibilities ran a series of domain discovery commands on a domain controller in under two minutes. You are the Tier 1 analyst on shift, and the case is yours.</p>
+                <div className="sm-todo--brief">{todoBox(1)}</div>
                 <div className="sm-brief">
                   <div className="sm-card sm-msg">
                     <div className="sm-avatar" aria-hidden>N</div>
@@ -799,7 +816,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                   </div>
                 </div>
                 <p className="sm-values"><Fingerprint size={15} /> The accounts, timestamps and commands in this mission were generated for you. Every flag and every fact in your report must come from your own logs.</p>
-                <div className="sm-actions">
+                <div className="sm-actions" ref={briefEnd}>
                   <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}><Check size={16} strokeWidth={3} /> Accept the case</button>
                 </div>
               </section>
