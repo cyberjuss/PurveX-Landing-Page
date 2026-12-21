@@ -68,7 +68,7 @@ type Report = {
 };
 
 type Mode = "daily" | "timed" | "ctf";
-const MODE_LABEL: Record<string, string> = { daily: "Daily scenario", timed: "Quick drill", ctf: "Weekly CTF", coach: "Practice", shift: "Shift" };
+const MODE_LABEL: Record<string, string> = { daily: "Daily case", timed: "Timed cases", ctf: "Weekly investigation", coach: "Practice", shift: "Shift" };
 
 type DrillEntry = { id: string; day: string; mode: string; correct: number; total: number; seconds: number; detail?: { t: string; k?: string; c?: number; j?: string }[] };
 type Item = { skill: Skill; title: string; story?: string; prompt: string; evidence?: string[]; choices: string[]; free?: boolean; format?: string; kind?: "decide" | "respond" | "change"; long?: boolean; checklist?: string[]; checkCount?: number; setup?: { note: string; script: string }; job?: string; gated?: boolean };
@@ -84,7 +84,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 const LETTERS = ["A", "B", "C", "D"];
 
 export function scoreLabel(e: DrillEntry) {
-  return e.total === 1 ? (e.correct ? "Correct" : "Missed") : `${e.correct}/${e.total}`;
+  return e.total === 1 ? (e.correct ? "Solved" : "Missed") : `${e.correct}/${e.total}`;
 }
 
 export function drillPassed(e: DrillEntry) {
@@ -99,9 +99,9 @@ export function labLine(lab: DrillStatus["lab"]) {
 
 export function streakLine(s: DrillStatus["stats"]) {
   if (s.today) return s.streak > 1 ? `${s.streak} days in a row · See you tomorrow` : "Done for today · Come back tomorrow to start a streak";
-  if (s.streak > 0) return `${s.streak}-day streak. Do today's scenario to keep it.`;
+  if (s.streak > 0) return `${s.streak}-day streak. Do today's case to keep it.`;
   if (s.total > 0) return s.longest > 1 ? `Your best is ${s.longest} days · Start a new streak today` : "Start a streak today";
-  return "One scenario a day · About two minutes";
+  return "One case a day · About five minutes";
 }
 
 // The queue's teasers change with the calendar: today's ticket by the day,
@@ -381,10 +381,12 @@ function VerifyLab({ verified, onVerified }: { verified: boolean; onVerified: ()
   }
 
   const open = state?.challenge ?? null;
+  // Once the lab is verified there is nothing to do here, so the section
+  // stays out of the way; it shows again only while a check is under way.
+  if (verified && !open && !note) return null;
   return (
     <section className="rd-sec dr-findings">
       <div className="rd-sec__head">
-        <span className="rd-sec__n">05</span>
         <h2>Verify your lab</h2>
         <p>
           {verified
@@ -604,7 +606,7 @@ export function DrillRunner() {
       } catch {
         data = null;
       }
-      if (!res.ok || !data) throw new Error(data?.error || "Could not start the drill · Try again in a minute");
+      if (!res.ok || !data) throw new Error(data?.error || "Could not open the case · Try again in a minute");
       if (data.done) {
         setStatus(data as DrillStatus);
         return;
@@ -623,7 +625,7 @@ export function DrillRunner() {
       setRun({ mode, token: data.token, items: data.items as Run["items"], limit: data.limitSeconds ?? 0, ai: Boolean(data.ai), startedAt: Date.now() });
     } catch (err) {
       const aborted = err instanceof DOMException && err.name === "AbortError";
-      setError(aborted ? "That took too long · Try again in a minute" : err instanceof Error ? err.message : "Could not start the drill");
+      setError(aborted ? "That took too long · Try again in a minute" : err instanceof Error ? err.message : "Could not open the case");
       setErrorMode(mode);
     } finally {
       window.clearTimeout(timer);
@@ -655,7 +657,7 @@ export function DrillRunner() {
         body: JSON.stringify({ action: "finish", token: current.token, answers: given, day: localDay(), final }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not score the drill");
+      if (!res.ok) throw new Error(data.error || "Could not score the case");
       // A wrong typed answer to the weekly CTF does not close it. They can try again or give up.
       if (data.retry) {
         finishing.current = false;
@@ -668,7 +670,7 @@ export function DrillRunner() {
       setRun(null);
     } catch (err) {
       finishing.current = false;
-      setError(err instanceof Error ? err.message : "Could not score the drill");
+      setError(err instanceof Error ? err.message : "Could not score the case");
     } finally {
       setBusy(false);
     }
@@ -703,18 +705,18 @@ export function DrillRunner() {
           </span>
           <span className="rd-kicker">
             {run.mode === "timed"
-              ? `Quick drill · ${idx + 1} of ${run.items.length}`
+              ? `Timed cases · ${idx + 1} of ${run.items.length}`
               : run.mode === "ctf"
                 ? run.items[0]?.gated
-                  ? "Weekly CTF · find it then contain it"
-                  : "Weekly CTF · type your answer"
+                  ? "Weekly investigation · find it then contain it"
+                  : "Weekly investigation · type your answer"
                 : run.items[0]?.kind === "change"
                   ? "Daily lab task · make the change"
                   : run.items[0]?.kind === "respond"
                     ? "Daily written case"
                     : run.ai
-                      ? "Daily scenario · written for you"
-                      : "Daily scenario"}
+                      ? "Daily case · written for you"
+                      : "Daily case"}
           </span>
           <span className="dr-bar__end">
             <span className={`dr-clock dr-clock--big${left !== null && left <= 30 ? " dr-clock--low" : ""}`}>
@@ -810,13 +812,13 @@ export function DrillRunner() {
     const misses = [...new Set(review.filter((r) => !r.correct).map((r) => SKILLS[r.skill].label))];
     return (
       <div className="rd dr dr--play ax-enter">
-        <span className="rd-kicker">{MODE_LABEL[entry.mode] ?? "Drill"} · Result</span>
+        <span className="rd-kicker">{MODE_LABEL[entry.mode] ?? "Case"} · Result</span>
 
         {single ? (
           <div className={`dr-verdict ${first.correct ? "is-right" : "is-wrong"}`}>
             <span className="dr-verdict__mark">{first.correct ? <Check className="h-6 w-6" /> : <X className="h-6 w-6" />}</span>
             <div>
-              <strong>{entry.mode === "ctf" ? (first.correct ? "Captured" : "Not captured") : first.correct ? "Correct" : "Not quite"}</strong>
+              <strong>{first.correct ? "Solved" : "Missed"}</strong>
               {entry.mode !== "ctf" && <span>{clock(entry.seconds)}</span>}
             </div>
           </div>
@@ -902,7 +904,7 @@ export function DrillRunner() {
         <div className="dr-actions dr-actions--result">
           {entry.mode === "daily" && !result.incidentUntil ? (
             <button type="button" className="rd-cta" disabled={busy} onClick={() => void start("timed")}>
-              Try an incident drill <ArrowRight className="h-4 w-4" />
+              Try timed cases <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
             <button type="button" className="rd-cta" onClick={() => setResult(null)}>
@@ -916,8 +918,8 @@ export function DrillRunner() {
               onClick={() =>
                 ask(
                   single
-                    ? `I just missed today's drill scenario "${first.title}" (${misses[0]}). Coach me on the thinking behind it without quizzing me on mission answers.`
-                    : `I just missed drill questions on ${misses.join(" and ")}. Coach me on those without giving away mission answers.`
+                    ? `I just missed today's case "${first.title}" (${misses[0]}). Coach me on the thinking behind it without quizzing me on mission answers.`
+                    : `I just missed timed cases on ${misses.join(" and ")}. Coach me on those without giving away mission answers.`
                 )
               }
             >
@@ -1001,8 +1003,8 @@ export function DrillRunner() {
         due: ctfEntry ? "Next Monday" : "Sunday",
         state: ctfEntry
           ? ctfEntry.correct
-            ? { label: "Captured", tone: "done" }
-            : { label: "Not captured", tone: "missed" }
+            ? { label: "Solved", tone: "done" }
+            : { label: "Missed", tone: "missed" }
           : status.lab.events
             ? { label: "New", tone: "new" }
             : { label: "Blocked", tone: "blocked" },

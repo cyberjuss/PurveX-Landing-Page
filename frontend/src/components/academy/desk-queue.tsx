@@ -50,7 +50,7 @@ function LiveFeed({ rows, ago, on }: { rows: FeedRow[]; ago: string | null; on: 
     <aside className="dk-feed" aria-label="Live from your lab">
       <div className="dk-feed__bar">
         <span className={`dk-feed__live${on ? "" : " is-off"}`}>
-          <i aria-hidden /> {on ? "Live" : "Lab offline"}
+          <i aria-hidden /> {on ? "Lab live" : "Lab offline"}
         </span>
         <span className="dk-feed__title">Your Security log</span>
         {/* A stale stamp beside "Start your lab" reads as a contradiction, so
@@ -131,7 +131,7 @@ export function DeskQueue({
         <div className="dk-head__live">
           <span className={`dk-status${labOn ? " dk-status--live" : ""}`}>
             <i aria-hidden />
-            {labOn ? "Lab live" : "Off shift"}
+            {labOn ? "Lab live" : "Lab offline"}
           </span>
           <LiveClock />
           {tools}
