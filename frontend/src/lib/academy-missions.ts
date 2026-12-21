@@ -12,6 +12,7 @@ export type MissionCatalogEntry = {
     | "tuesday-after-breach"
     | "network-change"
     | "access-review"
+    | "first-alert"
     | "domain-recon"
     | "know-the-payload"
     | "the-disguised-attachment"
@@ -660,6 +661,15 @@ export const MISSION_CATALOG: Record<string, MissionCatalogEntry> = {
     prompt: "Find the Compliance account with a password that never expires and fix it.",
     skill: "access",
   },
+  // Phase 2's Week 0 case, The First Alert (INC-1096): one alert worked with the five Ws.
+  "soc-01": { id: "soc-01", challenge: "first-alert", title: "Find the File", prompt: "Find the file an after-hours alert on the Finance share is about.", skill: "investigation" },
+  "soc-02": { id: "soc-02", challenge: "first-alert", title: "When Was It Written?", prompt: "Read a file's write time and give it on the 24-hour clock.", skill: "investigation" },
+  "soc-03": { id: "soc-03", challenge: "first-alert", title: "Whose File Is It?", prompt: "Read which account owns a file.", skill: "investigation" },
+  "soc-04": { id: "soc-04", challenge: "first-alert", title: "What Does It Ask For?", prompt: "Read a suspicious file as text and name the vendor it targets.", skill: "investigation" },
+  "soc-05": { id: "soc-05", challenge: "first-alert", title: "Check the Summary", prompt: "Count the facts in an AI alert summary that the evidence contradicts.", skill: "triage" },
+  "soc-06": { id: "soc-06", challenge: "first-alert", title: "Close or Escalate?", prompt: "Decide whether an after-hours bank-detail change is closed or escalated.", skill: "triage" },
+  "soc-07": { id: "soc-07", challenge: "first-alert", title: "How Long Did It Sit There?", prompt: "Work out the time to detect in minutes.", skill: "triage" },
+  "soc-08": { id: "soc-08", challenge: "first-alert", title: "The Note Riley Files", prompt: "Quarantine the file and choose the ticket note Tier 2 can act on.", skill: "triage" },
   // Phase 2's seven kill chain weeks, rewritten 2026-12-21. Each week's case
   // is worked in the student's own lab against evidence the build plants.
   "rec-01": { id: "rec-01", challenge: "domain-recon", title: "How Many Names Were Tried?", prompt: "Count the made-up account names in a burst of failed sign-ins.", skill: "logs" },
@@ -739,6 +749,7 @@ export const CHALLENGE_PATHS: Record<
   "tuesday-after-breach": { href: "/range/phase-1/week-2", tab: "tuesday-after-the-breach" },
   "network-change": { href: "/range/phase-1/week-3", tab: "the-three-minute-job" },
   "access-review": { href: "/range/phase-1/week-4", tab: "the-quarterly-access-review" },
+  "first-alert": { href: "/range/phase-2/week-0", tab: "the-first-alert" },
   "domain-recon": { href: "/range/phase-2/week-1", tab: "names-that-don-t-exist" },
   "know-the-payload": { href: "/range/phase-2/week-2", tab: "what-they-built" },
   "the-disguised-attachment": { href: "/range/phase-2/week-3", tab: "the-rebalance-summary" },
@@ -770,6 +781,7 @@ export const HANDS_ON_CHALLENGES: ReadonlySet<MissionCatalogEntry["challenge"]> 
   "tuesday-after-breach",
   "network-change",
   "access-review",
+  "first-alert",
   "domain-recon",
   "know-the-payload",
   "the-disguised-attachment",
@@ -831,6 +843,7 @@ export const CHALLENGE_LABELS: Record<MissionCatalogEntry["challenge"], string> 
   "tuesday-after-breach": "Tuesday After the Breach",
   "network-change": "The Three-Minute Job",
   "access-review": "The Quarterly Access Review",
+  "first-alert": "The First Alert",
   "domain-recon": "Names That Don't Exist",
   "know-the-payload": "What They Built",
   "the-disguised-attachment": "The Rebalance Summary",

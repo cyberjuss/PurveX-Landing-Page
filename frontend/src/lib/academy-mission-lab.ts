@@ -142,6 +142,15 @@ const MISSION_LAB = {
   // moved to Quarantine, the same file-pair check cry-06 already uses.
   // Phase 2's kill chain weeks (2026-12-21). Weeks 1-3 read planted evidence
   // only; the rest end in a real change, the same checks the older tickets use.
+  // Week 0's case reads one planted file, then moves it to Quarantine.
+  "soc-01": G([], { tickets: ["INC-1096"] }),
+  "soc-08": G(
+    [
+      { c: { t: "file", path: "Shares\\Finance\\LedgerLine_Remittance_Update.txt", want: false }, label: "The file is gone from the Finance share" },
+      { c: { t: "file", path: "Quarantine\\LedgerLine_Remittance_Update.txt", want: true }, label: "It is kept in C:\\PurveX\\Quarantine" },
+    ],
+    { tickets: ["INC-1096"] }
+  ),
   "rec-01": G([], { tickets: ["INC-1073"] }),
   "wpn-01": G([], { tickets: ["INC-1074"] }),
   "dlv-01": G([], { tickets: ["INC-1074"] }),
@@ -380,6 +389,7 @@ export const PLANTED_TICKETS = [
   "INC-1088",
   "INC-1089",
   "INC-1095",
+  "INC-1096",
   // The failed sign-ins themselves, planted after their tickets: a lab built
   // before they existed has the ticket but no 4625 events to count.
   "INC-1072-4625",
