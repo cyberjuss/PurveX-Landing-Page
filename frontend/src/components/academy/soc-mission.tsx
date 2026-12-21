@@ -686,7 +686,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
     <div className="sm-app" data-academy-theme={theme}>
       <header className="sm-top">
         {onExit && (
-          <button type="button" className="sm-back" onClick={onExit} aria-label="Back to the SOC Center" title="Back to the SOC Center">
+          <button type="button" className="sm-back" onClick={onExit} aria-label="Back to the week" title="Back to the week">
             <ArrowLeft size={17} />
           </button>
         )}
@@ -1294,7 +1294,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                 </div>
                 <div className="sm-actions">
                   {preview ? (
-                    <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Back to the SOC Center <ArrowRight size={16} /></button>
+                    <button type="button" className="sm-btn sm-btn--prim" onClick={onNext ?? onExit}>Back to the week <ArrowRight size={16} /></button>
                   ) : (
                     <>
                       <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Next case: Credential access <ArrowRight size={16} /></button>
