@@ -7,10 +7,11 @@
 
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Database, ExternalLink, FileText,
-  Fingerprint, Flag, Gavel, Lightbulb, ListOrdered, Loader2, Moon, Play, Plus, Search, Send, Server,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, FileText,
+  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
   Shield, ShieldCheck, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
+import { persistPortalFlag } from "@/lib/academy-client";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
 import "./soc-mission.css";
 
@@ -191,6 +192,8 @@ const NOOR_CLOSE = {
 } as const;
 
 const MAX_TRIES = 5;
+/** Under purvex.tour.* so the portal restores it from the account on a new device. */
+const CASE_GUIDE_KEY = "purvex.tour.case-guide";
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/^gtf\{|\}$/g, "").replace(/[\s._\-/\\]+/g, "");
 const eventTime = (i: number) => `14:00:${String(12 + i * 9).padStart(2, "0")}`;
@@ -298,6 +301,10 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   const [submitted, setSubmitted] = useState(false);
   // Coach
   const [coachOpen, setCoachOpen] = useState(false);
+  // "How a case works": shown on a first visit, and again from Guide in the header.
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [stuckOpen, setStuckOpen] = useState(false);
+  const [previewHidden, setPreviewHidden] = useState(false);
   const [coachClosing, setCoachClosing] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const [coachMsgs, setCoachMsgs] = useState<CoachMsg[]>([]);
@@ -440,6 +447,26 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
     return () => window.removeEventListener("keydown", onKey);
   }, [coachOpen]);
 
+  // First visit: open "How a case works" once the console has settled.
+  useEffect(() => {
+    let seenGuide = false;
+    try {
+      seenGuide = window.localStorage.getItem(CASE_GUIDE_KEY) === "1";
+    } catch {
+      /* treat as unseen */
+    }
+    if (seenGuide) return;
+    const t = window.setTimeout(() => setGuideOpen(true), 500);
+    return () => window.clearTimeout(t);
+  }, []);
+  // The Stuck menu closes on Escape or when the step changes.
+  useEffect(() => {
+    if (!stuckOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setStuckOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [stuckOpen]);
+
   const rebuild = () => {
     setBuilding(true);
     setTimeout(() => {
@@ -501,19 +528,120 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
   // The case file, as Sentinel's incident activity log would show it: each finding is written in as it is made.
   const raisedIdx = PIPE_ORDER.indexOf("raised");
-  const caseLog = [
-    started && { t: "13:58", e: <>{DEMO.incident} assigned to you by Noor</> },
-    done.has(2) && { t: "14:01", e: <>Activity replayed on {DEMO.host}: {V.commands.length} events</> },
-    !!solved.f1 && { t: "14:05", e: <>Actor identified: <b>{V.account}</b></> },
-    !!solved.f2 && { t: "14:08", e: <>{V.commands.length} distinct commands in one burst</> },
-    !!solved.f3 && { t: "14:09", e: <>First command: <b>{V.commands[0]}</b></> },
-    !!solved.f4 && { t: "14:11", e: <>Queries sent to the domain controller</> },
-    ruleFound && { t: "14:16", e: <>Detection rule deployed</> },
-    pipeIdx >= raisedIdx && { t: "14:21", e: <>{DEMO.triageIncident} raised: <b>{DEMO.replayAccount}</b></> },
-    pipe === "pass" && { t: "14:22", e: <>Rule tested: no false positive</> },
-    triaged && { t: "14:26", e: <>{DEMO.triageIncident} classified as true positive</> },
-    submitted && { t: "14:33", e: <>Report submitted to Noor</> },
-  ].filter((x) => x !== false);
+  type LogRow = { t: string; e: ReactNode; i: LucideIcon };
+  const caseLog = ([
+    started && { t: "13:58", i: MessageSquare, e: <>{DEMO.incident} assigned to you by Noor</> },
+    done.has(2) && { t: "14:01", i: Terminal, e: <>Activity replayed on {DEMO.host}: {V.commands.length} events</> },
+    !!solved.f1 && { t: "14:05", i: User, e: <>Actor identified: <b>{V.account}</b></> },
+    !!solved.f2 && { t: "14:08", i: ListOrdered, e: <>{V.commands.length} distinct commands in one burst</> },
+    !!solved.f3 && { t: "14:09", i: Clock, e: <>First command: <b>{V.commands[0]}</b></> },
+    !!solved.f4 && { t: "14:11", i: Server, e: <>Queries sent to the domain controller</> },
+    ruleFound && { t: "14:16", i: ShieldCheck, e: <>Detection rule deployed</> },
+    pipeIdx >= raisedIdx && { t: "14:21", i: Siren, e: <>{DEMO.triageIncident} raised: <b>{DEMO.replayAccount}</b></> },
+    pipe === "pass" && { t: "14:22", i: Check, e: <>Rule tested: no false positive</> },
+    triaged && { t: "14:26", i: Gavel, e: <>{DEMO.triageIncident} classified as true positive</> },
+    submitted && { t: "14:33", i: Send, e: <>Report submitted to Noor</> },
+  ] as (LogRow | false)[]).filter((x): x is LogRow => x !== false);
+
+  // What each step asks for, as a goal and a short list that ticks itself as the
+  // work lands. The first unticked item is the one to do now, so nobody has to
+  // work out where they are from the page.
+  const flagIcons: LucideIcon[] = [User, ListOrdered, Clock, Server];
+  const GUIDE: Record<StepId, { goal: string; time: string; todos: { icon: LucideIcon; text: string; ok: boolean }[] }> = {
+    1: {
+      goal: "Find out what Noor is asking and take the case.",
+      time: "3 min",
+      todos: [
+        { icon: MessageSquare, text: "Read Noor's message", ok: started },
+        { icon: Server, text: `Note the host (${DEMO.host}) and your workspace`, ok: started },
+        { icon: Check, text: "Accept the case", ok: started },
+      ],
+    },
+    2: {
+      goal: `Replay the recorded attack on ${DEMO.host} so its events reach your Sentinel logs.`,
+      time: "5 min",
+      todos: [
+        { icon: Play, text: `Run the recorded session on ${DEMO.host}`, ok: watching || seen > 0 },
+        { icon: Radio, text: `Watch all ${V.commands.length} events arrive in Sentinel`, ok: seen >= V.commands.length },
+        { icon: ArrowRight, text: "Start the hunt", ok: done.has(2) },
+      ],
+    },
+    3: {
+      goal: "Use your own Sentinel logs to find who ran the commands and what they ran.",
+      time: "15 min",
+      todos: DEMO.flags.map((f, i) => ({ icon: flagIcons[i] ?? Flag, text: `Flag ${i + 1} · ${f.name}`, ok: !!solved[f.id] })),
+    },
+    4: {
+      goal: "Write a rule that catches this pattern again, then prove it on a new variant.",
+      time: "10 min",
+      todos: [
+        { icon: ShieldCheck, text: "Write and save your detection rule", ok: ruleFound },
+        { icon: Zap, text: "Catch a new variant of the attack", ok: pipeIdx >= raisedIdx },
+        { icon: User, text: "Stay quiet on the approved admin change", ok: pipe === "pass" },
+      ],
+    },
+    5: {
+      goal: `Classify ${DEMO.triageIncident} and leave Tier 2 a comment they can act on.`,
+      time: "5 min",
+      todos: [
+        { icon: ExternalLink, text: `Open ${DEMO.triageIncident} in Defender`, ok: triaged },
+        { icon: Gavel, text: "Classify it and add your comment", ok: triaged },
+        { icon: ShieldCheck, text: "Check your triage with Range", ok: triaged },
+      ],
+    },
+    6: {
+      goal: "Write the report the next analyst can act on without asking you anything.",
+      time: "10 min",
+      todos: [
+        { icon: FileText, text: "Summarise what happened", ok: summary.trim().length > 20 },
+        { icon: Clock, text: "Build the timeline", ok: liveChecks[3].ok },
+        { icon: Fingerprint, text: "List the indicators", ok: liveChecks[4].ok },
+        { icon: Gavel, text: "Record your decision", ok: liveChecks[5].ok },
+      ],
+    },
+  };
+  const g = GUIDE[step];
+  const nextTodo = g.todos.findIndex((t) => !t.ok);
+  const left = g.todos.filter((t) => !t.ok).length;
+
+  const head = (id: StepId) => {
+    const S = STEPS[id - 1];
+    const G = GUIDE[id];
+    const now = G.todos.findIndex((t) => !t.ok);
+    return (
+      <header className="sm-stephead">
+        <div className="sm-stephead__top">
+          <span className="sm-stephead__ic" aria-hidden><S.icon size={22} /></span>
+          <div>
+            <p className="sm-eyebrow">Step {id} of 6 <span className="sm-stephead__time"><Clock size={12} aria-hidden /> about {G.time}</span></p>
+            <h1 className="sm-h">{S.title}</h1>
+          </div>
+        </div>
+        <div className="sm-todo">
+          <p className="sm-todo__goal"><Target size={15} aria-hidden /><span><b>Your goal</b> {G.goal}</span></p>
+          <ol className="sm-todo__list">
+            {G.todos.map((t, i) => (
+              <li key={t.text} className={t.ok ? "is-ok" : i === now ? "is-now" : undefined}>
+                <span className="sm-todo__ic" aria-hidden>{t.ok ? <Check size={14} strokeWidth={3} /> : <t.icon size={14} />}</span>
+                <span className="sm-todo__t">{t.text}</span>
+                {t.ok ? <span className="sm-todo__tag sm-todo__tag--ok">Done</span> : i === now ? <span className="sm-todo__tag">Do this now</span> : null}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </header>
+    );
+  };
+
+  const closeGuide = () => {
+    setGuideOpen(false);
+    try {
+      window.localStorage.setItem(CASE_GUIDE_KEY, "1");
+    } catch {
+      /* shown again next time: harmless */
+    }
+    persistPortalFlag(CASE_GUIDE_KEY);
+  };
 
   /** Noor, the Tier 2 lead, opens each step with what the last one changed. */
   const noor = (time: string, body: ReactNode) => (
@@ -560,6 +688,9 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
           <a className="sm-btn sm-btn--sm sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab" aria-label="Open Microsoft Defender in a new tab">
             <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
           </a>
+          <button type="button" className="sm-btn sm-btn--sm" onClick={() => setGuideOpen(true)} title="How a case works">
+            <Compass size={15} /> Guide
+          </button>
           <button type="button" className="sm-btn sm-btn--sm sm-btn--coach" onClick={() => setCoachOpen(true)} aria-expanded={coachOpen}>
             <Bot size={15} /> Ask Coach
           </button>
@@ -574,7 +705,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
       <div className="sm-body">
         <nav className="sm-rail" aria-label="Mission steps">
-          <p className="sm-label">Your case</p>
+          <p className="sm-label"><ListOrdered size={13} aria-hidden /> Your case</p>
           <ol className="sm-steps">
             {STEPS.map((s) => {
               const isDone = done.has(s.id);
@@ -599,11 +730,12 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
           </ol>
           {caseLog.length > 0 && (
             <div className="sm-case">
-              <p className="sm-label">Case log · {DEMO.incident}</p>
+              <p className="sm-label"><FileText size={13} aria-hidden /> Case log · {DEMO.incident}</p>
               <ol>
                 {caseLog.map((c, i) => (
                   <li key={c.t + i} className={i === caseLog.length - 1 ? "is-new" : undefined}>
                     <time>{c.t}</time>
+                    <span className="sm-case__ic" aria-hidden><c.i size={12} /></span>
                     <span>{c.e}</span>
                   </li>
                 ))}
@@ -619,10 +751,11 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
         <main className="sm-main" ref={mainRef}>
           <div className="sm-main__inner sm-enter" key={complete ? "done" : step}>
-            {preview && (
+            {preview && !previewHidden && (
               <p className="sm-preview">
-                <Sparkles size={14} />
-                <span><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. The steps that wait on your own lab and Sentinel workspace are simulated with a button.</span>
+                <Sparkles size={14} aria-hidden />
+                <span><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. Steps that wait on your lab and Sentinel are simulated with a button.</span>
+                <button type="button" className="sm-preview__x" onClick={() => setPreviewHidden(true)} aria-label="Hide this note"><X size={14} /></button>
               </p>
             )}
             {step === 1 && !complete && (
@@ -641,11 +774,11 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                   </div>
                 </div>
                 <dl className="sm-facts">
-                  <div><dt>Workspace</dt><dd className="sm-mono">{DEMO.workspace}</dd></div>
-                  <div><dt>Target host</dt><dd>{DEMO.host}</dd></div>
-                  <div><dt>Flags</dt><dd>{DEMO.flags.length} to capture</dd></div>
+                  <div><dt><Database size={13} aria-hidden /> Workspace</dt><dd className="sm-mono">{DEMO.workspace}</dd></div>
+                  <div><dt><Server size={13} aria-hidden /> Target host</dt><dd>{DEMO.host}</dd></div>
+                  <div><dt><Flag size={13} aria-hidden /> Flags</dt><dd>{DEMO.flags.length} to capture</dd></div>
                   <div className="sm-facts__kc">
-                    <dt>Kill chain · stage 1 of {KILL_CHAIN.length}</dt>
+                    <dt><Route size={13} aria-hidden /> Kill chain · stage 1 of {KILL_CHAIN.length}</dt>
                     <dd><span className="sm-facts__bar">{KILL_CHAIN.map((k, i) => <i key={k} title={k} className={i === 0 ? "on" : undefined} />)}</span>Reconnaissance</dd>
                   </div>
                 </dl>
@@ -667,15 +800,14 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                 </div>
                 <p className="sm-values"><Fingerprint size={15} /> The accounts, timestamps and commands in this mission were generated for you. Every flag and every fact in your report must come from your own logs.</p>
                 <div className="sm-actions">
-                  <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}>Accept the case</button>
+                  <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}><Check size={16} strokeWidth={3} /> Accept the case</button>
                 </div>
               </section>
             )}
 
             {step === 2 && !complete && (
               <section>
-                <p className="sm-eyebrow">Step 2 of 6</p>
-                <h1 className="sm-h">Replay the activity</h1>
+                {head(2)}
                 {noor("13:59", <p>Range has the session from the alert. Replay it on {DEMO.host} and confirm every event lands in Sentinel. I&apos;ve kept the account and the commands out of this view: finding them is your job.</p>)}
                 <p className="sm-lead">Range runs the recorded session on your {DEMO.host}, exactly as it happened. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
@@ -760,8 +892,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
             {step === 3 && !complete && (
               <section>
-                <p className="sm-eyebrow">Step 3 of 6</p>
-                <h1 className="sm-h">Hunt the activity in Sentinel</h1>
+                {head(3)}
                 {noor("14:01", <p>Everything is in Sentinel. Answer four questions for me: who ran it, how much they ran, where they started, and whether they went after the domain itself.</p>)}
                 <p className="sm-lead">Open your workspace in the Microsoft Defender portal and query your logs with KQL. Each answer comes from your own telemetry, so no two students share the same flags.</p>
                 {nudge}
@@ -896,8 +1027,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
             {step === 4 && !complete && (
               <section>
-                <p className="sm-eyebrow">Step 4 of 6</p>
-                <h1 className="sm-h">Build a detection rule</h1>
+                {head(4)}
                 {noor("14:12", <p>So it was <strong>{V.account}</strong>: {V.commands.length} commands in under two minutes, starting with <span className="sm-mono">{V.commands[0]}</span>. We only caught it because Defender happened to flag it. Build me a rule that catches the next one on its own, without paging us every time IT runs net user.</p>)}
                 <p className="sm-lead">Create a scheduled analytics rule in your workspace. Range finds it automatically and tests it twice: against a new variant from a different account, and against legitimate admin activity that looks similar.</p>
                 {nudge}
@@ -960,8 +1090,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
             {step === 5 && !complete && (
               <section>
-                <p className="sm-eyebrow">Step 5 of 6</p>
-                <h1 className="sm-h">Triage the incident</h1>
+                {head(5)}
                 {noor("14:22", <><p>Your rule has its first catch: <strong>{DEMO.replayAccount}</strong>, running the same pattern on {DEMO.host}. Treat it as real from here on. Two finance accounts mapping the domain on the same day is no longer one curious user.</p><p>Work the incident and tell me whether the two are connected.</p></>)}
                 <p className="sm-lead">Work {DEMO.triageIncident} in the Defender portal as a Tier 1 analyst would. Range reads the owner, status, classification and comments you set there.</p>
                 {nudge}
@@ -1023,8 +1152,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
 
             {step === 6 && !complete && (
               <section>
-                <p className="sm-eyebrow">Step 6 of 6</p>
-                <h1 className="sm-h">Write the incident report</h1>
+                {head(6)}
                 {noor("14:27", <p>Good triage. This leaves the SOC tonight, so whoever picks it up must be able to act without calling you. Give me both accounts, the timeline, your decision and what you checked to rule out an approved change.</p>)}
                 <p className="sm-lead">Range verifies your facts against what actually happened in your lab, and Coach assesses your reasoning.</p>
                 {nudge}
@@ -1160,9 +1288,87 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
               </section>
             )}
           </div>
+
+          {/* Always at the foot of the step: where you are, a way back, a way
+              forward once it is open, and help when you are stuck. */}
+          {!complete && (
+            <div className="sm-dock">
+              <button type="button" className="sm-dock__btn" disabled={step === 1} onClick={() => { setStuckOpen(false); setStep((step - 1) as StepId); }}>
+                <ArrowLeft size={16} aria-hidden /><span>{step > 1 ? STEPS[step - 2].short : "Back"}</span>
+              </button>
+              <div className="sm-dock__mid" aria-live="polite">
+                <span className="sm-dock__dots" aria-hidden>
+                  {STEPS.map((x) => <i key={x.id} className={done.has(x.id) ? "is-ok" : x.id === step ? "is-on" : undefined} />)}
+                </span>
+                <span className="sm-dock__t">
+                  {left === 0 ? <><Check size={13} strokeWidth={3} aria-hidden /> Step done</> : nextTodo >= 0 ? <>Now: {g.todos[nextTodo].text}</> : null}
+                </span>
+              </div>
+              <div className="sm-dock__stuck">
+                <button type="button" className={`sm-dock__btn${stuckOpen ? " is-on" : ""}`} onClick={() => setStuckOpen((v) => !v)} aria-expanded={stuckOpen}>
+                  <LifeBuoy size={16} aria-hidden /><span>Stuck?</span>
+                </button>
+                {stuckOpen && (
+                  <div className="sm-stuck" role="menu">
+                    <p className="sm-stuck__h"><Lightbulb size={14} aria-hidden /> Hints for this step</p>
+                    {coach.prompts.map((q) => (
+                      <button key={q} type="button" role="menuitem" className="sm-stuck__item" onClick={() => { setStuckOpen(false); askCoach(q); }}>
+                        <Bot size={14} aria-hidden /><span>{q}</span>
+                      </button>
+                    ))}
+                    <span className="sm-stuck__rule" />
+                    <button type="button" role="menuitem" className="sm-stuck__item" onClick={() => { setStuckOpen(false); setStep(1); }}>
+                      <BookOpen size={14} aria-hidden /><span>Read the brief again</span>
+                    </button>
+                    <button type="button" role="menuitem" className="sm-stuck__item" onClick={() => { setStuckOpen(false); setGuideOpen(true); }}>
+                      <Compass size={14} aria-hidden /><span>How a case works</span>
+                    </button>
+                    <button type="button" role="menuitem" className="sm-stuck__item" onClick={() => { setStuckOpen(false); setCoachOpen(true); }}>
+                      <MessageSquare size={14} aria-hidden /><span>Ask Coach your own question</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                className="sm-dock__btn sm-dock__btn--next"
+                disabled={step === 6 || !unlocked((step + 1) as StepId)}
+                title={step < 6 && !unlocked((step + 1) as StepId) ? "Finish this step to open the next" : undefined}
+                onClick={() => { setStuckOpen(false); setStep((step + 1) as StepId); }}
+              >
+                <span>{step < 6 ? STEPS[step].short : "Last step"}</span><ArrowRight size={16} aria-hidden />
+              </button>
+            </div>
+          )}
         </main>
 
       </div>
+
+      {guideOpen && (
+        <div className="sm-guide" role="dialog" aria-modal="true" aria-labelledby="sm-guide-h">
+          <div className="sm-guide__scrim" onClick={closeGuide} aria-hidden />
+          <div className="sm-guide__card">
+            <p className="sm-eyebrow"><Compass size={13} aria-hidden /> Guide</p>
+            <h2 id="sm-guide-h" className="sm-guide__h">How a case works</h2>
+            <ul className="sm-guide__list">
+              {[
+                { icon: ListOrdered, t: "Six steps, in order", s: "They run down the left. Each one opens when the one before it is done, and you can go back to any step you have finished." },
+                { icon: Target, t: "One thing at a time", s: "Every step starts with your goal and a short list. The thing to do now is marked, and items tick themselves as your work lands." },
+                { icon: ShieldCheck, t: "Range checks your work", s: "Your answers come from your own lab and Sentinel logs, and Range verifies them there. Typing a guess is not enough." },
+                { icon: LifeBuoy, t: "Stuck? Ask for a hint", s: "Stuck? at the foot of every step has hints, the brief and Coach. Coach asks you questions back rather than giving you the answer." },
+              ].map((r) => (
+                <li key={r.t}>
+                  <span className="sm-guide__ic" aria-hidden><r.icon size={18} /></span>
+                  <span><b>{r.t}</b><small>{r.s}</small></span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="sm-btn sm-btn--prim sm-guide__go" onClick={closeGuide} autoFocus>
+              {started ? "Back to the case" : "Start the case"} <ArrowRight size={16} aria-hidden />
+            </button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="sm-toast" key={toast.n} role="status">

@@ -131,12 +131,11 @@ export function SectionTabs({
   const current = items[active];
   const currentChallenge =
     current.kind === "challenge" ? challengeAt(`/range/${phaseSlug}/${entrySlug}`, slugify(current.label.replace(/^Challenge:\s*/, ""))) : null;
-  // The week's reading sections run as one long page; the quiz, challenges and
-  // troubleshooting still open on their own. The view only changes between
-  // those, never while the reader scrolls from one section to the next.
+  // One chapter on screen at a time, like the quiz and the cases (user: "just
+  // section it"). The Up next card at the foot of a chapter, the bar and its
+  // All chapters list move between them.
   const reading = current.kind === "section";
-  const viewKey = reading ? "read" : `item:${active}`;
-  const pendingScroll = useRef<number | null>(null);
+  const viewKey = `item:${active}`;
   // Which sections they have read to the end, for the ticks. Finished sections are remembered per week in this browser.
   const doneKey = `academy-tabs-done:${phaseSlug}/${entrySlug}`;
   const [done, setDone] = useState<Set<string>>(() => new Set());
@@ -230,16 +229,6 @@ export function SectionTabs({
   const nextItem = active < items.length - 1 ? items[active + 1] : null;
 
   function goTo(i: number) {
-    if (items[i]?.kind === "section") {
-      // A reading section: scroll to it on the long page, opening the page first
-      // when the quiz or a challenge was showing.
-      setActive(i);
-      const { pathname, search } = window.location;
-      window.history.replaceState(window.history.state, "", i === 0 ? pathname + search : `${pathname}${search}#${slugify(items[i].label)}`);
-      if (reading) scrollToPart(i);
-      else pendingScroll.current = i;
-      return;
-    }
     setDir(i >= active ? 1 : -1);
     setActive(i);
     // Keep the tab in the URL so a refresh or shared link reopens it.
@@ -266,8 +255,6 @@ export function SectionTabs({
       if (window.location.pathname !== here) return;
       const i = indexForHash(window.location.hash, items);
       setActive(i);
-      // A link to a later reading section lands on the long page at that section.
-      if (i > 0 && items[i]?.kind === "section") pendingScroll.current = i;
     };
     apply();
     // A cross-page link to a challenge (the sidebar's Challenges list) lands on
@@ -297,77 +284,9 @@ export function SectionTabs({
 
   const skipScroll = useRef(true);
   const bodyRef = useRef<HTMLDivElement>(null);
-  // Scrolling the long page to a section. The spy below stands down while the
-  // scroll is under way, so the panel does not flicker through the sections
-  // the page passes on its way.
-  const spyHold = useRef(0);
-  function scrollToPart(i: number) {
-    const el = document.querySelector<HTMLElement>(`.ax-longread [data-step="${i}"]`);
-    if (!el) return;
-    // A short way glides; a long way jumps, as a glide across a long week
-    // takes seconds and reads as the section being slow to arrive.
-    const far = Math.abs(el.getBoundingClientRect().top) > window.innerHeight * 2;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    spyHold.current = Date.now() + (far || reduce ? 150 : 900);
-    if (far || reduce) {
-      // "instant", not "auto": the page sets scroll-behavior: smooth, and auto would follow it.
-      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - margin, behavior: "instant" });
-    } else el.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
-  // Opening the long page from the quiz or a challenge, or from a link, lands on the section asked for.
-  // No cleanup on purpose: the spy re-rendering the page must not cancel the jump.
-  const skipHead = useRef(false);
-  useEffect(() => {
-    if (!reading || pendingScroll.current === null) return;
-    const i = pendingScroll.current;
-    pendingScroll.current = null;
-    spyHold.current = Date.now() + 1500;
-    skipHead.current = true;
-    window.setTimeout(() => scrollToPart(i), 80);
-    // scrollToPart reads only the DOM.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewKey, active]);
-  // The section in view is the current one, so the panel follows the reader.
-  useEffect(() => {
-    if (!reading) return;
-    let raf = 0;
-    let retry = 0;
-    const spy = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        // Held while a jump is under way; look again once it has settled.
-        const wait = spyHold.current - Date.now();
-        if (wait > 0) {
-          window.clearTimeout(retry);
-          retry = window.setTimeout(spy, wait + 40);
-          return;
-        }
-        const parts = Array.from(document.querySelectorAll<HTMLElement>(".ax-longread [data-step]"));
-        if (parts.length === 0) return;
-        const line = 180;
-        let at = Number(parts[0].dataset.step);
-        for (const part of parts) if (part.getBoundingClientRect().top <= line) at = Number(part.dataset.step);
-        // At the very bottom the last section is current, however short it is.
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) at = Number(parts[parts.length - 1].dataset.step);
-        setActive((prev) => (prev === at ? prev : at));
-      });
-    };
-    window.addEventListener("scroll", spy, { passive: true });
-    spy();
-    return () => {
-      window.removeEventListener("scroll", spy);
-      cancelAnimationFrame(raf);
-      window.clearTimeout(retry);
-    };
-  }, [reading]);
   useEffect(() => {
     if (skipScroll.current) {
       skipScroll.current = false;
-      return;
-    }
-    if (skipHead.current) {
-      skipHead.current = false;
       return;
     }
     const head = document.querySelector(".ax-entryhead");
@@ -415,6 +334,8 @@ export function SectionTabs({
   const longRead = (
     <div className="ax-longread">
       {sections.map((sec, i) => {
+        // Only the open chapter is on the page.
+        if (i !== active) return null;
         const deck = sec.label !== "Resources" && isDeckable(sec.markdown);
         const bn = bannerForTab(phaseSlug, entrySlug, i);
         const bid = bannerIdentity(entrySlug, sec.label);
