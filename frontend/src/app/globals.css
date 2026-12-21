@@ -7416,4 +7416,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 /* ==== A Phase 2 case on its week: the briefing, then Open case into the SOC Center console ==== */
 .ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 8px; }
 .ax-casebrief__go .rd-cta { text-decoration: none; }
+/* The main action is a fill, never an outline (portal rule). */
+.academy-bg .rd-cta--primary, .academy-bg[data-academy-theme="dark"] .rd-cta--primary { background: var(--rd-accent, #5546e0); border-color: var(--rd-accent, #5546e0); color: #fff; }
+.academy-bg .rd-cta--primary:hover:not(:disabled), .academy-bg[data-academy-theme="dark"] .rd-cta--primary:hover { background: color-mix(in srgb, var(--rd-accent, #5546e0) 88%, #000); border-color: color-mix(in srgb, var(--rd-accent, #5546e0) 88%, #000); color: #fff; }
 .ax-casebrief__meta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--rd-ink-3); }
