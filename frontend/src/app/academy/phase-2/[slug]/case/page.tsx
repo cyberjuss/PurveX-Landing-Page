@@ -23,5 +23,5 @@ export default async function Phase2CasePage({ params }: { params: Promise<{ slu
   if (!entry || !section) notFound();
   if (isPhaseLocked(phase.slug)) return <PhaseLocked phase={phase.slug} />;
   const tab = tabSlug(section.label.replace(/^Challenge:\s*/, ""));
-  return <SocCasePreview weekHref={`/range/${phase.slug}/${entry.slug}#${tab}`} />;
+  return <SocCasePreview week={entry.slug} weekHref={`/range/${phase.slug}/${entry.slug}#${tab}`} />;
 }

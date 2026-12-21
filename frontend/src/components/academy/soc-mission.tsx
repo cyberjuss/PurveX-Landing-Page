@@ -1,9 +1,8 @@
 "use client";
 
-// Phase 2 SOC mission console: one mission, six steps, on the student's own lab
-// and Sentinel workspace. This version runs on demo data (DEMO below) so the
-// design can be reviewed before the Sentinel back end exists. Every place that
-// will read real data later is a "Range checks" line in the UI and a field on DEMO.
+// Phase 2 SOC case console: one case, six steps, on the student's own lab
+// and Sentinel workspace. Each case's words and sample data come from
+// soc-cases.tsx (caseDef); the console itself is the same for every case.
 
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -13,9 +12,11 @@ import {
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
+import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
 import "./soc-mission.css";
 
-type StepId = 1 | 2 | 3 | 4 | 5 | 6;
+import type { CaseStepId } from "./soc-cases";
+type StepId = CaseStepId;
 
 const STEPS: { id: StepId; title: string; icon: LucideIcon; short: string }[] = [
   { id: 1, title: "Read the brief", icon: BookOpen, short: "Brief" },
@@ -26,177 +27,13 @@ const STEPS: { id: StepId; title: string; icon: LucideIcon; short: string }[] = 
   { id: 6, title: "Write the incident report", icon: FileText, short: "Report" },
 ];
 
-/**
- * Coach for this mockup: scripted, step-aware replies in Coach's voice (asks
- * back, never hands over the answer). In the portal this is the real Coach via
- * useCoach(): setPlace() with the step, flag and run record, and ask() to send.
- */
-const COACH: Record<StepId, { nudge: string; prompts: string[]; replies: string[] }> = {
-  1: {
-    nudge: "Noor's core question is whether this is a user exploring the system or someone mapping the environment. Keep it in mind at every step.",
-    prompts: ["What should I look for first?", "What is domain discovery?"],
-    replies: [
-      "A good place to start. Before you look at any logs, consider this: what would a curious finance clerk run on a domain controller, and what would someone mapping the network run? Write down two or three differences. You'll test them against your own telemetry in step 3.",
-      "Discovery is an attacker asking the network to describe itself: who the users are, which groups have power, which domains trust each other. When you find the commands in step 3, ask which of those questions each one answers.",
-    ],
-  },
-  2: {
-    nudge: "You won't see the account or the commands here, just as you wouldn't see an attacker's screen. Your logs are the only witness, and you'll question them in step 3.",
-    prompts: ["My events aren't appearing", "Why are the details hidden?"],
-    replies: [
-      "Let's work through it. Did every command finish without an error in PowerShell? Then think about the path the event takes: Sysmon on DC01, the monitoring agent, then your workspace. Which of those can you check from the Defender portal?",
-      "In a real SOC you never watch the attacker type. You see only what Sysmon recorded and Sentinel kept. Range hides the account and the commands so the hunt is yours to solve. Which field would you check first to find out who ran them?",
-    ],
-  },
-  3: {
-    nudge: "Start broad, then narrow. Retrieve every process event from the last hour, then filter by account.",
-    prompts: ["Which table should I query?", "How do I count distinct commands?", "I'm stuck on a flag"],
-    replies: [
-      "Sysmon process creation is Event ID 1. Which table does your workspace send Windows events to? Run a query for the last hour, look at the columns you get back, and tell me which one holds the user.",
-      "You already know how to group rows by account. What happens if you count unique command lines instead of all rows? Try it inside a short time bin and see whether one account stands out.",
-      "Tell me what you've run so far and what came back. What did you expect to see that wasn't there?",
-    ],
-  },
-  4: {
-    nudge: "Your rule should detect the pattern, not this one account. Consider what legitimate admin activity might also trigger it.",
-    prompts: ["What should my threshold be?", "How do I avoid false alerts?"],
-    replies: [
-      "Look back at the burst you found. How many discovery commands, in how many minutes? Now consider a busy morning for an IT admin. Where would you set the threshold so the first triggers the rule and the second does not?",
-      "Range will replay an approved admin change that runs net user. What is different about that activity: the account, the number of commands, or the mix? Which of those can your query check?",
-    ],
-  },
-  5: {
-    nudge: "Classify based on the evidence. Your comment should give Tier 2 everything they need to act.",
-    prompts: ["True positive or benign?", "Are the two accounts connected?", "What goes in my comment?"],
-    replies: [
-      "What caused this incident? If the activity really happened and matches what the rule is looking for, which classification fits? What evidence in the incident backs that up?",
-      "Compare the two bursts. Same host? Similar commands, in a similar order? A similar time window? What would two unrelated users exploring on their own look like, and does this match it?",
-      "Imagine Tier 2 reading it with no context. Which account, which host, which commands, and when? What did you already rule out?",
-    ],
-  },
-  6: {
-    nudge: "Write for the analyst who picks this up next: both accounts, what they ran and when, how confident you are and what you decided.",
-    prompts: ["Is my summary clear enough?", "Which decision fits?"],
-    replies: [
-      "Read your summary as if you'd just come on shift. In two lines, can you tell who did what, on which host, and when? What would you still need to ask?",
-      "Go back to Noor's question: exploring, or mapping the domain? You now have two accounts running the same pattern. Which decision follows from that, and what did you check to rule out an approved change?",
-    ],
-  },
-};
-
 type CoachMsg = { role: "user" | "coach"; text: string };
-
-const KILL_CHAIN = ["Reconnaissance", "Credential access", "Privilege escalation", "Lateral movement", "Persistence", "Exfiltration", "Impact"];
-
-/**
- * The attack, built for each student. In production the AI returns a plan like
- * one of these (account, commands, order, timing) and Range checks it: every
- * command must come from the vetted technique list, must be one the lab's
- * collection rule captures (a process Sysmon logs, not an in-process cmdlet),
- * and Range's reference queries must find it in the workspace before the
- * student starts. The flag answers come from the plan, never from the AI.
- */
-type Variant = {
-  code: string;
-  account: string;
-  summary: string;
-  techniques: { id: string; name: string }[];
-  commands: string[];
-  answers: Record<string, string[]>;
-  answerHint: string;
-};
-const VARIANTS: Variant[] = [
-  {
-    code: "R-4821-A",
-    account: "t.okafor",
-    summary: "A quick sweep: who am I, what is this machine, who are the users and admins, and which domains do we trust.",
-    techniques: [
-      { id: "T1033", name: "Owner discovery" },
-      { id: "T1082", name: "System info" },
-      { id: "T1087", name: "Account discovery" },
-      { id: "T1069", name: "Group discovery" },
-      { id: "T1482", name: "Trust discovery" },
-    ],
-    commands: ["whoami /all", "systeminfo", "net user", 'net group "Domain Admins" /domain', "nltest /domain_trusts", "net view /domain"],
-    answers: { f1: ["tokafor", "purvextokafor"], f2: ["6", "six"], f3: ["whoamiall", "whoami"], f4: ["domain"] },
-    answerHint: "t.okafor · 6 · whoami /all · /domain",
-  },
-  {
-    code: "R-4821-B",
-    account: "m.reyes",
-    summary: "Goes straight for power: local admins, the most privileged domain group, and where the domain controllers are.",
-    techniques: [
-      { id: "T1033", name: "Owner discovery" },
-      { id: "T1069", name: "Group discovery" },
-      { id: "T1018", name: "Remote system discovery" },
-      { id: "T1087", name: "Account discovery" },
-    ],
-    commands: ["whoami /groups", "net localgroup administrators", 'net group "Enterprise Admins" /domain', "nltest /dclist:purvex.local", "dsquery user -limit 50"],
-    answers: { f1: ["mreyes", "purvexmreyes"], f2: ["5", "five"], f3: ["whoamigroups", "whoami"], f4: ["domain"] },
-    answerHint: "m.reyes · 5 · whoami /groups · /domain",
-  },
-  {
-    code: "R-4821-C",
-    account: "a.lindqvist",
-    summary: "Starts with the network around the host, then the domain's users, admins, trusts and shares.",
-    techniques: [
-      { id: "T1016", name: "Network config discovery" },
-      { id: "T1087", name: "Account discovery" },
-      { id: "T1069", name: "Group discovery" },
-      { id: "T1482", name: "Trust discovery" },
-      { id: "T1135", name: "Share discovery" },
-    ],
-    commands: ["hostname", "ipconfig /all", "net user /domain", 'net group "Domain Admins" /domain', "nltest /domain_trusts /all_trusts", "arp -a", "net share"],
-    answers: { f1: ["alindqvist", "purvexalindqvist"], f2: ["7", "seven"], f3: ["hostname"], f4: ["domain"] },
-    answerHint: "a.lindqvist · 7 · hostname · /domain",
-  },
-];
-
-/** Stand-in for the run record Range writes in step 1: this student's random values. */
-const DEMO = {
-  incident: "INC-1201",
-  title: "Domain discovery from a finance account",
-  week: "Phase 2 · SOC Center · Case 1 of 7",
-  host: "DC01",
-  workspace: "ws-soc-4821",
-  flags: [
-    { id: "f1", name: "Actor", q: "Which account ran the discovery commands?", hint: "Filter Sysmon process events (Event ID 1) to the last hour and look at the user on each one.", coach: "Start with every process event from the last hour. Which column tells you who started each process? If one name keeps showing up next to commands like whoami and net group, ask yourself whether that account has any reason to run them." },
-    { id: "f2", name: "Activity volume", q: "How many distinct discovery commands did that account run during the burst?", hint: "Use summarize with dcount() on the command line, grouped by account, within a short time bin.", coach: "You found the account. Now, does the question ask for all of its events, or only the different commands? Which KQL function counts unique values? Try it on that account in a short time window and check the number against what you see in the rows." },
-    { id: "f3", name: "First command", q: "Which command ran first?", hint: "Sort that account's events by TimeGenerated ascending and take the first one.", coach: "First means earliest. Which column holds the time of each event, and which direction do you need to sort it so the oldest one comes to the top?" },
-    { id: "f4", name: "Command scope", q: "In the net group command line, which switch directs the query to a domain controller?", hint: "Read the full CommandLine field of the net group event. The switch appears at the end.", coach: "Open the net group event and read the whole command line, not just the command name. Which part tells Windows to ask a domain controller instead of the local machine?" },
-  ],
-  queries: [
-    { t: "14:02", q: "Event | where EventID == 1 | where TimeGenerated > ago(1h)" },
-    { t: "14:04", q: "Event | where EventID == 1 | summarize count() by UserName" },
-    { t: "14:07", q: 'Event | where EventID == 1 and UserName has "{last}" | sort by TimeGenerated asc' },
-  ],
-  rule: {
-    name: "Discovery burst by one account",
-    kql: `Event
-| where Source == "Microsoft-Windows-Sysmon" and EventID == 1
-| extend Cmd = extract(@"CommandLine: (.*)", 1, RenderedDescription)
-| where Cmd has_any ("whoami", "systeminfo", "hostname", "ipconfig", "net user", "net group", "net localgroup", "net view", "net share", "nltest", "dsquery", "arp")
-| summarize Commands = dcount(Cmd) by UserName, Computer, bin(TimeGenerated, 5m)
-| where Commands >= 4`,
-  },
-  replayAccount: "r.alvarez",
-  lookalike: "IT admin j.chen running net user under approved change CHG-2210",
-  triageIncident: "INC-1207",
-};
-
-/** Noor's reply to the report, by the decision the student made. */
-const NOOR_CLOSE = {
-  contain: "Thank you. I've disabled both accounts and passed your report to incident response; they'll work from your timeline.",
-  escalate: "Thank you. I've taken the escalation, disabled both accounts and passed your note to incident response.",
-  close: "Thank you for the report. With two accounts showing the same pattern, I've reopened it as a true positive and disabled both. Look at why in the Coach review.",
-} as const;
 
 const MAX_TRIES = 5;
 /** Under purvex.tour.* so the portal restores it from the account on a new device. */
 const CASE_GUIDE_KEY = "purvex.tour.case-guide";
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/^gtf\{|\}$/g, "").replace(/[\s._\-/\\]+/g, "");
-const eventTime = (i: number) => `14:00:${String(12 + i * 9).padStart(2, "0")}`;
 const fmtClock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 /** A ring of small squares that fly out from a point: purely CSS, driven by two custom properties. */
@@ -255,7 +92,11 @@ function KqlInline({ code }: { code: string }) {
  * Sentinel back end exists, Case 1 on sample data, with the steps that would
  * wait on the student's lab simulated by a labelled button and nothing saved.
  */
-export function SocMission({ demo = false, preview = false, onExit, onNext }: { demo?: boolean; preview?: boolean; onExit?: () => void; onNext?: () => void }) {
+export function SocMission({ demo = false, preview = false, onExit, onNext, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; onExit?: () => void; onNext?: () => void; caseDef?: SocCaseDef }) {
+  const DEMO = caseDef;
+  const VARIANTS = caseDef.variants;
+  const P = caseDef.person;
+  const eventTime = (i: number) => `${caseDef.burstAt}:${String(12 + i * 9).padStart(2, "0")}`;
   // Controls that stand in for the student's real lab and workspace.
   const sim = demo || preview;
   const simTag = preview ? "Preview" : "Demo";
@@ -292,7 +133,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   // step 6
   const [summary, setSummary] = useState("");
   const [timeline, setTimeline] = useState<{ t: string; e: string }[]>([
-    { t: "14:00:12", e: `${VARIANTS[0].account} ran ${VARIANTS[0].commands[0]} on ${DEMO.host}` },
+    caseDef.timelineSeed(VARIANTS[0]),
     { t: "", e: "" },
   ]);
   const [iocs, setIocs] = useState("");
@@ -409,7 +250,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   };
 
   // Coach: one step's script at a time; prompts pick their own reply, free text cycles.
-  const coach = COACH[step];
+  const coach = caseDef.coach[step];
   const StepIcon = STEPS[step - 1].icon;
   const closeCoach = () => {
     setCoachClosing(true);
@@ -482,7 +323,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
     setTimeout(() => {
       const next = (variant + 1) % VARIANTS.length;
       setVariant(next);
-      setTimeline([{ t: "14:00:12", e: `${VARIANTS[next].account} ran ${VARIANTS[next].commands[0]} on ${DEMO.host}` }, { t: "", e: "" }]);
+      setTimeline([caseDef.timelineSeed(VARIANTS[next]), { t: "", e: "" }]);
       setBuilding(false);
     }, 1100);
   };
@@ -491,10 +332,8 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   // Live fact check while the report is written (in production: same checks, server-side).
   const reportText = `${summary} ${timeline.map((r) => r.e).join(" ")} ${iocs} ${escNote}`.toLowerCase();
   const liveChecks = [
-    { label: "Both accounts identified", ok: reportText.includes(V.account.split(".")[1]) && reportText.includes(DEMO.replayAccount.split(".")[1]) },
-    { label: "Host identified", ok: reportText.includes("dc01") },
-    { label: `Incident ${DEMO.triageIncident} referenced`, ok: reportText.includes(DEMO.triageIncident.toLowerCase()) },
-    { label: "Timeline within the attack window", ok: timeline.some((r) => r.t.trim().startsWith("14:00")) },
+    ...caseDef.checks(reportText, V),
+    { label: "Timeline within the attack window", ok: timeline.some((r) => r.t.trim().startsWith(caseDef.burstAt)) },
     { label: "Indicators listed", ok: iocs.split(",").filter((s) => s.trim()).length >= 2 },
     { label: "Decision recorded", ok: decision !== "" && (decision !== "escalate" || escNote.trim().length > 10) },
   ];
@@ -520,15 +359,15 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   // detection test track
   const pipeIdx = PIPE_ORDER.indexOf(pipe);
   const nodes = [
-    { at: "replay", done: "waiting", icon: Zap, title: "Replay a new variant", sub: "A different account and commands" },
+    { at: "replay", done: "waiting", icon: Zap, title: "Replay a new variant", sub: "A different actor and activity" },
     { at: "waiting", done: "raised", icon: Target, title: "Incident raised", sub: "Your rule must trigger" },
-    { at: "lookalike", done: "quiet", icon: User, title: "Benign look-alike", sub: "Approved admin change" },
+    { at: "lookalike", done: "quiet", icon: User, title: "Benign look-alike", sub: caseDef.lookalikeSub },
     { at: "quiet", done: "pass", icon: ShieldCheck, title: "No false positive", sub: "Your rule must stay silent" },
   ] as const;
   const nodesDone = nodes.filter((n) => pipeIdx >= PIPE_ORDER.indexOf(n.done)).length;
   const pipeMsg: Record<Pipe, string> = {
     idle: "Ready. Range will run a new attack variant that your rule has not seen before.",
-    replay: `Running a new discovery variant on ${DEMO.host} as ${DEMO.replayAccount}…`,
+    replay: DEMO.replayMsg,
     waiting: "Waiting for Sentinel to run your rule. In a live lab this takes several minutes.",
     raised: `Your rule raised incident ${DEMO.triageIncident}.`,
     lookalike: `Replaying benign activity: ${DEMO.lookalike}.`,
@@ -540,17 +379,14 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   const raisedIdx = PIPE_ORDER.indexOf("raised");
   type LogRow = { t: string; e: ReactNode; i: LucideIcon };
   const caseLog = ([
-    started && { t: "13:58", i: MessageSquare, e: <>{DEMO.incident} assigned to you by Noor</> },
+    started && { t: "13:58", i: MessageSquare, e: <>{DEMO.incident} assigned to you by {P.name}</> },
     done.has(2) && { t: "14:01", i: Terminal, e: <>Activity replayed on {DEMO.host}: {V.commands.length} events</> },
-    !!solved.f1 && { t: "14:05", i: User, e: <>Actor identified: <b>{V.account}</b></> },
-    !!solved.f2 && { t: "14:08", i: ListOrdered, e: <>{V.commands.length} distinct commands in one burst</> },
-    !!solved.f3 && { t: "14:09", i: Clock, e: <>First command: <b>{V.commands[0]}</b></> },
-    !!solved.f4 && { t: "14:11", i: Server, e: <>Queries sent to the domain controller</> },
+    ...DEMO.flags.map((f, i) => !!solved[f.id] && { t: `14:${String(5 + i * 2).padStart(2, "0")}`, i: [User, ListOrdered, Clock, Server][i] ?? Flag, e: f.log(V) }),
     ruleFound && { t: "14:16", i: ShieldCheck, e: <>Detection rule deployed</> },
     pipeIdx >= raisedIdx && { t: "14:21", i: Siren, e: <>{DEMO.triageIncident} raised: <b>{DEMO.replayAccount}</b></> },
     pipe === "pass" && { t: "14:22", i: Check, e: <>Rule tested: no false positive</> },
     triaged && { t: "14:26", i: Gavel, e: <>{DEMO.triageIncident} classified as true positive</> },
-    submitted && { t: "14:33", i: Send, e: <>Report submitted to Noor</> },
+    submitted && { t: "14:33", i: Send, e: <>Report submitted to {P.name}</> },
   ] as (LogRow | false)[]).filter((x): x is LogRow => x !== false);
 
   // What each step asks for, as a goal and a short list that ticks itself as the
@@ -559,10 +395,10 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
   const flagIcons: LucideIcon[] = [User, ListOrdered, Clock, Server];
   const GUIDE: Record<StepId, { goal: string; time: string; todos: { icon: LucideIcon; text: string; ok: boolean }[] }> = {
     1: {
-      goal: "Find out what Noor is asking and take the case.",
+      goal: `Find out what ${P.name} is asking and take the case.`,
       time: "3 min",
       todos: [
-        { icon: MessageSquare, text: "Read Noor's message", ok: started || briefSeen },
+        { icon: MessageSquare, text: `Read ${P.name}'s message`, ok: started || briefSeen },
         { icon: Server, text: `Note the host (${DEMO.host}) and your workspace`, ok: started || briefSeen },
         { icon: Check, text: "Accept the case", ok: started },
       ],
@@ -577,7 +413,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
       ],
     },
     3: {
-      goal: "Use your own Sentinel logs to find who ran the commands and what they ran.",
+      goal: DEMO.huntGoal,
       time: "15 min",
       todos: DEMO.flags.map((f, i) => ({ icon: flagIcons[i] ?? Flag, text: `Flag ${i + 1} · ${f.name}`, ok: !!solved[f.id] })),
     },
@@ -659,12 +495,12 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
     persistPortalFlag(CASE_GUIDE_KEY);
   };
 
-  /** Noor, the Tier 2 lead, opens each step with what the last one changed. */
+  /** The Tier 2 lead opens each step with what the last one changed. */
   const noor = (time: string, body: ReactNode) => (
     <div className="sm-card sm-msg sm-msg--step">
-      <div className="sm-avatar" aria-hidden>N</div>
+      <div className="sm-avatar" aria-hidden>{P.initial}</div>
       <div>
-        <p className="sm-msg__from"><strong>Noor</strong>Tier 2 lead · {time}</p>
+        <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {time}</p>
         {body}
       </div>
     </div>
@@ -692,7 +528,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
         )}
         <div className="sm-logo" aria-hidden><img src="/purvex-favicon.svg?v=3" alt="" width={34} height={34} /></div>
         <div className="sm-top__text">
-          <p className="sm-top__kicker">{DEMO.week}</p>
+          <p className="sm-top__kicker">{DEMO.kicker}</p>
           <p className="sm-top__name">{DEMO.incident} · {DEMO.title}</p>
         </div>
         <div className="sm-top__right">
@@ -776,17 +612,16 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             )}
             {step === 1 && !complete && (
               <section>
-                <p className="sm-eyebrow">Case 1 of 7 · Reconnaissance · about 45 minutes</p>
+                <p className="sm-eyebrow">{DEMO.eyebrow}</p>
                 <h1 className="sm-h">{DEMO.title}</h1>
-                <p className="sm-lead">Earlier today, an account with no IT responsibilities ran a series of domain discovery commands on a domain controller in under two minutes. You are the Tier 1 analyst on shift, and the case is yours.</p>
+                <p className="sm-lead">{DEMO.lead}</p>
                 <div className="sm-todo--brief">{todoBox(1)}</div>
                 <div className="sm-brief">
                   <div className="sm-card sm-msg">
-                    <div className="sm-avatar" aria-hidden>N</div>
+                    <div className="sm-avatar" aria-hidden>{P.initial}</div>
                     <div>
-                      <p className="sm-msg__from"><strong>Noor</strong>Tier 2 lead · 13:58</p>
-                      <p>Defender flagged a finance account enumerating the domain from {DEMO.host} late this morning. I need to know whether this is a user exploring the system or someone mapping our environment.</p>
-                      <p>The alert gave us a summary but not the full process telemetry, so we will replay the session in your lab first. Then find out who did it and what they ran, build a rule so we catch the next one ourselves, and send me your report before you hand off.</p>
+                      <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {DEMO.burstAt === "14:00" ? "13:58" : "06:00"}</p>
+                      {DEMO.brief.map((p, i) => <p key={i}>{p}</p>)}
                     </div>
                   </div>
                 </div>
@@ -794,17 +629,19 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                   <div><dt><Database size={13} aria-hidden /> Workspace</dt><dd className="sm-mono">{DEMO.workspace}</dd></div>
                   <div><dt><Server size={13} aria-hidden /> Target host</dt><dd>{DEMO.host}</dd></div>
                   <div><dt><Flag size={13} aria-hidden /> Flags</dt><dd>{DEMO.flags.length} to capture</dd></div>
+                  {DEMO.chain && (
                   <div className="sm-facts__kc">
-                    <dt><Route size={13} aria-hidden /> Kill chain · stage 1 of {KILL_CHAIN.length}</dt>
-                    <dd><span className="sm-facts__bar">{KILL_CHAIN.map((k, i) => <i key={k} title={k} className={i === 0 ? "on" : undefined} />)}</span>Reconnaissance</dd>
+                    <dt><Route size={13} aria-hidden /> Kill chain · stage {DEMO.chain.at + 1} of {DEMO.chain.stages.length}</dt>
+                    <dd><span className="sm-facts__bar">{DEMO.chain.stages.map((k, i) => <i key={k} title={k} className={i === DEMO.chain!.at ? "on" : undefined} />)}</span>{DEMO.chain.stages[DEMO.chain.at]}</dd>
                   </div>
+                  )}
                 </dl>
                 <div className="sm-sec">
                   <h2 className="sm-sec__h">What you will demonstrate</h2>
                   <div className="sm-prove">
                     {[
-                      { icon: Search, t: "Investigation", s: "Identify the account, the commands and their sequence from your own Sentinel logs." },
-                      { icon: ShieldCheck, t: "Detection", s: "Build a rule that detects a new variant of the attack and ignores legitimate admin activity." },
+                      { icon: Search, t: "Investigation", s: DEMO.investigation },
+                      { icon: ShieldCheck, t: "Detection", s: "Build a rule that detects a new variant of the attack and ignores legitimate activity that looks similar." },
                       { icon: Target, t: "Triage", s: "Classify the incident correctly and attach the supporting evidence." },
                       { icon: FileText, t: "Reporting", s: "Write a report the next analyst can act on without needing to follow up with you." },
                     ].map((p) => (
@@ -815,7 +652,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                     ))}
                   </div>
                 </div>
-                <p className="sm-values"><Fingerprint size={15} /> The accounts, timestamps and commands in this mission were generated for you. Every flag and every fact in your report must come from your own logs.</p>
+                <p className="sm-values"><Fingerprint size={15} /> The names, timestamps and events in this case were generated for you. Every flag and every fact in your report must come from your own logs.</p>
                 <div className="sm-actions" ref={briefEnd}>
                   <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}><Check size={16} strokeWidth={3} /> Accept the case</button>
                 </div>
@@ -825,17 +662,17 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             {step === 2 && !complete && (
               <section>
                 {head(2)}
-                {noor("13:59", <p>Range has the session from the alert. Replay it on {DEMO.host} and confirm every event lands in Sentinel. I&apos;ve kept the account and the commands out of this view: finding them is your job.</p>)}
+                {noor("13:59", DEMO.msgs.replay)}
                 <p className="sm-lead">Range runs the recorded session on your {DEMO.host}, exactly as it happened. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
                   <div className="sm-attck__head">
                     <span className="sm-attck__k">{building ? <><Loader2 size={13} className="sm-spin" /> Generating a new variant</> : "MITRE ATT&CK mapping"}</span>
-                    <a className="sm-attck__more" href="https://attack.mitre.org/tactics/TA0007/" target="_blank" rel="noreferrer">Discovery · TA0007 <ExternalLink size={12} /></a>
+                    <a className="sm-attck__more" href={`https://attack.mitre.org/tactics/${DEMO.tactic.id}/`} target="_blank" rel="noreferrer">{DEMO.tactic.name} · {DEMO.tactic.id} <ExternalLink size={12} /></a>
                   </div>
                   <ul className="sm-attck__list">
                     {V.techniques.map((t) => (
                       <li key={t.id}>
-                        <a href={`https://attack.mitre.org/techniques/${t.id}/`} target="_blank" rel="noreferrer"><b>{t.id}</b>{t.name}<ExternalLink size={11} /></a>
+                        <a href={`https://attack.mitre.org/techniques/${t.id.replace(".", "/")}/`} target="_blank" rel="noreferrer"><b>{t.id}</b>{t.name}<ExternalLink size={11} /></a>
                       </li>
                     ))}
                   </ul>
@@ -843,7 +680,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                 <div className="sm-term">
                   <div className="sm-term__bar">
                     <span className="sm-term__dots" aria-hidden><i /><i /><i /></span>
-                    <span className="sm-term__title">Recorded session · {DEMO.host} · account sealed</span>
+                    <span className="sm-term__title">Recorded session · {DEMO.host} · {DEMO.sealTitle}</span>
                     {seen >= V.commands.length ? (
                       <span className="sm-ran"><Check size={13} strokeWidth={3} /> Ran {V.commands.length} of {V.commands.length}</span>
                     ) : (
@@ -857,7 +694,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                       const state = i < seen ? "is-done" : watching && i === seen ? "is-run" : "";
                       return (
                         <div key={c} className={`sm-cmd ${state}`}>
-                          <span className="sm-cmd__code"><span className="ps">PS C:\&gt; </span><span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 34)}ch` }} aria-label="Sealed command" /></span>
+                          <span className="sm-cmd__code"><span className="ps">{DEMO.linePrompt}</span><span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 34)}ch` }} aria-label="Sealed command" /></span>
                           <span className="sm-cmd__st">{i < seen ? <Check size={13} strokeWidth={3} /> : watching && i === seen ? <Loader2 size={13} className="sm-spin" /> : null}</span>
                         </div>
                       );
@@ -872,12 +709,12 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                       <span className="sm-feed__count">{seen} / {V.commands.length}</span>
                     </div>
                     <table className="sm-table">
-                      <thead><tr><th>Time</th><th>Event</th><th>Host</th><th>Command line</th><th>Status</th></tr></thead>
+                      <thead><tr><th>Time</th><th>Event</th><th>Host</th><th>{DEMO.columnLabel}</th><th>Status</th></tr></thead>
                       <tbody>
                         {V.commands.map((c, i) => i < seen ? (
                           <tr key={c} className={i === seen - 1 ? "is-new" : undefined}>
                             <td className="sm-mono">{eventTime(i)}</td>
-                            <td>Sysmon 1</td>
+                            <td>{DEMO.eventLabel}</td>
                             <td className="sm-mono">{DEMO.host}</td>
                             <td><span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 26)}ch` }} aria-label="Sealed until you find it" /></td>
                             <td><span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> In Sentinel</span></td>
@@ -910,7 +747,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             {step === 3 && !complete && (
               <section>
                 {head(3)}
-                {noor("14:01", <p>Everything is in Sentinel. Answer four questions for me: who ran it, how much they ran, where they started, and whether they went after the domain itself.</p>)}
+                {noor("14:01", DEMO.msgs.hunt)}
                 <p className="sm-lead">Open your workspace in the Microsoft Defender portal and query your logs with KQL. Each answer comes from your own telemetry, so no two students share the same flags.</p>
                 {nudge}
                 <div className="sm-ctf">
@@ -996,7 +833,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                     <h2 className="sm-sec__h"><Fingerprint size={17} className="sm-ic--accent" /> What you uncovered<small>Unsealed from your logs</small></h2>
                     <div className="sm-card">
                       <table className="sm-table">
-                        <thead><tr><th>Time</th><th>Account</th><th>Host</th><th>Command line</th></tr></thead>
+                        <thead><tr><th>Time</th><th>{DEMO.whoLabel}</th><th>Host</th><th>{DEMO.columnLabel}</th></tr></thead>
                         <tbody>
                           {V.commands.map((c, i) => (
                             <tr key={c} style={{ animationDelay: `${i * 70}ms` }}>
@@ -1045,8 +882,8 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             {step === 4 && !complete && (
               <section>
                 {head(4)}
-                {noor("14:12", <p>So it was <strong>{V.account}</strong>: {V.commands.length} commands in under two minutes, starting with <span className="sm-mono">{V.commands[0]}</span>. We only caught it because Defender happened to flag it. Build me a rule that catches the next one on its own, without paging us every time IT runs net user.</p>)}
-                <p className="sm-lead">Create a scheduled analytics rule in your workspace. Range finds it automatically and tests it twice: against a new variant from a different account, and against legitimate admin activity that looks similar.</p>
+                {noor("14:12", DEMO.msgs.detect(V))}
+                <p className="sm-lead">{DEMO.ruleLead}</p>
                 {nudge}
                 {!ruleFound ? (
                   <div className="sm-card sm-scan">
@@ -1086,7 +923,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                     {pipe === "pass" && (
                       <div className="sm-pass">
                         <span className="sm-seal"><ShieldCheck size={28} /></span>
-                        <div><p className="sm-pass__t">Rule passed</p><p className="sm-pass__s">It detected the new variant and ignored legitimate admin activity. It has been added to your portfolio.</p></div>
+                        <div><p className="sm-pass__t">Rule passed</p><p className="sm-pass__s">It detected the new variant and ignored the look-alike activity. It has been added to your portfolio.</p></div>
                         <div className="sm-pass__stats">
                           <div><b>1/1</b><span>Attacks detected</span></div>
                           <div><b>0</b><span>False positives</span></div>
@@ -1108,13 +945,13 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             {step === 5 && !complete && (
               <section>
                 {head(5)}
-                {noor("14:22", <><p>Your rule has its first catch: <strong>{DEMO.replayAccount}</strong>, running the same pattern on {DEMO.host}. Treat it as real from here on. Two finance accounts mapping the domain on the same day is no longer one curious user.</p><p>Work the incident and tell me whether the two are connected.</p></>)}
+                {noor("14:22", DEMO.msgs.triage)}
                 <p className="sm-lead">Work {DEMO.triageIncident} in the Defender portal as a Tier 1 analyst would. Range reads the owner, status, classification and comments you set there.</p>
                 {nudge}
                 <div className="sm-card sm-inc">
                   <div className="sm-inc__head">
                     <div className="sm-inc__meta">
-                      <span className="sm-sev">Medium</span>
+                      <span className="sm-sev">{DEMO.severity}</span>
                       <span className="sm-inc__no">{DEMO.triageIncident}</span>
                       <span>· Raised 14:21 by your rule</span>
                     </div>
@@ -1136,12 +973,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                   <h2 className="sm-sec__h">What Range checks<small>{triaged ? "4 of 4" : "0 of 4"}</small></h2>
                   <div className="sm-card">
                     <ul className="sm-checks">
-                      {[
-                        ["Assigned to you", "Owner"],
-                        ["Closed, or escalated with a note", "Status"],
-                        ["Classified as true positive", "Range ran a real attack"],
-                        ["Comment links the activity to the first account", "Comments"],
-                      ].map(([c, s], i) => (
+                      {DEMO.triageChecks.map(([c, s], i) => (
                         <li key={c} className={triaged ? "ok" : undefined} style={triaged ? { animationDelay: `${i * 90}ms` } : undefined}>
                           <span className={triaged ? "sm-ic sm-ic--good" : "sm-ic"}>{triaged ? <Check size={16} strokeWidth={3} /> : <Circle size={14} />}</span>
                           <span>{c}</span>
@@ -1170,7 +1002,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
             {step === 6 && !complete && (
               <section>
                 {head(6)}
-                {noor("14:27", <p>Good triage. This leaves the SOC tonight, so whoever picks it up must be able to act without calling you. Give me both accounts, the timeline, your decision and what you checked to rule out an approved change.</p>)}
+                {noor("14:27", DEMO.msgs.report)}
                 <p className="sm-lead">Range verifies your facts against what actually happened in your lab, and Coach assesses your reasoning.</p>
                 {nudge}
                 {!submitted ? (
@@ -1179,7 +1011,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                       <label className="sm-field">
                         <span className="sm-field__label"><FileText size={15} /> Summary</span>
                         <span className="sm-field__help">What happened, who was involved and how confident you are.</span>
-                        <textarea id="rep-summary" className="sm-input sm-textarea" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder={`At 14:00, the account ${V.account} ran ${V.commands.length} domain discovery commands on ${DEMO.host}. At 14:21, ${DEMO.replayAccount} ran the same pattern…`} />
+                        <textarea id="rep-summary" className="sm-input sm-textarea" value={summary} onChange={(e) => setSummary(e.target.value)} placeholder={DEMO.summaryPlaceholder(V)} />
                       </label>
                       <div className="sm-field">
                         <span className="sm-field__label"><ListOrdered size={15} /> Timeline</span>
@@ -1197,15 +1029,15 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                       </div>
                       <label className="sm-field">
                         <span className="sm-field__label"><Fingerprint size={15} /> Indicators</span>
-                        <span className="sm-field__help">Accounts, hosts and commands, separated by commas.</span>
-                        <input id="rep-iocs" className="sm-input sm-input--mono" value={iocs} onChange={(e) => setIocs(e.target.value)} placeholder={`${V.account}, ${DEMO.replayAccount}, ${DEMO.host}, net group /domain`} />
+                        <span className="sm-field__help">Accounts, addresses, hosts and commands, separated by commas.</span>
+                        <input id="rep-iocs" className="sm-input sm-input--mono" value={iocs} onChange={(e) => setIocs(e.target.value)} placeholder={DEMO.iocPlaceholder(V)} />
                       </label>
                       <div className="sm-field">
                         <span className="sm-field__label"><Gavel size={15} /> Decision</span>
                         <div className="sm-choices" role="radiogroup" aria-label="Decision">
                           {([
                             ["close", "Close as benign", "The activity has a legitimate explanation, such as an approved change."],
-                            ["contain", "Contain", "Disable both accounts and close as a true positive."],
+                            ["contain", "Contain", DEMO.containHelp],
                             ["escalate", "Escalate to Tier 2", "Hand off with a note Tier 2 can act on."],
                           ] as const).map(([v, label, help]) => (
                             <label key={v} className={decision === v ? "sm-choice sm-choice--on" : "sm-choice"}>
@@ -1247,7 +1079,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                     <div className="sm-card sm-grade">
                       <div className="sm-grade__head"><ShieldCheck size={18} className="sm-ic--good" /><strong>Facts checked against your run record</strong><span className="sm-grade__score">3 of 3</span></div>
                       <ul>
-                        <li><span className="sm-ic sm-ic--good"><Check size={16} strokeWidth={3} /></span>Both accounts and the host match the activity Range generated.</li>
+                        <li><span className="sm-ic sm-ic--good"><Check size={16} strokeWidth={3} /></span>{DEMO.gradeFacts}</li>
                         <li><span className="sm-ic sm-ic--good"><Check size={16} strokeWidth={3} /></span>Timeline entries fall within the attack window.</li>
                         <li><span className="sm-ic sm-ic--good"><Check size={16} strokeWidth={3} /></span>Incident {DEMO.triageIncident} is referenced.</li>
                       </ul>
@@ -1278,7 +1110,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                 <p className="sm-p">{preview
                   ? "That was the full case on sample data. When Phase 2 opens, you'll work it on your own lab and Sentinel workspace, and five pieces of work go to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report."
                   : "Five pieces of work from this case have been added to your portfolio, each marked Verified by Range: the replayed activity, the flags you captured, the detection rule that passed testing, the incident you closed and your report."}</p>
-                <div className="sm-done__noor">{noor("14:34", <p>{NOOR_CLOSE[decision || "contain"]} Your rule stays on in production, so next time we&apos;ll know within five minutes.</p>)}</div>
+                <div className="sm-done__noor">{noor("14:34", <p>{DEMO.close[decision || "contain"]} {DEMO.closeTail}</p>)}</div>
                 <div className="sm-stats">
                   <div className="sm-stat"><b>{fmtClock(elapsed)}</b><span>Mission time</span></div>
                   <div className="sm-stat"><b>{solvedCount}/{DEMO.flags.length}</b><span>Flags</span></div>
@@ -1289,7 +1121,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext }: { 
                   <div className="sm-pcard__top"><span>{preview ? "Goes to your portfolio when Phase 2 opens" : "Added to your portfolio"}</span><span className="sm-pcard__badge"><Check size={11} strokeWidth={3} /> Verified by Range</span></div>
                   <div className="sm-pcard__body">
                     <p className="sm-pcard__t">Detection: {DEMO.rule.name}</p>
-                    <p className="sm-pcard__s">Detected a new attack variant and ignored approved admin activity. The KQL, test results, the incident it raised and your report are attached.</p>
+                    <p className="sm-pcard__s">Detected a new attack variant and ignored the look-alike activity. The KQL, test results, the incident it raised and your report are attached.</p>
                   </div>
                 </div>
                 <div className="sm-actions">
