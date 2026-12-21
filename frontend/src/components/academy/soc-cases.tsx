@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CASE_WEEK0, CASE_WEEK2, CASE_WEEK3, CASE_WEEK4, CASE_WEEK5, CASE_WEEK6, CASE_WEEK7 } from "./soc-cases-weeks";
 
 // The cases the SOC console plays. Everything the console says or shows about a
 // case lives here, so the console itself is the same for every case: the
@@ -68,6 +69,8 @@ export type SocCaseDef = {
   timelineSeed: (v: CaseVariant) => { t: string; e: string };
   /** Clock time (hh:mm) the recorded activity starts at. */
   burstAt: string;
+  /** When the lead speaks: the brief, each of steps 2-6, and the close. */
+  clock?: [string, string, string, string, string, string, string];
   checks: (text: string, v: CaseVariant) => { label: string; ok: boolean }[];
   summaryPlaceholder: (v: CaseVariant) => string;
   iocPlaceholder: (v: CaseVariant) => string;
@@ -373,6 +376,7 @@ export const CASE_WEEK1: SocCaseDef = {
   ],
   timelineSeed: (v) => ({ t: "02:07:12", e: `First failed sign-in from ${v.account} for ${v.who?.[0] ?? "an unknown name"}` }),
   burstAt: "02:07",
+  clock: ["06:00", "06:01", "06:03", "06:12", "06:22", "06:27", "06:34"],
   checks: (text, v) => [
     { label: "Both sources identified", ok: text.includes(v.account) && text.includes("10.20.4.91") },
     { label: "The real account named", ok: text.includes((v.who?.[v.who.length - 1] ?? "").toLowerCase()) },
@@ -442,7 +446,14 @@ export const CASE_WEEK1: SocCaseDef = {
   closeTail: "Your rule stays on, so the next sweep pages us within ten minutes.",
 };
 
-/** The case each week opens. Weeks without their own case yet play the design sample. */
+/** The case each week opens, keyed by the week entry slug. */
 export const WEEK_CASES: Record<string, SocCaseDef> = {
+  "week-0": CASE_WEEK0,
   "week-1": CASE_WEEK1,
+  "week-2": CASE_WEEK2,
+  "week-3": CASE_WEEK3,
+  "week-4": CASE_WEEK4,
+  "week-5": CASE_WEEK5,
+  "week-6": CASE_WEEK6,
+  "week-7": CASE_WEEK7,
 };
