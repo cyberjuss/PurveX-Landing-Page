@@ -308,6 +308,22 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 }
 .academy-bg .ax-wkbar__next { font-weight: 600; }
 
+/* ---- The Desk (audit, 2026-12-21) ----
+   Its buttons join the one main button, and every one is a fill: the locked
+   clock-in, the quiet ticket actions and the lab check get a soft accent fill
+   in place of an outline. */
+.academy-bg :is(.dk-clockin__go, .dk-go, .dr-verify__go) {
+  height: 44px; padding: 0 20px; font-size: var(--ty-note); font-weight: 600; letter-spacing: 0;
+}
+.academy-bg[data-academy-theme] :is(.dk-go--quiet, .dk-clockin.is-locked .dk-clockin__go, .dr-verify__go) {
+  border-color: transparent; background: color-mix(in srgb, var(--rd-accent) 14%, transparent);
+  background-image: none; box-shadow: none; color: var(--rd-accent);
+}
+.academy-bg[data-academy-theme] :is(.dk-go--quiet, .dk-clockin.is-locked .dk-clockin__go, .dr-verify__go):hover:not(:disabled) {
+  border-color: transparent; background: color-mix(in srgb, var(--rd-accent) 22%, transparent); color: var(--rd-accent); filter: none;
+}
+.academy-bg .dk-ticket__next { border-radius: 0; }
+
 /* ---- Square corners, the last few (audit, 2026-12-20) ----
    The rank seals on Readiness stay round: they are emblems, not boxes. */
 .academy-bg :is(
