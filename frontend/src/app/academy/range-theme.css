@@ -95,7 +95,6 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 .ax-path__row--preview:hover .ax-path__title { color: var(--rd-accent); }
 
 /* ---- The rail, as the SOC Center draws it (soc-center.css .sc-nav) ---- */
-.ax-railabel { margin: 0 0 -10px; font-size: var(--ty-micro, 0.75rem); font-weight: 600; color: var(--rd-ink-3); }
 .ax-phaserow > button { font-size: 14px; }
 .ax-phaseic { color: var(--rd-ink-3); }
 .ax-phaseic--done { color: var(--rd-good, #0f9f6e); }
@@ -285,7 +284,6 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
 .ax-prog__bar i { border-radius: 0; }
 
 /* ---- Rail type, a size up (user: "words should be bigger") ---- */
-.academy-bg .ax-railabel { font-size: 13px; }
 .academy-bg .ax-prog__row span { font-size: 13px; }
 .academy-bg .ax-prog__row em { font-size: 1.2rem; }
 .academy-bg .ax-phaserow > button,

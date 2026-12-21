@@ -57,9 +57,6 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
         </span>
       </div>
 
-      {/* The rail heading. Negative margin pulls it to the list. */}
-      <p className="ax-railabel">Your training</p>
-
       {phases.map((phase) => {
         const entries = entriesOf(phase);
         // /academy/${phase.slug} redirects straight into a week, so that
@@ -182,6 +179,9 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
           // the prefix so the row keeps only the part that differs.
           // The tile carries the number now, so "Week 2 —" goes from the name.
           const label = entry.title.replace(/^Home Lab\s*[—-]\s*/, "").replace(/^Week\s+\d+\s*[—–-]\s*/, "");
+          // The tile shows the week's own number, so a Week 0 ahead of Week 1
+          // does not push every later week up by one.
+          const num = Number(entry.title.match(/^Week\s+(\d+)/)?.[1] ?? n + 1);
           const active = pathname === href;
           const done = isComplete(phase.slug, entry.slug);
           // What the week actually asks of you: its quiz, labs and challenges.
@@ -207,7 +207,7 @@ export function AcademySidebar({ phases, onNavigate, discord = false }: { phases
                 >
                   {active && <span className="ax-week__bar" aria-hidden />}
                   <span className={`ax-week__ic${done ? " is-done" : ""}`} aria-hidden>
-                    {done ? <Check className="h-3 w-3" strokeWidth={3} /> : n + 1}
+                    {done ? <Check className="h-3 w-3" strokeWidth={3} /> : num}
                   </span>
                   <span className="ax-week__name truncate">{label}</span>
                   {done ? (
