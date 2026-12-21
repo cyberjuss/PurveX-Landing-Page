@@ -8,17 +8,17 @@
 //
 // npm run check:lab-script fails if this file and the scripts disagree.
 
-export const LAB_SCRIPT_VERSION = 39;
+export const LAB_SCRIPT_VERSION = 41;
 
 export const LAB_SCRIPT_HASHES: Record<string, string> = {
-  "Build-Environment.ps1": "8623a093603489aec96a1dac756bf67961c4bb1a274ab0963652f4e63a1c2edb",
+  "Build-Environment.ps1": "f28ebf19211c2def8491a7ade7ccc4df63cf60656aed7b76beb808eb11482c31",
   "incidents/Incident-AccessRequest.ps1": "e00bbcd8721e003b150d2a27ec056e4421002ff227be40cad20080e348938bff",
   "incidents/Incident-AdminPSO.ps1": "e9b341b0c36a2145e51d171148ffbdfe00363931a5232e1a9381023aaf40f7ce",
   "incidents/Incident-ApprovedChange.ps1": "798d3f544fb6df3805b8380995d8accfe5c81f38c2e43670332768a5b4f2db1a",
   "incidents/Incident-BackdoorAccount.ps1": "613fc10b12b81c1fce47b3024bce4560821de52933e895aae814cc9f58f3bdf0",
   "incidents/Incident-BruteForce.ps1": "b4cb2ada2ecc4d729582565a0bd0abe011000763e6852ace2cd567d5aa0a379b",
   "incidents/Incident-Common.ps1": "5732fc7ae0ea60186b1078904eb6509d36c2edc7839909b21f28ac86d0b5c01a",
-  "incidents/Incident-Compromise.ps1": "2e0e7097a3fee304f9de9008db07e6fd3d57aef8273dd2509225b63be51b39fe",
+  "incidents/Incident-Compromise.ps1": "e2c55cf69d10e2aba662f83ebba296fe0631b854392a0099f3311e897a7802d1",
   "incidents/Incident-Delegation.ps1": "0e04f15f87ad22563c41568b5397755660acc7c10e3497cd0c5011de9658898c",
   "incidents/Incident-DeptTransfer.ps1": "56d0d1970b86e7b901d2b54696c25658ea7d95f20dff5ca1f1156f4ba0d93da3",
   "incidents/Incident-Disable.ps1": "46938587c6462dccb2124c12f4de804dd02c5c6b3fa0bb59e085ca5c8a68bd40",
