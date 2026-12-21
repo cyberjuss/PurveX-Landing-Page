@@ -609,6 +609,7 @@ export function CoachChat() {
                 ))}
               </div>
             )}
+            <div className="pc-composer__box">
             <textarea
               ref={taRef}
               className="pc-dock__field pc-composer__field"
@@ -682,19 +683,23 @@ export function CoachChat() {
                 <ArrowUp className="h-4 w-4" aria-hidden />
               </button>
             </div>
+            </div>
           </div>
           {attachError && <p className="pc-dock__err">{attachError}</p>}
           {remaining !== null && (
             <p className="pc-dock__left">
-              {remaining} left today
-              {remaining <= 5 && (
-                <>
-                  {" · "}
-                  <a href="/range/drill" className="pc-dock__earn">
-                    Earn more with a drill
-                  </a>
-                </>
-              )}
+              <span className="pc-dock__hint">Enter to send</span>
+              <span>
+                {remaining} left today
+                {remaining <= 5 && (
+                  <>
+                    {" · "}
+                    <a href="/range/drill" className="pc-dock__earn">
+                      Earn more with a drill
+                    </a>
+                  </>
+                )}
+              </span>
             </p>
           )}
         </form>
