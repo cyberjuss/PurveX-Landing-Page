@@ -303,7 +303,7 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
    Every primary action in the portal is the same size as the home page's:
    44px tall, note-size text, semibold. The week bar's next button is part of
    the bar and keeps the bar's height. */
-.academy-bg :is(.rd-cta--primary, .sc-hero .sm-btn--prim, .sc-case .sm-btn--prim, .cc-go, .ax-first-step__go, .ax-continue__go) {
+.academy-bg :is(.rd-cta--primary, .cc-go, .ax-first-step__go, .ax-continue__go) {
   height: 44px; padding: 0 20px; font-size: var(--ty-note); font-weight: 600; letter-spacing: 0;
 }
 .academy-bg .ax-wkbar__next { font-weight: 600; }

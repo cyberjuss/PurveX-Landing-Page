@@ -11,6 +11,12 @@ const L = (week: string, tab: string | null, label: string): LessonLink => ({
   label,
 });
 
+const P2 = "/range/phase-2";
+const L2 = (week: string, tab: string | null, label: string): LessonLink => ({
+  href: `${P2}/${week}${tab ? `#${tab}` : ""}`,
+  label,
+});
+
 const JOB_LESSONS: Record<string, LessonLink> = {
   "enable-account": L("home-lab-desk", "unlock-or-reset", "Unlock or Reset"),
   "reset-password": L("home-lab-desk", "unlock-or-reset", "Unlock or Reset"),
@@ -52,6 +58,10 @@ const SKILL_LESSONS: Record<Skill, LessonLink> = {
   logs: L("week-4", "authentication", "Authentication"),
   access: L("week-4", "authorization", "Authorization"),
   risk: L("week-1", "risk", "Risk"),
+  investigation: L2("week-3", null, "Week 3: Delivery"),
+  triage: L2("week-4", null, "Week 4: Exploitation"),
+  killchain: L2("week-1", null, "Week 1: The Cyber Kill Chain"),
+  attack: L2("week-1", null, "Week 1: The Cyber Kill Chain"),
 };
 
 /** The lesson behind a ticket: its job's section when known, else its skill's. */

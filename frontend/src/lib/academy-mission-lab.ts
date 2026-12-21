@@ -212,6 +212,41 @@ const MISSION_LAB = {
     ],
     { tickets: ["INC-1076"] }
   ),
+  // Phase 2's kill chain weeks (2026-12-21). Weeks 1-3 read planted evidence
+  // only; the rest end in a real change, the same checks the older tickets use.
+  "rec-01": G([], { tickets: ["INC-1073"] }),
+  "wpn-01": G([], { tickets: ["INC-1074"] }),
+  "dlv-01": G([], { tickets: ["INC-1074"] }),
+  "exp-08": G(
+    [
+      { c: { t: "enabled", sam: "svc-reports", want: false }, label: "The retired svc-reports account is disabled" },
+      { c: { t: "present", sam: "svc-reports" }, label: "Its directory record is kept" },
+      { c: { t: "spn", sam: "svc-reports", want: false }, label: "svc-reports has no SPN left" },
+    ],
+    { users: ["svc-reports"] }
+  ),
+  "ins-08": G(
+    [
+      { c: { t: "member", sam: "ezra.lund", group: "Server Admins", want: false }, label: "ezra.lund is no longer in Server Admins" },
+      { c: { t: "enabled", sam: "ezra.lund", want: true }, label: "The account itself is kept and enabled" },
+    ],
+    { users: ["ezra.lund"] }
+  ),
+  "cnc-08": G(
+    [
+      { c: { t: "fwRuleBlock", name: "INC-1075 Beacon Block", remoteAddress: "203.0.113.91" }, label: "A scoped outbound block is enabled for the observed destination" },
+      { c: { t: "fwRuleOff", name: "Office Telemetry Upload" }, label: "The attacker's Allow rule is disabled" },
+    ],
+    { tickets: ["INC-1075"] }
+  ),
+  "aoo-03": G(
+    [
+      { c: { t: "file", path: "Shares\\IT\\staged-export.zip", want: false }, label: "The staged file is gone from the IT share" },
+      { c: { t: "file", path: "Quarantine\\staged-export.zip", want: true }, label: "It is kept in C:\\PurveX\\Quarantine" },
+    ],
+    { tickets: ["INC-1076"] }
+  ),
+  "aoo-07": G([{ c: { t: "audit", sub: "Directory Service Access", need: "Success" }, label: "Directory Service Access is audited for success" }]),
   // The client data review reads the synthetic records the lab plants on its
   // shares. Every task needs them on the share before it can be answered; the
   // last one also needs the least-privilege group the student builds.

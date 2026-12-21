@@ -58,17 +58,16 @@ export const COMPETENCIES: Competency[] = [
     title: "Threat Detection and Triage",
     why: "Documents the 5 Ws and calls true or false positive before escalating",
     phase: "phase-2",
-    // One per Phase 2 week: the dedicated 5 Ws challenge, then a classification
-    // ticket from each stage of the Cyber Kill Chain arc.
-    jobs: ["sm2-02", "kcr-08", "kcd-06", "kce-07", "kci-07", "kcc-08", "kca-06"],
+    // One triage decision from each of Phase 2's kill chain weeks.
+    jobs: ["rec-08", "wpn-08", "dlv-08", "exp-06", "ins-05", "cnc-07", "aoo-04"],
   },
   {
     id: "attack-mapping",
     title: "MITRE ATT&CK and Kill Chain Analysis",
     why: "Maps attacker actions to ATT&CK techniques and kill chain stages",
     phase: "phase-2",
-    // One technique-id ticket per kill chain stage, plus a stage-naming ticket.
-    jobs: ["kcr-05", "kcw-04", "kcd-05", "kci-03", "kcc-04", "kca-02", "kcr-09"],
+    // One technique-id ticket per kill chain stage.
+    jobs: ["rec-07", "wpn-07", "dlv-07", "exp-08", "ins-07", "cnc-06", "aoo-06"],
   },
 ];
 
