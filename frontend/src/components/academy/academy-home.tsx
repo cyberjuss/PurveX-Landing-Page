@@ -26,7 +26,7 @@ const PHASE_COPY: { slug: string; href: string; title: string; body: string }[] 
     slug: "phase-2",
     href: "/range/phase-2",
     title: "Threat Detection & Log Analysis",
-    body: "Read the host and the log before you call it",
+    body: "Follow one intrusion through the kill chain in your own lab",
   },
   {
     slug: "phase-3",
