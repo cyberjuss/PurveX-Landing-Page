@@ -102,66 +102,12 @@ const MISSION_LAB = {
     ],
     { tickets: ["INC-1055"] }
   ),
-  // Scope SMB to the training pod's local subnet so the domain controller
-  // continues serving required shares to its clients. Production networks
-  // must map every approved client subnet before applying a restriction.
-  "zt-02": G(
-    [{ c: { t: "fwRuleScope", name: "PurveX Legacy - Internal File Access", remoteAddress: "LocalSubnet4" }, label: "The SMB rule is limited to the local IPv4 subnet and remains enabled" }],
-    { tickets: ["INC-1067"] }
-  ),
-  // The Credential Campaign: require both the effective Block rule and the
-  // cleanup of the redundant training Allow entry. cp-03 only names the task.
-  "cp-04": G(
-    [
-      { c: { t: "fwRuleBlock", name: "INC-1069 Beacon Block", remoteAddress: "203.0.113.88" }, label: "A scoped outbound block is enabled for the observed destination" },
-      { c: { t: "fwRuleOff", name: "PurveX Update Helper Service" }, label: "The redundant training Allow rule is disabled" },
-    ],
-    { tickets: ["INC-1069"] }
-  ),
-  // The Open Door campaign's own Installation/C2 stage, with its own scoped
-  // Block rule and redundant Allow entry. od-04 only names the task.
-  "od-05": G(
-    [
-      { c: { t: "fwRuleBlock", name: "INC-1077 Beacon Block", remoteAddress: "203.0.113.104" }, label: "A scoped outbound block is enabled for the observed destination" },
-      { c: { t: "fwRuleOff", name: "Directory Replication Sync" }, label: "The redundant training Allow rule is disabled" },
-    ],
-    { tickets: ["INC-1077"] }
-  ),
-  // The Open Door campaign's Actions on Objectives: the staged export is
-  // moved to Quarantine, the same file-pair check ao-02/cry-06 already use.
-  // od-06 (naming the file) has no lab-state check, same as tq-06.
-  "od-07": G(
-    [
-      { c: { t: "file", path: "Shares\\Compliance\\ops-batch-export.csv", want: false }, label: "The staged file is gone from the Compliance share" },
-      { c: { t: "file", path: "Quarantine\\ops-batch-export.csv", want: true }, label: "It is kept in C:\\PurveX\\Quarantine" },
-    ],
-    { tickets: ["INC-1078"] }
-  ),
-  // The retired service account is disabled and its obsolete SPN removed.
-  "rk-03": G(
-    [
-      { c: { t: "enabled", sam: "svc-reports", want: false }, label: "The retired svc-reports account is disabled" },
-      { c: { t: "spn", sam: "svc-reports", want: false }, label: "svc-reports has no SPN left" },
-    ],
-    { users: ["svc-reports"] }
-  ),
-  // This lesson verifies the Windows audit-policy switch. Production DCSync
-  // detection also needs a matching domain-object SACL and central collection.
-  "rk-05": G([{ c: { t: "audit", sub: "Directory Service Access", need: "Success" }, label: "Directory Service Access is audited for success" }]),
   // Turn On Script Logging's capstone: the registry key the lab has the
   // student set, read straight from the machine, the way every other
   // real-change check here already is -- not a typed-answer guess.
-  "la2-04": G([{ c: { t: "sbl", want: true }, label: "PowerShell Script Block Logging is enabled" }]),
   // The TRACE capstone: verify the scoped Block entry exists and the seeded
   // Allow entry is disabled. The snapshot exposes destination addresses but
   // not remote ports, so the mission answer still checks the observed port.
-  "tr-08": G(
-    [
-      { c: { t: "fwRuleBlock", name: "INC-1150 Beacon Block", remoteAddress: "203.0.113.77" }, label: "A scoped outbound block is enabled for the observed destination" },
-      { c: { t: "fwRuleOff", name: "Windows Update Assistant Network" }, label: "The redundant training Allow rule is disabled" },
-    ],
-    { tickets: ["INC-1150"] }
-  ),
   // The wire-capture capstone: the burned service account is contained by
   // disabling it, which the snapshot reports. Kept, not deleted, so the review
   // still has it.
@@ -190,28 +136,10 @@ const MISSION_LAB = {
   // Same member check tq-05/cp-06 already use.
   // The sign-in log challenge's capstone: the account the real lockout event
   // pointed to is unlocked, the same flag check tq-02 already uses.
-  "sl-03": G(
-    [{ c: { t: "flag", sam: "petra.lindqvist", flag: "lockedOut", want: false }, label: "petra.lindqvist is not locked out" }],
-    { users: ["petra.lindqvist"] }
-  ),
   // The phishing chain's Installation/C2 capstone: its scoped block plus the
   // redundant seeded Allow entry being disabled.
-  "pi-02": G(
-    [
-      { c: { t: "fwRuleBlock", name: "INC-1075 Beacon Block", remoteAddress: "203.0.113.91" }, label: "A scoped outbound block is enabled for the observed destination" },
-      { c: { t: "fwRuleOff", name: "Office Telemetry Upload" }, label: "The redundant training Allow rule is disabled" },
-    ],
-    { tickets: ["INC-1075"] }
-  ),
   // The phishing chain's Actions on Objectives capstone: the staged file is
   // moved to Quarantine, the same file-pair check cry-06 already uses.
-  "ao-02": G(
-    [
-      { c: { t: "file", path: "Shares\\IT\\staged-export.zip", want: false }, label: "The staged file is gone from the IT share" },
-      { c: { t: "file", path: "Quarantine\\staged-export.zip", want: true }, label: "It is kept in C:\\PurveX\\Quarantine" },
-    ],
-    { tickets: ["INC-1076"] }
-  ),
   // Phase 2's kill chain weeks (2026-12-21). Weeks 1-3 read planted evidence
   // only; the rest end in a real change, the same checks the older tickets use.
   "rec-01": G([], { tickets: ["INC-1073"] }),

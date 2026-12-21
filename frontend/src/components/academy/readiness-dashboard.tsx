@@ -39,10 +39,13 @@ const CHALLENGES: { key: MissionCatalogEntry["challenge"]; label: string; blurb:
   { key: "tuesday-after-breach", label: "Tuesday After the Breach", blurb: "Decode, crack and contain on one IT desk morning" },
   { key: "network-change", label: "The Three-Minute Job", blurb: "Trace a cron job leaking a password and shut it down" },
   { key: "access-review", label: "The Quarterly Access Review", blurb: "Find and remove access that should not exist" },
-  { key: "credential-campaign", label: "The Credential Campaign", blurb: "A password-spray intrusion start to finish" },
-  { key: "phishing-chain", label: "The Phishing Chain", blurb: "A phishing attachment start to finish" },
-  { key: "open-door", label: "The Open Door", blurb: "A forgotten firewall rule, the task behind it and the staged data" },
-  { key: "keys-to-the-domain", label: "The Keys to the Domain", blurb: "Kerberoasting and DCSync" },
+  { key: "domain-recon", label: "Names That Don't Exist", blurb: "Week 1: reconnaissance in the sign-in log" },
+  { key: "know-the-payload", label: "What They Built", blurb: "Week 2: what a suspicious file really is" },
+  { key: "the-disguised-attachment", label: "The Rebalance Summary", blurb: "Week 3: how a disguised attachment arrived" },
+  { key: "the-guess-that-landed", label: "The Password That Worked", blurb: "Week 4: a spray, a lockout and the sign-in that got in" },
+  { key: "two-ways-to-stay", label: "Still There Tomorrow", blurb: "Week 5: a hidden task and an unapproved admin grant" },
+  { key: "the-logging-that-went-dark", label: "Every Fifteen Minutes", blurb: "Week 6: trace a beacon and cut the line" },
+  { key: "what-they-came-for", label: "The Export Nobody Asked For", blurb: "Week 7: staged data and a DCSync" },
 ];
 
 type Tone = "good" | "warn" | "bad" | "live" | "none";

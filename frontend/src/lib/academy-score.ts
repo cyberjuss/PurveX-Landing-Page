@@ -170,60 +170,17 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   // the Phase 2 Challenges page's sections list. Unlisted means unreachable,
   // not just unlinked, so they are dropped here too -- counting a mission no
   // page can show kept readiness from ever reaching 100.
-  "zt-01": "security",
-  "zt-02": "security",
-  "cp-03": "security",
-  "cp-04": "security",
   // Week 3's two Wireshark labs: the Check Yourself questions used to be a
   // client-only self-quiz (academy's self-check.ts), never counted toward
   // readiness. Converted to real ad-mission/ad-guess tickets so they do.
   // No "networking" skill exists; "logs" fits closest -- reading a capture
   // to understand what happened is the same move as reading an event log.
-  // Write a Detection: a real Suricata rule, written and run against the
-  // same scan the last lab only read by hand.
-  // Confirm the Map From the Command Line: Map Your Pod's companion lab,
-  // reading the domain controller's own listening ports with PowerShell
-  // instead of trusting the drag-and-drop diagram alone.
-  "nm-01": "security",
-  "nm-02": "security",
-  "nm-03": "security",
-  // soc-mindset's two labs: a real failed sign-in documented with the 5 W's,
-  // and the domain controller's own real default firewall posture, read
-  // straight from PowerShell instead of a slide.
-  "sm2-01": "investigation",
-  "sm2-05": "investigation",
-  "sm2-02": "investigation",
-  "sm2-03": "security",
-  "sm2-06": "security",
-  "sm2-04": "security",
-  // Log Analysis Fundamentals' three labs: one real sign-in correlated across
-  // both machines' own logs, PowerShell's own script-block logging turned on
-  // and read, and a real Sysmon process tree for behavior-based detection
-  // (moved here 2026-12-18 from the removed Malware week, old ids
-  // mw2-01/06/07/02, since later weeks already cite it as "Week 2's" hunt.
-  // Malware's other labs, mw2-03/05/04, were the EICAR/signature challenge,
-  // which was removed with the week and has no replacement).
-  "la2-01": "logs",
-  "la2-05": "logs",
-  "la2-02": "logs",
-  "la2-03": "logs",
-  "la2-06": "logs",
-  "la2-04": "logs",
-  "la2-07": "logs",
-  "la2-08": "security",
-  "la2-09": "logs",
-  "la2-10": "security",
   "tq-20": "troubleshooting",
   "tq-21": "security",
   "tq-22": "security",
   "tq-23": "security",
   "tq-24": "security",
   "tq-25": "directory",
-  "tq-06": "security",
-  "tq-07": "logs",
-  "tq-08": "security",
-  "tq-09": "security",
-  "tq-10": "security",
   // Week 4's effective-access challenge, replacing the old browser-only
   // "Who Can Open This?" widget with a real audit against the lab's own
   // Compliance Users group.
@@ -239,73 +196,10 @@ export const MISSION_SKILLS: Record<string, Skill> = {
   "cd-05": "security",
   "cd-06": "security",
   "cd-07": "accounts",
-  // Campaign 1, The Credential Campaign: real events read from the lab's
-  // own Security log, plus a KQL detection-writing step and a final
-  // Kill Chain mapping.
-  "sl-01": "logs",
-  "sl-02": "logs",
-  "sl-03": "logs",
-  "cc-11": "logs",
-  "cc-12": "security",
-  // Campaign 2, The Phishing Chain: a second real intrusion, this one with
-  // a real Delivery artifact to hash against VirusTotal and a real beacon
-  // to capture live in Wireshark.
-  "rc-01": "logs",
-  "dl-01": "security",
-  "pc-03": "security",
-  "pi-01": "security",
-  "pc-05": "logs",
-  "pi-02": "security",
-  "ao-01": "security",
-  "ao-02": "security",
-  "pc-10": "security",
-  // Campaign 3, The Open Door: the legacy SMB rule, proven in use before it
-  // is closed, then the same Installation/C2/Actions-on-Objectives shape
-  // behind a different entry point.
-  "od-02": "logs",
-  "od-04": "security",
-  "od-05": "security",
-  "od-06": "security",
-  "od-07": "security",
-  "od-08": "security",
-  "od-09": "security",
-  // Campaign 4, The Keys to the Domain: Kerberoasting and DCSync, the two
-  // techniques CISA's own September 2024 AD-compromise guide names most,
-  // plus a real Sysmon-based process-lineage step.
-  "rk-01": "logs",
-  "rk-02": "security",
-  "rk-04": "security",
-  "rk-03": "security",
-  "rk-05": "security",
-  "rk-06": "security",
-  "rk-07": "security",
-  "rk-08": "logs",
-  "rk-09": "security",
   // Questions added to the course without a line here. An id missing from this
   // map is dropped every time progress is read back (sanitizeResults), so the
   // solve vanished on reload and its challenge could never complete.
   // check:range:challenges now fails if a challenge question is left out.
-  "sm-01": "security",
-  "sm-02": "security",
-  "bt-01": "security",
-  "bt-02": "security",
-  "bt-03": "security",
-  "th-01": "security",
-  "tr-01": "logs",
-  "tr-02": "logs",
-  "tr-03": "logs",
-  "tr-04": "logs",
-  "tr-05": "logs",
-  "tr-06": "logs",
-  "tr-07": "logs",
-  "tr-08": "logs",
-  // The old Cyber Kill Chain arc's intro challenge (2026-12-18), kept while
-  // Phase 2 is locked. Its seven stage challenges were replaced on 2026-12-21.
-  "kc6-01": "security",
-  "kc6-02": "security",
-  "kc6-03": "security",
-  "kc6-04": "logs",
-  "kc6-05": "security",
   // Phase 2's seven kill chain weeks (2026-12-21).
   "rec-01": "logs",
   "rec-02": "logs",
