@@ -641,7 +641,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                   )}
                 </dl>
                 <div className="sm-sec">
-                  <h2 className="sm-sec__h">What you will demonstrate</h2>
+                  <h2 className="sm-sec__h"><Compass size={17} className="sm-ic--accent" /> What you will demonstrate</h2>
                   <div className="sm-prove">
                     {[
                       { icon: Search, t: "Investigation", s: DEMO.investigation },
@@ -902,7 +902,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                 )}
                 {ruleFound && (
                   <div className="sm-sec">
-                    <h2 className="sm-sec__h">Live test<small>{nodesDone} of {nodes.length} checks</small></h2>
+                    <h2 className="sm-sec__h"><Zap size={17} className="sm-ic--accent" /> Live test<small>{nodesDone} of {nodes.length} checks</small></h2>
                     <div className="sm-card">
                       <div className="sm-track">
                         <div className="sm-track__line"><div className="sm-track__fill" style={{ width: `${(Math.min(nodesDone, nodes.length - 1) / (nodes.length - 1)) * 100}%` }} /></div>
@@ -974,7 +974,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                   </div>
                 </div>
                 <div className="sm-sec">
-                  <h2 className="sm-sec__h">What Range checks<small>{triaged ? "4 of 4" : "0 of 4"}</small></h2>
+                  <h2 className="sm-sec__h"><ShieldCheck size={17} className="sm-ic--accent" /> What Range checks<small>{triaged ? "4 of 4" : "0 of 4"}</small></h2>
                   <div className="sm-card">
                     <ul className="sm-checks">
                       {DEMO.triageChecks.map(([c, s], i) => (
