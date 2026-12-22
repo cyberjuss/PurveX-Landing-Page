@@ -157,6 +157,20 @@
 .sm-tag--accent { color: var(--rd-accent); border-color: color-mix(in srgb, var(--rd-accent) 45%, transparent); background: color-mix(in srgb, var(--rd-accent) 6%, var(--bg)); }
 .sm-h { margin: 8px 0 10px; font-family: var(--font-display, inherit); font-size: clamp(26px, 3vw, 34px); font-weight: 720; letter-spacing: -0.025em; line-height: 1.08; }
 .sm-lead { margin: 0 0 28px; font-size: var(--ty-lead); color: var(--rd-ink-2); line-height: 1.6; max-width: 66ch; }
+/* Opening scene: what happened, how it was caught, now it's yours. */
+.sm-scene { list-style: none; margin: 0 0 30px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rd-line); background: var(--rd-panel-2); }
+.sm-scene__beat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 3px; align-items: center; padding: 16px 18px; border-left: 1px solid var(--rd-line); }
+.sm-scene__beat:first-child { border-left: none; }
+.sm-scene__ic { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: #fff; background: var(--grad); box-shadow: var(--glow); }
+.sm-scene__beat--alert .sm-scene__ic { background: #f5b84b; color: #3a2704; box-shadow: 0 2px 12px rgba(245, 184, 75, 0.35); }
+.sm-scene__beat--you .sm-scene__ic { background: #2fae7a; color: #fff; box-shadow: 0 2px 12px rgba(47, 174, 122, 0.35); }
+.sm-scene__k { align-self: end; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rd-ink-3); }
+.sm-scene__d { align-self: start; font-size: 13.5px; line-height: 1.4; color: var(--rd-ink-2); }
+@media (max-width: 680px) {
+  .sm-scene { grid-template-columns: 1fr; }
+  .sm-scene__beat { border-left: none; border-top: 1px solid var(--rd-line); }
+  .sm-scene__beat:first-child { border-top: none; }
+}
 .sm-p { margin: 0 0 14px; font-size: var(--ty-body); line-height: 1.6; color: var(--rd-ink-2); }
 .sm-sec { margin-top: 48px; }
 .sm-sec__h { display: flex; align-items: center; gap: 11px; margin: 0 0 18px; font-size: var(--ty-h4); font-weight: 700; letter-spacing: -0.01em; }

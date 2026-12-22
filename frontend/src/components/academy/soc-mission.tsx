@@ -630,6 +630,25 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                 <p className="sm-eyebrow">{DEMO.eyebrow}</p>
                 <h1 className="sm-h">{DEMO.title}</h1>
                 <p className="sm-lead">{DEMO.lead}</p>
+                {DEMO.scene && (
+                  <ol className="sm-scene" aria-label="How this case reached you">
+                    <li className="sm-scene__beat">
+                      <span className="sm-scene__ic"><Clock size={17} aria-hidden /></span>
+                      <span className="sm-scene__k">{DEMO.burstAt}</span>
+                      <span className="sm-scene__d">{DEMO.scene.signal}</span>
+                    </li>
+                    <li className="sm-scene__beat sm-scene__beat--alert">
+                      <span className="sm-scene__ic"><Siren size={17} aria-hidden /></span>
+                      <span className="sm-scene__k">Flagged</span>
+                      <span className="sm-scene__d">{DEMO.scene.by}</span>
+                    </li>
+                    <li className="sm-scene__beat sm-scene__beat--you">
+                      <span className="sm-scene__ic"><User size={17} aria-hidden /></span>
+                      <span className="sm-scene__k">Now</span>
+                      <span className="sm-scene__d">The case is yours</span>
+                    </li>
+                  </ol>
+                )}
                 <div className="sm-brief">
                   <div className="sm-card sm-msg">
                     <div className="sm-avatar" aria-hidden>{P.initial}</div>
