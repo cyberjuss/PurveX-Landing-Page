@@ -630,7 +630,6 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                 <p className="sm-eyebrow">{DEMO.eyebrow}</p>
                 <h1 className="sm-h">{DEMO.title}</h1>
                 <p className="sm-lead">{DEMO.lead}</p>
-                <div className="sm-todo--brief">{todoBox(1)}</div>
                 <div className="sm-brief">
                   <div className="sm-card sm-msg">
                     <div className="sm-avatar" aria-hidden>{P.initial}</div>
