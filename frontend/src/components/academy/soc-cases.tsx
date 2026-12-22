@@ -37,6 +37,8 @@ export type SocCaseDef = {
   workspace: string;
   person: { name: string; role: string; initial: string };
   brief: ReactNode[];
+  /** Optional: the lead's asks, shown as bullets under the brief. */
+  briefTasks?: ReactNode[];
   chain: { stages: string[]; at: number } | null;
   tactic: { name: string; id: string };
   /** What a recorded line is, in the replay and the event table. */
@@ -96,7 +98,12 @@ export const CASE_DEMO: SocCaseDef = {
   person: { name: "Noor", role: "Tier 2 lead", initial: "N" },
   brief: [
     <>Defender flagged a finance account enumerating the domain from DC01 late this morning. I need to know whether this is a user exploring the system or someone mapping our environment.</>,
-    <>The alert gave us a summary but not the full process telemetry, so we will replay the session in your lab first. Then find out who did it and what they ran, build a rule so we catch the next one ourselves, and send me your report before you hand off.</>,
+    <>The alert gave us a summary but not the full process telemetry, so we will replay the session in your lab first. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Find out who did it and what they ran</>,
+    <>Build a rule so we catch the next one ourselves</>,
+    <>Send me your report before you hand off</>,
   ],
   chain: { stages: ["Reconnaissance", "Credential access", "Privilege escalation", "Lateral movement", "Persistence", "Exfiltration", "Impact"], at: 0 },
   tactic: { name: "Discovery", id: "TA0007" },
@@ -120,8 +127,8 @@ export const CASE_DEMO: SocCaseDef = {
         { id: "T1482", name: "Trust discovery" },
       ],
       commands: ["whoami /all", "systeminfo", "net user", 'net group "Domain Admins" /domain', "nltest /domain_trusts", "net view /domain"],
-      answers: { f1: ["tokafor", "purvextokafor"], f2: ["6", "six"], f3: ["whoamiall", "whoami"], f4: ["domain"] },
-      answerHint: "t.okafor · 6 · whoami /all · /domain",
+      answers: { f1: ["tokafor", "purvextokafor"], f2: ["6", "six"], f3: ["whoamiall", "whoami"], f4: ["domain"], f5: ["dc01", "DC01"], f6: ["1"], f7: ["discovery", "ta0007"], f8: ["Domain Admins", "domainadmins"], f9: ["2", "two"], f10: ["nltest", "nltestdomaintrusts"] },
+      answerHint: "t.okafor · 6 · whoami /all · /domain · DC01 · 1 · Discovery · Domain Admins · 2 · nltest",
     },
     {
       code: "R-4821-B",
@@ -134,8 +141,8 @@ export const CASE_DEMO: SocCaseDef = {
         { id: "T1087", name: "Account discovery" },
       ],
       commands: ["whoami /groups", "net localgroup administrators", 'net group "Enterprise Admins" /domain', "nltest /dclist:purvex.local", "dsquery user -limit 50"],
-      answers: { f1: ["mreyes", "purvexmreyes"], f2: ["5", "five"], f3: ["whoamigroups", "whoami"], f4: ["domain"] },
-      answerHint: "m.reyes · 5 · whoami /groups · /domain",
+      answers: { f1: ["mreyes", "purvexmreyes"], f2: ["5", "five"], f3: ["whoamigroups", "whoami"], f4: ["domain"], f5: ["dc01", "DC01"], f6: ["1"], f7: ["discovery", "ta0007"], f8: ["Enterprise Admins", "enterpriseadmins"], f9: ["2", "two"], f10: ["nltest", "nltestdclist"] },
+      answerHint: "m.reyes · 5 · whoami /groups · /domain · DC01 · 1 · Discovery · Enterprise Admins · 2 · nltest",
     },
     {
       code: "R-4821-C",
@@ -149,8 +156,8 @@ export const CASE_DEMO: SocCaseDef = {
         { id: "T1135", name: "Share discovery" },
       ],
       commands: ["hostname", "ipconfig /all", "net user /domain", 'net group "Domain Admins" /domain', "nltest /domain_trusts /all_trusts", "arp -a", "net share"],
-      answers: { f1: ["alindqvist", "purvexalindqvist"], f2: ["7", "seven"], f3: ["hostname"], f4: ["domain"] },
-      answerHint: "a.lindqvist · 7 · hostname · /domain",
+      answers: { f1: ["alindqvist", "purvexalindqvist"], f2: ["7", "seven"], f3: ["hostname"], f4: ["domain"], f5: ["dc01", "DC01"], f6: ["1"], f7: ["discovery", "ta0007"], f8: ["Domain Admins", "domainadmins"], f9: ["2", "two"], f10: ["nltest", "nltestdomaintrusts"] },
+      answerHint: "a.lindqvist · 7 · hostname · /domain · DC01 · 1 · Discovery · Domain Admins · 2 · nltest",
     },
   ],
   flags: [
@@ -158,6 +165,12 @@ export const CASE_DEMO: SocCaseDef = {
     { id: "f2", name: "Activity volume", q: "How many distinct discovery commands did that account run during the burst?", hint: "Use summarize with dcount() on the command line, grouped by account, within a short time bin.", coach: "You found the account. Now, does the question ask for all of its events, or only the different commands? Which KQL function counts unique values? Try it on that account in a short time window and check the number against what you see in the rows.", log: (v) => <>{v.commands.length} distinct commands in one burst</> },
     { id: "f3", name: "First command", q: "Which command ran first?", hint: "Sort that account's events by TimeGenerated ascending and take the first one.", coach: "First means earliest. Which column holds the time of each event, and which direction do you need to sort it so the oldest one comes to the top?", log: (v) => <>First command: <b>{v.commands[0]}</b></> },
     { id: "f4", name: "Command scope", q: "In the net group command line, which switch directs the query to a domain controller?", hint: "Read the full CommandLine field of the net group event. The switch appears at the end.", coach: "Open the net group event and read the whole command line, not just the command name. Which part tells Windows to ask a domain controller instead of the local machine?", log: () => <>Queries sent to the domain controller</> },
+    { id: "f5", name: "Host", q: "Which host did the account run the commands on?", hint: "Read the Computer field on the process events.", coach: "Every process event names the machine it ran on. Which host do all these discovery commands share? It is the one you would least want a finance account poking at.", log: () => <>All run on <b>DC01</b>, a domain controller</> },
+    { id: "f6", name: "Audit event", q: "Which Sysmon event ID records each process starting?", hint: "It is the process-creation event you filtered on to open the hunt.", coach: "Sysmon logs every new process under one event ID, and you have been filtering on it since the first query. What is its number?", log: () => <>Processes recorded as Sysmon event 1</> },
+    { id: "f7", name: "Tactic", q: "Which MITRE ATT&CK tactic do these commands map to?", hint: "Asking the machine and the domain to describe themselves is one named tactic.", coach: "Step back from the single commands and name the goal. Learning the environment before making a move is one tactic in the framework. Which one?", log: () => <>Mapped to the Discovery tactic</> },
+    { id: "f8", name: "Privileged target", q: "Which privileged domain group did the account read the membership of?", hint: "Read the net group command line. The group name is in quotes.", coach: "One command asks the domain for a group's members. Which of the groups it queried would hand an attacker control of the domain?", log: (v) => <>Read the membership of <b>{v.answers.f8[0]}</b></> },
+    { id: "f9", name: "Speed", q: "The whole sweep ran in under how many minutes?", hint: "Compare the time on the first and last process events.", coach: "Read the clock on the first and last commands. A person exploring takes their time. This ran start to finish in how long?", log: () => <>All of it in under <b>2</b> minutes</> },
+    { id: "f10", name: "Trust query", q: "Which built-in command did the account use to query the domain's trusts and controllers?", hint: "One command in the burst is neither net nor whoami. It asks about domain trust relationships.", coach: "Most of the commands start with net or whoami. One does not. Which program did they use to ask about the domain's trusts and its controllers?", log: () => <>Used <b>nltest</b> to map the trusts</> },
   ],
   queries: [
     { t: "14:02", q: "Event | where EventID == 1 | where TimeGenerated > ago(1h)" },
@@ -181,7 +194,7 @@ export const CASE_DEMO: SocCaseDef = {
   severity: "Medium",
   msgs: {
     replay: <p>Range has the session from the alert. Replay it on DC01 and confirm every event lands in Sentinel. I&apos;ve kept the account and the commands out of this view: finding them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Answer four questions for me: who ran it, how much they ran, where they started, and whether they went after the domain itself.</p>,
+    hunt: <p>Everything is in Sentinel. Work the burst end to end and bring me ten answers, from who ran it through to the command they used to map the domain&apos;s trusts. It all comes from your own telemetry.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong>: {v.commands.length} commands in under two minutes, starting with <span className="sm-mono">{v.commands[0]}</span>. We only caught it because Defender happened to flag it. Build me a rule that catches the next one on its own, without paging us every time IT runs net user.</p>,
     triage: <><p>Your rule has its first catch: <strong>r.alvarez</strong>, running the same pattern on DC01. Treat it as real from here on. Two finance accounts mapping the domain on the same day is no longer one curious user.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. This leaves the SOC tonight, so whoever picks it up must be able to act without calling you. Give me both accounts, the timeline, your decision and what you checked to rule out an approved change.</p>,
@@ -282,7 +295,13 @@ export const CASE_WEEK1: SocCaseDef = {
   person: { name: "Riley Grant", role: "Tier 2 lead", initial: "R" },
   brief: [
     <>Defender flagged a single account reading an unusual amount of the directory from one workstation this morning. Before the AD team&apos;s stand-up I need to know what it is: someone with a legitimate reason, or someone mapping the domain to plan their next move.</>,
-    <>We will replay the enumeration in your lab first. Then find out who ran it, from where, how much they read and which privileged groups they went for. Build a rule so we catch the next sweep ourselves, and send me a ticket I can file without a single follow-up question.</>,
+    <>We will replay the enumeration in your lab first. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Find who ran it, from where, and how much of the directory they read</>,
+    <>Pin down which privileged groups they went for</>,
+    <>Build a rule so we catch the next sweep ourselves</>,
+    <>Send me a ticket I can file without a single follow-up question</>,
   ],
   chain: { stages: KILL_CHAIN, at: 0 },
   tactic: { name: "Discovery", id: "TA0007" },
@@ -312,8 +331,8 @@ export const CASE_WEEK1: SocCaseDef = {
         "LDAP (objectClass=trustedDomain)",
         "LDAP tokenGroups → Domain Admins",
       ],
-      answers: { f1: ["p.okafor", "pokafor", "purvexpokafor"], f2: ["1842"], f3: ["WS-FIN-07", "wsfin07"], f4: ["Domain Admins", "domainadmins"] },
-      answerHint: "p.okafor · 1842 · WS-FIN-07 · Domain Admins",
+      answers: { f1: ["p.okafor", "pokafor", "purvexpokafor"], f2: ["1842"], f3: ["WS-FIN-07", "wsfin07"], f4: ["Domain Admins", "domainadmins"], f5: ["user"], f6: ["DC01", "dc01"], f7: ["4662"], f8: ["4624"], f9: ["08:47", "0847"], f10: ["Discovery", "TA0007"] },
+      answerHint: "p.okafor · 1842 · WS-FIN-07 · Domain Admins · user · DC01 · 4662 · 4624 · 08:47 · Discovery",
     },
     {
       code: "R-1073-B",
@@ -333,8 +352,8 @@ export const CASE_WEEK1: SocCaseDef = {
         "LDAP (objectClass=trustedDomain)",
         "LDAP tokenGroups → Enterprise Admins",
       ],
-      answers: { f1: ["d.meyer", "dmeyer", "purvexdmeyer"], f2: ["2104"], f3: ["WS-WM-03", "wswm03"], f4: ["Enterprise Admins", "enterpriseadmins"] },
-      answerHint: "d.meyer · 2104 · WS-WM-03 · Enterprise Admins",
+      answers: { f1: ["d.meyer", "dmeyer", "purvexdmeyer"], f2: ["2104"], f3: ["WS-WM-03", "wswm03"], f4: ["Enterprise Admins", "enterpriseadmins"], f5: ["person"], f6: ["DC01", "dc01"], f7: ["4662"], f8: ["4624"], f9: ["08:47", "0847"], f10: ["Discovery", "TA0007"] },
+      answerHint: "d.meyer · 2104 · WS-WM-03 · Enterprise Admins · person · DC01 · 4662 · 4624 · 08:47 · Discovery",
     },
     {
       code: "R-1073-C",
@@ -354,8 +373,8 @@ export const CASE_WEEK1: SocCaseDef = {
         "SAMR NetSessionEnum → DC01",
         "LDAP tokenGroups → Domain Admins",
       ],
-      answers: { f1: ["l.novak", "lnovak", "purvexlnovak"], f2: ["1566"], f3: ["WS-OPS-11", "wsops11"], f4: ["Domain Admins", "domainadmins"] },
-      answerHint: "l.novak · 1566 · WS-OPS-11 · Domain Admins",
+      answers: { f1: ["l.novak", "lnovak", "purvexlnovak"], f2: ["1566"], f3: ["WS-OPS-11", "wsops11"], f4: ["Domain Admins", "domainadmins"], f5: ["user"], f6: ["DC01", "dc01"], f7: ["4662"], f8: ["4624"], f9: ["08:47", "0847"], f10: ["Discovery", "TA0007"] },
+      answerHint: "l.novak · 1566 · WS-OPS-11 · Domain Admins · user · DC01 · 4662 · 4624 · 08:47 · Discovery",
     },
   ],
   flags: [
@@ -363,6 +382,12 @@ export const CASE_WEEK1: SocCaseDef = {
     { id: "f2", name: "Volume", q: "How many distinct directory objects did that account read during the burst?", hint: "Use summarize with dcount() on the object name, grouped by account, within a short time bin.", coach: "A normal user reads a handful of objects. Count the distinct objects this account read, not the rows, inside a short window. The number itself is the tell.", log: (v) => <>{v.answers.f2[0]} directory objects read in one burst</> },
     { id: "f3", name: "Source", q: "Which workstation did the enumeration come from?", hint: "Correlate the 4662 reads with the account's sign-in (4624) for the same logon and read the workstation name.", coach: "The 4662 tells you who. The sign-in behind it tells you where. Find the account's 4624 for that session and read the workstation. Is it a machine that account should be running tools from?", log: (v) => <>Enumeration came from <b>{v.answers.f3[0]}</b></> },
     { id: "f4", name: "Target", q: "Which privileged group's full membership did it enumerate?", hint: "Read the object name on the group-membership reads. The high-value group stands out.", coach: "Mapping tools read every group, but one matters more than the rest. Which of the groups it read would hand an attacker the keys to the domain?", log: (v) => <>Went after the membership of <b>{v.answers.f4[0]}</b></> },
+    { id: "f5", name: "First read", q: "Which type of object did the account read first?", hint: "Sort that account's 4662 reads by TimeGenerated ascending and read the object class on the earliest one.", coach: "Earliest means first. Sort the account's reads oldest to newest and look at what the top one went after. A mapping tool usually opens with the broadest sweep it can run.", log: (v) => <>Opened by reading every <b>{v.answers.f5[0]}</b></> },
+    { id: "f6", name: "Session target", q: "Which host did the account query for its logged-on sessions?", hint: "Find the SAMR session-enumeration read and note the host it was aimed at.", coach: "One read is not an LDAP query at all. It asks a host who is signed in right now, so an attacker learns where the admins are. Which machine did it ask?", log: (v) => <>Asked <b>{v.answers.f6[0]}</b> who was logged on</> },
+    { id: "f7", name: "Audit event", q: "Which Windows Security event ID records each directory-object read?", hint: "It is the directory-service access event you filtered on at the start of the hunt.", coach: "Every read of a directory object is audited on the domain controller under one event ID, and you have been filtering on it since the first query. What is its number?", log: () => <>Directory reads audited as event 4662</> },
+    { id: "f8", name: "Sign-in event", q: "Which event ID ties the reads back to a sign-in so you can find the workstation?", hint: "It is the successful-logon event you joined to the reads to recover the source host.", coach: "The reads name the account but not the machine. To get the workstation you lean on the successful-logon event. Which event ID records a successful sign-in?", log: () => <>Reads tied to sign-in event 4624</> },
+    { id: "f9", name: "Burst start", q: "At what time did the enumeration begin? Give it as hh:mm.", hint: "Sort the account's reads ascending and read the clock time on the first one.", coach: "You already sorted the reads to find the first object, so read the clock on that same earliest row. That is when the sweep began.", log: (v) => <>Burst began at <b>{v.answers.f9[0]}</b></> },
+    { id: "f10", name: "Tactic", q: "Which MITRE ATT&CK tactic does this activity map to?", hint: "Reading users, groups, computers and trusts to learn the environment is one named tactic.", coach: "Step back from the single reads and name the goal. Learning the shape of the environment before making a move is one tactic in the framework. Which one?", log: () => <>Mapped to the Discovery tactic</> },
   ],
   queries: [
     { t: "09:02", q: "SecurityEvent | where EventID == 4662 | where TimeGenerated > ago(1h)" },
@@ -385,7 +410,7 @@ export const CASE_WEEK1: SocCaseDef = {
   severity: "Medium",
   msgs: {
     replay: <p>Range has the enumeration from the alert. Replay it on DC01 and confirm every directory read lands in Sentinel. I&apos;ve kept the account and the host out of this view: finding them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Answer four questions for me: who ran it, from where, how much they read, and which privileged group they went for.</p>,
+    hunt: <p>Everything is in Sentinel. Work the reads end to end and bring me ten answers, from who ran it and from where through to the privileged group they finished on. It all comes from your own telemetry.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong> from {v.answers.f3[0]}: {v.answers.f2[0]} directory objects read in minutes, down to the membership of {v.answers.f4[0]}. We only caught it because Defender flagged the volume. Build me a rule that catches mass enumeration on its own, without paging us every time the directory sync account does its rounds.</p>,
     triage: <><p>Your rule has its first catch: <strong>s.bauer</strong>, running the same enumeration from WS-ENG-02. Treat it as real from here on. Two accounts mapping the domain in one morning is someone working a foothold, not curiosity.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. This goes to the AD team, so the ticket has to stand on its own. Give me both accounts, the workstations, what they read, your decision and what you checked to rule out a legitimate directory sync.</p>,
