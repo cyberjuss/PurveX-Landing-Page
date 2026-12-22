@@ -7416,13 +7416,21 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 /* ==== A Phase 2 case on its week: a slim launch card, then Open case into the SOC Center console ==== */
 /* The week shows only the kicker, title and the one-line ask, styled as a
    SOC Center case card, so the full brief is read once — inside the console. */
-.ax-casebrief--card { padding: 26px 28px; border: 1px solid var(--rd-line, #e3e8f0); border-left: 3px solid var(--rd-accent, #5546e0); background: var(--rd-panel-2, #f7f8fb); }
+.ax-casebrief--card { position: relative; overflow: hidden; padding: 24px 28px 26px; border: 1px solid var(--rd-line, #e3e8f0); border-left: 4px solid var(--rd-accent, #5546e0); background: linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #5546e0) 6%, transparent), transparent 150px), var(--rd-panel-2, #f7f8fb); }
 .ax-casebrief--card .ad-brief { margin: 0; }
 .ax-casebrief--card .ad-brief > :last-child { margin-bottom: 0; }
 .ax-casebrief--card .ad-brief__ask { margin-bottom: 0; }
+.ax-casebrief--card .ad-brief .rd-kicker { display: none; }
+.ax-casebrief--card .ad-brief h3 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.05rem); letter-spacing: -0.01em; line-height: 1.12; }
+.ax-casebrief__head { display: flex; align-items: center; gap: 11px; margin: 0 0 16px; }
+.ax-casebrief__badge { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: #fff; background: var(--rd-accent, #5546e0); box-shadow: 0 2px 10px color-mix(in srgb, var(--rd-accent, #5546e0) 35%, transparent); }
+.ax-casebrief__label { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rd-ink-3, #64748b); }
 .ax-casebrief[data-academy-theme="dark"].ax-casebrief--card,
-[data-academy-theme="dark"] .ax-casebrief--card { border-color: #223047; background: #0d0b12; }
+[data-academy-theme="dark"] .ax-casebrief--card { border-color: #223047; background: linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #6f7bff) 16%, transparent), transparent 170px), #0d0b12; }
+[data-academy-theme="dark"] .ax-casebrief__label { color: #8aa0bf; }
 .ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 0; }
+.ax-casebrief--card .ax-casebrief__go { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--rd-line, #e3e8f0); }
+[data-academy-theme="dark"] .ax-casebrief--card .ax-casebrief__go { border-top-color: #223047; }
 .ax-casebrief__go .rd-cta { text-decoration: none; }
 /* The main action is a fill, never an outline (portal rule). */
 .academy-bg .rd-cta--primary, .academy-bg[data-academy-theme="dark"] .rd-cta--primary { background: var(--rd-accent, #5546e0); border-color: var(--rd-accent, #5546e0); color: #fff; }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Radar } from "lucide-react";
+import { ArrowRight, FolderSearch, Radar } from "lucide-react";
 import { Markdown } from "@/lib/markdown";
 
 // On the week page the case is a slim launch card, not a full briefing: the
@@ -17,6 +17,10 @@ function teaser(brief: string): string {
 export function CaseBriefing({ brief, href }: { brief: string; href: string }) {
   return (
     <div className="ax-casebrief ax-casebrief--card">
+      <div className="ax-casebrief__head">
+        <span className="ax-casebrief__badge" aria-hidden><FolderSearch className="h-[18px] w-[18px]" /></span>
+        <span className="ax-casebrief__label">Case briefing</span>
+      </div>
       <Markdown content={teaser(brief)} />
       <div className="ax-casebrief__go">
         <Link href={href} className="rd-cta rd-cta--primary">
