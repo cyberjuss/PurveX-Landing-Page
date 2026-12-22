@@ -875,6 +875,9 @@ button.sm-frow:hover { transform: translateX(2px); }
 }
 .sm-stuck__item svg { flex: none; margin-top: 3px; color: var(--rd-accent); }
 .sm-stuck__item:hover { background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
+.sm-stuck__item--reveal { color: var(--rd-warn, #f5b84b); font-weight: 600; }
+.sm-stuck__item--reveal svg { color: var(--rd-warn, #f5b84b); }
+.sm-stuck__item--reveal:hover { background: color-mix(in srgb, var(--rd-warn, #f5b84b) 14%, transparent); }
 .sm-stuck__rule { height: 1px; margin: 6px 8px; background: var(--rd-line); }
 
 /* ---- Guide ---- */
