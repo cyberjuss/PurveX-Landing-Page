@@ -313,7 +313,7 @@ export const CASE_WEEK1: SocCaseDef = {
         "LDAP tokenGroups → Domain Admins",
       ],
       answers: { f1: ["p.okafor", "pokafor", "purvexpokafor"], f2: ["1842"], f3: ["WS-FIN-07", "wsfin07"], f4: ["Domain Admins", "domainadmins"] },
-      answerHint: "p.okafor · WS-FIN-07 · 1842 · Domain Admins",
+      answerHint: "p.okafor · 1842 · WS-FIN-07 · Domain Admins",
     },
     {
       code: "R-1073-B",
@@ -334,7 +334,7 @@ export const CASE_WEEK1: SocCaseDef = {
         "LDAP tokenGroups → Enterprise Admins",
       ],
       answers: { f1: ["d.meyer", "dmeyer", "purvexdmeyer"], f2: ["2104"], f3: ["WS-WM-03", "wswm03"], f4: ["Enterprise Admins", "enterpriseadmins"] },
-      answerHint: "d.meyer · WS-WM-03 · 2104 · Enterprise Admins",
+      answerHint: "d.meyer · 2104 · WS-WM-03 · Enterprise Admins",
     },
     {
       code: "R-1073-C",
@@ -355,7 +355,7 @@ export const CASE_WEEK1: SocCaseDef = {
         "LDAP tokenGroups → Domain Admins",
       ],
       answers: { f1: ["l.novak", "lnovak", "purvexlnovak"], f2: ["1566"], f3: ["WS-OPS-11", "wsops11"], f4: ["Domain Admins", "domainadmins"] },
-      answerHint: "l.novak · WS-OPS-11 · 1566 · Domain Admins",
+      answerHint: "l.novak · 1566 · WS-OPS-11 · Domain Admins",
     },
   ],
   flags: [
