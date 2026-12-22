@@ -644,13 +644,13 @@ const w5v = (code: string, account: string, runkey: string, service: string, pay
     f3: [service, service.toLowerCase()],
     f4: [payload, payload.replace(/\./g, "")],
     f5: [`${service}Refresh`, `${service}refresh`.toLowerCase()],
-    f6: ["7045"],
+    f6: ["4697"],
     f7: ["4698"],
     f8: ["appdata", "%appdata%", "user profile", "profile"],
     f9: ["13"],
     f10: ["persistence", "ta0003"],
   },
-  answerHint: `${runkey} · 3 · ${service} · ${payload} · ${service}Refresh · 7045 · 4698 · AppData · 13 · Persistence`,
+  answerHint: `${runkey} · 3 · ${service} · ${payload} · ${service}Refresh · 4697 · 4698 · AppData · 13 · Persistence`,
 });
 
 export const CASE_WEEK5: SocCaseDef = {
@@ -692,21 +692,21 @@ export const CASE_WEEK5: SocCaseDef = {
     flag("f3", "The service", "Which service did they install?", "Security Event ID 7045 records a service install, with its name and binary path.", "A service install has its own event. Which service name appears that you would not expect on this machine, pointing at a file under a user profile?", (v) => <>Service <b>{v.answers.f3[0]}</b> installed</>),
     flag("f4", "The payload", "All three point at the same file. What is it called?", "Read the binary path on the service, the Run key value, or the task action. They share one file.", "The three mechanisms are just ways to start one thing. Read the path each points at. What is the file at the end of it?", (v) => <>All three start <b>{v.answers.f4[0]}</b></>),
     flag("f5", "The task", "What is the name of the scheduled task they created?", "Security Event ID 4698 records a task being created, with its name.", "The third mechanism is a scheduled task, named to sit beside the service. Read the task-created event. What is it called?", (v) => <>Scheduled task <b>{v.answers.f5[0]}</b> created</>),
-    flag("f6", "Service event", "Which Security event ID records a new service being installed?", "It is one of the two Security events you queried for persistence.", "A service install has its own Security event, the one you opened the hunt with alongside the task event. What is its number?", () => <>Service install recorded as event 7045</>),
+    flag("f6", "Service event", "Which Security event ID records a new service being installed?", "It is one of the two Security events you queried for persistence.", "A service install has its own Security event, the one you opened the hunt with alongside the task event. What is its number?", () => <>Service install recorded as event 4697</>),
     flag("f7", "Task event", "Which Security event ID records a scheduled task being created?", "It is the other Security event you queried for persistence.", "The scheduled task is logged under its own Security event, the companion to the service-install one. What is its number?", () => <>Task creation recorded as event 4698</>),
     flag("f8", "Where it lives", "Honest software starts from Program Files. Where does this payload run from instead?", "Read the folder in the path each mechanism points at.", "Read the path the mechanisms share. A real updater lives in Program Files. This one hides somewhere any user can write to, under their own profile. Which location?", () => <>Runs from the user&apos;s <b>AppData</b>, not Program Files</>),
     flag("f9", "Registry event", "Which Sysmon event ID records the Run key being set?", "It is the registry-value event you used to find the Run key.", "The Run key is a registry value, logged by Sysmon under one event ID. It is how you found the key in the first place. What is its number?", () => <>Run key set recorded as Sysmon event 13</>),
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does surviving a reboot map to?", "Making sure you keep your foothold after a restart is one named tactic.", "All three mechanisms exist for one reason: to be here after the machine restarts. Keeping a foothold across reboots sits under one tactic. Which one?", () => <>Maps to Persistence</>),
   ],
   queries: [
-    { t: "10:04", q: "SecurityEvent | where EventID in (7045, 4698) | where TimeGenerated > ago(24h)" },
+    { t: "10:04", q: "SecurityEvent | where EventID in (4697, 4698) | where TimeGenerated > ago(24h)" },
     { t: "10:07", q: 'Event | where EventID == 13 and RenderedDescription has "CurrentVersion\\\\Run"' },
-    { t: "10:10", q: 'SecurityEvent | where EventID == 7045 | project TimeGenerated, ServiceName = Field1, ImagePath = Field2' },
+    { t: "10:10", q: "SecurityEvent | where EventID == 4697 | project TimeGenerated, SubjectUserName, Computer" },
   ],
   rule: {
     name: "Autostart pointing into a user profile",
     kql: `union
-  (SecurityEvent | where EventID == 7045 | extend Path = tostring(Field2)),
+  (SecurityEvent | where EventID == 4697 | extend Path = extract(@'ServiceFileName">([^<]+)', 1, EventData)),
   (Event | where EventID == 13 and RenderedDescription has @"CurrentVersion\\Run" | extend Path = extract(@"Details: (.*)", 1, RenderedDescription))
 | where Path has_any (@"\\AppData\\", @"\\Users\\Public\\", @"\\ProgramData\\")
 | project TimeGenerated, EventID, Path, Computer`,
