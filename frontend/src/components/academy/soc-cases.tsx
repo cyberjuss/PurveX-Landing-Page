@@ -39,6 +39,8 @@ export type SocCaseDef = {
   brief: ReactNode[];
   /** Optional: the lead's asks, shown as bullets under the brief. */
   briefTasks?: ReactNode[];
+  /** Optional: a three-beat opening scene (what happened, how it was caught) shown above the brief. */
+  scene?: { signal: string; by: string };
   chain: { stages: string[]; at: number } | null;
   tactic: { name: string; id: string };
   /** What a recorded line is, in the replay and the event table. */
@@ -105,6 +107,7 @@ export const CASE_DEMO: SocCaseDef = {
     <>Build a rule so we catch the next one ourselves</>,
     <>Send me your report before you hand off</>,
   ],
+  scene: { signal: "Finance account ran domain discovery", by: "Defender flagged the burst" },
   chain: { stages: ["Reconnaissance", "Credential access", "Privilege escalation", "Lateral movement", "Persistence", "Exfiltration", "Impact"], at: 0 },
   tactic: { name: "Discovery", id: "TA0007" },
   eventLabel: "Sysmon 1",
@@ -303,6 +306,7 @@ export const CASE_WEEK1: SocCaseDef = {
     <>Build a rule so we catch the next sweep ourselves</>,
     <>Send me a ticket I can file without a single follow-up question</>,
   ],
+  scene: { signal: "Thousands of directory objects read", by: "Defender flagged the volume" },
   chain: { stages: KILL_CHAIN, at: 0 },
   tactic: { name: "Discovery", id: "TA0007" },
   eventLabel: "4662",
