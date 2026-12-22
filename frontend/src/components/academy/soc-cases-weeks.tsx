@@ -85,10 +85,10 @@ const W0: CaseVariant = {
   code: "R-1096-A",
   account: "nadia.farouk",
   summary: "Three files written to the Finance share just before midnight, one of them named like a vendor notice.",
-  techniques: [{ id: "T1105", name: "Ingress tool transfer" }, { id: "T1036", name: "Masquerading" }],
+  techniques: [{ id: "T1036", name: "Masquerading" }, { id: "T1105", name: "Ingress tool transfer" }],
   commands: ["Finance\\Q3_close_checklist.xlsx", "Finance\\Vendor_contacts_2026.csv", "Finance\\LedgerLine_Remittance_Update.txt"],
-  answers: { f1: ["ledgerlineremittanceupdatetxt", "ledgerlineremittanceupdate"], f2: ["23:52", "2352"], f3: ["nadiafarouk", "purvexnadiafarouk"], f4: ["3", "three"], f5: ["dc01", "DC01"], f6: ["finance", "financeshare"], f7: ["txt", ".txt"], f8: ["11"], f9: ["outside", "out of hours", "outofhours"], f10: ["command and control", "ta0011", "c2"] },
-  answerHint: "LedgerLine_Remittance_Update.txt · 23:52 · nadia.farouk · 3 · DC01 · Finance · txt · 11 · outside · Command and Control",
+  answers: { f1: ["ledgerlineremittanceupdatetxt", "ledgerlineremittanceupdate"], f2: ["23:52", "2352"], f3: ["nadiafarouk", "purvexnadiafarouk"], f4: ["3", "three"], f5: ["dc01", "DC01"], f6: ["finance", "financeshare"], f7: ["txt", ".txt"], f8: ["11"], f9: ["outside", "out of hours", "outofhours"], f10: ["masquerading", "t1036"] },
+  answerHint: "LedgerLine_Remittance_Update.txt · 23:52 · nadia.farouk · 3 · DC01 · Finance · txt · 11 · outside · Masquerading",
 };
 
 export const CASE_WEEK0: SocCaseDef = {
@@ -112,7 +112,7 @@ export const CASE_WEEK0: SocCaseDef = {
   ],
   scene: { signal: "A file hit the Finance share overnight", by: "Defender flagged it at 06:10" },
   chain: null,
-  tactic: { name: "Command and Control", id: "TA0011" },
+  tactic: { name: "Defense Evasion", id: "TA0005" },
   eventLabel: "Sysmon 11",
   linePrompt: "write  ",
   columnLabel: "File written",
@@ -131,7 +131,7 @@ export const CASE_WEEK0: SocCaseDef = {
     flag("f7", "File type", "What is the file extension of the flagged file?", "Read the end of the file name on its event.", "A remittance from a real vendor would be a document. Read the end of this file's name. What type is it actually?", () => <>A plain <b>.txt</b>, not the document it poses as</>),
     flag("f8", "Audit event", "Which Sysmon event ID records a file being written?", "It is the file-creation event you filtered on to open the hunt.", "Sysmon logs every new file under one event ID, and you filtered on it from the first query. What is its number?", () => <>File writes recorded as Sysmon event 11</>),
     flag("f9", "Timing", "Were the writes inside or outside the firm's working hours?", "Compare the write time with a normal 7am to 7pm working day.", "Accounts Payable works in the daytime. The write landed near midnight. Inside working hours, or outside them?", () => <>Written <b>outside</b> working hours</>),
-    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does dropping a tool like this map to?", "Moving a file in so it can be used later is one named tactic.", "The file was placed to be used, not run yet. Bringing a tool into the environment sits under one tactic. Which one?", () => <>Maps to Command and Control</>),
+    flag("f10", "Technique", "A file named like a vendor notice but saved as plain text: which MITRE ATT&CK technique is that?", "Giving a file a name that makes it look like legitimate work is one named technique.", "The name is doing the lying: it reads like a vendor remittance, but it is a plain text file. Disguising something to look like ordinary work is one named technique. Which one?", () => <>Maps to Masquerading, under Defense Evasion</>),
   ],
   queries: [
     { t: "06:12", q: "Event | where EventID == 11 | where TimeGenerated > ago(12h)" },
