@@ -7413,8 +7413,16 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   border-color: #223047; background: #0d0b12; color: #e8eef8;
 }
 
-/* ==== A Phase 2 case on its week: the briefing, then Open case into the SOC Center console ==== */
-.ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 8px; }
+/* ==== A Phase 2 case on its week: a slim launch card, then Open case into the SOC Center console ==== */
+/* The week shows only the kicker, title and the one-line ask, styled as a
+   SOC Center case card, so the full brief is read once — inside the console. */
+.ax-casebrief--card { padding: 26px 28px; border: 1px solid var(--rd-line, #e3e8f0); border-left: 3px solid var(--rd-accent, #5546e0); background: var(--rd-panel-2, #f7f8fb); }
+.ax-casebrief--card .ad-brief { margin: 0; }
+.ax-casebrief--card .ad-brief > :last-child { margin-bottom: 0; }
+.ax-casebrief--card .ad-brief__ask { margin-bottom: 0; }
+.ax-casebrief[data-academy-theme="dark"].ax-casebrief--card,
+[data-academy-theme="dark"] .ax-casebrief--card { border-color: #223047; background: #0d0b12; }
+.ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 0; }
 .ax-casebrief__go .rd-cta { text-decoration: none; }
 /* The main action is a fill, never an outline (portal rule). */
 .academy-bg .rd-cta--primary, .academy-bg[data-academy-theme="dark"] .rd-cta--primary { background: var(--rd-accent, #5546e0); border-color: var(--rd-accent, #5546e0); color: #fff; }
