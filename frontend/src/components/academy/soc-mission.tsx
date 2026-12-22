@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, FileText,
-  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
+  Fingerprint, Flag, Gavel, HelpCircle, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
   Shield, ShieldCheck, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
@@ -477,7 +477,11 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
     const now = G.todos.findIndex((t) => !t.ok);
     return (
         <div className="sm-todo">
-          <p className="sm-todo__goal"><Target size={15} aria-hidden /><span><b>Your goal</b> {G.goal}</span></p>
+          <p className="sm-todo__goal"><Target size={15} aria-hidden /><span><b>Your goal</b> {G.goal}</span>
+            <button type="button" className="sm-todo__help" onClick={() => setStuckOpen(true)} aria-label="Not sure what this means? Open the hints for this step">
+              <HelpCircle size={16} aria-hidden /><span>Clarify</span>
+            </button>
+          </p>
           <ol className="sm-todo__list">
             {G.todos.map((t, i) => (
               <li key={t.text} className={t.ok ? "is-ok" : i === now ? "is-now" : undefined}>
