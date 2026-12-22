@@ -173,6 +173,9 @@
 .sm-msg__from strong { color: var(--rd-ink); font-size: var(--ty-body); margin-right: 8px; }
 .sm-msg p { margin: 0 0 10px; font-size: var(--ty-body); line-height: 1.62; }
 .sm-msg p:last-child { margin-bottom: 0; }
+.sm-msg__asks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; }
+.sm-msg__asks li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: var(--ty-body); line-height: 1.5; }
+.sm-msg__asks svg { margin-top: 3px; color: var(--rd-accent); flex: none; }
 .sm-mcard { overflow: hidden; }
 .sm-mcard__top { padding: 18px 18px 16px; background: var(--grad); color: #fff; }
 .sm-mcard__k { margin: 0; font-size: var(--ty-micro); opacity: 0.85; }

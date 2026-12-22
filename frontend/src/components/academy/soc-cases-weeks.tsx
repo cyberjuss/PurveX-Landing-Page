@@ -87,8 +87,8 @@ const W0: CaseVariant = {
   summary: "Three files written to the Finance share just before midnight, one of them named like a vendor notice.",
   techniques: [{ id: "T1105", name: "Ingress tool transfer" }, { id: "T1036", name: "Masquerading" }],
   commands: ["Finance\\Q3_close_checklist.xlsx", "Finance\\Vendor_contacts_2026.csv", "Finance\\LedgerLine_Remittance_Update.txt"],
-  answers: { f1: ["ledgerlineremittanceupdatetxt", "ledgerlineremittanceupdate"], f2: ["23:52", "2352"], f3: ["nadiafarouk", "purvexnadiafarouk"], f4: ["3", "three"] },
-  answerHint: "LedgerLine_Remittance_Update.txt · 23:52 · nadia.farouk · 3",
+  answers: { f1: ["ledgerlineremittanceupdatetxt", "ledgerlineremittanceupdate"], f2: ["23:52", "2352"], f3: ["nadiafarouk", "purvexnadiafarouk"], f4: ["3", "three"], f5: ["dc01", "DC01"], f6: ["finance", "financeshare"], f7: ["txt", ".txt"], f8: ["11"], f9: ["outside", "out of hours", "outofhours"], f10: ["command and control", "ta0011", "c2"] },
+  answerHint: "LedgerLine_Remittance_Update.txt · 23:52 · nadia.farouk · 3 · DC01 · Finance · txt · 11 · outside · Command and Control",
 };
 
 export const CASE_WEEK0: SocCaseDef = {
@@ -102,7 +102,13 @@ export const CASE_WEEK0: SocCaseDef = {
   person: RILEY,
   brief: [
     <>Defender flagged a file written to the Finance share overnight. The SOC Assistant has summarized it already, but I want it worked properly before Accounts Payable starts the day.</>,
-    <>Replay the overnight activity in your lab, then tell me what the file is, when it was written and which account wrote it. Check the AI summary against the evidence, not the other way round. Build a rule so we see the next one ourselves, and send me a ticket I can file without asking you anything.</>,
+    <>Replay the overnight activity in your lab first. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Tell me what the file is, when it was written and which account wrote it</>,
+    <>Check the AI summary against the evidence, not the other way round</>,
+    <>Build a rule so we see the next one ourselves</>,
+    <>Send me a ticket I can file without asking you anything</>,
   ],
   chain: null,
   tactic: { name: "Command and Control", id: "TA0011" },
@@ -119,6 +125,12 @@ export const CASE_WEEK0: SocCaseDef = {
     flag("f2", "When", "At what time (hh:mm) was it written?", "Read TimeGenerated on that file's event.", "Which column holds the time of the event? Read it on the flagged file's row, to the minute.", () => <>Written at <b>23:52</b>, outside working hours</>),
     flag("f3", "Who", "Which account wrote it?", "Read the User field on the same event.", "The same event that names the file names who wrote it. Which column is that?", (v) => <>Written by <b>{v.account}</b></>),
     flag("f4", "Scope", "How many files did that account write to the share in the same minute?", "Count that account's Event ID 11 rows around 23:52.", "One file or several? Count that account's file writes in the same minute, not the whole night.", (v) => <>{v.commands.length} files written in one minute</>),
+    flag("f5", "Host", "Which host were the files written on?", "Read the Computer field on the file-creation events.", "The share lives on one server. Which host do these overnight writes name? It is where the firm's finance data sits.", () => <>Written on <b>DC01</b></>),
+    flag("f6", "The share", "Which network share were the files written to?", "Read the folder path on the Event ID 11 rows.", "Read the path on the write, not just the file name. Which of the firm's shares is it, the one Accounts Payable lives in?", () => <>Dropped into the <b>Finance</b> share</>),
+    flag("f7", "File type", "What is the file extension of the flagged file?", "Read the end of the file name on its event.", "A remittance from a real vendor would be a document. Read the end of this file's name. What type is it actually?", () => <>A plain <b>.txt</b>, not the document it poses as</>),
+    flag("f8", "Audit event", "Which Sysmon event ID records a file being written?", "It is the file-creation event you filtered on to open the hunt.", "Sysmon logs every new file under one event ID, and you filtered on it from the first query. What is its number?", () => <>File writes recorded as Sysmon event 11</>),
+    flag("f9", "Timing", "Were the writes inside or outside the firm's working hours?", "Compare the write time with a normal 7am to 7pm working day.", "Accounts Payable works in the daytime. The write landed near midnight. Inside working hours, or outside them?", () => <>Written <b>outside</b> working hours</>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does dropping a tool like this map to?", "Moving a file in so it can be used later is one named tactic.", "The file was placed to be used, not run yet. Bringing a tool into the environment sits under one tactic. Which one?", () => <>Maps to Command and Control</>),
   ],
   queries: [
     { t: "06:12", q: "Event | where EventID == 11 | where TimeGenerated > ago(12h)" },
@@ -141,7 +153,7 @@ export const CASE_WEEK0: SocCaseDef = {
   severity: "Medium",
   msgs: {
     replay: <p>Range has the overnight activity from the alert. Replay it on DC01 and confirm every event lands in Sentinel. I&apos;ve kept the account and the files out of this view: finding them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: which file, when, who wrote it, and how many files they wrote. Check each answer against the AI summary as you go.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from which file and when through to the tactic it serves. Check each one against the AI summary as you go, not the other way round.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong>, writing {v.commands.length} files to Finance at 23:52. We only saw it because Defender happened to flag it. Build me a rule that catches out-of-hours writes on its own, without paging us when Accounts Payable saves an invoice at nine.</p>,
     triage: <><p>Your rule has its first catch: <strong>omar.haddad</strong>, writing to Finance at 01:14. Treat it as real from here on. Two accounts writing to Finance overnight is no longer one late worker.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. This goes to Accounts Payable before they open, so the ticket has to stand on its own. Give me the file, both accounts, the timeline, your decision, and which facts in the AI summary were wrong.</p>,
@@ -204,8 +216,8 @@ const W2: CaseVariant = {
     "↳ update.dll  (hidden · SHA256 9F2C4A7D…)",
     "↳ Q3_Rebalance_Summary.pdf  (decoy)",
   ],
-  answers: { f1: ["iso"], f2: ["rundll32.exe", "rundll32exe", "rundll32"], f3: ["9F2C4A7D", "9f2c4a7d"], f4: ["3", "three"] },
-  answerHint: "ISO · rundll32.exe · 9F2C4A7D · 3",
+  answers: { f1: ["iso"], f2: ["rundll32.exe", "rundll32exe", "rundll32"], f3: ["9F2C4A7D", "9f2c4a7d"], f4: ["3", "three"], f5: ["pdf", ".pdf"], f6: ["update.dll", "updatedll"], f7: ["mark of the web", "motw", "markoftheweb"], f8: ["11"], f9: ["start"], f10: ["resource development", "ta0042"] },
+  answerHint: "ISO · rundll32.exe · 9F2C4A7D · 3 · PDF · update.dll · mark of the web · 11 · Start · Resource Development",
 };
 
 export const CASE_WEEK2: SocCaseDef = {
@@ -219,7 +231,12 @@ export const CASE_WEEK2: SocCaseDef = {
   person: MARCUS,
   brief: [
     <>The gateway caught an attachment heading for Wealth Management and saved a copy to the share. It is named like a rebalance summary. I want it taken apart before anyone touches it, and nobody double-clicks it.</>,
-    <>Replay the saved container in your lab, then tell me what it really is, what the shortcut inside it runs, and the fingerprint of the file it hides. Build a rule so the next one is flagged the moment it lands, and give me indicators I can hand to the mail and endpoint teams today.</>,
+    <>Replay the saved container in your lab first. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Tell me what it really is, what the shortcut inside it runs, and the fingerprint of the file it hides</>,
+    <>Build a rule so the next one is flagged the moment it lands</>,
+    <>Give me indicators I can hand to the mail and endpoint teams today</>,
   ],
   chain: { stages: KILL_CHAIN, at: 1 },
   tactic: { name: "Resource Development", id: "TA0042" },
@@ -236,6 +253,12 @@ export const CASE_WEEK2: SocCaseDef = {
     flag("f2", "The launcher", "Inside, the shortcut's target runs which Windows program?", "Read the LNK's target command line in the file event. It names a built-in Windows binary.", "The shortcut looks like the PDF, but its target is a command. Which trusted, signed Windows program is it quietly calling to run the DLL?", () => <>Shortcut launches <b>rundll32.exe</b>, a trusted Windows binary</>),
     flag("f3", "Fingerprint", "What are the first eight characters of the hidden DLL's SHA256 hash?", "Read the Hashes field on the DLL's Event ID 11 and take the SHA256 value.", "The decoy PDF is harmless. The payload is the hidden DLL. Which of the extracted files carries the hash worth blocking, and what does it start with?", () => <>Payload SHA256 begins <b>9F2C4A7D</b>, ready to block</>),
     flag("f4", "Contents", "How many files does the container hold?", "Count the Event ID 11 rows extracted from the mounted image.", "Count what came out of the image: the shortcut, the hidden payload and what the victim is meant to see. How many is that?", (v) => <>{v.commands.length - 1} files inside: the shortcut, the hidden DLL and the decoy</>),
+    flag("f5", "The decoy", "What harmless file is included to open in front of the victim?", "Read the file types extracted from the image. One is meant to be seen.", "Three files come out of the image. Two are the attack. One exists only so the victim sees something expected when they double-click. What type is that decoy?", () => <>A decoy <b>PDF</b> to open in front of the victim</>),
+    flag("f6", "The DLL", "What is the name of the hidden DLL the shortcut runs?", "Read the shortcut's target command line, or the hidden file's own event.", "The shortcut's target names the file it runs. Set the decoy aside. Which hidden file does rundll32 actually load?", () => <>Loads the hidden <b>update.dll</b></>),
+    flag("f7", "The trick", "Packaging the payload in a disk image defeats which Windows protection?", "Think about what a mounted image does that a downloaded file does not.", "A file downloaded from the internet carries a warning flag. Files mounted from an image do not inherit it. What is that protection called?", () => <>Mounting bypasses the <b>mark of the web</b></>),
+    flag("f8", "Audit event", "Which Sysmon event ID records each extracted file?", "It is the file-creation event you filtered on to open the hunt.", "Sysmon logs every new file under one event ID, the same one you have queried since the start. What is its number?", () => <>Extracted files recorded as Sysmon event 11</>),
+    flag("f9", "The function", "The shortcut runs rundll32 against the DLL. Which export does it call?", "Read the end of the shortcut's target command line, after the DLL name.", "rundll32 needs to be told which function in the DLL to run. Read the command line after the comma. What is the export named?", () => <>Calls the DLL&apos;s <b>Start</b> export</>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does building a weapon like this map to?", "Preparing tooling before an attack is one named tactic.", "The attacker has not run anything on a victim yet. They have built the weapon. Assembling tooling and infrastructure sits under one tactic. Which one?", () => <>Maps to Resource Development</>),
   ],
   queries: [
     { t: "08:42", q: "Event | where EventID == 11 | where TimeGenerated > ago(4h)" },
@@ -259,7 +282,7 @@ export const CASE_WEEK2: SocCaseDef = {
   severity: "High",
   msgs: {
     replay: <p>Range has the container from the gateway. Replay it on DC01 and confirm every extracted file lands in Sentinel. I&apos;ve kept the contents out of this view: taking it apart is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: what the attachment really is, what the shortcut inside it runs, the hash of the file it hides, and how many files it holds.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from what the attachment really is through to the tactic behind it. Take the container apart one file at a time.</p>,
     detect: () => <p>So it is an ISO whose shortcut runs <span className="sm-mono">rundll32.exe update.dll,Start</span>, with a decoy PDF over the top. We only caught it because the gateway held it. Build me a rule that flags the next container-plus-shortcut the moment it lands, without paging us when IT saves a real software image.</p>,
     triage: <><p>Your rule has its first catch: another container saved by <strong>MailGateway.exe</strong>, different name, same shortcut-and-DLL trick. Treat it as real from here on. Two in one week is a campaign.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. The mail and endpoint teams act on this today, so the indicators have to be exact. Give me both containers, the DLL hash, the shortcut target, your decision and what you checked to rule out a legitimate image.</p>,
@@ -327,8 +350,14 @@ const w3v = (code: string, account: string, browser: string, domain: string, dat
     f2: [domain, domain.replace(/[.\-]/g, "")],
     f3: [date, date.replace(/-/g, "")],
     f4: [String(hosts), ["", "one", "two", "three", "four"][hosts] ?? String(hosts)],
+    f5: ["iso"],
+    f6: ["3", "zoneid3"],
+    f7: ["html smuggling", "htmlsmuggling", "smuggling"],
+    f8: ["15"],
+    f9: ["downloads"],
+    f10: ["initial access", "ta0001"],
   },
-  answerHint: `${browser} · ${domain} · ${date} · ${hosts}`,
+  answerHint: `${browser} · ${domain} · ${date} · ${hosts} · ISO · 3 · HTML smuggling · 15 · Downloads · Initial Access`,
 });
 
 export const CASE_WEEK3: SocCaseDef = {
@@ -341,8 +370,13 @@ export const CASE_WEEK3: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Sam reported the rebalance link this morning, and the container from your last case is sitting in his Downloads. We know what the file is. What I need now is the delivery: how it got onto disk without the mail filter ever seeing it, from where, and who else got the link.</>,
-    <>Replay the delivery in your lab and find it in Sentinel. Then build a rule that catches the next smuggled file, and give me a delivery finding that tells the web and mail teams exactly what to block.</>,
+    <>Sam reported the rebalance link this morning, and the container from your last case is sitting in his Downloads. We know what the file is. What I need now is the delivery.</>,
+    <>Replay the delivery in your lab and find it in Sentinel. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Work out how it got onto disk without the mail filter ever seeing it, from where, and who else got the link</>,
+    <>Build a rule that catches the next smuggled file</>,
+    <>Give me a delivery finding that tells the web and mail teams exactly what to block</>,
   ],
   chain: { stages: KILL_CHAIN, at: 2 },
   tactic: { name: "Initial Access", id: "TA0001" },
@@ -363,6 +397,12 @@ export const CASE_WEEK3: SocCaseDef = {
     flag("f2", "The source", "Which domain served the page that built the file?", "Sysmon 15 records the Zone.Identifier stream, with the host the file came from.", "The mark of the web remembers where a file came from. Read that domain slowly, letter by letter. Is it the firm's, or one dressed up to look like it?", (v) => <>Served from <b>{v.answers.f2[0]}</b>, a lookalike</>),
     flag("f3", "Landed", "On what date (yyyy-mm-dd) did it land?", "Read TimeGenerated on the file's first creation event.", "Which column holds the time? Take the date from the first time the container appears on disk.", (v) => <>Landed <b>{v.answers.f3[0]}</b></>),
     flag("f4", "Scope", "How many workstations had the file written?", "Count the distinct Computer values on the .iso's Event ID 11 across the fleet.", "One report, or a campaign? Count the different machines the container was written to, not the number of events.", (v) => <>Delivered to {v.answers.f4[0]} workstations</>),
+    flag("f5", "The file", "What kind of file did the page build on disk?", "Read the extension on the file the browser wrote.", "A rebalance summary sounds like a document, but the page assembled something you have met before: a disk image a victim mounts. What file type is it?", () => <>Built an <b>ISO</b> image on disk</>),
+    flag("f6", "Mark of the web", "What ZoneId does the Zone.Identifier stream record for a file from the internet?", "Read the ZoneId value on the Sysmon 15 stream.", "The mark of the web stores a zone number. Internet files get one particular value. Read it on the stream. What number is it?", () => <>Tagged <b>ZoneId=3</b>, straight from the internet</>),
+    flag("f7", "The technique", "What is this delivery technique, where the page's own script rebuilds the file in the browser, called?", "Think about how the file arrived with no attachment for the filter to scan.", "There was no attachment. The page carried the file as data and the browser's script wrote it out. That named technique is how it dodged the mail filter. What is it called?", () => <>Delivered by <b>HTML smuggling</b></>),
+    flag("f8", "Zone event", "Which Sysmon event ID records the Zone.Identifier stream?", "It is the second event you queried alongside file creation.", "File creation is one event. The mark-of-the-web stream is recorded under its own event ID, the other one in your opening query. What is its number?", () => <>Source recorded in Sysmon event 15</>),
+    flag("f9", "Where it landed", "Into which folder did the browser write the file?", "Read the folder on the file-creation event's path.", "Read the path the browser wrote to. It is the ordinary place a browser saves things. Which folder?", () => <>Written to <b>Downloads</b></>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does getting a file onto a victim's machine map to?", "The first foothold on a target is one named tactic.", "This is the attacker's way in, the first file to land on a real victim. Getting that foothold sits under one tactic. Which one?", () => <>Maps to Initial Access</>),
   ],
   queries: [
     { t: "09:22", q: 'Event | where EventID in (11, 15) | where RenderedDescription has ".iso"' },
@@ -386,7 +426,7 @@ export const CASE_WEEK3: SocCaseDef = {
   severity: "High",
   msgs: {
     replay: <p>Range has the delivery from Sam&apos;s workstation. Replay it on DC01 and confirm every event lands in Sentinel. I&apos;ve kept the source and the recipient out of this view: finding them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: what wrote the file, which page served it, when it landed, and how many workstations got it.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from what wrote the file through to the tactic it opens. Trace the delivery from the disk back to the page.</p>,
     detect: (v) => <p>So the browser built it from a page on <strong>{v.answers.f2[0]}</strong>, one dressed to look like ours, with no attachment for the filter to catch. Build me a rule that flags a disk image written straight by a browser, without paging us when someone downloads a real PDF from the intranet.</p>,
     triage: <><p>Your rule has its first catch: the same smuggling delivered to <strong>k.obrien</strong>. Treat it as real from here on. Two recipients is a campaign against the team.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. The web and mail teams act on this, so tell them exactly what to block. Give me both recipients, the source domain, the timeline, your decision and what you checked to rule out a real download.</p>,
@@ -455,8 +495,14 @@ const w4v = (code: string, account: string, ip: string, stage: string): CaseVari
     f2: ["powershell.exe", "powershell"],
     f3: [ip, ip.replace(/\./g, "")],
     f4: [stage, stage.replace(/\./g, "")],
+    f5: ["explorer.exe", "explorer"],
+    f6: ["update.dll", "updatedll"],
+    f7: ["-enc", "enc", "encodedcommand", "-encodedcommand"],
+    f8: ["%temp%", "temp"],
+    f9: ["1"],
+    f10: ["execution", "ta0002"],
   },
-  answerHint: `${account} · powershell.exe · ${ip} · ${stage}`,
+  answerHint: `${account} · powershell.exe · ${ip} · ${stage} · explorer.exe · update.dll · -enc · %TEMP% · 1 · Execution`,
 });
 
 export const CASE_WEEK4: SocCaseDef = {
@@ -469,8 +515,13 @@ export const CASE_WEEK4: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>The container got opened. I need the execution chain: what the shortcut actually ran, where it reached out to, and what it pulled down, before that next stage does anything.</>,
-    <>Replay the execution in your lab and read it in Sentinel. Then build a rule that catches a trusted binary launching an encoded PowerShell, and send me an exploitation finding with the host to block and the download to hunt for everywhere else.</>,
+    <>The container got opened. I need the execution chain, before that next stage does anything.</>,
+    <>Replay the execution in your lab and read it in Sentinel. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Tell me what the shortcut actually ran, where it reached out to, and what it pulled down</>,
+    <>Build a rule that catches a trusted binary launching an encoded PowerShell</>,
+    <>Send me an exploitation finding with the host to block and the download to hunt for everywhere else</>,
   ],
   chain: { stages: KILL_CHAIN, at: 3 },
   tactic: { name: "Execution", id: "TA0002" },
@@ -491,6 +542,12 @@ export const CASE_WEEK4: SocCaseDef = {
     flag("f2", "The launcher", "rundll32 started which program?", "Read the child process whose ParentImage is rundll32.exe.", "rundll32 is signed and trusted, which is the point: it launders the next step. Which scripting program did it start?", () => <>rundll32 launched <b>powershell.exe</b></>),
     flag("f3", "Reaches out", "Which host did the PowerShell download from?", "Decode the -enc command, or read the network connection (Event ID 3) from powershell.exe.", "The encoded command hides a download. Decode the base64, or follow powershell's own network connection. Which address does it reach?", (v) => <>Downloads from <b>{v.answers.f3[0]}</b></>),
     flag("f4", "The payload", "What is the downloaded next-stage file called?", "Read the URL in the decoded command, or the file written to %TEMP% just after.", "The download lands as a file. Read the end of the URL, or the file created right after the connection. What is it named?", (v) => <>Pulled down <b>{v.answers.f4[0]}</b></>),
+    flag("f5", "The trigger", "Which process started rundll32 when the shortcut was opened?", "Read the ParentImage on the rundll32 process event.", "A double-click is handled by the shell. Which everyday Windows process is the parent of rundll32 here, the one a user clicks from?", () => <>Kicked off by <b>explorer.exe</b>, the double-click</>),
+    flag("f6", "The DLL", "Which DLL did rundll32 load to start the chain?", "Read rundll32's own command line on its process event.", "rundll32 is harmless until you see what it loads. Read its command line. Which DLL does it run?", () => <>rundll32 loaded <b>update.dll</b></>),
+    flag("f7", "Hidden command", "Which PowerShell switch was used to hide the command as base64?", "Read powershell's command line. The switch sits before the encoded blob.", "The PowerShell command is not readable because it is encoded. Which switch tells PowerShell to run a base64 command? Read it on the command line.", () => <>Run with <b>-enc</b>, a base64 command</>),
+    flag("f8", "Drop location", "Into which folder was the next stage written?", "Read the path of the file created right after the download.", "The download has to land somewhere. Read the path of the file written just after the connection. Which folder is it, the one malware favours because any user can write to it?", () => <>Dropped into <b>%TEMP%</b></>),
+    flag("f9", "Audit event", "Which Sysmon event ID records each process starting?", "It is the process-creation event you filtered on to open the hunt.", "Every link in this chain is a new process, each one logged under a single event ID you have queried from the start. What is its number?", () => <>Chain recorded as Sysmon event 1</>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does running the payload map to?", "Getting code to actually run on the host is one named tactic.", "The weapon was built and delivered in earlier cases. Here it finally runs. Code running on the host sits under one tactic. Which one?", () => <>Maps to Execution</>),
   ],
   queries: [
     { t: "11:02", q: "Event | where EventID == 1 | where TimeGenerated > ago(1h)" },
@@ -514,7 +571,7 @@ export const CASE_WEEK4: SocCaseDef = {
   severity: "High",
   msgs: {
     replay: <p>Range has the execution from the opened container. Replay it on DC01 and confirm every process event lands in Sentinel. I&apos;ve kept the account and the chain out of this view: finding them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: who ran it, what rundll32 started, the host it reached, and the file it pulled down.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from who ran it through to the tactic it lands on. Walk the chain from the double-click to the download.</p>,
     detect: (v) => <p>So the shortcut ran rundll32, which started an encoded PowerShell that pulled <span className="sm-mono">{v.answers.f4[0]}</span> from {v.answers.f3[0]}. A trusted binary launching encoded PowerShell is the tell. Build me a rule for that, without paging us when an admin runs a signed, named script.</p>,
     triage: <><p>Your rule has its first catch: the same chain run by <strong>k.obrien</strong>. Treat it as real from here on. The next stage is on two machines now.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. The download is already on disk, so this has to be exact. Give me both accounts, the host it reached, the next-stage file, your decision and what you checked to rule out a legitimate script.</p>,
@@ -582,8 +639,14 @@ const w5v = (code: string, account: string, runkey: string, service: string, pay
     f2: ["3", "three"],
     f3: [service, service.toLowerCase()],
     f4: [payload, payload.replace(/\./g, "")],
+    f5: [`${service}Refresh`, `${service}refresh`.toLowerCase()],
+    f6: ["7045"],
+    f7: ["4698"],
+    f8: ["appdata", "%appdata%", "user profile", "profile"],
+    f9: ["13"],
+    f10: ["persistence", "ta0003"],
   },
-  answerHint: `${runkey} · 3 · ${service} · ${payload}`,
+  answerHint: `${runkey} · 3 · ${service} · ${payload} · ${service}Refresh · 7045 · 4698 · AppData · 13 · Persistence`,
 });
 
 export const CASE_WEEK5: SocCaseDef = {
@@ -596,8 +659,13 @@ export const CASE_WEEK5: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>That downloaded stage has dug in. I want every way it has set itself to come back, not just the first one you find, and the file they all point at.</>,
-    <>Replay what it did in your lab and work it in Sentinel. Then build a rule that catches this kind of autostart from a user profile, and send me an Installation finding with all of it listed so nothing gets left behind at clean-up.</>,
+    <>That downloaded stage has dug in. I want every way it has set itself to come back, not just the first one you find.</>,
+    <>Replay what it did in your lab and work it in Sentinel. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Find every way it set itself to restart, and the file they all point at</>,
+    <>Build a rule that catches this kind of autostart from a user profile</>,
+    <>Send me an Installation finding with all of it listed so nothing gets left behind at clean-up</>,
   ],
   chain: { stages: KILL_CHAIN, at: 4 },
   tactic: { name: "Persistence", id: "TA0003" },
@@ -618,6 +686,12 @@ export const CASE_WEEK5: SocCaseDef = {
     flag("f2", "How many", "How many separate autostart mechanisms did they plant?", "Look for a Run key (Sysmon 13), a service (Security 7045) and a scheduled task (Security 4698) that all point at the same file.", "Finding one and stopping is the mistake. How many different ways to restart point at the same payload? Count the kinds, not the events.", () => <>Three mechanisms, all redundant</>),
     flag("f3", "The service", "Which service did they install?", "Security Event ID 7045 records a service install, with its name and binary path.", "A service install has its own event. Which service name appears that you would not expect on this machine, pointing at a file under a user profile?", (v) => <>Service <b>{v.answers.f3[0]}</b> installed</>),
     flag("f4", "The payload", "All three point at the same file. What is it called?", "Read the binary path on the service, the Run key value, or the task action. They share one file.", "The three mechanisms are just ways to start one thing. Read the path each points at. What is the file at the end of it?", (v) => <>All three start <b>{v.answers.f4[0]}</b></>),
+    flag("f5", "The task", "What is the name of the scheduled task they created?", "Security Event ID 4698 records a task being created, with its name.", "The third mechanism is a scheduled task, named to sit beside the service. Read the task-created event. What is it called?", (v) => <>Scheduled task <b>{v.answers.f5[0]}</b> created</>),
+    flag("f6", "Service event", "Which Security event ID records a new service being installed?", "It is one of the two Security events you queried for persistence.", "A service install has its own Security event, the one you opened the hunt with alongside the task event. What is its number?", () => <>Service install recorded as event 7045</>),
+    flag("f7", "Task event", "Which Security event ID records a scheduled task being created?", "It is the other Security event you queried for persistence.", "The scheduled task is logged under its own Security event, the companion to the service-install one. What is its number?", () => <>Task creation recorded as event 4698</>),
+    flag("f8", "Where it lives", "Honest software starts from Program Files. Where does this payload run from instead?", "Read the folder in the path each mechanism points at.", "Read the path the mechanisms share. A real updater lives in Program Files. This one hides somewhere any user can write to, under their own profile. Which location?", () => <>Runs from the user&apos;s <b>AppData</b>, not Program Files</>),
+    flag("f9", "Registry event", "Which Sysmon event ID records the Run key being set?", "It is the registry-value event you used to find the Run key.", "The Run key is a registry value, logged by Sysmon under one event ID. It is how you found the key in the first place. What is its number?", () => <>Run key set recorded as Sysmon event 13</>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does surviving a reboot map to?", "Making sure you keep your foothold after a restart is one named tactic.", "All three mechanisms exist for one reason: to be here after the machine restarts. Keeping a foothold across reboots sits under one tactic. Which one?", () => <>Maps to Persistence</>),
   ],
   queries: [
     { t: "10:04", q: "SecurityEvent | where EventID in (7045, 4698) | where TimeGenerated > ago(24h)" },
@@ -640,7 +714,7 @@ export const CASE_WEEK5: SocCaseDef = {
   severity: "Critical",
   msgs: {
     replay: <p>Range has what the stage did to persist. Replay it on DC01 and confirm every event lands in Sentinel. I&apos;ve kept the names out of this view: finding all of them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: the Run key name, how many mechanisms there are, the service they installed, and the file all of them point at.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from the Run key name through to the tactic behind it. Find every way back, not just the first.</p>,
     detect: (v) => <p>So it set itself to restart three ways: a Run key, the service <strong>{v.answers.f3[0]}</strong> and a task, all starting <span className="sm-mono">{v.answers.f4[0]}</span> from a user profile. Build me a rule for autostarts that point into a profile, without paging us when a real updater registers in Program Files.</p>,
     triage: <><p>Your rule has its first catch: the same three-way persistence under <strong>k.obrien</strong>&apos;s profile. Treat it as real from here on. The same stage is dug in on two machines.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. Clean-up has to remove all of it at once, so nothing is missed. Give me both machines, all three mechanisms, the payload, your decision and what you checked to rule out a real updater.</p>,
@@ -710,8 +784,14 @@ const w6v = (code: string, proc: string, domain: string, port: string, mins: str
     f2: [port],
     f3: [mins, ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][Number(mins)] ?? mins],
     f4: [dns, dns.replace(/[.\-]/g, "")],
+    f5: [proc, proc.replace(/\./g, "")],
+    f6: ["jitter"],
+    f7: ["txt"],
+    f8: ["3"],
+    f9: ["22"],
+    f10: ["command and control", "ta0011", "c2"],
   },
-  answerHint: `${domain} · ${port} · ${mins} · ${dns}`,
+  answerHint: `${domain} · ${port} · ${mins} · ${dns} · ${proc} · jitter · TXT · 3 · 22 · Command and Control`,
 });
 
 export const CASE_WEEK6: SocCaseDef = {
@@ -724,8 +804,13 @@ export const CASE_WEEK6: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>That stage is talking to someone. I want the channel measured and cut: where it calls, on what port, how often even though the timing wanders, and how it gets out when we block the obvious way.</>,
-    <>Replay a day of its traffic in your lab and work it in Sentinel. Then build a rule that catches a beacon through the jitter, and send me a Command and Control finding with both channels named and the line cut.</>,
+    <>That stage is talking to someone. I want the channel measured and cut.</>,
+    <>Replay a day of its traffic in your lab and work it in Sentinel. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Tell me where it calls, on what port, how often even though the timing wanders, and how it gets out when we block the obvious way</>,
+    <>Build a rule that catches a beacon through the jitter</>,
+    <>Send me a Command and Control finding with both channels named and the line cut</>,
   ],
   chain: { stages: KILL_CHAIN, at: 5 },
   tactic: { name: "Command and Control", id: "TA0011" },
@@ -746,6 +831,12 @@ export const CASE_WEEK6: SocCaseDef = {
     flag("f2", "Port", "On which port?", "Read DestinationPort on those connections.", "Which column holds the port? Is it one normal web traffic would use, or one chosen to look like it?", (v) => <>On port <b>{v.answers.f2[0]}</b></>),
     flag("f3", "Rhythm", "About how many minutes apart are the beacons, on average?", "Sort the connections by time and look at the gaps. They jitter, so take the rough average.", "The gaps are not identical: that is the jitter, meant to beat a fixed-interval rule. Put them in order and average them. Roughly how many minutes?", (v) => <>Roughly every <b>{v.answers.f3[0]}</b> minutes, jittered</>),
     flag("f4", "The fallback", "When the web channel is blocked, which domain does it tunnel out to over DNS?", "Sysmon DNS events (Event ID 22) from the same process show repeated TXT queries to one domain.", "When HTTPS stops working it does not give up. It hides traffic in DNS lookups. Which domain do the repeated TXT queries go to?", (v) => <>Falls back to DNS tunnelling to <b>{v.answers.f4[0]}</b></>),
+    flag("f5", "The process", "Which process on the host is making the calls?", "Read the Image on the Sysmon 3 connections.", "Every beacon comes from one process, the one that persisted in the last case. Read the Image on the connections. What is it called?", (v) => <>Beaconing process is <b>{v.answers.f5[0]}</b></>),
+    flag("f6", "The evasion", "The gaps between beacons are deliberately uneven. What is that called?", "Think about why no two intervals match exactly.", "A clean fixed timer is easy to catch. Making each gap a little different defeats a same-interval rule. What is that technique called?", () => <>Gaps vary by design: <b>jitter</b></>),
+    flag("f7", "The record type", "The DNS fallback hides data in which DNS record type?", "Read the query type on the repeated DNS events.", "DNS has a record type meant for free text, which is why tunnels abuse it. Read the repeated queries. Which record type do they use?", () => <>Tunnels over <b>TXT</b> records</>),
+    flag("f8", "Connection event", "Which Sysmon event ID records an outbound network connection?", "It is the connection event you filtered on to find the beacon.", "Each call out is logged by Sysmon under one event ID, the one you opened the hunt with. What is its number?", () => <>Connections recorded as Sysmon event 3</>),
+    flag("f9", "DNS event", "Which Sysmon event ID records a DNS query?", "It is the event you used to find the TXT-record flood.", "DNS lookups are logged by Sysmon under their own event ID, the one that showed you the tunnel. What is its number?", () => <>DNS queries recorded as Sysmon event 22</>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does calling home for orders map to?", "A foothold talking to its operator is one named tactic.", "Both channels exist so the operator can send orders and receive data. A payload talking to its controller sits under one tactic. Which one?", () => <>Maps to Command and Control</>),
   ],
   queries: [
     { t: "11:04", q: "Event | where EventID == 3 | where TimeGenerated > ago(24h)" },
@@ -772,7 +863,7 @@ union web, dns`,
   severity: "High",
   msgs: {
     replay: <p>Range has a day of the payload&apos;s traffic. Replay it on DC01 and confirm every connection lands in Sentinel. I&apos;ve kept the destination out of this view: finding it is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: where it calls, on what port, roughly how often through the jitter, and the DNS domain it falls back to.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from where it calls through to the tactic it serves. Measure the beacon through the jitter and find the fallback.</p>,
     detect: (v) => <p>So it beacons to <strong>{v.answers.f1[0]}</strong> on {v.answers.f2[0]}, about every {v.answers.f3[0]} minutes with jitter, and tunnels over DNS to {v.answers.f4[0]} when blocked. Build me a rule that catches a beacon through the jitter and the DNS fallback, without paging us when Windows Update checks in.</p>,
     triage: <><p>Your rule has its first catch: a new beacon from <strong>svchost-helper.exe</strong>. Treat it as real from here on. A second process on the same channel means they planned for losing the first.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. Cut the line but keep the evidence. Give me both processes, both channels, the rhythm, your decision and what you checked to rule out normal software checking in.</p>,
@@ -841,8 +932,14 @@ const w7v = (code: string, account: string, dumper: string, archive: string, des
     f2: ["4662"],
     f3: [archive, archive.replace(/[.\-]/g, "")],
     f4: [dest, dest.replace(/[.\-]/g, "")],
+    f5: ["lsass.exe", "lsass"],
+    f6: [account, account.replace(/-/g, "")],
+    f7: ["10"],
+    f8: ["staging", "purvexstaging"],
+    f9: [archive.split(".").pop() ?? ""],
+    f10: ["exfiltration", "ta0010", "exfil"],
   },
-  answerHint: `${dumper} · 4662 · ${archive} · ${dest}`,
+  answerHint: `${dumper} · 4662 · ${archive} · ${dest} · lsass.exe · ${account} · 10 · Staging · ${archive.split(".").pop()} · Exfiltration`,
 });
 
 export const CASE_WEEK7: SocCaseDef = {
@@ -855,8 +952,13 @@ export const CASE_WEEK7: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>This is what the whole intrusion was for. I need it end to end: how they took the domain&apos;s credentials, what data they gathered, and where it went, so the report to leadership can stand on the full kill chain.</>,
-    <>Replay the activity in your lab and work it in Sentinel. Build a rule that catches a DCSync from anything that is not a domain controller, and send me an Actions on Objectives finding with the data pulled back and the account killed.</>,
+    <>This is what the whole intrusion was for. I need it end to end, so the report to leadership can stand on the full kill chain.</>,
+    <>Replay the activity in your lab and work it in Sentinel. Then here is what I need from you:</>,
+  ],
+  briefTasks: [
+    <>Show me how they took the domain&apos;s credentials, what data they gathered, and where it went</>,
+    <>Build a rule that catches a DCSync from anything that is not a domain controller</>,
+    <>Send me an Actions on Objectives finding with the data pulled back and the account killed</>,
   ],
   chain: { stages: KILL_CHAIN, at: 6 },
   tactic: { name: "Exfiltration", id: "TA0010" },
@@ -877,6 +979,12 @@ export const CASE_WEEK7: SocCaseDef = {
     flag("f2", "The DCSync", "Which Security event ID records the directory replication request?", "Directory-service access is one event ID, with the replication right's GUID in its properties.", "A DCSync asks the domain controller to replicate, which hands over password hashes. Which event records access to a directory object?", () => <>Replication request in event <b>4662</b></>),
     flag("f3", "Staged data", "What archive was staged for theft?", "Filter Sysmon file creation (Event ID 11) for archive types in the staging folder.", "Data is packed before it leaves. Look for an archive written to a staging folder. What is it called?", (v) => <>Staged for theft: <b>{v.answers.f3[0]}</b></>),
     flag("f4", "Exfil", "Which outside host did they upload it to?", "Read the network connection (Event ID 3) from the process right after the archive was written.", "Right after the archive appears, something uploads it. Follow that connection: which outside host received it?", (v) => <>Sent to <b>{v.answers.f4[0]}</b></>),
+    flag("f5", "The target", "Which process did they read to steal the credentials?", "The Sysmon 10 event names both the process that read and the one it opened.", "Credentials live in one process's memory on every Windows box. Which process did the dumper open a handle to?", () => <>Read credentials from <b>lsass.exe</b></>),
+    flag("f6", "The account", "Which account made the replication request?", "Read SubjectUserName on the 4662 replication event.", "The DCSync is a request made by an account that should never make it. Read who asked for replication on the 4662 event. Which account is it?", (v) => <>DCSync run by <b>{v.account}</b></>),
+    flag("f7", "Access event", "Which Sysmon event ID records one process opening a handle to another?", "It is the process-access event you used to catch the LSASS read.", "Reading another process's memory shows up as a process-access event in Sysmon, the one that caught the LSASS handle. What is its number?", () => <>LSASS read recorded as Sysmon event 10</>),
+    flag("f8", "Staging", "In which folder was the data packed before it left?", "Read the path on the archive's file-creation event.", "Data is gathered into one place before it goes. Read the folder the archive was written to. What is that staging folder called?", () => <>Packed in the <b>Staging</b> folder first</>),
+    flag("f9", "The format", "What archive format was the data packed into?", "Read the extension on the staged archive.", "The stolen data was compressed into one archive. Read the extension on its file. Which format did they use?", (v) => <>Packed as a <b>.{v.answers.f9[0]}</b> archive</>),
+    flag("f10", "Tactic", "Which MITRE ATT&CK tactic does sending the data out map to?", "Getting stolen data off the network is one named tactic.", "This is the whole point of the intrusion: the data leaving for an outside host. Moving it off the network sits under one tactic. Which one?", () => <>Maps to Exfiltration</>),
   ],
   queries: [
     { t: "13:04", q: 'Event | where EventID == 10 and RenderedDescription has "lsass.exe"' },
@@ -899,7 +1007,7 @@ export const CASE_WEEK7: SocCaseDef = {
   severity: "Critical",
   msgs: {
     replay: <p>Range has the activity from the last of their access. Replay it on DC01 and confirm every event lands in Sentinel. I&apos;ve kept the details out of this view: finding them is your job.</p>,
-    hunt: <p>Everything is in Sentinel. Four questions: what dumped LSASS, which event records the replication, what was staged, and where it went.</p>,
+    hunt: <p>Everything is in Sentinel. Ten answers in all, from what dumped LSASS through to the tactic it completes. Tie the credential theft, the replication and the exfil into one objective.</p>,
     detect: (v) => <p>So <strong>{v.answers.f1[0]}</strong> read LSASS, <strong>{v.account}</strong> ran a DCSync for the domain&apos;s hashes, and the client data left as <span className="sm-mono">{v.answers.f3[0]}</span> to {v.answers.f4[0]}. Build me a rule that catches a DCSync from anything that is not a domain controller, without paging us when DC02 replicates.</p>,
     triage: <><p>Your rule has its first catch: another replication request, from <strong>svc-sql</strong>. Treat it as real from here on. That is the second account they own.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. This one goes to leadership with the whole kill chain behind it. Give me both accounts, the credential theft, the replication, the data and where it went, your decision and what you checked to rule out normal replication.</p>,

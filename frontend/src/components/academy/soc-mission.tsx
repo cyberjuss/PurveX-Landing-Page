@@ -183,7 +183,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
 
   const STEP_WIN: Partial<Record<StepId, [string, string, LucideIcon]>> = {
     2: ["Attack confirmed", "All commands recorded in your Sentinel workspace", Terminal],
-    3: ["Hunt complete", "All four flags drawn from your own telemetry", Search],
+    3: ["Hunt complete", "Every flag drawn from your own telemetry", Search],
     4: ["Detection verified", "Added to your portfolio", ShieldCheck],
     5: ["Incident closed", "Triage verified against the incident record", Siren],
   };
@@ -636,6 +636,11 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                     <div>
                       <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {T[0]}</p>
                       {DEMO.brief.map((p, i) => <p key={i}>{p}</p>)}
+                      {DEMO.briefTasks && (
+                        <ul className="sm-msg__asks">
+                          {DEMO.briefTasks.map((t, i) => <li key={i}><Check size={14} aria-hidden />{t}</li>)}
+                        </ul>
+                      )}
                     </div>
                   </div>
                 </div>
