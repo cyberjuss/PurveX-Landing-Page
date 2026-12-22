@@ -6,9 +6,9 @@
 
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, FileText,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, Eye, FileText,
   Fingerprint, Flag, Gavel, HelpCircle, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
-  Shield, ShieldCheck, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
+  Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
@@ -324,12 +324,17 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
     return () => window.removeEventListener("keydown", onKey);
   }, [stuckOpen]);
 
+  // Re-roll to a random, different variant: the same attack with fresh names,
+  // addresses and files. Resets the run so the new commands can be played.
   const rebuild = () => {
     setBuilding(true);
     setTimeout(() => {
-      const next = (variant + 1) % VARIANTS.length;
+      let next = Math.floor(Math.random() * VARIANTS.length);
+      if (VARIANTS.length > 1 && next === variant) next = (variant + 1) % VARIANTS.length;
       setVariant(next);
       setTimeline([caseDef.timelineSeed(VARIANTS[next]), { t: "", e: "" }]);
+      setSeen(0);
+      setWatching(false);
       setBuilding(false);
     }, 1100);
   };
@@ -742,13 +747,20 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                 </div>
                 <div className="sm-actions">
                   {seen < V.commands.length ? (
-                    demo && (
-                      <>
-                        {seen === 0 && !watching && <button type="button" className="sm-btn sm-btn--demo" onClick={rebuild} disabled={building}>Demo: generate another student&apos;s variant</button>}
-                      </>
-                    )
+                    <>
+                      {demo && seen === 0 && !watching && <button type="button" className="sm-btn sm-btn--demo" onClick={rebuild} disabled={building}>Demo: generate another student&apos;s variant</button>}
+                      {!demo && VARIANTS.length > 1 && seen === 0 && !watching && (
+                        <button type="button" className="sm-btn" onClick={rebuild} disabled={building}><Shuffle size={15} /> Generate different commands</button>
+                      )}
+                    </>
                   ) : (
-                    <><button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(2)}>Start the hunt</button>{upNext(2)}</>
+                    <>
+                      <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(2)}>Start the hunt</button>
+                      {VARIANTS.length > 1 && (
+                        <button type="button" className="sm-btn" onClick={rebuild} disabled={building}><Shuffle size={15} /> Generate different commands</button>
+                      )}
+                      {upNext(2)}
+                    </>
                   )}
                 </div>
               </section>
@@ -1175,6 +1187,24 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
                         <Bot size={14} aria-hidden /><span>{q}</span>
                       </button>
                     ))}
+                    {/* Reveal is only sound on sample data, where the answer is known. On a real
+                        run each answer lives in the student's own logs, so there is nothing to reveal. */}
+                    {sim && step === 3 && activeFlag && (
+                      <button type="button" role="menuitem" className="sm-stuck__item sm-stuck__item--reveal" onClick={() => {
+                        const af = activeFlag;
+                        const idx = DEMO.flags.findIndex((f) => f.id === af);
+                        const chip = V.answerHint.split(" · ")[idx];
+                        setStuckOpen(false);
+                        if (af && chip) {
+                          setGuesses((gs) => ({ ...gs, [af]: chip }));
+                          const el = document.getElementById(`flag-${af}`);
+                          el?.scrollIntoView({ block: "center" });
+                          (el as HTMLInputElement | null)?.focus();
+                        }
+                      }}>
+                        <Eye size={14} aria-hidden /><span>Reveal the answer for this flag</span>
+                      </button>
+                    )}
                     <span className="sm-stuck__rule" />
                     <button type="button" role="menuitem" className="sm-stuck__item" onClick={() => { setStuckOpen(false); setStep(1); }}>
                       <BookOpen size={14} aria-hidden /><span>Read the brief again</span>
