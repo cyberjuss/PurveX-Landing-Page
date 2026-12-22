@@ -108,7 +108,9 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const [elapsed, setElapsed] = useState(0);
 
   // step 2
-  const [variant, setVariant] = useState(0);
+  // Each run opens on a random variant, so the replayed attack is not always
+  // the same one. In production Range assigns the variant from the run record.
+  const [variant, setVariant] = useState(() => Math.floor(Math.random() * caseDef.variants.length));
   const [building, setBuilding] = useState(false);
   const V = VARIANTS[variant];
   const [seen, setSeen] = useState(0);
@@ -135,7 +137,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   // step 6
   const [summary, setSummary] = useState("");
   const [timeline, setTimeline] = useState<{ t: string; e: string }[]>([
-    caseDef.timelineSeed(VARIANTS[0]),
+    caseDef.timelineSeed(VARIANTS[variant]),
     { t: "", e: "" },
   ]);
   const [iocs, setIocs] = useState("");
