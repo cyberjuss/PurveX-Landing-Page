@@ -4,12 +4,20 @@ import Link from "next/link";
 import { ArrowRight, Radar } from "lucide-react";
 import { Markdown } from "@/lib/markdown";
 
-// A Phase 2 case as the week shows it: the briefing, then Open case, which
-// takes the student into the SOC Center case console.
+// On the week page the case is a slim launch card, not a full briefing: the
+// kicker, the title and the one-line ask, then Open case. The full briefing
+// lives in the SOC Center's Read-the-brief step, so clicking Open case goes
+// straight in instead of reading the same brief twice.
+function teaser(brief: string): string {
+  const askEnd = brief.indexOf("</p>", brief.indexOf('class="ad-brief__ask"'));
+  if (!brief.includes('class="ad-brief__ask"') || askEnd < 0) return brief;
+  return `${brief.slice(0, askEnd + 4)}\n</div>`;
+}
+
 export function CaseBriefing({ brief, href }: { brief: string; href: string }) {
   return (
-    <div className="ax-casebrief">
-      <Markdown content={brief} />
+    <div className="ax-casebrief ax-casebrief--card">
+      <Markdown content={teaser(brief)} />
       <div className="ax-casebrief__go">
         <Link href={href} className="rd-cta rd-cta--primary">
           Open case <ArrowRight className="h-4 w-4" />
