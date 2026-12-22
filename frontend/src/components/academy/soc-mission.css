@@ -821,35 +821,6 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-stephead .sm-eyebrow { display: flex; align-items: center; gap: 12px; }
 .sm-stephead__time { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: var(--rd-ink-3); }
 
-.sm-todo { background: var(--panel-2, var(--panel)); border-left: 3px solid var(--rd-accent); }
-.sm-todo__goal { display: flex; gap: 11px; margin: 0; padding: 18px 20px 14px; font-size: var(--ty-body); line-height: 1.5; color: var(--rd-ink-2); }
-.sm-todo__goal svg { flex: none; margin-top: 4px; color: var(--rd-accent); }
-.sm-todo__goal b { margin-right: 6px; color: var(--rd-ink); font-weight: 650; }
-.sm-todo__help {
-  flex: none; align-self: flex-start; margin-left: auto; margin-top: 1px;
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-  border: 1px solid var(--rd-line); background: var(--bg); color: var(--rd-ink-3);
-  font: inherit; font-size: var(--ty-small); font-weight: 600; cursor: pointer;
-  transition: border-color var(--ax-dur), color var(--ax-dur), background var(--ax-dur);
-}
-.sm-todo__help:hover { border-color: color-mix(in srgb, var(--rd-accent) 45%, transparent); color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 8%, var(--bg)); }
-.sm-todo__help svg { flex: none; margin-top: 0; color: inherit; }
-@media (max-width: 560px) { .sm-todo__help span { display: none; } }
-.sm-todo__list { list-style: none; margin: 0; padding: 4px 18px 18px 18px; display: grid; gap: 5px; }
-.sm-todo__list li {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  padding: 10px 10px; font-size: var(--ty-note); color: var(--rd-ink-2);
-  transition: background var(--ax-dur-fast, 150ms), color var(--ax-dur-fast, 150ms);
-}
-.sm-todo__ic { display: grid; place-items: center; width: 28px; height: 28px; color: var(--rd-ink-3); background: color-mix(in srgb, var(--rd-ink) 6%, transparent); }
-.sm-todo__list li.is-now { color: var(--rd-ink); font-weight: 600; background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
-.sm-todo__list li.is-now .sm-todo__ic { color: #fff; background: var(--grad); }
-.sm-todo__list li.is-ok { color: var(--rd-ink-3); }
-.sm-todo__list li.is-ok .sm-todo__t { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--rd-ink-3) 60%, transparent); }
-.sm-todo__list li.is-ok .sm-todo__ic { color: #fff; background: var(--rd-good); }
-.sm-todo__tag { font-size: var(--ty-micro); font-weight: 650; color: var(--rd-accent); white-space: nowrap; }
-.sm-todo__tag--ok { color: var(--rd-good); }
-
 /* ---- Dock ---- */
 .sm-main { padding-bottom: 0; }
 .sm-dock {

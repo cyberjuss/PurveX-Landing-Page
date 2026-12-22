@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, Eye, FileText,
-  Fingerprint, Flag, Gavel, HelpCircle, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
+  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
@@ -461,7 +461,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const nextTodo = g.todos.findIndex((t) => !t.ok);
   const left = g.todos.filter((t) => !t.ok).length;
 
-  const head = (id: StepId, withTodo = true) => {
+  const head = (id: StepId) => {
     const S = STEPS[id - 1];
     return (
       <header className="sm-stephead">
@@ -472,31 +472,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             <h1 className="sm-h">{S.title}</h1>
           </div>
         </div>
-        {withTodo && todoBox(id)}
       </header>
-    );
-  };
-
-  const todoBox = (id: StepId) => {
-    const G = GUIDE[id];
-    const now = G.todos.findIndex((t) => !t.ok);
-    return (
-        <div className="sm-todo">
-          <p className="sm-todo__goal"><Target size={15} aria-hidden /><span><b>Your goal</b> {G.goal}</span>
-            <button type="button" className="sm-todo__help" onClick={() => setStuckOpen(true)} aria-label="Not sure what this means? Open the hints for this step">
-              <HelpCircle size={16} aria-hidden /><span>Clarify</span>
-            </button>
-          </p>
-          <ol className="sm-todo__list">
-            {G.todos.map((t, i) => (
-              <li key={t.text} className={t.ok ? "is-ok" : i === now ? "is-now" : undefined}>
-                <span className="sm-todo__ic" aria-hidden>{t.ok ? <Check size={14} strokeWidth={3} /> : <t.icon size={14} />}</span>
-                <span className="sm-todo__t">{t.text}</span>
-                {t.ok ? <span className="sm-todo__tag sm-todo__tag--ok">Done</span> : i === now ? <span className="sm-todo__tag">Do this now</span> : null}
-              </li>
-            ))}
-          </ol>
-        </div>
     );
   };
 
@@ -699,7 +675,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
 
             {step === 2 && !complete && (
               <section>
-                {head(2, false)}
+                {head(2)}
                 {noor(T[1], DEMO.msgs.replay)}
                 <p className="sm-lead">Range runs the recorded session on your {DEMO.host}, exactly as it happened. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
