@@ -257,7 +257,7 @@ export const CASE_DEMO: SocCaseDef = {
     },
   },
   close: {
-    contain: "Thank you. I've disabled both accounts and passed your report to incident response; they'll work from your timeline.",
+    contain: "Thank you. I've disabled both accounts and passed your report to incident response. They'll work from your timeline.",
     escalate: "Thank you. I've taken the escalation, disabled both accounts and passed your note to incident response.",
     close: "Thank you for the report. With two accounts showing the same pattern, I've reopened it as a true positive and disabled both. Look at why in the Coach review.",
   },
@@ -361,7 +361,7 @@ export const CASE_WEEK1: SocCaseDef = {
   flags: [
     { id: "f1", name: "Actor", q: "Which account did the enumeration?", hint: "Filter directory-service access (Event ID 4662) to the last hour and look at the account on each read.", coach: "Start with every directory read in the last hour. Which column names the account behind each one? If one account is reading thousands of objects it has no day-to-day reason to touch, that is your actor.", log: (v) => <>Actor identified: <b>{v.account}</b></> },
     { id: "f2", name: "Volume", q: "How many distinct directory objects did that account read during the burst?", hint: "Use summarize with dcount() on the object name, grouped by account, within a short time bin.", coach: "A normal user reads a handful of objects. Count the distinct objects this account read, not the rows, inside a short window. The number itself is the tell.", log: (v) => <>{v.answers.f2[0]} directory objects read in one burst</> },
-    { id: "f3", name: "Source", q: "Which workstation did the enumeration come from?", hint: "Correlate the 4662 reads with the account's sign-in (4624) for the same logon and read the workstation name.", coach: "The 4662 tells you who; the sign-in behind it tells you where. Find the account's 4624 for that session and read the workstation. Is it a machine that account should be running tools from?", log: (v) => <>Enumeration came from <b>{v.answers.f3[0]}</b></> },
+    { id: "f3", name: "Source", q: "Which workstation did the enumeration come from?", hint: "Correlate the 4662 reads with the account's sign-in (4624) for the same logon and read the workstation name.", coach: "The 4662 tells you who. The sign-in behind it tells you where. Find the account's 4624 for that session and read the workstation. Is it a machine that account should be running tools from?", log: (v) => <>Enumeration came from <b>{v.answers.f3[0]}</b></> },
     { id: "f4", name: "Target", q: "Which privileged group's full membership did it enumerate?", hint: "Read the object name on the group-membership reads. The high-value group stands out.", coach: "Mapping tools read every group, but one matters more than the rest. Which of the groups it read would hand an attacker the keys to the domain?", log: (v) => <>Went after the membership of <b>{v.answers.f4[0]}</b></> },
   ],
   queries: [
