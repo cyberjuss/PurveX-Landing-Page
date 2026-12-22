@@ -461,7 +461,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const nextTodo = g.todos.findIndex((t) => !t.ok);
   const left = g.todos.filter((t) => !t.ok).length;
 
-  const head = (id: StepId) => {
+  const head = (id: StepId, withTodo = true) => {
     const S = STEPS[id - 1];
     return (
       <header className="sm-stephead">
@@ -472,7 +472,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
             <h1 className="sm-h">{S.title}</h1>
           </div>
         </div>
-        {todoBox(id)}
+        {withTodo && todoBox(id)}
       </header>
     );
   };
@@ -699,7 +699,7 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
 
             {step === 2 && !complete && (
               <section>
-                {head(2)}
+                {head(2, false)}
                 {noor(T[1], DEMO.msgs.replay)}
                 <p className="sm-lead">Range runs the recorded session on your {DEMO.host}, exactly as it happened. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
