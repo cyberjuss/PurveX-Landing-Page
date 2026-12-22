@@ -232,7 +232,9 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const submitFlag = (id: string, accepts: string[]) => {
     const g = norm(guesses[id] ?? "");
     if (!g || win) return;
-    if (accepts.includes(g)) {
+    // Normalize both sides: accepts may list a raw form (e.g. "powershell.exe")
+    // whose normalized form isn't spelled out, so compare like against like.
+    if (accepts.map(norm).includes(g)) {
       // Hold the card in its "captured" moment, then fold it into the list.
       const clean = (tries[id] ?? 0) === 0;
       setWin(id);
