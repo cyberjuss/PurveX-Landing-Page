@@ -198,6 +198,19 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     return () => clearTimeout(t);
   }, [phase]);
 
+  // A ticking clock while the lab starts, so the wait shows bounded progress
+  // instead of an open-ended spinner. startAtRef is a ref assignment (not
+  // setState), and the tick lands in an interval callback, so neither trips the
+  // set-state-in-effect rule.
+  const [, setTick] = useState(0);
+  const startAtRef = useRef(0);
+  useEffect(() => {
+    if (phase !== "starting") return;
+    startAtRef.current = Date.now();
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [phase]);
+
   const grade = useCallback(
     (answers: Record<string, string>) => {
       void post({ week: weekNum, action: "grade", answers });
@@ -228,6 +241,15 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
         : phase === "planting"
           ? "Range is planting this week's activity in your lab and reading it back. This takes under a minute."
           : "Checking for a case already in progress.";
+    // A rough ETA for the start, so the wait is bounded: a resumed lab is back
+    // in about a minute, a first build takes several. Caps the bar at 94% so it
+    // never claims done before the lab says so.
+    const firstBoot = Boolean(lab.status?.firstBoot);
+    const totalS = firstBoot ? 300 : 70;
+    const elapsedS = startAtRef.current ? (Date.now() - startAtRef.current) / 1000 : 0;
+    const pct = Math.min(94, (elapsedS / totalS) * 100);
+    const leftMin = Math.max(1, Math.ceil((totalS - elapsedS) / 60));
+    const eta = elapsedS <= totalS ? `About ${leftMin} min left` : firstBoot ? "A first build can take a while" : "Almost there";
     body = (
       <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
         <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}`}</style>
@@ -241,6 +263,17 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
               </span>
               <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{title}</p>
               <p style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 380, color: "var(--rd-ink-2)" }}>{note}</p>
+              {phase === "starting" && (
+                <div style={{ width: 300, maxWidth: "80vw", display: "grid", gap: 7, marginTop: 2 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--rd-ink-3)", fontVariantNumeric: "tabular-nums" }}>
+                    <span>Waking your lab</span>
+                    <span>{eta}</span>
+                  </div>
+                  <div style={{ height: 6, background: "var(--rd-line)", borderRadius: 2, overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `max(6px, ${pct}%)`, background: "var(--grad)", transition: "width 1s linear" }} />
+                  </div>
+                </div>
+              )}
             </>
           ) : (
             <>
