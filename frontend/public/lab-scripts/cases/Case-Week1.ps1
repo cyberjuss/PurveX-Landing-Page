@@ -12,22 +12,23 @@
 # (hostname, ipconfig, net user/group/share, nltest, arp) -- exactly what any
 # authenticated user may run, which is the whole point of low-privilege recon.
 # The only state this changes is one lab account's password (so the burst can
-# run AS that account, which is what puts its name on the Sysmon events) and a
-# one-shot scheduled task used to run the burst. Both are undone by -Undo.
+# run AS that account, which is what puts its name on the Sysmon events). It is
+# undone by -Undo.
 #
-# Attribution uses a scheduled task rather than Start-Process -Credential on
-# purpose: a task with a stored password gets a BATCH logon (type 4), which a
-# non-admin may use on a domain controller, whereas interactive logon there is
-# denied to ordinary users by default. Registering a task with a password also
-# grants the account the batch-logon right automatically.
+# Attribution runs each command under the actor's own primary token:
+# LogonUser with LOGON32_LOGON_NETWORK_CLEARTEXT (type 8) followed by
+# CreateProcessWithTokenW. A type-8 logon is an ordinary network logon, which a
+# domain controller grants to normal users, so this needs none of the batch,
+# interactive, or local-logon rights that a DC denies ordinary users (which is
+# why a scheduled task cannot attribute the burst to a non-admin here). The
+# caller needs SeImpersonatePrivilege, which both Administrators and SYSTEM
+# hold, so this works whether the script is run by hand or dispatched over SSM.
 param([switch]$Undo)
 $ErrorActionPreference = "Continue"
 Import-Module ActiveDirectory -ErrorAction SilentlyContinue
 
 $stateDir  = Join-Path $env:ProgramData "PurveX"
 $marker    = Join-Path $stateDir "case-week1.json"
-$burstPath = Join-Path $stateDir "case-week1-burst.ps1"
-$taskName  = "PurveX-Case-Week1"
 
 # The Phase B exemplar runs one fixed variant. Deriving the variant from the run
 # record is Phase C; until then this is the console's R-4821-C variant.
@@ -50,10 +51,6 @@ function New-BurstPassword {
 }
 
 if ($Undo) {
-    # Remove the scheduled task and the burst script first.
-    try { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
-    Remove-Item -LiteralPath $burstPath -Force -ErrorAction SilentlyContinue
-
     if (Test-Path $marker) {
         $state = $null
         try { $state = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json } catch { }
@@ -89,8 +86,8 @@ $nb  = (Get-ADDomain).NetBIOSName
 $pw  = New-BurstPassword
 $sec = ConvertTo-SecureString $pw -AsPlainText -Force
 
-# Ensure the actor exists and can run a batch logon. Record whether we created
-# it, so -Undo knows whether to delete it or just reset it back to baseline.
+# Ensure the actor exists and holds the known burst password. Record whether we
+# created it, so -Undo knows whether to delete it or just reset it to baseline.
 $actorCreated = $false
 $u = Get-ADUser -Filter "SamAccountName -eq '$actor'" -ErrorAction SilentlyContinue
 if ($u) {
@@ -103,49 +100,69 @@ else {
     $actorCreated = $true
 }
 
-# Write the burst: the ordered, read-only commands with short gaps so the whole
-# sweep lands inside one sub-two-minute window and the first one is clearly
-# first. Each runs as an external process, so Sysmon records one event 1 per
-# command with the actor on it.
-$burst = @(
-    'Start-Sleep -Seconds 2',
-    '& hostname.exe | Out-Null',
-    'Start-Sleep -Seconds 6',
-    '& ipconfig.exe /all | Out-Null',
-    'Start-Sleep -Seconds 6',
-    '& net.exe user /domain | Out-Null',
-    'Start-Sleep -Seconds 6',
-    ('& net.exe group "' + $group + '" /domain | Out-Null'),
-    'Start-Sleep -Seconds 6',
-    '& nltest.exe /domain_trusts /all_trusts | Out-Null',
-    'Start-Sleep -Seconds 6',
-    '& arp.exe -a | Out-Null',
-    'Start-Sleep -Seconds 6',
-    '& net.exe share | Out-Null'
-)
-Set-Content -LiteralPath $burstPath -Value $burst -Encoding UTF8
+# The token-spawn helper. RunAs does a type-8 (network-cleartext) logon for the
+# actor and launches one process under that primary token, so Sysmon records
+# one event 1 per command with the actor's name on it. The last-error is read
+# inside the compiled method, where nothing clobbers it, and
+# CreateProcessAsUser is a SYSTEM-context fallback for CreateProcessWithTokenW.
+if (-not ('PurveX.Spawn' -as [type])) {
+Add-Type -Namespace PurveX -Name Spawn -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+public struct STARTUPINFO { public int cb; public string r1; public string desk; public string title; public int x,y,xs,ys,xcc,ycc,fill,flags; public short sw, r2; public IntPtr r3, si, so, se; }
+[StructLayout(LayoutKind.Sequential)]
+public struct PROCINFO { public IntPtr hProc, hThread; public int pid, tid; }
+[DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
+static extern bool LogonUser(string u, string d, string p, int type, int prov, out IntPtr tok);
+[DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
+static extern bool CreateProcessWithTokenW(IntPtr tok, int flags, string app, System.Text.StringBuilder cmd, int cflags, IntPtr env, string dir, ref STARTUPINFO si, out PROCINFO pi);
+[DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
+static extern bool CreateProcessAsUser(IntPtr tok, string app, System.Text.StringBuilder cmd, IntPtr pa, IntPtr ta, bool inh, int cflags, IntPtr env, string dir, ref STARTUPINFO si, out PROCINFO pi);
+[DllImport("kernel32.dll", SetLastError=true)]
+static extern bool CloseHandle(IntPtr h);
 
-# Run the burst as the actor through a one-shot scheduled task (batch logon).
-$action   = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ('-NonInteractive -NoProfile -ExecutionPolicy Bypass -File "' + $burstPath + '"')
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-Register-ScheduledTask -TaskName $taskName -Action $action -Settings $settings -User "$nb\$actor" -Password $pw -Force | Out-Null
-
-$startedAt = (Get-Date).ToUniversalTime()
-Start-ScheduledTask -TaskName $taskName
-
-# Wait for the one-shot task to leave the Running state (finished), with a
-# ceiling so a wedged task never hangs the dispatch.
-Start-Sleep -Seconds 3
-for ($i = 0; $i -lt 120; $i++) {
-    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-    if (-not $task -or $task.State -ne "Running") { break }
-    Start-Sleep -Seconds 2
+public static string RunAs(string user, string domain, string pass, string app, string cmdline) {
+  IntPtr tok;
+  if(!LogonUser(user, domain, pass, 8, 3, out tok)) return "logon-fail:" + Marshal.GetLastWin32Error();
+  STARTUPINFO si = new STARTUPINFO(); si.cb = Marshal.SizeOf(si); si.desk = @"winsta0\default";
+  PROCINFO pi;
+  bool ok = CreateProcessWithTokenW(tok, 0, app, new System.Text.StringBuilder(cmdline), 0x08000000, IntPtr.Zero, null, ref si, out pi);
+  int err = Marshal.GetLastWin32Error();
+  if(!ok){
+    ok = CreateProcessAsUser(tok, app, new System.Text.StringBuilder(cmdline), IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, null, ref si, out pi);
+    err = Marshal.GetLastWin32Error();
+  }
+  if(ok){ CloseHandle(pi.hProc); CloseHandle(pi.hThread); CloseHandle(tok); return "ok:" + pi.pid; }
+  CloseHandle(tok);
+  return "spawn-fail:" + err;
 }
-$finishedAt = (Get-Date).ToUniversalTime()
+'@
+}
 
-# Clean the task and the burst script; the telemetry is already in the log.
-try { Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
-Remove-Item -LiteralPath $burstPath -Force -ErrorAction SilentlyContinue
+# The ordered, read-only commands, each spawned as its real System32 image with
+# short gaps so the whole sweep lands inside one sub-two-minute window and the
+# first one is clearly first.
+$sys = Join-Path $env:SystemRoot "System32"
+$steps = @(
+    @{ exe = (Join-Path $sys "hostname.exe"); cmd = "hostname.exe" },
+    @{ exe = (Join-Path $sys "ipconfig.exe"); cmd = "ipconfig.exe /all" },
+    @{ exe = (Join-Path $sys "net.exe");      cmd = "net.exe user /domain" },
+    @{ exe = (Join-Path $sys "net.exe");      cmd = ('net.exe group "' + $group + '" /domain') },
+    @{ exe = (Join-Path $sys "nltest.exe");   cmd = "nltest.exe /domain_trusts /all_trusts" },
+    @{ exe = (Join-Path $sys "arp.exe");      cmd = "arp.exe -a" },
+    @{ exe = (Join-Path $sys "net.exe");      cmd = "net.exe share" }
+)
+
+$startedAt    = (Get-Date).ToUniversalTime()
+$spawnResults = @()
+Start-Sleep -Seconds 2
+for ($i = 0; $i -lt $steps.Count; $i++) {
+    $spawnResults += [PurveX.Spawn]::RunAs($actor, $nb, $pw, $steps[$i].exe, $steps[$i].cmd)
+    if ($i -lt $steps.Count - 1) { Start-Sleep -Seconds 6 }
+}
+# Let the last processes finish and Sysmon flush before stamping the record.
+Start-Sleep -Seconds 3
+$finishedAt = (Get-Date).ToUniversalTime()
+$spawnedOk  = ($spawnResults | Where-Object { $_ -like "ok:*" }).Count
 
 # The run record: the ground truth Phase C grades against, independent of how
 # the student queries the log.
@@ -165,8 +182,9 @@ $record = [ordered]@{
     underMinutes    = 2
     trustTool       = "nltest"
     actorCreated    = $actorCreated
+    spawnedOk       = $spawnedOk
     plantedAt       = $startedAt.ToString("o")
     finishedAt      = $finishedAt.ToString("o")
 }
 $record | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $marker -Encoding UTF8
-Write-Host ("Case Week 1 planted: " + $commands.Count + " discovery commands as " + $actor + " on " + $env:COMPUTERNAME + ".")
+Write-Host ("Case Week 1 planted: " + $spawnedOk + "/" + $commands.Count + " discovery commands as " + $actor + " on " + $env:COMPUTERNAME + ".")
