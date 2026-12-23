@@ -24,6 +24,17 @@ export type CaseRunRecord = {
   finishedAt: string;
 };
 
+/** Week slugs whose case plants in the student's real lab and grades the hunt
+ *  against it, rather than running as a preview on sample data. The one source
+ *  of truth the server page, the live console wrapper and the week's briefing
+ *  card all read, so "which weeks are live" is written down once. */
+export const LIVE_CASE_WEEK_SLUGS: ReadonlySet<string> = new Set(["week-1"]);
+
+/** Whether a week's case runs live on the student's lab (vs preview sample data). */
+export function isLiveCaseWeek(slug: string): boolean {
+  return LIVE_CASE_WEEK_SLUGS.has(slug);
+}
+
 /** Enough of the record present to grade and to drive the console. */
 export function isCaseRunRecord(v: unknown): v is CaseRunRecord {
   if (!v || typeof v !== "object") return false;
