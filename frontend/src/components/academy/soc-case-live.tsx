@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Eye, Loader2, RefreshCw } from "lucide-react";
 import { useMounted } from "@/lib/use-mounted";
+import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { supabase } from "@/lib/supabase";
+import "./soc-mission.css";
 import { startHostedLabNow, useHostedLab } from "./hosted-lab-button";
 import { SocMission } from "./soc-mission";
 import { CASE_WEEK1, buildLiveVariant, type SocCaseDef } from "./soc-cases";
@@ -38,34 +40,25 @@ async function post(body: Record<string, unknown>): Promise<Response> {
   });
 }
 
-const gateWrap: CSSProperties = {
-  position: "fixed",
-  inset: 0,
-  zIndex: 60,
-  display: "grid",
-  placeItems: "center",
-  padding: "24px",
-  overflow: "hidden",
-  color: "#e6ebff",
-  // A deep navy with two soft brand glows and a faint vignette, so the wait
-  // reads as part of the product rather than a blank screen.
-  background:
-    "radial-gradient(820px 460px at 50% 30%, rgba(96,120,255,0.16), transparent 60%)," +
-    "radial-gradient(720px 520px at 50% 112%, rgba(124,92,255,0.12), transparent 58%)," +
-    "radial-gradient(1200px 900px at 50% 50%, transparent 55%, rgba(0,0,0,0.45))," +
-    "linear-gradient(180deg, #0a1022 0%, #070b16 100%)",
-  fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-};
-const gateInner: CSSProperties = { position: "relative", maxWidth: 440, textAlign: "center", display: "grid", gap: 16, justifyItems: "center" };
-// A soft glowing disc behind the icon, so the spinner has some depth.
+// The gate wears the SOC console's own shell (.sm-app) and theme, so the wait
+// and any error look like the console they open into rather than a foreign
+// panel. Colours come from the console's --rd-* tokens, light or dark.
+const gateWrap: CSSProperties = { display: "grid", gridTemplateRows: "1fr", placeItems: "center", padding: "24px" };
+// A soft accent glow at the top, the same touch .academy-bg uses.
+const gateGlow: CSSProperties = { position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: "radial-gradient(ellipse 120% 80% at 50% -12%, color-mix(in srgb, var(--rd-accent) 14%, transparent) 0%, transparent 70%)" };
+const gateInner: CSSProperties = { position: "relative", zIndex: 1, maxWidth: 460, textAlign: "center", display: "grid", gap: 16, justifyItems: "center" };
+// A soft glowing disc behind the icon, in the console's accent or warn colour.
 const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 76, height: 76 };
-const glowDisc = (color: string): CSSProperties => ({ position: "absolute", width: 76, height: 76, borderRadius: "50%", background: `radial-gradient(circle, ${color}, transparent 70%)`, filter: "blur(6px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
-const btn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", borderRadius: 2, border: "1px solid #2a3566", background: "#162043", color: "#e6ebff", fontSize: 14, cursor: "pointer" };
-const btnPrim: CSSProperties = { ...btn, background: "#3b82f6", borderColor: "#3b82f6", color: "#fff" };
+const glowDisc = (token: string): CSSProperties => ({ position: "absolute", width: 76, height: 76, borderRadius: "50%", background: `radial-gradient(circle, color-mix(in srgb, ${token} 45%, transparent), transparent 70%)`, filter: "blur(6px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
+// Square, hairline-outlined buttons and the portal's purple gradient primary,
+// matching the console's button language.
+const btn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", borderRadius: 2, border: "1px solid var(--rd-line)", background: "transparent", color: "var(--rd-ink)", fontSize: 14, fontWeight: 600, cursor: "pointer" };
+const btnPrim: CSSProperties = { ...btn, border: "1px solid transparent", background: "var(--grad)", color: "#fff", boxShadow: "var(--glow)" };
 
 export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string }) {
   const router = useRouter();
   const mounted = useMounted();
+  const theme = useAcademyTheme();
   const lab = useHostedLab();
   const weekNum = LIVE_WEEK[week];
   const caseDef = WEEK_DEF[weekNum];
@@ -236,26 +229,27 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
           ? "Range is planting this week's activity in your lab and reading it back. This takes under a minute."
           : "Checking for a case already in progress.";
     body = (
-      <div style={gateWrap}>
+      <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
         <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}`}</style>
+        <div style={gateGlow} aria-hidden />
         <div style={gateInner}>
           {working ? (
             <>
               <span style={glowWrap} aria-hidden>
-                <span style={glowDisc("rgba(110,132,255,0.45)")} />
-                <Loader2 size={34} style={{ position: "relative", color: "#9db0ff", animation: "pvx-spin 1s linear infinite" }} />
+                <span style={glowDisc("var(--rd-accent)")} />
+                <Loader2 size={34} style={{ position: "relative", color: "var(--rd-accent)", animation: "pvx-spin 1s linear infinite" }} />
               </span>
-              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</p>
-              <p style={{ opacity: 0.65, fontSize: 14, lineHeight: 1.6, maxWidth: 380 }}>{note}</p>
+              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{title}</p>
+              <p style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 380, color: "var(--rd-ink-2)" }}>{note}</p>
             </>
           ) : (
             <>
               <span style={glowWrap} aria-hidden>
-                <span style={glowDisc("rgba(248,180,90,0.38)")} />
-                <AlertTriangle size={32} style={{ position: "relative", color: "#f6c177" }} />
+                <span style={glowDisc("var(--rd-warn)")} />
+                <AlertTriangle size={32} style={{ position: "relative", color: "var(--rd-warn)" }} />
               </span>
-              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{err}</p>
-              <p style={{ opacity: 0.7, fontSize: 14, lineHeight: 1.5 }}>
+              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{err}</p>
+              <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--rd-ink-2)" }}>
                 You can try again, or work through the case on sample data.
               </p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
