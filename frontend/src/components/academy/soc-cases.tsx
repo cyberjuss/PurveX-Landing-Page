@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { CaseRunRecord } from "@/lib/soc-case-record";
 import { CASE_WEEK0, CASE_WEEK2, CASE_WEEK3, CASE_WEEK4, CASE_WEEK5, CASE_WEEK6, CASE_WEEK7 } from "./soc-cases-weeks";
 
 // The cases the SOC console plays. Everything the console says or shows about a
@@ -499,6 +500,50 @@ export const CASE_WEEK1: SocCaseDef = {
 };
 
 /** The case each week opens, keyed by the week entry slug. */
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const numAnswers = (n: number) => [String(n), COUNT_WORDS[n]].filter(Boolean);
+
+/** Build a week's live case variant from the real run record the plant wrote,
+ *  reusing a static variant for the prose-only fields (summary, techniques).
+ *  The ten flag answers come straight from the record, so the hunt is graded
+ *  against what Range actually planted. Must stay in step with the server-side
+ *  acceptedFlagAnswers in academy-case-runs.ts. */
+export function buildLiveVariant(record: CaseRunRecord, template: CaseVariant): CaseVariant {
+  return {
+    code: record.variant || template.code,
+    account: record.actor,
+    summary: template.summary,
+    techniques: template.techniques,
+    commands: record.commands,
+    answers: {
+      f1: [record.actor, `purvex${record.actor}`],
+      f2: numAnswers(record.commandCount),
+      f3: [record.firstCommand],
+      f4: [record.domainSwitch, "domain"],
+      // The real pod host (its Computer field in the student's own telemetry),
+      // and "DC01" too, the name the brief uses for it until the two are unified.
+      f5: [record.host, "dc01"],
+      f6: [String(record.sysmonEventId)],
+      f7: [record.tactic, record.tacticId],
+      f8: [record.privilegedGroup],
+      f9: numAnswers(record.underMinutes),
+      f10: [record.trustTool],
+    },
+    answerHint: [
+      record.actor,
+      record.commandCount,
+      record.firstCommand,
+      record.domainSwitch,
+      record.host,
+      record.sysmonEventId,
+      record.tactic,
+      record.privilegedGroup,
+      record.underMinutes,
+      record.trustTool,
+    ].join(" · "),
+  };
+}
+
 export const WEEK_CASES: Record<string, SocCaseDef> = {
   "week-0": CASE_WEEK0,
   "week-1": CASE_WEEK1,
