@@ -1661,6 +1661,70 @@ export async function cleanupShiftLab(userId: string, items: { script: string; a
   }
 }
 
+// ---- Phase 2 case telemetry -----------------------------------------------
+// Fires one of the fixed cases/Case-<week>.ps1 scripts, which plant the
+// benign attack telemetry a Phase 2 SOC case has the student hunt. The same
+// SSM + published-hash path the Shift incidents use: the script name is fixed
+// and server-side, checked against a strict pattern, and the pod refuses any
+// download that is not the copy this deployment published. No student input
+// reaches here. -Undo removes what the case planted so the lab returns to
+// baseline. (Not yet called by any route -- the live mount is Phase D.)
+
+const CASE_SCRIPT = /^Case-[A-Za-z0-9]+\.ps1$/;
+
+function caseCommand(script: string, undo: boolean): string {
+  const base = `${cfg().syncUrl}/lab-scripts/cases`;
+  const dir = "$env:TEMP\\range-case";
+  return [
+    `$d="${dir}"`,
+    "New-Item -ItemType Directory -Path $d -Force | Out-Null",
+    "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12",
+    `Invoke-WebRequest -Uri '${base}/${script}' -OutFile "$d\\${script}" -UseBasicParsing`,
+    `$f="$d\\${script}"`,
+    verifyDownloaded("$f", `cases/${script}`),
+    `& "$d\\${script}"${undo ? " -Undo" : ""}`,
+    // Report straight away so the planted state lands in Range in a second or
+    // two rather than waiting for the next heartbeat. -Fast skips the log read.
+    ...(undo ? [] : ["$s=Join-Path $env:ProgramData 'PurveX\\Build-Environment.ps1'; if(Test-Path $s){ try { & $s -SyncOnly -Fast } catch { } }"]),
+  ].join("; ");
+}
+
+async function sendCase(userId: string, script: string, undo: boolean): Promise<boolean> {
+  if (!CASE_SCRIPT.test(script)) return false;
+  const id = await runningInstance(userId);
+  if (!id) return false;
+  // Running but SSM may not be ready yet; skip quietly and let the next poll retry.
+  if (!(await ssmOnline(id))) return false;
+  try {
+    await ssm().send(
+      new SendCommandCommand({
+        InstanceIds: [id],
+        DocumentName: "AWS-RunPowerShellScript",
+        Comment: undo ? "Range case cleanup" : "Range Phase 2 case",
+        // Delivery window, not a run cap: the case script runs its own burst
+        // (~1 minute) and waits on it. Generous so a slow agent still accepts it.
+        TimeoutSeconds: 300,
+        Parameters: { commands: [caseCommand(script, undo)] },
+      })
+    );
+    return true;
+  } catch (err) {
+    console.error("sendCase failed", script, err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
+/** Plant a Phase 2 case's telemetry in the student's lab. False if the lab is
+ *  not running or SSM is not set up. */
+export function injectCase(userId: string, script: string): Promise<boolean> {
+  return sendCase(userId, script, false);
+}
+
+/** Undo a Phase 2 case's telemetry, returning the lab to baseline. Best effort. */
+export function cleanupCaseLab(userId: string, script: string): Promise<boolean> {
+  return sendCase(userId, script, true);
+}
+
 // ---- on-demand lab sync ---------------------------------------------------
 // The installed script syncs on a loop, but a change outside the watched OUs
 // waits for the ~1-minute heartbeat. When a student asks us to grade, we push a
