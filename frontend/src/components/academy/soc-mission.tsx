@@ -92,15 +92,17 @@ function KqlInline({ code }: { code: string }) {
  * Sentinel back end exists, Case 1 on sample data, with the steps that would
  * wait on the student's lab simulated by a labelled button and nothing saved.
  */
-export function SocMission({ demo = false, preview = false, onExit, onNext, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; onExit?: () => void; onNext?: () => void; caseDef?: SocCaseDef }) {
+export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; caseDef?: SocCaseDef }) {
   const DEMO = caseDef;
   const VARIANTS = caseDef.variants;
   const P = caseDef.person;
   // When the lead speaks: the brief, then each step, then the close.
   const T = caseDef.clock ?? ["13:58", "13:59", "14:01", "14:12", "14:22", "14:27", "14:34"];
   const eventTime = (i: number) => `${caseDef.burstAt}:${String(12 + i * 9).padStart(2, "0")}`;
-  // Controls that stand in for the student's real lab and workspace.
-  const sim = demo || preview;
+  // Controls that stand in for the student's real lab and workspace. In live
+  // mode the hunt runs on the real plant, but the Sentinel-backed steps
+  // (detection, triage, report) are still simulated until that integration.
+  const sim = demo || preview || live;
   const simTag = preview ? "Preview" : "Demo";
   const theme = useAcademyTheme();
   const [step, setStep] = useState<StepId>(1);
@@ -172,6 +174,16 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
   const queries = DEMO.queries.map((q) => ({ ...q, q: q.q.replace("{last}", V.account.split(".")[1]) }));
   const queriesSeen = queries.length + solvedCount;
   const complete = done.size === 6;
+
+  // Live mode: once all ten flags are solved, hand the answers up so the wrapper
+  // records the hunt score server-side. Fire once.
+  const huntSent = useRef(false);
+  useEffect(() => {
+    if (live && onHuntComplete && !huntSent.current && DEMO.flags.length > 0 && solvedCount === DEMO.flags.length) {
+      huntSent.current = true;
+      onHuntComplete(guesses);
+    }
+  }, [live, onHuntComplete, solvedCount, DEMO.flags.length, guesses]);
   const started = done.has(1);
   const verified = ([2, 3, 4, 5, 6] as StepId[]).filter((id) => done.has(id)).length;
 
@@ -523,7 +535,9 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
           <p className="sm-top__name">{DEMO.incident} · {DEMO.title}</p>
         </div>
         <div className="sm-top__right">
-          {preview ? (
+          {live ? (
+            <span className="sm-status sm-status--preview" title="The hunt runs on the case Range planted in your lab."><span className="sm-dot sm-dot--good" />Live · your lab</span>
+          ) : preview ? (
             <span className="sm-status sm-status--preview"><span className="sm-dot" />Preview · sample data</span>
           ) : (
             <span className="sm-status" title={`Lab ${DEMO.host} and Sentinel workspace ${DEMO.workspace}`}><span className="sm-dot sm-dot--good" />Lab and Sentinel connected</span>
@@ -594,10 +608,12 @@ export function SocMission({ demo = false, preview = false, onExit, onNext, case
 
         <main className="sm-main" ref={mainRef}>
           <div className="sm-main__inner sm-enter" key={complete ? "done" : step}>
-            {preview && !previewHidden && (
+            {(preview || live) && !previewHidden && (
               <p className="sm-preview">
                 <Sparkles size={14} aria-hidden />
-                <span><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. Steps that wait on your lab and Sentinel are simulated with a button.</span>
+                <span>{live
+                  ? <><strong>Live hunt.</strong> Steps 1 to 3 run on the case Range just planted in your lab, and your ten answers are graded against it. The detection, triage and report steps are simulated until the Sentinel integration ships.</>
+                  : <><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. Steps that wait on your lab and Sentinel are simulated with a button.</>}</span>
                 <button type="button" className="sm-preview__x" onClick={() => setPreviewHidden(true)} aria-label="Hide this note"><X size={14} /></button>
               </p>
             )}

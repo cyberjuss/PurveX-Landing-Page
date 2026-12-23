@@ -34,6 +34,7 @@ import {
   type HostedLabRow,
 } from "@/lib/academy-store";
 import { createLabKey } from "@/lib/academy-keys";
+import { isCaseRunRecord, type CaseRunRecord } from "@/lib/soc-case-record";
 import { isRangePro } from "@/lib/range-plan";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { throttle } from "@/lib/auth-guard";
@@ -1723,6 +1724,49 @@ export function injectCase(userId: string, script: string): Promise<boolean> {
 /** Undo a Phase 2 case's telemetry, returning the lab to baseline. Best effort. */
 export function cleanupCaseLab(userId: string, script: string): Promise<boolean> {
   return sendCase(userId, script, true);
+}
+
+// The plant writes its run record to ProgramData\PurveX\case-week<n>.json, named
+// from the script: Case-Week1.ps1 -> case-week1.json.
+function caseRecordFile(script: string): string {
+  return script.replace(/\.ps1$/i, "").toLowerCase() + ".json";
+}
+
+// Markers wrap the record in the command's stdout so we can lift it out of the
+// plant's own output cleanly.
+const CASE_RECORD_BEGIN = "<<<PVX-CASE-RECORD>>>";
+const CASE_RECORD_END = "<<<PVX-CASE-END>>>";
+
+function caseReadCommand(script: string): string {
+  return [
+    caseCommand(script, false),
+    `$rec = Join-Path $env:ProgramData ('PurveX\\' + '${caseRecordFile(script)}')`,
+    `Write-Output '${CASE_RECORD_BEGIN}'`,
+    "if (Test-Path $rec) { Get-Content -LiteralPath $rec -Raw }",
+    `Write-Output '${CASE_RECORD_END}'`,
+  ].join("; ");
+}
+
+/** Plant a Phase 2 case AND read back the run record it writes, so the console
+ *  can grade the hunt against ground truth. Runs synchronously over SSM (the
+ *  burst takes ~40s), returns null if the lab is not running, SSM is not ready,
+ *  the plant produced no record, or the record did not parse. */
+export async function plantCaseAndRead(userId: string, script: string): Promise<CaseRunRecord | null> {
+  if (!CASE_SCRIPT.test(script)) return null;
+  const out = await runOnLab(userId, [caseReadCommand(script)], 120_000);
+  if (!out) return null;
+  const b = out.indexOf(CASE_RECORD_BEGIN);
+  const e = out.indexOf(CASE_RECORD_END);
+  if (b < 0 || e < 0 || e <= b) return null;
+  // Windows PowerShell 5.1 can prepend a UTF-8 byte order mark to the file read.
+  const json = out.slice(b + CASE_RECORD_BEGIN.length, e).replace(/^\uFEFF/, "").trim();
+  if (!json) return null;
+  try {
+    const record = JSON.parse(json) as unknown;
+    return isCaseRunRecord(record) ? record : null;
+  } catch {
+    return null;
+  }
 }
 
 // ---- on-demand lab sync ---------------------------------------------------
