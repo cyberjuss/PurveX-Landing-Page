@@ -1,7 +1,21 @@
 import { NextResponse } from "next/server";
 import { getAcademyStudent } from "@/lib/academy-student";
-import { plantCaseAndRead } from "@/lib/academy-hosted";
+import { plantCaseAndRead, type PlantFailReason } from "@/lib/academy-hosted";
 import { gradeCase, loadCaseRun, saveCaseRun, saveCaseScore } from "@/lib/academy-case-runs";
+
+// What to tell the student for each way a plant can fail. Transient ones read as
+// "wait a moment"; the rest name the real problem so it is not a mystery.
+const PLANT_MESSAGE: Record<PlantFailReason, string> = {
+  "lab-not-running": "Your lab is not running yet. Give it a moment to come online, then try again.",
+  "ssm-warming": "Your lab is starting up. Give it a moment, then try again.",
+  timeout: "Setting up the case is taking longer than usual. Try again in a moment.",
+  "no-output": "The case setup did not report back. Try again in a moment.",
+  "no-record": "The lab ran the case but wrote no activity. Try again, and contact support if it keeps happening.",
+  "bad-record": "The case data came back unreadable. Try again, and contact support if it keeps happening.",
+};
+// Reasons worth an automatic retry (the lab just needs a moment); the rest are
+// unlikely to fix themselves on an identical retry.
+const RETRYABLE: ReadonlySet<PlantFailReason> = new Set<PlantFailReason>(["ssm-warming", "timeout", "no-output", "lab-not-running"]);
 
 export const runtime = "nodejs";
 // The plant runs a ~40s burst over SSM and we read the record back in the same
@@ -41,15 +55,15 @@ export async function POST(request: Request) {
   }
 
   if (action === "plant") {
-    const record = await plantCaseAndRead(student.id, script);
-    if (!record) {
+    const result = await plantCaseAndRead(student.id, script);
+    if (!result.record) {
       return NextResponse.json(
-        { error: "Could not set up the case. Start your lab and wait for it to be ready, then open the case again." },
+        { error: PLANT_MESSAGE[result.reason], reason: result.reason, retryable: RETRYABLE.has(result.reason) },
         { status: 409 },
       );
     }
-    await saveCaseRun(student.id, week, record);
-    return NextResponse.json({ ok: true, record });
+    await saveCaseRun(student.id, week, result.record);
+    return NextResponse.json({ ok: true, record: result.record });
   }
 
   if (action === "grade") {

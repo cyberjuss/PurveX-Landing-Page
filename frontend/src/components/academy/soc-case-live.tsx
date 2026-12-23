@@ -89,9 +89,10 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     wantPlant.current = false;
     setPhase("planting");
     try {
+      let lastErr = "Could not set up the case right now.";
       for (let i = 0; i < PLANT_RETRIES; i++) {
         const p = await post({ week: weekNum, action: "plant" });
-        const data = (await p.json().catch(() => ({}))) as { record?: CaseRunRecord; error?: string };
+        const data = (await p.json().catch(() => ({}))) as { record?: CaseRunRecord; error?: string; retryable?: boolean };
         if (p.ok && data.record) {
           setRecord(data.record);
           setPhase("ready");
@@ -102,16 +103,17 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
           setPhase("error");
           return;
         }
-        // 409 means the lab or its SSM agent is not ready for a command yet,
-        // which right after a resume clears itself; anything else is real.
-        if (p.status !== 409) {
-          setErr(data.error || "Could not set up the case right now.");
+        if (data.error) lastErr = data.error;
+        // Only a transient reason (lab/SSM warming, a slow run) is worth another
+        // identical attempt; the rest will not fix themselves, so stop and say why.
+        if (p.status !== 409 || data.retryable === false) {
+          setErr(lastErr);
           setPhase("error");
           return;
         }
         await new Promise((r) => setTimeout(r, PLANT_RETRY_MS));
       }
-      setErr("Your lab is online but the case did not set up. Give it a moment and try again.");
+      setErr(lastErr);
       setPhase("error");
     } catch {
       setErr("Could not reach Range. Check your connection and try again.");

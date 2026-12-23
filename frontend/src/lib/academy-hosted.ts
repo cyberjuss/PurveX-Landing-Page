@@ -1747,25 +1747,49 @@ function caseReadCommand(script: string): string {
   ].join("; ");
 }
 
+/** Why a plant did not return a usable run record. Surfaced to the console so a
+ *  student (and we) see the actual cause rather than one generic message. */
+export type PlantFailReason =
+  | "lab-not-running" // no running pod for this student
+  | "ssm-warming" // pod running, but its SSM agent is not online yet
+  | "timeout" // command sent but did not finish in the window
+  | "no-output" // command finished but printed no record markers
+  | "no-record" // ran, but wrote no record file (the script likely threw)
+  | "bad-record"; // a record came back that did not parse or validate
+
+export type PlantResult = { record: CaseRunRecord } | { record: null; reason: PlantFailReason };
+
+/** Is this student's pod ready to take an SSM command right now? Used to turn a
+ *  null plant into a specific reason. */
+async function caseLabReadiness(userId: string): Promise<"ready" | "lab-not-running" | "ssm-warming"> {
+  const id = await runningInstance(userId);
+  if (!id) return "lab-not-running";
+  return (await ssmOnline(id)) ? "ready" : "ssm-warming";
+}
+
 /** Plant a Phase 2 case AND read back the run record it writes, so the console
  *  can grade the hunt against ground truth. Runs synchronously over SSM (the
- *  burst takes ~40s), returns null if the lab is not running, SSM is not ready,
- *  the plant produced no record, or the record did not parse. */
-export async function plantCaseAndRead(userId: string, script: string): Promise<CaseRunRecord | null> {
-  if (!CASE_SCRIPT.test(script)) return null;
+ *  burst takes ~40s). Returns the record, or a reason it could not. */
+export async function plantCaseAndRead(userId: string, script: string): Promise<PlantResult> {
+  if (!CASE_SCRIPT.test(script)) return { record: null, reason: "lab-not-running" };
   const out = await runOnLab(userId, [caseReadCommand(script)], 120_000);
-  if (!out) return null;
+  if (!out) {
+    // runOnLab hides why it gave up, so ask the pod directly: off, agent not up,
+    // or it was reachable and the command simply ran past the window.
+    const r = await caseLabReadiness(userId);
+    return { record: null, reason: r === "ready" ? "timeout" : r };
+  }
   const b = out.indexOf(CASE_RECORD_BEGIN);
   const e = out.indexOf(CASE_RECORD_END);
-  if (b < 0 || e < 0 || e <= b) return null;
+  if (b < 0 || e < 0 || e <= b) return { record: null, reason: "no-output" };
   // Windows PowerShell 5.1 can prepend a UTF-8 byte order mark to the file read.
   const json = out.slice(b + CASE_RECORD_BEGIN.length, e).replace(/^\uFEFF/, "").trim();
-  if (!json) return null;
+  if (!json) return { record: null, reason: "no-record" };
   try {
     const record = JSON.parse(json) as unknown;
-    return isCaseRunRecord(record) ? record : null;
+    return isCaseRunRecord(record) ? { record } : { record: null, reason: "bad-record" };
   } catch {
-    return null;
+    return { record: null, reason: "bad-record" };
   }
 }
 
