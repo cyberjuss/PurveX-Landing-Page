@@ -243,6 +243,34 @@ The Sysmon-widen edit (already staged) is the first thing through this pipe.
   enabled here — they are enabled per-case in Phase B so INC-1080 stays intact
   (§9.2). *Exit:* a manual test plant on one lab produces Sysmon 10/11/13/15/22
   (with SHA256) in the workspace.
+  **Status (2026-12-23): DONE.** Signed widened v43 is live on `main`/production
+  (`Build-Environment.ps1` + `.sig`, byte-verified). A manual plant on the Week 0
+  lab produced Sysmon 1/3/5/10/11/12/13/15/22 (SHA256) in Sentinel — confirmed
+  flowing end to end.
+  **Table-routing finding (acts on the whole build):** on this tenant the DCR
+  routes the `Microsoft-Windows-Sysmon/Operational` channel into the
+  **`SecurityEvent`** table, **not** `Event`. Verified: a `SecurityEvent | summarize
+  count() by EventID` showed Sysmon IDs (1/3/5/10/11/12/13/15/22) alongside the
+  native Security-log IDs (4624/4634/4672/4662/4697/4698/...). Consequences:
+  1. The per-student DCR template (Phase E / Terraform) must replicate this — add
+     the Sysmon XPath data source so every workspace carries Sysmon. A workspace
+     missing it silently drops all Sysmon telemetry (symptom: `SecurityEvent` has
+     Security-log IDs but no Sysmon IDs; `Event` is empty; Heartbeat healthy).
+  2. **Every case KQL that queries the `Event` table for Sysmon must be retargeted
+     to `SecurityEvent` before live grading (Phase C/D)** — and the Sysmon column
+     shapes checked (`RenderedDescription`, `Source`, `DestinationIp`, `QueryName`
+     may differ from `Event`-table columns in `SecurityEvent`). These are harmless
+     today (cases run on sample data) but will return nothing against the real
+     pipeline. Files + lines referencing `Event` for Sysmon:
+     - `frontend/src/components/academy/soc-cases.tsx` — Week 1 (CASE_WEEK1):
+       lines ~179-186 (EventID 1). (CASE_DEMO at ~397-404 already uses
+       `SecurityEvent` for 4662/4624 — fine.)
+     - `frontend/src/components/academy/soc-cases-weeks.tsx` — Week 2 (~137-144,
+       ID 11), Week 3 (~266-273, ID 11), Week 4 (~411-418, ID 11/15), Week 5
+       (~557-564, ID 1), Week 5 service-install join (~702-710, mixes
+       `SecurityEvent` 4697/4698 — keep — with `Event` ID 13 — retarget), Week 6
+       (~848-859, ID 3/22), Week 7 (~997-1004, `Event` ID 10/11 — retarget — plus
+       `SecurityEvent` 4662 — keep).
 - **Phase B — attack generation.** Write `Case-<week>.ps1` per the telemetry spec,
   one week at a time (start with Week 0 or Week 1). Each script **first enables the
   audit subcategories + SACL its week needs** (Weeks 1/7: Directory Service Access
