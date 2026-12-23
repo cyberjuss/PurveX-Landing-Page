@@ -38,8 +38,28 @@ async function post(body: Record<string, unknown>): Promise<Response> {
   });
 }
 
-const gateWrap: CSSProperties = { position: "fixed", inset: 0, zIndex: 60, display: "grid", placeItems: "center", background: "#0b1020", color: "#e6ebff", padding: "24px" };
-const gateInner: CSSProperties = { maxWidth: 440, textAlign: "center", display: "grid", gap: 14, justifyItems: "center" };
+const gateWrap: CSSProperties = {
+  position: "fixed",
+  inset: 0,
+  zIndex: 60,
+  display: "grid",
+  placeItems: "center",
+  padding: "24px",
+  overflow: "hidden",
+  color: "#e6ebff",
+  // A deep navy with two soft brand glows and a faint vignette, so the wait
+  // reads as part of the product rather than a blank screen.
+  background:
+    "radial-gradient(820px 460px at 50% 30%, rgba(96,120,255,0.16), transparent 60%)," +
+    "radial-gradient(720px 520px at 50% 112%, rgba(124,92,255,0.12), transparent 58%)," +
+    "radial-gradient(1200px 900px at 50% 50%, transparent 55%, rgba(0,0,0,0.45))," +
+    "linear-gradient(180deg, #0a1022 0%, #070b16 100%)",
+  fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
+};
+const gateInner: CSSProperties = { position: "relative", maxWidth: 440, textAlign: "center", display: "grid", gap: 16, justifyItems: "center" };
+// A soft glowing disc behind the icon, so the spinner has some depth.
+const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 76, height: 76 };
+const glowDisc = (color: string): CSSProperties => ({ position: "absolute", width: 76, height: 76, borderRadius: "50%", background: `radial-gradient(circle, ${color}, transparent 70%)`, filter: "blur(6px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
 const btn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", borderRadius: 2, border: "1px solid #2a3566", background: "#162043", color: "#e6ebff", fontSize: 14, cursor: "pointer" };
 const btnPrim: CSSProperties = { ...btn, background: "#3b82f6", borderColor: "#3b82f6", color: "#fff" };
 
@@ -215,18 +235,24 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
           : "Checking for a case already in progress.";
     body = (
       <div style={gateWrap}>
-        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}`}</style>
+        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}`}</style>
         <div style={gateInner}>
           {working ? (
             <>
-              <Loader2 size={30} style={{ animation: "pvx-spin 1s linear infinite" }} aria-hidden />
-              <p style={{ fontSize: 16, fontWeight: 600 }}>{title}</p>
-              <p style={{ opacity: 0.7, fontSize: 14, lineHeight: 1.5 }}>{note}</p>
+              <span style={glowWrap} aria-hidden>
+                <span style={glowDisc("rgba(110,132,255,0.45)")} />
+                <Loader2 size={34} style={{ position: "relative", color: "#9db0ff", animation: "pvx-spin 1s linear infinite" }} />
+              </span>
+              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</p>
+              <p style={{ opacity: 0.65, fontSize: 14, lineHeight: 1.6, maxWidth: 380 }}>{note}</p>
             </>
           ) : (
             <>
-              <AlertTriangle size={30} aria-hidden />
-              <p style={{ fontSize: 16, fontWeight: 600 }}>{err}</p>
+              <span style={glowWrap} aria-hidden>
+                <span style={glowDisc("rgba(248,180,90,0.38)")} />
+                <AlertTriangle size={32} style={{ position: "relative", color: "#f6c177" }} />
+              </span>
+              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{err}</p>
               <p style={{ opacity: 0.7, fontSize: 14, lineHeight: 1.5 }}>
                 You can try again, or work through the case on sample data.
               </p>
