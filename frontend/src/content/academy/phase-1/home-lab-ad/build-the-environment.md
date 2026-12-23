@@ -108,7 +108,7 @@ param(
 # fix made since -- and a check that only asks "did PurveX sign this?" would
 # say yes. A pod takes a higher number than the one it is running, and nothing
 # else.
-$PurvexScriptVersion = 41
+$PurvexScriptVersion = 43
 Import-Module ActiveDirectory -ErrorAction Stop
 
 $script:PurvexFailures = 0
@@ -770,18 +770,66 @@ function Ensure-FirstAlertTicket {
     catch { Write-Host "  Could not plant INC-1096: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 
-# Sysmon, so the lab has a real process-lineage and network-connection log
-# beyond what the plain Security log reports. A domain controller runs
-# Sysmon with a lighter config than a workstation would -- Process Creation
-# and Network Connect only, nothing per-file -- since Sysmon's driver adds
-# real overhead and a DC is the one machine in this lab that cannot afford
-# much of it. One-time install: if the service already exists, this does
-# nothing, so a rerun never reinstalls or restarts it.
+# Sysmon, so the lab has a real process-lineage, file, registry, DNS and
+# credential-access log beyond what the plain Security log reports. The
+# config covers the event types the Phase 2 SOC cases read from DC01:
+# 1 process create, 3 network connect, 10 process access (LSASS handles
+# only), 11 file create, 13 registry value set (autostart keys only),
+# 15 file stream / Mark of the Web, and 22 DNS query, with SHA256 hashing
+# on so events 1 and 15 carry the file hash the cases read. The two noisiest
+# types are scoped tight -- process access to lsass.exe alone, registry to
+# the Run and Services keys -- so the DC, the one machine here that cannot
+# afford much driver overhead, still stays light. Safe to re-run: if Sysmon
+# is already installed it refreshes the config in place (no reinstall, no
+# driver restart, no download), so an older lab picks up the wider event
+# set on the next build.
 function Ensure-Sysmon {
     [CmdletBinding(SupportsShouldProcess = $true)]
     param()
 
-    if (Get-Service -Name "Sysmon64" -ErrorAction SilentlyContinue) { return }
+    $configLines = @(
+        '&lt;Sysmon schemaversion="4.70"&gt;',
+        '  &lt;HashAlgorithms&gt;SHA256&lt;/HashAlgorithms&gt;',
+        '  &lt;EventFiltering&gt;',
+        '    &lt;ProcessCreate onmatch="exclude"&gt;',
+        '    &lt;/ProcessCreate&gt;',
+        '    &lt;NetworkConnect onmatch="exclude"&gt;',
+        '    &lt;/NetworkConnect&gt;',
+        '    &lt;ProcessAccess onmatch="include"&gt;',
+        '      &lt;TargetImage condition="image"&gt;lsass.exe&lt;/TargetImage&gt;',
+        '    &lt;/ProcessAccess&gt;',
+        '    &lt;FileCreate onmatch="exclude"&gt;',
+        '    &lt;/FileCreate&gt;',
+        '    &lt;FileCreateStreamHash onmatch="exclude"&gt;',
+        '    &lt;/FileCreateStreamHash&gt;',
+        '    &lt;RegistryEvent onmatch="include"&gt;',
+        '      &lt;TargetObject condition="contains"&gt;\CurrentVersion\Run&lt;/TargetObject&gt;',
+        '      &lt;TargetObject condition="contains"&gt;\Services\&lt;/TargetObject&gt;',
+        '    &lt;/RegistryEvent&gt;',
+        '    &lt;DnsQuery onmatch="exclude"&gt;',
+        '    &lt;/DnsQuery&gt;',
+        '  &lt;/EventFiltering&gt;',
+        '&lt;/Sysmon&gt;'
+    )
+
+    $installed = Get-Service -Name "Sysmon64" -ErrorAction SilentlyContinue
+    $sysmonExe = Join-Path $env:SystemRoot "Sysmon64.exe"
+
+    # Already installed: refresh the config in place and stop. This is how an
+    # existing lab picks up the wider event set without a reinstall or restart.
+    if ($installed) {
+        if (-not (Test-Path $sysmonExe)) { return }
+        if (-not $PSCmdlet.ShouldProcess("Sysmon64", "Update config")) { return }
+        try {
+            $config = Join-Path $env:TEMP "purvex-sysmon-config.xml"
+            Set-Content -LiteralPath $config -Encoding ASCII -Value $configLines
+            &amp; $sysmonExe -c $config | Out-Null
+            Write-Host "  Sysmon config refreshed (events 1, 3, 10, 11, 13, 15, 22)" -ForegroundColor Green
+        }
+        catch { Write-Host "  Could not refresh Sysmon config: $($_.Exception.Message)" -ForegroundColor Yellow }
+        return
+    }
+
     if (-not $PSCmdlet.ShouldProcess("Sysmon64", "Install")) { return }
     Write-Host "`n== Sysmon ==" -ForegroundColor Cyan
 
@@ -792,19 +840,10 @@ function Ensure-Sysmon {
         Invoke-WebRequest -Uri "https://download.sysinternals.com/files/Sysmon.zip" -OutFile $zip -UseBasicParsing -TimeoutSec 120
         Expand-Archive -LiteralPath $zip -DestinationPath $work -Force
         $config = Join-Path $work "purvex-sysmon-config.xml"
-        Set-Content -LiteralPath $config -Encoding ASCII -Value @(
-            '&lt;Sysmon schemaversion="4.70"&gt;',
-            '  &lt;EventFiltering&gt;',
-            '    &lt;ProcessCreate onmatch="exclude"&gt;',
-            '    &lt;/ProcessCreate&gt;',
-            '    &lt;NetworkConnect onmatch="exclude"&gt;',
-            '    &lt;/NetworkConnect&gt;',
-            '  &lt;/EventFiltering&gt;',
-            '&lt;/Sysmon&gt;'
-        )
+        Set-Content -LiteralPath $config -Encoding ASCII -Value $configLines
         $exe = Join-Path $work "Sysmon64.exe"
         &amp; $exe -accepteula -i $config | Out-Null
-        Write-Host "  Sysmon installed (Process Creation and Network Connect)" -ForegroundColor Green
+        Write-Host "  Sysmon installed (events 1, 3, 10, 11, 13, 15, 22)" -ForegroundColor Green
     }
     catch { Write-Host "  Could not install Sysmon: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
