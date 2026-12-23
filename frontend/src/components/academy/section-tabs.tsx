@@ -8,6 +8,7 @@ import { WeekBar, type WeekStep } from "./week-nav";
 import { Markdown } from "@/lib/markdown";
 import { caseHref, splitCase } from "@/lib/academy-case";
 import { CaseBriefing } from "./case-briefing";
+import { isLiveCaseWeek } from "@/lib/soc-case-record";
 import { CHALLENGE_PATHS, HANDS_ON_CHALLENGES, MISSION_CATALOG, challengeAt } from "@/lib/academy-missions";
 import { QuizBlock } from "./quiz";
 import { MissionPager } from "./mission-pager";
@@ -413,6 +414,7 @@ export function SectionTabs({
             key={current.label}
             brief={splitCase(current.markdown).brief}
             href={caseHref(phaseSlug, entrySlug)}
+            live={isLiveCaseWeek(entrySlug)}
           />
         ) : (
         <MissionPager

@@ -14,7 +14,7 @@ function teaser(brief: string): string {
   return `${brief.slice(0, askEnd + 4)}\n</div>`;
 }
 
-export function CaseBriefing({ brief, href }: { brief: string; href: string }) {
+export function CaseBriefing({ brief, href, live = false }: { brief: string; href: string; live?: boolean }) {
   return (
     <div className="ax-casebrief ax-casebrief--card">
       <div className="ax-casebrief__head">
@@ -28,7 +28,7 @@ export function CaseBriefing({ brief, href }: { brief: string; href: string }) {
         </Link>
         <span className="ax-casebrief__meta">
           <Radar className="h-3.5 w-3.5" aria-hidden />
-          Opens in the SOC Center · preview on sample data
+          {live ? "Opens in the SOC Center · runs in your lab" : "Opens in the SOC Center · preview on sample data"}
         </span>
       </div>
     </div>

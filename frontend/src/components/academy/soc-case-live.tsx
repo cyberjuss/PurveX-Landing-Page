@@ -16,11 +16,6 @@ import type { CaseRunRecord } from "@/lib/soc-case-record";
 const LIVE_WEEK: Record<string, number> = { "week-1": 1 };
 const WEEK_DEF: Record<number, SocCaseDef> = { 1: CASE_WEEK1 };
 
-/** Whether a week has a live case (the page uses this to pick the mount). */
-export function isLiveWeek(week: string): boolean {
-  return week in LIVE_WEEK;
-}
-
 async function post(body: Record<string, unknown>): Promise<Response> {
   const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : null;
   return fetch("/api/academy/case", {
