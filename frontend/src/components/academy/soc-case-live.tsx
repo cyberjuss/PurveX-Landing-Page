@@ -198,6 +198,20 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     return () => clearTimeout(t);
   }, [phase]);
 
+  // If starting the lab fails, the shared store puts the real reason in
+  // lab.error. Surface it straight away rather than spinning until the cap:
+  // a start that errored is not going to become ready on its own.
+  useEffect(() => {
+    if (phase !== "starting" || !lab.error) return;
+    const t = setTimeout(() => {
+      if (!wantPlant.current) return;
+      wantPlant.current = false;
+      setErr(lab.error || "Could not start your lab. Try again in a moment.");
+      setPhase("error");
+    }, 0);
+    return () => clearTimeout(t);
+  }, [phase, lab.error]);
+
   // A ticking clock while the lab starts, so the wait shows bounded progress
   // instead of an open-ended spinner. startAtRef is a ref assignment (not
   // setState), and the tick lands in an interval callback, so neither trips the
