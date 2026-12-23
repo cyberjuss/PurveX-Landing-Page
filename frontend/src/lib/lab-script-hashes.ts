@@ -8,10 +8,11 @@
 //
 // npm run check:lab-script fails if this file and the scripts disagree.
 
-export const LAB_SCRIPT_VERSION = 43;
+export const LAB_SCRIPT_VERSION = 44;
 
 export const LAB_SCRIPT_HASHES: Record<string, string> = {
-  "Build-Environment.ps1": "cc13052fd8f22fdd106793f4ad2e989d89b43d4c33e3033f9d3b1b0d2bab470f",
+  "Build-Environment.ps1": "221b33cd0ca57c142e457e498f890fe6de84c311847215508c83502c15f1ce9a",
+  "cases/Case-Week1.ps1": "6394dee2f1d5ca81ddc351b5e92747e3e87c5e6f7cce65eac4a0dac959028b58",
   "incidents/Incident-AccessRequest.ps1": "e00bbcd8721e003b150d2a27ec056e4421002ff227be40cad20080e348938bff",
   "incidents/Incident-AdminPSO.ps1": "e9b341b0c36a2145e51d171148ffbdfe00363931a5232e1a9381023aaf40f7ce",
   "incidents/Incident-ApprovedChange.ps1": "798d3f544fb6df3805b8380995d8accfe5c81f38c2e43670332768a5b4f2db1a",
