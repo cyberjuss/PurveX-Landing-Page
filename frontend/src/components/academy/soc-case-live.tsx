@@ -46,6 +46,23 @@ async function post(body: Record<string, unknown>): Promise<Response> {
 const gateWrap: CSSProperties = { display: "grid", gridTemplateRows: "1fr", placeItems: "center", padding: "24px" };
 // A soft accent glow at the top, the same touch .academy-bg uses.
 const gateGlow: CSSProperties = { position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: "radial-gradient(ellipse 120% 80% at 50% -12%, color-mix(in srgb, var(--rd-accent) 14%, transparent) 0%, transparent 70%)" };
+// A faint dot grid, the console's own texture, fading out toward the edges so it
+// reads as depth rather than a hard pattern.
+const gateGrid: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  pointerEvents: "none",
+  backgroundImage: "radial-gradient(color-mix(in srgb, var(--rd-ink) 10%, transparent) 1px, transparent 1px)",
+  backgroundSize: "26px 26px",
+  WebkitMaskImage: "radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 85%)",
+  maskImage: "radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 85%)",
+};
+// Two large, heavily blurred accent auroras that drift slowly behind the
+// content, giving the wait some depth and gentle motion without any hard shapes.
+// Low opacity so they stay premium rather than busy; stilled under reduced motion.
+const blobBase: CSSProperties = { position: "absolute", borderRadius: "50%", pointerEvents: "none", filter: "blur(72px)", opacity: 0.5 };
+const blobA: CSSProperties = { ...blobBase, width: 360, height: 360, top: "6%", left: "10%", background: "radial-gradient(circle, color-mix(in srgb, var(--rd-accent) 40%, transparent), transparent 68%)", animation: "pvx-drift-a 17s ease-in-out infinite" };
+const blobB: CSSProperties = { ...blobBase, width: 320, height: 320, bottom: "4%", right: "8%", opacity: 0.4, background: "radial-gradient(circle, color-mix(in srgb, #38bdf8 36%, transparent), transparent 68%)", animation: "pvx-drift-b 21s ease-in-out infinite" };
 const gateInner: CSSProperties = { position: "relative", zIndex: 1, maxWidth: 460, textAlign: "center", display: "grid", gap: 16, justifyItems: "center" };
 // A soft glowing disc behind the icon, in the console's accent or warn colour.
 const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 76, height: 76 };
@@ -266,7 +283,10 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     const eta = elapsedS <= totalS ? `About ${leftMin} min left` : firstBoot ? "A first build can take a while" : "Almost there";
     body = (
       <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
-        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}`}</style>
+        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@media (prefers-reduced-motion:reduce){.pvx-anim{animation:none!important}}`}</style>
+        <div style={gateGrid} aria-hidden />
+        <div className="pvx-anim" style={blobA} aria-hidden />
+        <div className="pvx-anim" style={blobB} aria-hidden />
         <div style={gateGlow} aria-hidden />
         <div style={gateInner}>
           {working ? (
