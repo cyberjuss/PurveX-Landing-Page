@@ -540,7 +540,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   );
 
   return (
-    <div className="sm-app" data-academy-theme={theme}>
+    <div className={`sm-app${win ? " sm-app--capture" : ""}`} data-academy-theme={theme}>
       <header className="sm-top">
         {onExit && (
           <button type="button" className="sm-back" onClick={onExit} aria-label="Back to the week" title="Back to the week">
