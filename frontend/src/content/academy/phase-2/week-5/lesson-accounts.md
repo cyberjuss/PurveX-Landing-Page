@@ -1,7 +1,7 @@
 ```predict
 prompt: An attacker adds an ordinary help desk account to Server Admins. Why is that persistence?
 * Because the account keeps admin rights after the attacker's own way in is closed :: The attacker only needs that account's password, and the extra rights stay until someone notices.
-Because the account can no longer be disabled :: It can be disabled like any other. The point is that nobody thinks to.
+Because adding someone to a group logs differently than creating a new account does :: Group membership changes are audited just like account creation, when the right auditing is on. What makes this persistence is that it survives the obvious fixes, closing the attacker's original foothold or resetting its password, since the help desk account keeps its new rights regardless.
 why: A group membership is persistence with nothing on disk. It survives reboots, password resets of other accounts, and antivirus scans, because nothing ever runs.
 ```
 

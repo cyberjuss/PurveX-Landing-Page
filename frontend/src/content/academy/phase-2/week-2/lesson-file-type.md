@@ -1,7 +1,7 @@
 ```predict
 prompt: A file is called report.pdf. How does Windows decide what kind of file it is when you double-click it?
 * By the extension at the end of the name :: Windows trusts the name. That is why attackers spend so much effort on the name.
-By looking inside the file first :: Windows uses the extension to pick the program. Only that program looks inside.
+By checking the file's real content first, and only trusting the extension if that is unclear :: Some security tools do inspect content, but the file-association mechanism that decides what opens when you double-click runs on the extension alone. Renaming malware.exe to report.pdf changes what Windows thinks it is, not what it contains.
 why: The extension decides what opens a file, and the name is entirely in the attacker's control. The contents are harder to fake, and that is where an analyst looks.
 ```
 

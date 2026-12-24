@@ -6,7 +6,7 @@
 ```predict
 prompt: An AI assistant has already summarized the alert and suggests closing it. What is the analyst's job now?
 * Check the summary's facts against the evidence before agreeing with it :: The assistant is fast and usually helpful, but it can misread a time or name the wrong account. The analyst owns the decision, so the analyst checks.
-Close it, because the AI has already done the investigation :: The summary is a starting point. If it is wrong, the ticket is wrong, and the name on the ticket is yours.
+Spot-check only the parts of the summary that look surprising or unusual :: An error does not announce itself by looking strange. A wrong account name or a misread timestamp can read as perfectly ordinary, which is exactly why it needs checking against the evidence rather than against your instinct for what looks off.
 why: In 2026 much of the first read of an alert is done by AI. What stays with the analyst is checking it, deciding, and writing down why.
 ```
 

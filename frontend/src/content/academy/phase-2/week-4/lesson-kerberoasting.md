@@ -1,7 +1,7 @@
 ```predict
 prompt: Any signed-in domain user can ask the domain controller for a ticket to use a service. Why could that be dangerous?
 * Part of the ticket is protected with the service account's password, so it can be cracked offline :: The attacker takes the ticket away and guesses at it on their own machine, where no lockout and no log can see them.
-Because users can sign in as the service :: Asking for a ticket does not sign anyone in as the service.
+Because asking for the ticket signs the requester in as that service account :: Requesting a service ticket is just how Kerberos works for any resource access; it never authenticates the requester as the service. The danger lives entirely in what can be done with the ticket's crackable portion afterward.
 why: Kerberoasting abuses a normal Kerberos request. The danger is not the request, but what can be done with the ticket afterwards, out of sight.
 ```
 

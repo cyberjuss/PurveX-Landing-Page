@@ -6,7 +6,7 @@
 ```predict
 prompt: The attacker builds their payload on their own laptop, weeks before sending it. When does a SOC usually first get to study it?
 * When a copy is caught or reported, or when someone else publishes it :: You rarely watch it being built. You study it once a sample reaches you, or once another victim's analysis is shared.
-While it is being built, through the firm's logs :: Nothing the attacker builds at home ever touches the firm's logs.
+Once the attacker tests the payload against a copy of the firm's own antivirus product :: Attackers do sometimes buy the same security product to test against. But testing a copy on their own machine still never reaches a single sensor or log on the firm's actual network.
 why: Weaponization leaves no trace on your network. What you get instead is the finished product: a sample, a hash, or a report from someone who has already met it.
 ```
 

@@ -1,7 +1,7 @@
 ```predict
 prompt: A Finance analyst opens an attachment and Word starts PowerShell. Which detail makes that suspicious?
 * Word has no normal reason to start PowerShell :: Office documents open, edit and save. A document that launches a command shell is doing something no invoice needs.
-PowerShell is malware :: PowerShell is a built-in admin tool. The parent that started it is the problem.
+Any PowerShell activity on an ordinary user's machine, since employees rarely need it :: Plenty of normal software, from update scripts to macros a help desk uses, calls PowerShell too. What actually stands out here is that Word, a document editor, is the one starting it.
 why: Exploitation often shows up as an ordinary program with an unusual parent. Analysts read the process chain, not just the process.
 ```
 

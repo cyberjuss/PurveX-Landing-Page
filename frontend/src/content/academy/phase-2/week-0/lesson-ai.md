@@ -1,7 +1,7 @@
 ```predict
 prompt: An AI assistant's alert summary says a file was written "at 3:15 PM". The file's timestamp says 03:15. Which do you put in the ticket?
 * 03:15, from the timestamp :: The timestamp is the evidence. The summary is someone's reading of it, and this reading got the clock wrong.
-3:15 PM, because the assistant read the whole log :: Reading more does not make a claim right. Twelve hours changes whether this happened in the working day at all.
+3:15 PM, since the assistant likely already converted for whatever time zone the raw log uses :: That conversion might have happened, or the assistant might have just misread a 24-hour clock as a 12-hour one. You cannot tell which from the summary alone, and the raw field is the one you can actually check.
 why: An AI summary is a claim about the evidence, not the evidence. When they disagree, the evidence wins, and the disagreement belongs in the ticket too.
 ```
 

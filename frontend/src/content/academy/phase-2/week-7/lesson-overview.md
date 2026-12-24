@@ -6,7 +6,7 @@
 ```predict
 prompt: At a wealth management firm, what is an attacker most likely to want once they have admin rights?
 * Client data and the keys to the whole domain :: Client records can be sold or used for fraud, and the domain's passwords let them take whatever else they want later.
-To make the firm's servers run slowly :: That gains them nothing and gets them noticed.
+Direct access to move money out through the firm's trading or payment systems :: It happens, but transfers are watched closely and are often reversible. Data that can be copied out quietly and sold, plus domain control that unlocks everything else, is the more common prize.
 why: Actions on Objectives is the reason the intrusion exists. Knowing what attackers want tells you where to look for the last stage, and what to protect first.
 ```
 
