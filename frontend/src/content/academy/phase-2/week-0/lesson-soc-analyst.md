@@ -10,7 +10,7 @@ why: The job has moved up a level. Less copying fields between screens, more dec
 
 A security operations center (SOC) is the team that watches an organization's systems for attacks and responds when one is found. At PurveX Financial that means watching the domain controller, the file shares, the mail gateway and every staff laptop. The watch runs around the clock, looking for signs that someone is where they should not be.
 
-The person in the first seat is the **SOC analyst**. Alerts arrive from tools such as Microsoft Defender, the firewall and the mail gateway. The analyst decides which ones are real, gathers the evidence that proves it, and either resolves the alert or hands it to someone who can do more. That last step matters as much as the first: an alert that is understood but badly handed over is still a problem.
+The person in the first seat is the **SOC analyst**. Alerts arrive from tools such as Microsoft Defender, the firewall and the mail gateway. The analyst decides which ones are real, gathers the evidence that proves it, and either resolves the alert or hands it to someone who can do more. That last step matters as much as the first, because an alert that is understood but badly handed over is still a problem.
 
 Most SOCs organize that work in tiers:
 
@@ -21,7 +21,7 @@ Most SOCs organize that work in tiers:
 | Tier 3 | Threat hunter or senior analyst | Looking for attacks no alert has caught, and the hardest cases |
 | Engineering | Detection engineer | Writing and tuning the rules that create alerts in the first place |
 
-NIST, the US standards body, publishes a widely used guide to this work. Its April 2025 revision, SP 800-61 Rev. 3, places incident response inside three functions of its Cybersecurity Framework: Detect, Respond and Recover. Tier 1 lives mostly in Detect, with the first steps of Respond.
+NIST, the US standards body, publishes a widely used guide to this work. Its April 2025 revision, SP 800-61 Rev. 3, places incident response inside three functions of its Cybersecurity Framework, Detect, Respond and Recover. Tier 1 lives mostly in Detect, with the first steps of Respond.
 
 At PurveX you sit at Tier 1. Riley Grant, the Tier 2 lead, is who you escalate to, and Marcus Lee in Threat Intel is who you ask about attackers and their tools.
 

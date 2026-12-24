@@ -2,7 +2,7 @@
 prompt: Riley reads your ticket at 7 AM and has to message you twice to understand it. What went wrong?
 * The ticket left out facts Riley needed to act :: A good ticket answers the questions its reader will have before they ask them.
 Riley did not read it carefully enough :: Tickets are read quickly, by tired people, often during an incident. Writing for that reader is part of the job.
-why: The test of a ticket is simple: can the next person act on it without finding you first?
+why: The test of a ticket is simple. Can the next person act on it without finding you first?
 ```
 
 ### Writing the Ticket

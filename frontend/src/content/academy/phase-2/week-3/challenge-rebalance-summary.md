@@ -42,7 +42,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The real name ends .pdf.exe, and Explorer's default setting hid the .exe. That one setting is why Sam saw a PDF. The finding goes in the report twice: once as the disguise (Masquerading: Double File Extension) and once as a fix, because showing extensions for staff takes this trick off the table.</p>
+<p>The real name ends .pdf.exe, and Explorer's default setting hid the .exe. That one setting is why Sam saw a PDF. The finding goes in the report twice, once as the disguise (Masquerading: Double File Extension) and once as a fix, because showing extensions for staff takes this trick off the table.</p>
 </div>
 </div>
 </div>
@@ -71,7 +71,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The file was written on 18 October 2026 at 08:41. That time becomes the anchor for the whole case: the gateway's logs for that morning show who else received the same message, and anything that happens on the network after 08:41 is worth checking against it. Note the exact minute in the ticket too, because timelines are built to the minute.</p>
+<p>The file was written on 18 October 2026 at 08:41. That time becomes the anchor for the whole case. The gateway's logs for that morning show who else received the same message, and anything that happens on the network after 08:41 is worth checking against it. Note the exact minute in the ticket too, because timelines are built to the minute.</p>
 </div>
 </div>
 </div>
@@ -131,7 +131,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The file has only its :$DATA stream. When the gateway saved its copy to the share it wrote a fresh file, and the Mark of the Web did not come with it. So if the share copy had been opened, Windows would have treated it as a local file and shown no internet warning. That is a real gap worth writing up: files that reach staff through shares skip a safety net they get through the browser.</p>
+<p>The file has only its :$DATA stream. When the gateway saved its copy to the share it wrote a fresh file, and the Mark of the Web did not come with it. So if the share copy had been opened, Windows would have treated it as a local file and shown no internet warning. That is a real gap worth writing up. Files that reach staff through shares skip a safety net they get through the browser.</p>
 </div>
 </div>
 </div>
@@ -161,7 +161,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>purvexflnancial.com has an l where the i belongs, a look-alike registered to pass a glance. SPF passed because the attacker owns that domain. The Reply-To sends answers to a third address, so a reader who replied to "PurveX Operations" would have been talking to the attacker. Each of these is an indicator: the look-alike domain goes on the block list straight away.</p>
+<p>purvexflnancial.com has an l where the i belongs, a look-alike registered to pass a glance. SPF passed because the attacker owns that domain. The Reply-To sends answers to a third address, so a reader who replied to "PurveX Operations" would have been talking to the attacker. Each of these is an indicator, and the look-alike domain goes on the block list straight away.</p>
 </div>
 </div>
 </div>
@@ -200,7 +200,7 @@
 <div class="ad-mission" data-id="dlv-07" data-attempts="0">
 <span class="ad-mission__num">Ticket 07 · Apply it · ATT&amp;CK · Medium · MITRE ATT&amp;CK · INC-1074</span>
 <h4>Name the Delivery</h4>
-<p><strong>Riley Grant · Tier 2 Lead · 10:10 AM</strong><br>"For the ticket: the disguise has its own ID, but I want the one for how it was delivered."</p>
+<p><strong>Riley Grant · Tier 2 Lead · 10:10 AM</strong><br>"For the ticket, the disguise has its own ID, but I want the one for how it was delivered."</p>
 <p><strong>Task:</strong> Find the ATT&amp;CK sub-technique for this kind of delivery.<br>Report its ID.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Delivery" placeholder="a technique ID like T1234.001" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -239,7 +239,7 @@
 <button type="button" class="ad-hint__btn">Hint</button>
 </div>
 <div class="ad-hint__text">
-<p>Go back over the four gaps you found: the file type, the forged From, the hidden extension and the missing warning. Pick the option that closes the most of them.</p>
+<p>Go back over the four gaps you found, the file type, the forged From, the hidden extension and the missing warning. Pick the option that closes the most of them.</p>
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="b">A new address on a new look-alike domain costs the attacker a few minutes. That blocks this message and nothing else.</div>

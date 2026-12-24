@@ -81,9 +81,13 @@ The opposite failure still applies. Do not shred an explanation into bullet
 fragments. A list item is a parallel item, not a sentence that lost its
 paragraph.
 
-No em dashes. No semicolons. Overview owns the baseline. Later tabs teach
-their own object. Missions stay scenario plus question. Teaching goes in the
-hint.
+No em dashes. No semicolons. No colons inside a flowing sentence: reword the
+thought as two sentences or join it with a conjunction or a back-reference.
+Structural colons stay, since they are not prose: a label like `Task:`, `Who:`
+or `Symptom:`, a speaker or detection line, a timestamp like `8:05`, a source
+lead-in in Resources, and anything inside a code block or an interactive block.
+Overview owns the baseline. Later tabs teach their own object. Missions stay
+scenario plus question. Teaching goes in the hint.
 
 ## Sentences carry into each other
 
@@ -101,8 +105,8 @@ Cold:
 
 Carried:
 
-> None of them actually prevents a change: a hash does not stop somebody
-> editing a file.
+> None of them actually prevents a change, because a hash does not stop
+> somebody editing a file.
 
 Cold:
 
@@ -116,8 +120,8 @@ Carried:
 > what it was.
 
 Three or more consecutive short declaratives is the signal to re-read. There
-are no em dashes and no semicolons here, so the joins get made with
-conjunctions, a colon, or a phrase that refers back.
+are no em dashes, semicolons or colons here, so the joins get made with
+conjunctions or a phrase that refers back.
 
 ### Every sentence is a handoff
 

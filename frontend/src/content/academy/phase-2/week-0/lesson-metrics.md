@@ -8,7 +8,7 @@ why: SOC numbers are only useful when everyone measures them the same way. Befor
 ### Metrics and Shifts
 <!-- art: gauge -->
 
-A SOC is judged by numbers, and you will hear them in your first week. They matter to you because your tickets are where they come from: the time you opened a case, the time you escalated, the time it was closed.
+A SOC is judged by numbers, and you will hear them in your first week. They matter to you because your tickets are where they come from, the time you opened a case, the time you escalated, the time it was closed.
 
 | Metric | What it measures | Usually counted from, to |
 | :---- | :---- | :---- |
@@ -30,7 +30,7 @@ why: Counting across midnight is where these sums usually go wrong. Count the mi
 
 ### Alert Fatigue
 
-When most alerts turn out to be nothing, people stop reading them carefully. That is **alert fatigue**, and it is how real attacks get closed by tired analysts as "same as the last fifty". The answer is not to try harder. It is to feed back: when a rule keeps firing on benign activity, say so in the ticket, so the detection engineers can tune it. A Tier 1 analyst who reports noisy rules makes the whole queue better.
+When most alerts turn out to be nothing, people stop reading them carefully. That is **alert fatigue**, and it is how real attacks get closed by tired analysts as "same as the last fifty". The answer is not to try harder. It is to feed back. When a rule keeps firing on benign activity, say so in the ticket, so the detection engineers can tune it. A Tier 1 analyst who reports noisy rules makes the whole queue better.
 
 ### Shift Handover
 

@@ -16,7 +16,7 @@ Exploitation means the attacker's input has finally done something on a PurveX s
 | A flaw runs it | A bug in software, such as a document reader, runs the code without being asked | Exploitation for Client Execution (T1203) |
 | A password works | A guessed, sprayed, cracked or stolen password signs in | Valid Accounts (T1078) |
 
-The first two leave process evidence, because something new starts running. The third leaves sign-in evidence, because nothing runs at first: the attacker simply signs in as somebody real. That third route is the hardest to see, since a successful sign-in with the right password looks exactly like the account's owner.
+The first two leave process evidence, because something new starts running. The third leaves sign-in evidence, because nothing runs at first, since the attacker simply signs in as somebody real. That third route is the hardest to see, since a successful sign-in with the right password looks exactly like the account's owner.
 
 ### Reading the Process Chain
 

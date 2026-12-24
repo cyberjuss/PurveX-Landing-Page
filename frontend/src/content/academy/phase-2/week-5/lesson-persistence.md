@@ -20,7 +20,7 @@ These are the places you will check most often, with their ATT&CK sub-techniques
 | Startup folder | A file that opens when a user signs in | Registry Run Keys / Startup Folder (T1547.001) |
 | Accounts and groups | Nothing runs. A login or a privilege simply keeps working | Create Account (T1136), Account Manipulation (T1098) |
 
-The first four are programs that come back. The last is different, and easy to miss: an attacker who adds their own account, or adds an existing account to an admin group, has persistence with nothing to find on disk.
+The first four are programs that come back. The last is different, and easy to miss. An attacker who adds their own account, or adds an existing account to an admin group, has persistence with nothing to find on disk.
 
 ```match
 prompt: Match each finding to where it persists.

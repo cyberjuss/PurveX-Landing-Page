@@ -20,14 +20,14 @@ We will cover:
 
 <ul>
 <li>What a SOC analyst does in 2026, and how AI has changed the work</li>
-<li>The five Ws of an investigation: who, what, when, where and why</li>
-<li>Triage and escalation: how to decide what an alert is and who needs to know</li>
+<li>The five Ws of an investigation (who, what, when, where and why)</li>
+<li>Triage and escalation, how to decide what an alert is and who needs to know</li>
 <li>Working with AI without handing it your judgment</li>
 <li>Writing a ticket nobody has to ask you about</li>
 <li>The numbers a SOC is measured by, and how a shift hands over</li>
 </ul>
 
-In the case, you will work your first alert from start to finish in your own lab: an overnight file on the Finance share, an AI summary that gets two facts wrong, and a ticket for Riley Grant, the Tier 2 lead.
+In the case, you will work your first alert from start to finish in your own lab. It is an overnight file on the Finance share, an AI summary that gets two facts wrong, and a ticket for Riley Grant, the Tier 2 lead.
 
 ```sort
 prompt: Whose job is it in a modern SOC? Sort each task.

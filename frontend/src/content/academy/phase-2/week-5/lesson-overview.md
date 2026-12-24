@@ -12,7 +12,7 @@ why: Installation is the stage where the attacker makes their access survive a r
 
 ### Overview
 
-Breaking in takes effort, and attackers do not want to repeat it. So once they are in, one of their first jobs is to install a way back: something that runs again by itself, or an account that keeps working after the first one is fixed. Lockheed Martin's kill chain calls this stage Installation, and ATT&CK files the techniques under Persistence (TA0003).
+Breaking in takes effort, and attackers do not want to repeat it. So once they are in, one of their first jobs is to install a way back, something that runs again by itself, or an account that keeps working after the first one is fixed. Lockheed Martin's kill chain calls this stage Installation, and ATT&CK files the techniques under Persistence (TA0003).
 
 Persistence is what makes an incident long. An attacker without it can be cleared out with a password reset. An attacker with it comes back that night, and the firm finds out only when something else goes wrong weeks later.
 

@@ -28,7 +28,7 @@ The score is grouped into bands, and the band is usually what people say out lou
 | 7.0 to 8.9 | High |
 | 9.0 to 10.0 | Critical |
 
-Behind the number, the CVSS vector says why the score is what it is: whether the flaw can be reached over the network, whether the attacker needs an account, and whether a user has to do something. A Critical flaw that needs no user interaction and no account, reachable over the network, is the kind that gets patched the same week.
+Behind the number, the CVSS vector says why the score is what it is. It records whether the flaw can be reached over the network, whether the attacker needs an account, and whether a user has to do something. A Critical flaw that needs no user interaction and no account, reachable over the network, is the kind that gets patched the same week.
 
 ```match
 prompt: Match each CVSS score to its severity band.
@@ -74,5 +74,5 @@ level: 2
 * Add the hash to the block lists and confirm every machine really has the patch :: The hash stops reused copies, and checking the patch confirms the flaw it needs is really gone.
 Do nothing, because the flaw is patched :: A machine that missed the update is exactly where this weapon would work.
 Uninstall Outlook firm-wide :: That would stop the business, and patching already removes the flaw.
-why: Intelligence is only useful once it is turned into an action: a block, a check, or a patch confirmed rather than assumed.
+why: Intelligence is only useful once it is turned into an action, a block, a check, or a patch confirmed rather than assumed.
 ```

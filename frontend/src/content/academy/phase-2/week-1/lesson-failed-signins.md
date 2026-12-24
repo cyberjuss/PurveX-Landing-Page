@@ -1,5 +1,5 @@
 ```predict
-prompt: Two failed sign-ins look identical in the Event Viewer list: same event ID, same time. What tells you one was a made-up username and the other a real account with the wrong password?
+prompt: Two failed sign-ins look identical in the Event Viewer list, same event ID, same time. What tells you one was a made-up username and the other a real account with the wrong password?
 * A status code inside the event :: Windows records why each sign-in failed as a code. Wrong name and wrong password have different codes.
 The account name field, since a made-up name should stand out :: Windows logs the typed name either way, real or invented, so the field looks identical in both cases. What differs is the status code behind the failure, which is where Windows actually records why it failed.
 why: Event 4625 always means "a sign-in failed". The status fields inside say why, and the why is what separates reconnaissance from password guessing.

@@ -1,6 +1,6 @@
 ### Tools You'll Use
 
-This week you sort sign-in events by their fields. The pattern from Week 1 still works: pull the events with Get-WinEvent, then read named fields out of each event's XML so you can group and count them.
+This week you sort sign-in events by their fields. The pattern from Week 1 still works. Pull the events with Get-WinEvent, then read named fields out of each event's XML so you can group and count them.
 
 **Failed sign-ins grouped by account and reason** shows the shape of a password attack at a glance:
 
@@ -50,7 +50,7 @@ Get-ADUser -Filter 'servicePrincipalName -like "*"' -Properties servicePrincipal
 <details class="lk-answer">
 <summary>What you should see</summary>
 
-The accounts that run services, each with one or more SPNs. Read the Description of svc-reports: it still allows only RC4, the way most service accounts did before domains required AES. A service account with an SPN and RC4 is the classic Kerberoasting target, and it is the one this week's case closes.
+The accounts that run services, each with one or more SPNs. Read the Description of svc-reports. It still allows only RC4, the way most service accounts did before domains required AES. A service account with an SPN and RC4 is the classic Kerberoasting target, and it is the one this week's case closes.
 
 </details>
 

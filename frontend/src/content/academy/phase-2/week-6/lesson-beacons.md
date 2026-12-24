@@ -8,7 +8,7 @@ why: Beaconing is the steady rhythm of check-ins. Measuring the gaps between con
 ### Beacons
 <!-- art: radar -->
 
-Most implants do not hold a connection open all day, because a long-lived connection is easy to notice. Instead they beacon: they wake up on a timer, check in with the C2 server, ask for orders, and go back to sleep. Each check-in is a short connection to the same place.
+Most implants do not hold a connection open all day, because a long-lived connection is easy to notice. Instead they beacon. They wake up on a timer, check in with the C2 server, ask for orders, and go back to sleep. Each check-in is a short connection to the same place.
 
 That rhythm is the beacon's weakness. Line up a host's connections to one destination by time, measure the gaps between them, and a beacon shows the same gap again and again:
 
@@ -39,7 +39,7 @@ So the same beacon shows up three ways in your lab:
 | The process | Sysmon event 1 | Each run of PowerShell, with its parent |
 | The connection | Sysmon event 3 | The destination and port each time it calls |
 
-When all three agree, you no longer need to guess: the task starts the process, and the process makes the connection.
+When all three agree, you no longer need to guess. The task starts the process, and the process makes the connection.
 
 ```check
 prompt: Which Sysmon event ID records a network connection?
@@ -54,7 +54,7 @@ why: Event 3 is the link between a network destination and the program behind it
 
 If the firm's outbound firewall only allows what it needs, a beacon has to get through somehow. Sometimes it rides on a rule that is already too broad. Sometimes the attacker adds their own allow rule with a harmless-sounding name, which is the same disguise trick as the task's name.
 
-Outbound rules that name one specific outside address and port, with a vague name and no owner, are worth reading closely. An allow rule exists to permit something, so the question is always the same: what, and who asked for it?
+Outbound rules that name one specific outside address and port, with a vague name and no owner, are worth reading closely. An allow rule exists to permit something, so the question is always the same. What does it permit, and who asked for it?
 
 ```check
 prompt: An outbound allow rule named "Office Telemetry Upload" permits TCP 9443 to one documentation address. What is it most likely for?

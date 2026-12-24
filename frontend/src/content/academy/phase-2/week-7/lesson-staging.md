@@ -55,7 +55,7 @@ why: The first bytes settle what a file really is, exactly as they did for the d
 
 ### Containing Staged Data
 
-Staged data is both the thing at risk and evidence of what the attacker wanted. So you take it out of reach without destroying it: move it to a quarantine folder that only the response team can read, record its hash and where it came from, and leave the original location empty so nothing can collect it.
+Staged data is both the thing at risk and evidence of what the attacker wanted. So you take it out of reach without destroying it. Move it to a quarantine folder that only the response team can read, record its hash and where it came from, and leave the original location empty so nothing can collect it.
 
 ```order
 prompt: Put the handling of a staged archive in order.

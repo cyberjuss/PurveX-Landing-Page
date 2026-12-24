@@ -162,7 +162,7 @@
 <span class="ad-mission__num">Ticket 05 · Apply it · Checking AI · High · SOC Assistant · INC-1096</span>
 <h4>Check the Summary</h4>
 <p><strong>SOC Assistant · AI alert summary · 6:11 AM</strong><br>"At 11:52 AM on 3 November, it.support saved a document to the Finance share. The document asks Accounts Payable to update LedgerLine's bank details. Activity during business hours by IT staff. Suggest closing as benign."</p>
-<p><strong>Task:</strong> Compare the summary's four facts with your evidence: the time, the account, the location and the request.<br>Report how many of the four your evidence contradicts.</p>
+<p><strong>Task:</strong> Compare the summary's four facts with your evidence, across the time, the account, the location and the request.<br>Report how many of the four your evidence contradicts.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Check the Summary" placeholder="a number" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="ad-guess__submit" data-answer="gtf{2}" data-accept="two">Submit</button>
@@ -187,7 +187,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>Record the correction in the ticket: the summary gave 11:52 AM and it.support, the evidence says 23:52 and nadia.farouk. It tells the team how far to trust the tool on the next alert.</p>
+<p>Record the correction in the ticket. The summary gave 11:52 AM and it.support, and the evidence says 23:52 and nadia.farouk. It tells the team how far to trust the tool on the next alert.</p>
 </div>
 </div>
 </div>
@@ -217,7 +217,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>This is a true positive until proven otherwise: the rule fired on something real, and nothing about it matches how PurveX approves a bank change. Escalation is decided by impact and urgency, not certainty. Money is at risk and the payment run is days away, so it goes to Tier 2 now, with what is proven and what is not stated plainly.</p>
+<p>This is a true positive until proven otherwise. The rule fired on something real, and nothing about it matches how PurveX approves a bank change. Escalation is decided by impact and urgency, not certainty. Money is at risk and the payment run is days away, so it goes to Tier 2 now, with what is proven and what is not stated plainly.</p>
 </div>
 <div>
 <span>What to do</span>
@@ -255,7 +255,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>Put the number in the ticket with both times: written 23:52, alert 06:10, 378 minutes.</p>
+<p>Put the number in the ticket with both times, written 23:52 and alert 06:10, a gap of 378 minutes.</p>
 </div>
 </div>
 </div>

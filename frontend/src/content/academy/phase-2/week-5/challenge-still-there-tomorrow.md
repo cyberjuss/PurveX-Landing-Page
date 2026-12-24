@@ -39,7 +39,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>OfficeTelemetryAgent sounds like part of Microsoft 365, and on a workstation it might pass. On a domain controller with no Office installed it has no reason to exist. Notice how you found it: not by searching for "malware", but by asking what belongs on this server and seeing what does not fit.</p>
+<p>OfficeTelemetryAgent sounds like part of Microsoft 365, and on a workstation it might pass. On a domain controller with no Office installed it has no reason to exist. Notice how you found it, not by searching for "malware", but by asking what belongs on this server and seeing what does not fit.</p>
 </div>
 </div>
 </div>
@@ -68,7 +68,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Every 15 minutes, forever, with no end date. Killing the PowerShell process buys at most a quarter of an hour. That is why you contain the task itself, not what it starts, and why the interval goes in the report: anyone searching the network logs now knows the rhythm to look for.</p>
+<p>Every 15 minutes, forever, with no end date. Killing the PowerShell process buys at most a quarter of an hour. That is why you contain the task itself, not what it starts, and why the interval goes in the report, since anyone searching the network logs now knows the rhythm to look for.</p>
 </div>
 </div>
 </div>
@@ -97,7 +97,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Highest means it runs with full administrator rights on the domain controller. Today the task only tests a connection, but whoever controls what it runs can change that to anything, with those rights, every 15 minutes. A name that lies, a hidden window, an outside address and admin rights: four traits together, on a task nobody in IT recognizes.</p>
+<p>Highest means it runs with full administrator rights on the domain controller. Today the task only tests a connection, but whoever controls what it runs can change that to anything, with those rights, every 15 minutes. A name that lies, a hidden window, an outside address and admin rights are four traits together, on a task nobody in IT recognizes.</p>
 </div>
 </div>
 </div>
@@ -127,7 +127,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Task Scheduler runs inside svchost.exe, so svchost starting a hidden PowerShell with an outside address is the signature Marcus can hunt for everywhere, whatever the task is called. That is the value of a process chain: it describes behavior, which an attacker cannot rename the way they rename a task.</p>
+<p>Task Scheduler runs inside svchost.exe, so svchost starting a hidden PowerShell with an outside address is the signature Marcus can hunt for everywhere, whatever the task is called. That is the value of a process chain. It describes behavior, which an attacker cannot rename the way they rename a task.</p>
 </div>
 </div>
 </div>
@@ -156,7 +156,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>ezra.lund is an IT Support Specialist, added to Server Admins this week, with no change ticket or HR record. The timing matches the intrusion, the role does not need it, and nobody approved it. That is Account Manipulation, persistence that needs nothing on disk: if the attacker has this account's password, they have server admin rights for as long as nobody looks.</p>
+<p>ezra.lund is an IT Support Specialist, added to Server Admins this week, with no change ticket or HR record. The timing matches the intrusion, the role does not need it, and nobody approved it. That is Account Manipulation, persistence that needs nothing on disk. If the attacker has this account's password, they have server admin rights for as long as nobody looks.</p>
 </div>
 </div>
 </div>
@@ -196,7 +196,7 @@
 <div class="ad-mission" data-id="ins-07" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 07 · Apply it · ATT&amp;CK · Medium · MITRE ATT&amp;CK · INC-1075</span>
 <h4>Name the Task</h4>
-<p><strong>Marcus Lee · Threat Intel · 9:25 AM</strong><br>"For the hunt write-up: which ATT&amp;CK sub-technique is OfficeTelemetryAgent?"</p>
+<p><strong>Marcus Lee · Threat Intel · 9:25 AM</strong><br>"For the hunt write-up, which ATT&amp;CK sub-technique is OfficeTelemetryAgent?"</p>
 <p><strong>Task:</strong> Find the sub-technique for persistence through a Windows scheduled task.<br>Report its ID.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Task" placeholder="a technique ID like T1234.001" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -217,7 +217,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>T1053.005, Scheduled Task. ATT&amp;CK lists it under Execution and Privilege Escalation as well as Persistence, because one task does all three: it runs code, it can run it as an administrator, and it keeps running it. Naming it with its ID lets Marcus pull every detection the community has written for it.</p>
+<p>T1053.005, Scheduled Task. ATT&amp;CK lists it under Execution and Privilege Escalation as well as Persistence, because one task does all three. It runs code, it can run it as an administrator, and it keeps running it. Naming it with its ID lets Marcus pull every detection the community has written for it.</p>
 </div>
 </div>
 </div>

@@ -33,7 +33,7 @@ D0 CF 11 E0 = An older Office document
 
 ### Hashes: A File's Fingerprint
 
-Once you know what a file is, you want a way to recognize it again. A hash does that. You met hashing in Phase 1, Week 2: a hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
+Once you know what a file is, you want a way to recognize it again. A hash does that. You met hashing in Phase 1, Week 2. A hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
 
 That makes a hash the standard way to share a sample without sharing the file. You can paste a SHA-256 hash into a threat intelligence service and see whether anyone else has met it, add it to a block list so every copy is stopped, or search the firm's machines for it.
 
