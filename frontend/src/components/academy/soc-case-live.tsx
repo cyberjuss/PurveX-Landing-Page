@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Eye, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Eye, RefreshCw, ShieldCheck } from "lucide-react";
 import { useMounted } from "@/lib/use-mounted";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { supabase } from "@/lib/supabase";
@@ -52,18 +52,20 @@ const gateGrid: CSSProperties = {
   position: "absolute",
   inset: 0,
   pointerEvents: "none",
-  backgroundImage: "radial-gradient(color-mix(in srgb, var(--rd-ink) 10%, transparent) 1px, transparent 1px)",
-  backgroundSize: "26px 26px",
-  WebkitMaskImage: "radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 85%)",
-  maskImage: "radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 85%)",
+  backgroundImage: "radial-gradient(color-mix(in srgb, var(--rd-ink) 14%, transparent) 1px, transparent 1px)",
+  backgroundSize: "28px 28px",
+  WebkitMaskImage: "radial-gradient(ellipse 85% 75% at 50% 45%, #000 20%, transparent 82%)",
+  maskImage: "radial-gradient(ellipse 85% 75% at 50% 45%, #000 20%, transparent 82%)",
 };
 // Two large, heavily blurred accent auroras that drift slowly behind the
-// content, giving the wait some depth and gentle motion without any hard shapes.
-// Low opacity so they stay premium rather than busy; stilled under reduced motion.
-const blobBase: CSSProperties = { position: "absolute", borderRadius: "50%", pointerEvents: "none", filter: "blur(72px)", opacity: 0.5 };
-const blobA: CSSProperties = { ...blobBase, width: 360, height: 360, top: "6%", left: "10%", background: "radial-gradient(circle, color-mix(in srgb, var(--rd-accent) 40%, transparent), transparent 68%)", animation: "pvx-drift-a 17s ease-in-out infinite" };
-const blobB: CSSProperties = { ...blobBase, width: 320, height: 320, bottom: "4%", right: "8%", opacity: 0.4, background: "radial-gradient(circle, color-mix(in srgb, #38bdf8 36%, transparent), transparent 68%)", animation: "pvx-drift-b 21s ease-in-out infinite" };
-const gateInner: CSSProperties = { position: "relative", zIndex: 1, maxWidth: 460, textAlign: "center", display: "grid", gap: 16, justifyItems: "center" };
+// content, giving the wait depth and gentle motion without any hard shapes. Sized
+// to read on a full-screen console; stilled under reduced motion.
+const blobBase: CSSProperties = { position: "absolute", borderRadius: "50%", pointerEvents: "none", filter: "blur(80px)" };
+const blobA: CSSProperties = { ...blobBase, width: 520, height: 520, top: "2%", left: "6%", opacity: 0.55, background: "radial-gradient(circle, color-mix(in srgb, var(--rd-accent) 42%, transparent), transparent 68%)", animation: "pvx-drift-a 17s ease-in-out infinite" };
+const blobB: CSSProperties = { ...blobBase, width: 460, height: 460, bottom: "0%", right: "4%", opacity: 0.48, background: "radial-gradient(circle, color-mix(in srgb, #38bdf8 40%, transparent), transparent 68%)", animation: "pvx-drift-b 21s ease-in-out infinite" };
+const gateInner: CSSProperties = { position: "relative", zIndex: 1, maxWidth: 460, textAlign: "center", display: "grid", gap: 14, justifyItems: "center" };
+// A quiet way out, pinned top-left, so the student is never trapped on the wait.
+const backTop: CSSProperties = { position: "absolute", top: 20, left: 22, zIndex: 2, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 2, border: "1px solid var(--rd-line)", background: "color-mix(in srgb, var(--bg) 70%, transparent)", color: "var(--rd-ink-2)", fontSize: 13, fontWeight: 600, cursor: "pointer", backdropFilter: "blur(4px)" };
 // A soft glowing disc behind the icon, in the console's accent or warn colour.
 const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 76, height: 76 };
 const glowDisc = (token: string): CSSProperties => ({ position: "absolute", width: 76, height: 76, borderRadius: "50%", background: `radial-gradient(circle, color-mix(in srgb, ${token} 45%, transparent), transparent 70%)`, filter: "blur(6px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
@@ -265,13 +267,13 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     body = <SocMission live caseDef={liveDef} onExit={back} onHuntComplete={grade} />;
   } else {
     const working = phase === "checking" || phase === "starting" || phase === "planting";
-    const title = phase === "starting" ? "Starting your lab\u2026" : phase === "planting" ? "Setting up your case\u2026" : "Opening your case\u2026";
-    const note =
+    const title = phase === "starting" ? "Starting your lab" : phase === "planting" ? "Setting up your case" : "Opening your case";
+    const line =
       phase === "starting"
-        ? "Your lab was off, so Range is starting it. This takes a minute or two for a lab that was running recently, longer for a first build. Your case sets up on its own once it is ready."
+        ? "Booting your machines."
         : phase === "planting"
-          ? "Range is planting this week's activity in your lab and reading it back. This takes under a minute."
-          : "Checking for a case already in progress.";
+          ? "Planting this week\u2019s activity."
+          : "Checking for a case in progress.";
     // A rough ETA for the start, so the wait is bounded: a resumed lab is back
     // in about a minute, a first build takes several. Caps the bar at 94% so it
     // never claims done before the lab says so.
@@ -283,31 +285,59 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     const eta = elapsedS <= totalS ? `About ${leftMin} min left` : firstBoot ? "A first build can take a while" : "Almost there";
     body = (
       <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
-        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@media (prefers-reduced-motion:reduce){.pvx-anim{animation:none!important}}`}</style>
+        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@keyframes pvx-core{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.06);opacity:1}}@keyframes pvx-ripple{0%{transform:scale(.34);opacity:.85}100%{transform:scale(1);opacity:0}}@keyframes pvx-indet{0%{transform:translateX(-120%)}100%{transform:translateX(430%)}}@keyframes pvx-shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.pvx-radar{position:relative;width:118px;height:118px;display:grid;place-items:center}
+.pvx-radar-glow{position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rd-accent) 36%,transparent),transparent 70%);filter:blur(10px)}
+.pvx-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rd-accent) 60%,transparent);animation:pvx-ripple 2.8s ease-out infinite}
+.pvx-ring:nth-of-type(3){animation-delay:.93s}.pvx-ring:nth-of-type(4){animation-delay:1.86s}
+.pvx-sweep{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--rd-accent) 55%,transparent) 70deg,transparent 125deg);-webkit-mask:radial-gradient(circle,transparent 33%,#000 35%);mask:radial-gradient(circle,transparent 33%,#000 35%);animation:pvx-spin 2.4s linear infinite}
+.pvx-core{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--grad);box-shadow:var(--glow);animation:pvx-core 2s ease-in-out infinite}
+.pvx-track{position:relative;height:6px;background:var(--rd-line);border-radius:2px;overflow:hidden}
+.pvx-shim{position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 55%,transparent),transparent);animation:pvx-shimmer 1.8s ease-in-out infinite}
+.pvx-indet{position:absolute;top:0;left:0;height:100%;width:32%;border-radius:2px;background:var(--grad);animation:pvx-indet 1.3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pvx-anim,.pvx-ring,.pvx-sweep,.pvx-core,.pvx-indet,.pvx-shim{animation:none!important}}`}</style>
         <div style={gateGrid} aria-hidden />
         <div className="pvx-anim" style={blobA} aria-hidden />
         <div className="pvx-anim" style={blobB} aria-hidden />
         <div style={gateGlow} aria-hidden />
+        {working && (
+          <button type="button" style={backTop} onClick={back}>
+            <ArrowLeft size={15} aria-hidden /> Back
+          </button>
+        )}
         <div style={gateInner}>
           {working ? (
             <>
-              <span style={glowWrap} aria-hidden>
-                <span style={glowDisc("var(--rd-accent)")} />
-                <Loader2 size={34} style={{ position: "relative", color: "var(--rd-accent)", animation: "pvx-spin 1s linear infinite" }} />
+              <span className="pvx-radar" aria-hidden>
+                <span className="pvx-radar-glow" />
+                <span className="pvx-ring" />
+                <span className="pvx-ring" />
+                <span className="pvx-ring" />
+                <span className="pvx-sweep" />
+                <span className="pvx-core">
+                  <ShieldCheck size={19} color="#fff" strokeWidth={2.2} />
+                </span>
               </span>
-              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{title}</p>
-              <p style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 380, color: "var(--rd-ink-2)" }}>{note}</p>
-              {phase === "starting" && (
-                <div style={{ width: 300, maxWidth: "80vw", display: "grid", gap: 7, marginTop: 2 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--rd-ink-3)", fontVariantNumeric: "tabular-nums" }}>
-                    <span>Waking your lab</span>
-                    <span>{eta}</span>
+              <p style={{ margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{title}</p>
+              <p style={{ margin: 0, fontSize: 14, color: "var(--rd-ink-2)" }}>{line}</p>
+              <div style={{ width: 300, maxWidth: "80vw", display: "grid", gap: 7, marginTop: 4 }}>
+                {phase === "starting" ? (
+                  <>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--rd-ink-3)", fontVariantNumeric: "tabular-nums" }}>
+                      <span>Waking your lab</span>
+                      <span>{eta}</span>
+                    </div>
+                    <div className="pvx-track">
+                      <div style={{ height: "100%", width: `max(6px, ${pct}%)`, background: "var(--grad)", borderRadius: 2, transition: "width 1s linear" }} />
+                      <span className="pvx-shim" />
+                    </div>
+                  </>
+                ) : (
+                  <div className="pvx-track">
+                    <span className="pvx-indet" />
                   </div>
-                  <div style={{ height: 6, background: "var(--rd-line)", borderRadius: 2, overflow: "hidden" }}>
-                    <div style={{ height: "100%", width: `max(6px, ${pct}%)`, background: "var(--grad)", transition: "width 1s linear" }} />
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </>
           ) : (
             <>
