@@ -6,12 +6,13 @@
 
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, Eye, FileText,
-  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, CircleSlash, Clock, Compass, Database, ExternalLink, Eye, FileText,
+  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, Lock, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
+import { useCoach } from "./coach-context";
 import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
 import "./soc-mission.css";
 
@@ -26,8 +27,6 @@ const STEPS: { id: StepId; title: string; icon: LucideIcon; short: string }[] = 
   { id: 5, title: "Triage the incident", icon: Siren, short: "Triage" },
   { id: 6, title: "Write the incident report", icon: FileText, short: "Report" },
 ];
-
-type CoachMsg = { role: "user" | "coach"; text: string };
 
 const MAX_TRIES = 5;
 /** Under purvex.tour.* so the portal restores it from the account on a new device. */
@@ -164,10 +163,10 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   }, [step, briefSeen]);
   const [coachClosing, setCoachClosing] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
-  const [coachMsgs, setCoachMsgs] = useState<CoachMsg[]>([]);
-  const [coachBusy, setCoachBusy] = useState(false);
   const [coachInput, setCoachInput] = useState("");
-  const [coachTurn, setCoachTurn] = useState(0);
+  // Coach is the same PurveX Coach as everywhere else in Range: one real
+  // conversation, the daily question limit included, not a scripted replay.
+  const { messages: coachMsgs, busy: coachBusy, send: sendCoach, setPlace, locked: coachLocked, enabled: coachEnabled, remaining: coachRemaining, limit: coachLimit, error: coachErr } = useCoach();
 
   const solvedCount = DEMO.flags.filter((f) => solved[f.id]).length;
   const activeFlag = focusFlag && !solved[focusFlag] ? focusFlag : DEMO.flags.find((f) => !solved[f.id])?.id;
@@ -267,7 +266,8 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     }
   };
 
-  // Coach: one step's script at a time; prompts pick their own reply, free text cycles.
+  // Each step keeps its own nudge and a few quick-start prompts; the replies
+  // themselves now come from the real Coach, not a script.
   const coach = caseDef.coach[step];
   const StepIcon = STEPS[step - 1].icon;
   const closeCoach = () => {
@@ -278,21 +278,25 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     }, 220);
   };
 
-  const askCoach = (text: string, fixedReply?: string) => {
+  const askCoach = (text: string) => {
     const q = text.trim();
     if (!q || coachBusy) return;
     setCoachOpen(true);
     setCoachInput("");
-    setCoachMsgs((m) => [...m, { role: "user", text: q }]);
-    setCoachBusy(true);
-    const pi = coach.prompts.indexOf(q);
-    const reply = fixedReply ?? coach.replies[pi >= 0 ? pi : coachTurn % coach.replies.length];
-    setCoachTurn((n) => n + 1);
-    setTimeout(() => {
-      setCoachMsgs((m) => [...m, { role: "coach", text: reply }]);
-      setCoachBusy(false);
-    }, 1100);
+    sendCoach(q);
   };
+
+  // Coach knows the case, the step, and which flag is open, so "I'm stuck"
+  // means this one. It never holds the flag's value itself: each flag is
+  // generated client-side from the student's own lab variant.
+  const activeFlagQ = step === 3 ? DEMO.flags.find((f) => f.id === activeFlag)?.q : undefined;
+  const placeTitle = activeFlagQ
+    ? `"${DEMO.title}", flag ${DEMO.flags.findIndex((f) => f.id === activeFlag) + 1} of ${DEMO.flags.length}: ${activeFlagQ}`
+    : `"${DEMO.title}", ${STEPS[step - 1].title.toLowerCase()}`;
+  useEffect(() => {
+    setPlace({ kind: "challenge", title: placeTitle });
+  }, [placeTitle, setPlace]);
+  useEffect(() => () => setPlace(null), [setPlace]);
 
   // Every new step starts at the top, scrolled there gently.
   useEffect(() => {
@@ -855,7 +859,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                             <div className="sm-flag__foot">
                               {missMsg[f.id] && <span className="sm-miss" role="status" key={tries[f.id]}><X size={14} strokeWidth={3} /> {missMsg[f.id]}</span>}
                               {!hints[f.id] && <button type="button" className="sm-linkbtn" onClick={() => setHints((h) => ({ ...h, [f.id]: true }))}><Lightbulb size={14} /> Show a hint</button>}
-                              <button type="button" className="sm-linkbtn" onClick={() => askCoach(`I'm stuck on flag ${i + 1}: ${f.q}`, f.coach)}><Bot size={14} /> Ask Coach</button>
+                              <button type="button" className="sm-linkbtn" onClick={() => askCoach(`I'm stuck on flag ${i + 1}: ${f.q}`)}><Bot size={14} /> Ask Coach</button>
                               <span className="sm-tries">{left} of {MAX_TRIES} tries left</span>
                             </div>
                             {hints[f.id] && <p className="sm-hint"><Lightbulb size={14} /> <span>{f.hint}</span></p>}
@@ -1299,41 +1303,59 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
               <span className="sm-tag"><Database size={12} /> {DEMO.workspace}</span>
             </div>
             <div className="sm-drawer__body">
-              {coachMsgs.length === 0 && (
+              {coachLocked ? (
                 <div className="sm-turn">
-                  <p className="sm-turn__who"><Bot size={12} /> Coach</p>
-                  <p className="sm-turn__text">{coach.nudge} What are you working on?</p>
+                  <p className="sm-turn__who"><Lock size={12} /> Coach</p>
+                  <p className="sm-turn__text">PurveX Coach is part of Range Pro. <a href="/range/upgrade">Get Pro</a> for guided hints like this one.</p>
                 </div>
-              )}
-              {coachMsgs.map((m, i) =>
-                m.role === "user" ? (
-                  <p key={i} className="sm-turn__user">{m.text}</p>
-                ) : (
-                  <div key={i} className="sm-turn">
-                    <p className="sm-turn__who"><Bot size={12} /> Coach</p>
-                    <p className="sm-turn__text">{m.text}</p>
-                  </div>
-                ),
-              )}
-              {coachBusy && (
+              ) : !coachEnabled ? (
                 <div className="sm-turn">
-                  <p className="sm-turn__who"><Bot size={12} /> Coach</p>
-                  <span className="sm-dots" aria-label="Coach is thinking"><i /><i /><i /></span>
+                  <p className="sm-turn__who"><CircleSlash size={12} /> Coach</p>
+                  <p className="sm-turn__text">PurveX Coach is not on yet · Email support@purvex.io</p>
                 </div>
-              )}
-              {!coachBusy && (
-                <div className="sm-followups">
-                  <span className="sm-followups__label"><Sparkles size={12} /> Keep going</span>
-                  {coach.prompts.map((q) => (
-                    <button key={q} type="button" className="sm-followup" onClick={() => askCoach(q)}>{q}</button>
-                  ))}
-                </div>
+              ) : (
+                <>
+                  {coachMsgs.length === 0 && (
+                    <div className="sm-turn">
+                      <p className="sm-turn__who"><Bot size={12} /> Coach</p>
+                      <p className="sm-turn__text">{coach.nudge} What are you working on?</p>
+                    </div>
+                  )}
+                  {coachMsgs.map((m, i) =>
+                    m.role === "user" ? (
+                      <p key={i} className="sm-turn__user">{m.content}</p>
+                    ) : (
+                      <div key={i} className="sm-turn">
+                        <p className="sm-turn__who"><Bot size={12} /> Coach</p>
+                        <p className="sm-turn__text">{m.content}</p>
+                      </div>
+                    ),
+                  )}
+                  {coachBusy && (
+                    <div className="sm-turn">
+                      <p className="sm-turn__who"><Bot size={12} /> Coach</p>
+                      <span className="sm-dots" aria-label="Coach is thinking"><i /><i /><i /></span>
+                    </div>
+                  )}
+                  {!coachBusy && coachRemaining !== 0 && (
+                    <div className="sm-followups">
+                      <span className="sm-followups__label"><Sparkles size={12} /> Keep going</span>
+                      {(coachMsgs[coachMsgs.length - 1]?.followups ?? coach.prompts).map((q) => (
+                        <button key={q} type="button" className="sm-followup" onClick={() => askCoach(q)}>{q}</button>
+                      ))}
+                    </div>
+                  )}
+                  {coachErr && <p className="sm-turn__text">{coachErr}</p>}
+                  {!coachErr && coachRemaining === 0 && <p className="sm-turn__text">That’s all for today · Your {coachLimit} chats reset tomorrow</p>}
+                </>
               )}
             </div>
-            <form className="sm-drawer__foot" onSubmit={(e) => { e.preventDefault(); askCoach(coachInput); }}>
-              <input className="sm-input" id="coach-input" aria-label="Message Coach" placeholder="Ask about this step" value={coachInput} onChange={(e) => setCoachInput(e.target.value)} autoComplete="off" />
-              <button type="submit" className="sm-btn sm-btn--prim" aria-label="Send" disabled={!coachInput.trim() || coachBusy}><Send size={16} /></button>
-            </form>
+            {!coachLocked && coachEnabled && (
+              <form className="sm-drawer__foot" onSubmit={(e) => { e.preventDefault(); askCoach(coachInput); }}>
+                <input className="sm-input" id="coach-input" aria-label="Message Coach" placeholder="Ask about this step" value={coachInput} onChange={(e) => setCoachInput(e.target.value)} autoComplete="off" disabled={coachRemaining === 0} />
+                <button type="submit" className="sm-btn sm-btn--prim" aria-label="Send" disabled={!coachInput.trim() || coachBusy || coachRemaining === 0}><Send size={16} /></button>
+              </form>
+            )}
           </aside>
         </>
       )}
