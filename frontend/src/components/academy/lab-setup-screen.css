@@ -2,7 +2,9 @@
  * its own colours: the portal's black rather than the blue-grey this used, and
  * the brand violet rather than the orange its divider was drawn in.
  *
- * Hard-cut rectangles, like the rest of Range. */
+ * One calm, centred column: a glowing badge, a one-line status, and a bar
+ * with its two end-states named -- what is happening and what to expect,
+ * nothing else competing for attention while a real server boots. */
 .ls {
   position: fixed;
   inset: 0;
@@ -26,7 +28,6 @@
   --ls-tile: rgba(255, 255, 255, 0.05);
   --ls-accent: #9a8cff;
   --ls-accent-2: #d9ceff;
-  --ls-good: #34d399;
 }
 .ls[data-academy-theme="light"] {
   background: #fff;
@@ -38,7 +39,6 @@
   --ls-tile: rgba(15, 23, 42, 0.04);
   --ls-accent: #5546e0;
   --ls-accent-2: #8a7aff;
-  --ls-good: #0f9f6e;
 }
 /* The portal's own dot grid. Reaches most of the frame now, fading only at
    the far edges, so a wide screen reads as one considered surface rather
@@ -52,204 +52,83 @@
   background-size: 26px 26px;
   mask-image: radial-gradient(ellipse 100% 90% at 50% 30%, black, transparent 90%);
 }
-/* Left aligned throughout. A centred heading over a left aligned list of steps
-   is what made this look assembled rather than composed. */
-.ls__inner { position: relative; z-index: 1; width: min(38rem, 100%); }
-/* This is the one hero this screen has, same category as the explainer, so
-   it gets the same wash the rest of the portal's floating surfaces share --
-   off the top edge of the content block, not the viewport, since the block
-   is centred rather than pinned to the top. var(--ls-accent) rather than
-   the shared --rd-accent: that token lives under .academy-bg, which this
-   portal (to <body>) is not inside. */
-.ls__inner::before {
+
+.ls__inner { position: relative; z-index: 1; width: min(26rem, 100%); display: grid; justify-items: center; text-align: center; }
+
+/* The one hero: a shield in a soft violet disc, with two rings fading out
+   around it like a radar sweep -- reads as "watching over this" rather than
+   a bare spinner. */
+.ls__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 0 28px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--ls-accent-2), var(--ls-accent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ls-accent) 45%, transparent), 0 14px 34px -14px color-mix(in srgb, var(--ls-accent) 70%, transparent);
+}
+.ls__badge svg { width: 26px; height: 26px; color: #fff; }
+.ls__ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ls-accent) 35%, transparent);
+  animation: ls-ring 2.6s ease-out infinite;
+}
+.ls__ring--2 { inset: -29px; animation-delay: 0.9s; }
+
+.ls__title { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2rem); font-weight: 760; letter-spacing: -0.02em; color: var(--ls-ink); }
+.ls__sub { margin: 0 0 32px; font-size: 0.95rem; color: var(--ls-ink-2); }
+
+.ls__progress { width: 100%; display: grid; gap: 10px; }
+.ls__bar { height: 4px; border-radius: 999px; background: var(--ls-tile); overflow: hidden; }
+.ls__bar i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--ls-accent-2), var(--ls-accent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ls-accent) 55%, transparent);
+  transition: width 0.9s var(--ax-ease, ease);
+}
+/* A light sweep travels the filled portion so the bar reads as live work in
+   progress, not a frozen fraction -- the one bit of motion that sells it. */
+.ls__bar i::after {
   content: "";
   position: absolute;
-  top: -22%;
-  left: 50%;
-  width: 180%;
-  height: 75%;
-  transform: translateX(-50%);
-  z-index: -1;
-  background: radial-gradient(ellipse at 50% 0%,
-    color-mix(in srgb, var(--ls-accent) calc(var(--sf-wash-strength) * 1.4), transparent),
-    transparent var(--sf-wash-stop));
-  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-100%);
+  animation: ls-sheen 1.8s ease-in-out infinite;
 }
-
-.ls__brand { display: flex; align-items: center; gap: 10px; margin: 0 0 44px; }
-.ls__brand img { display: block; }
-.ls__brand span { font-family: var(--font-display); font-size: var(--ty-h3); font-weight: 700; letter-spacing: -0.02em; color: var(--ls-ink); }
-.ls__brand i { width: 1px; height: 18px; background: var(--ls-line); }
-.ls__brand b { font-size: var(--ty-note); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ls-ink-3); }
-
-.ls__kicker { margin: 0 0 10px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ls-ink-3); }
-
-/* The one hero: a single line reading like a command that just ran, not a
-   dial filling up. A ring says "wait, watch the shape"; a line says "here is
-   what is happening right now" -- closer to what this screen actually is,
-   and closer to the terminal this audience already lives in. */
-.ls__title {
-  display: flex; align-items: baseline; gap: 10px; margin: 0 0 32px; min-height: 1.2em;
-  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-h1); font-weight: 600;
-  letter-spacing: -0.01em; color: var(--ls-ink);
-}
-.ls__prompt { color: var(--ls-accent); font-weight: 700; }
-.ls__title-text { animation: ls-line-in var(--ax-dur-slow) var(--ax-ease) both; }
-.ls__cursor { width: 10px; height: 0.9em; background: var(--ls-accent); animation: ls-blink 1s step-end infinite; }
-
-/* A thin meter, not a dial: the percentage sits beside it in the same
-   monospace the title uses, so the whole top of the screen reads as one
-   readout instead of a UI chrome element. */
-.ls__meter { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; }
-.ls__meter-track { flex: 1; height: 3px; border-radius: 999px; background: var(--ls-tile); overflow: hidden; }
-.ls__meter-fill {
-  height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ls-accent-2), var(--ls-accent));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--ls-accent) 55%, transparent);
-  transition: width 0.9s var(--ax-ease);
-}
-.ls__meter-pct {
-  font-style: normal; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-note);
-  font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ls-ink-2); min-width: 3ch; text-align: right;
-}
-
-/* The step list as a log, not a stepper: no numbered badges, no borders,
-   just what has run, what is running, and what has not -- told the way a
-   real boot sequence tells it. */
-.ls__log { display: flex; flex-direction: column; gap: 11px; margin: 0 0 36px; padding: 0; list-style: none; }
-.ls__log-row {
-  display: flex; align-items: center; gap: 10px; font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: var(--ty-note); color: var(--ls-ink-3); transition: color var(--ax-dur), opacity var(--ax-dur);
-}
-.ls__log-row svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--ls-ink-3); opacity: 0.55; }
-.ls__log-row.is-pending { opacity: 0.45; }
-.ls__log-row.is-done { color: var(--ls-ink-2); }
-.ls__log-row.is-done svg { color: var(--ls-good); opacity: 1; }
-.ls__log-row.is-now { color: var(--ls-ink); font-weight: 600; }
-.ls__log-row.is-now svg { color: var(--ls-accent); opacity: 1; animation: ls-pulse 1.6s ease-in-out infinite; }
-
-.ls__eta { margin: 0; font-size: var(--ty-note); color: var(--ls-ink-3); }
+.ls__labels { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 0.8125rem; color: var(--ls-ink-3); }
 
 .ls__hide {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 36px; border: 0; background: none;
-  font: inherit; font-size: var(--ty-small); font-weight: 600; color: var(--ls-ink-3); cursor: pointer;
-  transition: color var(--ax-dur-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 40px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ls-ink-3);
+  cursor: pointer;
+  transition: color 0.15s;
 }
 .ls__hide:hover { color: var(--ls-ink); }
 .ls__hide svg { width: 12px; height: 12px; }
 
 @keyframes ls-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ls-line-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes ls-blink { 50% { opacity: 0; } }
-@keyframes ls-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes ls-ring { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes ls-sheen { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) {
   .ls { animation: none; }
-  .ls__title-text { animation: none; }
-  .ls__cursor { animation: none; }
-  .ls__meter-fill { transition: none; }
-  .ls__log-row.is-now svg { animation: none; }
+  .ls__ring { animation: none; opacity: 0.4; }
+  .ls__bar i { transition: none; }
+  .ls__bar i::after { display: none; }
 }
-
-/* ── Two columns: progress on the left, the machines coming online on the right ── */
-.ls__inner--split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; align-items: start; max-width: 1080px; }
-.ls__main { min-width: 0; }
-.ls__took { margin-left: auto; font-size: 0.75rem; color: var(--ls-ink-3); font-variant-numeric: tabular-nums; }
-.ls__log-row.is-done svg { color: var(--ls-good); }
-.ls__side { display: grid; gap: 12px; padding-top: 4px; }
-.ls__side .ls__kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 2px; }
-.ls__side .ls__kicker svg { width: 13px; height: 13px; }
-.ls__node { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--ls-line); background: var(--ls-tile); transition: border-color 0.4s; }
-.ls__node-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--ls-line); color: var(--ls-ink-3); }
-.ls__node-icon svg { width: 17px; height: 17px; }
-.ls__node-main { display: grid; min-width: 0; }
-.ls__node-main b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; color: var(--ls-ink); }
-.ls__node-main small { font-size: 0.72rem; color: var(--ls-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ls__node-state { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: var(--ls-ink-3); white-space: nowrap; }
-.ls__node-state i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.ls__node.is-boot { border-color: color-mix(in srgb, var(--ls-accent) 40%, var(--ls-line)); }
-.ls__node.is-boot .ls__node-state { color: var(--ls-accent); }
-.ls__node.is-boot .ls__node-state i { animation: ls-node-pulse 1.1s ease-in-out infinite; }
-.ls__node.is-boot .ls__node-icon { color: var(--ls-accent); }
-.ls__node.is-on { border-color: color-mix(in srgb, var(--ls-good) 45%, var(--ls-line)); }
-.ls__node.is-on .ls__node-state, .ls__node.is-on .ls__node-icon { color: var(--ls-good); }
-.ls__tip { margin-top: 10px; padding: 16px 0 0; border-top: 1px solid var(--ls-line); animation: ls-tip-in 0.5s ease-out both; }
-.ls__tip p:last-child { margin: 6px 0 0; font-size: 1rem; line-height: 1.5; color: var(--ls-ink); }
-@keyframes ls-node-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-@keyframes ls-tip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@media (max-width: 900px) { .ls__inner--split { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
-@media (prefers-reduced-motion: reduce) { .ls__node.is-boot .ls__node-state i, .ls__tip { animation: none; } }
-.ls__inner.ls__inner--split { width: min(1080px, 100%); }
-
-/* ═══ Lab start: one calm, minimal column ═══ */
-.lsx { display: grid; place-items: center; padding: 24px 16px; }
-.lsx__card { position: relative; z-index: 1; width: min(540px, 100%); display: grid; gap: 34px; }
-/* A soft accent wash off the top of the card, the same depth cue the portal's
-   other floating surfaces carry, so the hero reads as lit rather than flat. */
-.lsx__card::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  top: -18%; left: 50%; transform: translateX(-50%); width: 150%; height: 62%;
-  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ls-accent) 16%, transparent), transparent 70%);
-}
-.lsx__brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--ls-ink); }
-.lsx__brand img { border-radius: 4px; }
-.lsx__brand b { padding-left: 8px; border-left: 1px solid var(--ls-line); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ls-ink-3); }
-
-.lsx__head { display: grid; gap: 12px; }
-.lsx__title { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.7rem); font-weight: 760; letter-spacing: -0.03em; line-height: 1.05; color: var(--ls-ink); }
-.lsx__sub { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; color: var(--ls-ink-3); }
-
-.lsx__progress { display: grid; gap: 14px; }
-.lsx__bar { height: 3px; border-radius: 999px; background: var(--ls-line); overflow: hidden; }
-.lsx__bar i { position: relative; display: block; height: 100%; border-radius: 999px; overflow: hidden; background: linear-gradient(90deg, var(--ls-accent-2), var(--ls-accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--ls-accent) 50%, transparent); transition: width 0.9s var(--ax-ease, ease); }
-/* A light sweep travels the filled portion so the bar reads as live work in
-   progress, not a frozen fraction -- the one bit of motion that sells it. */
-.lsx__bar i::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  transform: translateX(-100%); animation: lsx-sheen 1.8s ease-in-out infinite;
-}
-@keyframes lsx-sheen { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
-.lsx__now { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.9rem; color: var(--ls-ink); }
-.lsx__now > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ls-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ls-accent) 20%, transparent); animation: lsx-pulse 1.4s ease-in-out infinite; }
-.lsx__now span { font-weight: 600; }
-.lsx__now em { margin-left: auto; font-style: normal; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ls-ink-2); }
-
-.lsx__tip { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--ls-ink-2); animation: lsx-in 0.5s ease-out both; }
-.lsx__tip svg { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--ls-accent); }
-
-.lsx__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--ls-line); }
-.lsx__eta { font-size: 0.8125rem; color: var(--ls-ink-3); }
-.lsx__hide { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--ls-line); border-radius: 2px; background: none; color: var(--ls-ink-2); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-.lsx__hide:hover { border-color: var(--ls-accent); color: var(--ls-ink); background: color-mix(in srgb, var(--ls-accent) 10%, transparent); }
-.lsx__hide svg { width: 14px; height: 14px; }
-
-@keyframes lsx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-@keyframes lsx-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lsx__bar i { transition: none; } .lsx__bar i::after, .lsx__now > i, .lsx__tip { animation: none; } .lsx__bar i::after { display: none; } }
-
-/* ═══ The side panels' finish: one framed card ═══
-   A hairline frame with the drawer's lifted shadow, a tinted header band,
-   the steps as small cards, and the footer as its own band. */
-.lsx__card { width: min(600px, 100%); gap: 0; border: 1px solid var(--ls-line); background: linear-gradient(180deg, color-mix(in srgb, var(--ls-accent) 6%, transparent), transparent 40%), color-mix(in srgb, var(--ls-ink) 2%, transparent); box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--ls-accent) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--ls-accent) 8%, transparent); }
-.ls[data-academy-theme="dark"] .lsx__card { background-color: #050507; }
-.ls[data-academy-theme="light"] .lsx__card { background-color: #fff; box-shadow: 0 30px 70px -36px rgba(85, 70, 224, 0.35); }
-.lsx__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--ls-line); background: color-mix(in srgb, var(--ls-accent) 7%, transparent); }
-.lsx__live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--ls-accent) 40%, transparent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ls-accent); }
-.lsx__live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: lsx-pulse 1.4s ease-in-out infinite; }
-.lsx__body { display: grid; gap: 28px; padding: 30px 24px 26px; }
-.lsx__steps { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; margin: -4px 0 0; padding: 0; list-style: none; }
-.lsx__steps li { display: grid; gap: 8px; align-content: start; padding: 11px 12px; border: 1px solid var(--ls-line); background: var(--ls-tile); font-size: 0.75rem; line-height: 1.35; color: var(--ls-ink-3); transition: border-color 0.4s, color 0.4s, background 0.4s; }
-.lsx__steps svg { width: 16px; height: 16px; opacity: 0.6; }
-.lsx__steps li.is-done { color: var(--ls-ink-2); }
-.lsx__steps li.is-done svg { color: var(--ls-good); opacity: 1; }
-.lsx__steps li.is-now { border-color: color-mix(in srgb, var(--ls-accent) 55%, var(--ls-line)); background: color-mix(in srgb, var(--ls-accent) 10%, transparent); color: var(--ls-ink); font-weight: 600; }
-.lsx__steps li.is-now svg { color: var(--ls-accent); opacity: 1; animation: lsx-pulse 1.4s ease-in-out infinite; }
-.lsx__tip { padding: 14px 16px; border-left: 3px solid var(--ls-accent); background: color-mix(in srgb, var(--ls-accent) 7%, transparent); color: var(--ls-ink); }
-.lsx__tip span { display: grid; gap: 2px; }
-.lsx__tip small { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ls-accent); }
-.lsx__foot { padding: 14px 24px; border-top: 1px solid var(--ls-line); background: color-mix(in srgb, var(--ls-ink) 3%, transparent); }
-@media (max-width: 560px) {
-  .lsx__top, .lsx__body, .lsx__foot { padding-left: 18px; padding-right: 18px; }
-  .lsx__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lsx__hide { width: 100%; justify-content: center; }
-}
-@media (prefers-reduced-motion: reduce) { .lsx__live i, .lsx__steps li.is-now svg { animation: none; } }

@@ -365,13 +365,18 @@ const FIRST_BOOT = [
   { label: "Building PurveX Financial", until: 265 },
   { label: "Linking to Range", until: 300 },
 ];
-// Measured, not guessed: a hibernated pod is running at thirteen seconds and
-// answering at twenty-six, because hibernation brings the sync loop back with
-// it. The old eighty made a half-minute resume read as though it had stalled.
+// A hibernated pod answers SSM in about thirteen to twenty-six seconds, but
+// "ready" here means linked -- the lab has posted a fresh snapshot, which
+// needs Active Directory and the sync task up too, not just the network
+// stack. 32 seconds only ever measured the first part: a live pod was seen
+// taking several minutes past that to post its first snapshot after waking,
+// which against a 32-second promise reads as hung and invites exactly the
+// "stop it and try again" loop this was supposed to prevent.
 const RESUME = [
-  { label: "Waking the server", until: 12 },
-  { label: "Resuming Windows", until: 22 },
-  { label: "Reconnecting to Range", until: 32 },
+  { label: "Waking the server", until: 20 },
+  { label: "Resuming Windows", until: 50 },
+  { label: "Reconnecting to Range", until: 90 },
+  { label: "Syncing your lab", until: 180 },
 ];
 
 const SPECS: Record<string, string> = { "t3.small": "2 vCPU · 2 GB", "t3.medium": "2 vCPU · 4 GB", "t3.large": "2 vCPU · 8 GB", "t3.xlarge": "4 vCPU · 16 GB" };
@@ -452,21 +457,16 @@ function StartTracker({ status }: { status: Status }) {
             whole thing can run to twenty. "Almost there" for a quarter of an
             hour reads as broken, and the student has no way to tell whether
             it is. */}
-        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Almost there"}</em>
+        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Taking longer than usual · A resume can run a few minutes"}</em>
       </p>
       {/* A 4px rule with a 5% fill read as a stray dash, so the empty part of
-          the track is drawn and the fill never shrinks below a visible stub. */}
+          the track is drawn and the fill never shrinks below a visible stub.
+          Same bar the full-screen lab takeover uses (lab-setup-screen.tsx):
+          a gradient fill with a travelling sheen, not a step list -- this is
+          the compact version of the same "one bar, two end-labels" design. */}
       <div className="hl__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Lab start progress">
         <span style={{ width: `max(6px, ${pct}%)` }} />
       </div>
-      <ol className="hl__steps">
-        {steps.map((s, i) => (
-          <li key={s.label} className={i < current ? "is-done" : i === current ? "is-now" : ""}>
-            <i aria-hidden="true" />
-            {s.label}
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }
