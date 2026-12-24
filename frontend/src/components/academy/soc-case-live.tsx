@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Eye, RefreshCw, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { AlertTriangle, ArrowLeft, Check, Database, Eye, Lightbulb, RefreshCw, Server, ShieldCheck } from "lucide-react";
 import { useMounted } from "@/lib/use-mounted";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { supabase } from "@/lib/supabase";
 import "./soc-mission.css";
+// The case open wears the same signature loading screen as the lab start, so a
+// student sees one design the whole way in rather than a second, different card.
+import "./lab-setup-screen.css";
 import { startHostedLabNow, suppressLabSetupScreen, useHostedLab } from "./hosted-lab-button";
 import { SocMission } from "./soc-mission";
 import { CASE_WEEK1, buildLiveVariant, type SocCaseDef } from "./soc-cases";
@@ -64,8 +68,6 @@ const blobBase: CSSProperties = { position: "absolute", borderRadius: "50%", poi
 const blobA: CSSProperties = { ...blobBase, width: 520, height: 520, top: "2%", left: "6%", opacity: 0.55, background: "radial-gradient(circle, color-mix(in srgb, var(--rd-accent) 42%, transparent), transparent 68%)", animation: "pvx-drift-a 17s ease-in-out infinite" };
 const blobB: CSSProperties = { ...blobBase, width: 460, height: 460, bottom: "0%", right: "4%", opacity: 0.48, background: "radial-gradient(circle, color-mix(in srgb, #38bdf8 40%, transparent), transparent 68%)", animation: "pvx-drift-b 21s ease-in-out infinite" };
 const gateInner: CSSProperties = { position: "relative", zIndex: 1, maxWidth: 460, textAlign: "center", display: "grid", gap: 14, justifyItems: "center" };
-// A quiet way out, pinned top-left, so the student is never trapped on the wait.
-const backTop: CSSProperties = { position: "absolute", top: 20, left: 22, zIndex: 2, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 2, border: "1px solid var(--rd-line)", background: "color-mix(in srgb, var(--bg) 70%, transparent)", color: "var(--rd-ink-2)", fontSize: 13, fontWeight: 600, cursor: "pointer", backdropFilter: "blur(4px)" };
 // A soft glowing disc behind the icon, in the console's accent or warn colour.
 const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 76, height: 76 };
 const glowDisc = (token: string): CSSProperties => ({ position: "absolute", width: 76, height: 76, borderRadius: "50%", background: `radial-gradient(circle, color-mix(in srgb, ${token} 45%, transparent), transparent 70%)`, filter: "blur(6px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
@@ -281,110 +283,145 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     const template = caseDef.variants.find((v) => v.code === record.variant) ?? caseDef.variants[0];
     const liveDef: SocCaseDef = { ...caseDef, variants: [buildLiveVariant(record, template)] };
     body = <SocMission live caseDef={liveDef} onExit={back} onHuntComplete={grade} />;
+  } else if (phase === "error") {
+    body = (
+      <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
+        <style>{`@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.pvx-anim,[style*="pvx-pulse"]{animation:none!important}}`}</style>
+        <div style={gateGrid} aria-hidden />
+        <div className="pvx-anim" style={blobA} aria-hidden />
+        <div className="pvx-anim" style={blobB} aria-hidden />
+        <div style={gateGlow} aria-hidden />
+        <div style={gateInner}>
+          <span style={glowWrap} aria-hidden>
+            <span style={glowDisc("var(--rd-warn)")} />
+            <AlertTriangle size={32} style={{ position: "relative", color: "var(--rd-warn)" }} />
+          </span>
+          <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{err}</p>
+          <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--rd-ink-2)" }}>
+            You can try again, or work through the case on sample data.
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            <button type="button" style={btnPrim} onClick={retry}>
+              <RefreshCw size={15} aria-hidden /> Try again
+            </button>
+            <button type="button" style={btn} onClick={() => setSample(true)}>
+              <Eye size={15} aria-hidden /> Use sample data
+            </button>
+            <button type="button" style={btn} onClick={back}>
+              <ArrowLeft size={15} aria-hidden /> Back to the week
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   } else {
-    const working = phase === "checking" || phase === "starting" || phase === "planting";
-    // A rough ETA for the start, so the wait is bounded. "Ready" here means the
-    // lab has linked (posted a fresh snapshot), which needs Active Directory
-    // and the sync task up, not just the network stack answering. The
-    // "several minutes" this used to budget for a resume came from a missing
-    // ssm:DescribeInstanceInformation permission that made every readiness
-    // check fail and look stuck, not from the pod itself being slow. Caps the
-    // bar at 94% so it never claims done before the lab says so.
+    // The case open wears the lab start's own signature screen (.ls/.lsx from
+    // lab-setup-screen.css), adapted to this area: the same framed card, brand
+    // band, step tiles and desk-habit tip, with the case's own client line and
+    // phase-driven copy, so the whole way into the console is one design.
     const firstBoot = Boolean(lab.status?.firstBoot);
     const title =
       phase === "starting" ? (firstBoot ? "Building your lab" : "Starting your lab") : phase === "planting" ? "Setting up your case" : "Opening your case";
     const line =
       phase === "starting"
         ? firstBoot
-          ? "Booting your machines."
-          : "Waking your lab."
+          ? "Booting your machines"
+          : "Waking your lab"
         : phase === "planting"
-          ? "Planting this week\u2019s activity."
-          : "Checking for a case in progress.";
+          ? "Planting this week\u2019s activity"
+          : "Checking for a case in progress";
     const totalS = firstBoot ? 300 : 90;
     const elapsedS = startAtRef.current ? (Date.now() - startAtRef.current) / 1000 : 0;
-    const pct = Math.min(94, (elapsedS / totalS) * 100);
+    const startPct = Math.min(94, (elapsedS / totalS) * 100);
+    const pct = phase === "planting" ? 96 : phase === "checking" ? 8 : startPct;
     const leftMin = Math.max(1, Math.ceil((totalS - elapsedS) / 60));
-    const eta = elapsedS <= totalS ? `About ${leftMin} min left` : firstBoot ? "Taking longer than usual \u00b7 A first build can take a while" : "Taking longer than usual \u00b7 Still waking up";
+    const eta =
+      phase === "starting"
+        ? elapsedS <= totalS
+          ? `About ${leftMin} min left`
+          : firstBoot
+            ? "Taking longer than usual \u00b7 A first build can take a while"
+            : "Taking longer than usual \u00b7 Still waking up"
+        : phase === "planting"
+          ? "Almost there"
+          : "One moment";
+    const pill = phase === "starting" ? (firstBoot ? "First build" : "Waking up") : phase === "planting" ? "Setting up" : "Opening";
+    // The three legs of getting a case in front of the student, as tiles that
+    // fill in: the lab comes up, the week's activity is planted, the console opens.
+    const steps: { label: string; icon: typeof Server }[] = [
+      { label: "Starting your lab", icon: Server },
+      { label: "Setting up your case", icon: Database },
+      { label: "Opening the console", icon: ShieldCheck },
+    ];
+    const current = phase === "planting" ? 1 : 0;
+    // A desk habit to read while the lab comes up, the same touch the lab-start
+    // screen carries. Rotates on the per-second tick that already runs while starting.
+    const TIPS = [
+      "4625 is a failed sign-in \u00b7 4740 is a lockout",
+      "Read the log before you contain anything",
+      "Check the account before you change it",
+      "Critical first, then High, then Routine",
+    ];
+    const tip = TIPS[Math.floor(elapsedS / 8) % TIPS.length];
     body = (
-      <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
-        <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@keyframes pvx-core{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.06);opacity:1}}@keyframes pvx-ripple{0%{transform:scale(.34);opacity:.85}100%{transform:scale(1);opacity:0}}@keyframes pvx-indet{0%{transform:translateX(-120%)}100%{transform:translateX(430%)}}@keyframes pvx-shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-.pvx-radar{position:relative;width:118px;height:118px;display:grid;place-items:center}
-.pvx-radar-glow{position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rd-accent) 36%,transparent),transparent 70%);filter:blur(10px)}
-.pvx-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rd-accent) 60%,transparent);animation:pvx-ripple 2.8s ease-out infinite}
-.pvx-ring:nth-of-type(3){animation-delay:.93s}.pvx-ring:nth-of-type(4){animation-delay:1.86s}
-.pvx-sweep{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--rd-accent) 55%,transparent) 70deg,transparent 125deg);-webkit-mask:radial-gradient(circle,transparent 33%,#000 35%);mask:radial-gradient(circle,transparent 33%,#000 35%);animation:pvx-spin 2.4s linear infinite}
-.pvx-core{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--grad);box-shadow:var(--glow);animation:pvx-core 2s ease-in-out infinite}
-.pvx-track{position:relative;height:6px;background:var(--rd-line);border-radius:2px;overflow:hidden}
-.pvx-shim{position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 55%,transparent),transparent);animation:pvx-shimmer 1.8s ease-in-out infinite}
-.pvx-indet{position:absolute;top:0;left:0;height:100%;width:32%;border-radius:2px;background:var(--grad);animation:pvx-indet 1.3s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.pvx-anim,.pvx-ring,.pvx-sweep,.pvx-core,.pvx-indet,.pvx-shim{animation:none!important}}`}</style>
-        <div style={gateGrid} aria-hidden />
-        <div className="pvx-anim" style={blobA} aria-hidden />
-        <div className="pvx-anim" style={blobB} aria-hidden />
-        <div style={gateGlow} aria-hidden />
-        {working && (
-          <button type="button" style={backTop} onClick={back}>
-            <ArrowLeft size={15} aria-hidden /> Back
-          </button>
-        )}
-        <div style={gateInner}>
-          {working ? (
-            <>
-              <span className="pvx-radar" aria-hidden>
-                <span className="pvx-radar-glow" />
-                <span className="pvx-ring" />
-                <span className="pvx-ring" />
-                <span className="pvx-ring" />
-                <span className="pvx-sweep" />
-                <span className="pvx-core">
-                  <ShieldCheck size={19} color="#fff" strokeWidth={2.2} />
-                </span>
-              </span>
-              <p style={{ margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{title}</p>
-              <p style={{ margin: 0, fontSize: 14, color: "var(--rd-ink-2)" }}>{line}</p>
-              <div style={{ width: 300, maxWidth: "80vw", display: "grid", gap: 7, marginTop: 4 }}>
-                {phase === "starting" ? (
-                  <>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--rd-ink-3)", fontVariantNumeric: "tabular-nums" }}>
-                      <span>{firstBoot ? "Building your lab" : "Waking your lab"}</span>
-                      <span>{eta}</span>
-                    </div>
-                    <div className="pvx-track">
-                      <div style={{ height: "100%", width: `max(6px, ${pct}%)`, background: "var(--grad)", borderRadius: 2, transition: "width 1s linear" }} />
-                      <span className="pvx-shim" />
-                    </div>
-                  </>
-                ) : (
-                  <div className="pvx-track">
-                    <span className="pvx-indet" />
-                  </div>
-                )}
+      <div className="ls lsx" data-academy-theme={theme} role="status" aria-live="polite">
+        <div className="lsx__card">
+          <div className="lsx__top">
+            <p className="lsx__brand">
+              <Image src="/logo.png" alt="" width={22} height={22} priority />
+              <span>PurveX</span>
+              <b>Range</b>
+            </p>
+            <span className="lsx__live">
+              <i aria-hidden="true" /> {pill}
+            </span>
+          </div>
+
+          <div className="lsx__body">
+            <div className="lsx__head">
+              <h1 className="lsx__title">{title}</h1>
+              <p className="lsx__sub">PurveX Financial · purvexfinancial.local</p>
+            </div>
+
+            <div className="lsx__progress">
+              <div className="lsx__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Case setup progress">
+                <i style={{ width: `${pct}%` }} />
               </div>
-            </>
-          ) : (
-            <>
-              <span style={glowWrap} aria-hidden>
-                <span style={glowDisc("var(--rd-warn)")} />
-                <AlertTriangle size={32} style={{ position: "relative", color: "var(--rd-warn)" }} />
-              </span>
-              <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{err}</p>
-              <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--rd-ink-2)" }}>
-                You can try again, or work through the case on sample data.
+              <p className="lsx__now">
+                <i aria-hidden="true" />
+                <span>{line}</span>
+                <em>{Math.round(pct)}%</em>
               </p>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
-                <button type="button" style={btnPrim} onClick={retry}>
-                  <RefreshCw size={15} aria-hidden /> Try again
-                </button>
-                <button type="button" style={btn} onClick={() => setSample(true)}>
-                  <Eye size={15} aria-hidden /> Use sample data
-                </button>
-                <button type="button" style={btn} onClick={back}>
-                  <ArrowLeft size={15} aria-hidden /> Back to the week
-                </button>
-              </div>
-            </>
-          )}
+            </div>
+
+            <ol className="lsx__steps" style={{ ["--n" as string]: steps.length }}>
+              {steps.map((s, i) => {
+                const Icon = i < current ? Check : s.icon;
+                return (
+                  <li key={s.label} className={i < current ? "is-done" : i === current ? "is-now" : undefined}>
+                    <Icon aria-hidden="true" />
+                    <span>{s.label}</span>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <p className="lsx__tip" key={tip}>
+              <Lightbulb aria-hidden="true" />
+              <span>
+                <small>Desk habit</small>
+                {tip}
+              </span>
+            </p>
+          </div>
+
+          <div className="lsx__foot">
+            <span className="lsx__eta">{eta}</span>
+            <button type="button" className="lsx__hide" onClick={back}>
+              <ArrowLeft aria-hidden="true" /> Back to the week
+            </button>
+          </div>
         </div>
       </div>
     );
