@@ -40,24 +40,26 @@
   -webkit-font-smoothing: antialiased;
 }
 .sm-app[data-academy-theme="dark"] {
-  --rd-ink: #dde4f0;
-  --rd-ink-2: #9aa8bc;
-  --rd-ink-3: #6b768a;
-  --rd-line: rgba(255, 255, 255, 0.08);
+  /* Brighter, higher-contrast text reads clean against the deep void below. */
+  --rd-ink: #f2f5fc;
+  --rd-ink-2: #b4bfd2;
+  --rd-ink-3: #78839a;
+  --rd-line: rgba(255, 255, 255, 0.09);
   --rd-line-2: rgba(255, 255, 255, 0.05);
-  --rd-accent: #7e70e8;
-  --rd-accent-2: #b3a8ff;
+  --rd-accent: #8a7cf0;
+  --rd-accent-2: #b9afff;
   --rd-good: #34d399;
   --rd-warn: #fbbf24;
   --rd-bad: #f87171;
-  /* A soft near-black rather than pure black, with panels and cards a step
-     lighter so they lift off the background -- pure #000 under bright text and
-     neon glows was the main thing that read as heavy on the eye. */
-  --bg: #0b0c11;
-  --panel: #0b0c11;
-  --panel-2: #13141d;
-  --code-bg: #0e0f16;
-  --glow: 0 8px 24px -14px rgba(124, 108, 255, 0.6);
+  /* An "out of body" frame: the work area is a deep near-black void, and every
+     panel, card and the chrome sit a clear step lighter so they float on it
+     with soft depth (see the dark atmosphere block at the end of the file).
+     The glow is kept faint so the purple reads as light, not neon slop. */
+  --bg: #06070b;
+  --panel: #0e0f16;
+  --panel-2: #15161f;
+  --code-bg: #0a0b11;
+  --glow: 0 10px 30px -18px rgba(124, 108, 255, 0.5);
   color-scheme: dark;
 }
 .sm-app * { box-sizing: border-box; }
@@ -951,3 +953,63 @@ button.sm-frow:hover { transform: translateX(2px); }
 }
 .sm-app--case .sm-rail { overflow-x: hidden; }
 .sm-casetix, .sm-casetix li, .sm-casetix__row { min-width: 0; }
+
+/* ======================================================================
+   Dark atmosphere (2026-12-24): the "out of body" frame. Dark theme only --
+   the light console is untouched. A deep void (set in the dark tokens above)
+   with every surface floating on it, a faint vignette drawing the eye to the
+   centre, and calmer, longer easing. Clarity first: contrast stays high and
+   nothing animates on the ambient layer.
+   ====================================================================== */
+
+/* The vignette: a still radial wash that darkens the edges of the console so
+   the work floats in the middle of a void. Pointer-events off, and it sits
+   under the Coach drawer, the guide and toasts (z 60-80) so those stay bright. */
+.sm-app[data-academy-theme="dark"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: radial-gradient(135% 125% at 50% 42%, transparent 64%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* The chrome lifts off the void with a soft outward shadow and a hairline top
+   highlight, so the rail, proof panel and top bar read as planes above it. */
+.sm-app[data-academy-theme="dark"] .sm-top {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -22px rgba(0, 0, 0, 0.95);
+}
+.sm-app[data-academy-theme="dark"] .sm-rail {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 16px 0 40px -34px rgba(0, 0, 0, 1);
+}
+.sm-app[data-academy-theme="dark"] .sm-proof {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), -16px 0 40px -34px rgba(0, 0, 0, 1);
+}
+
+/* Content cards sit a step lighter than the void and carry a quiet float
+   shadow. These surfaces all default to var(--bg) in the shared rules, which
+   is now the void, so the lift is set here in one place. */
+.sm-app[data-academy-theme="dark"] :is(.sm-card, .sm-flag, .sm-attck, .sm-ev__item, .sm-choice, .sm-done, .sm-preview) {
+  background: color-mix(in srgb, #ffffff 3.5%, var(--bg));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 20px 48px -34px rgba(0, 0, 0, 1);
+}
+/* Keep the solved / active / miss states that repaint these cards: let their
+   own colour win, but hold the float shadow. */
+.sm-app[data-academy-theme="dark"] .sm-flag--solved,
+.sm-app[data-academy-theme="dark"] .sm-flag--active,
+.sm-app[data-academy-theme="dark"] .sm-choice--on { background: var(--panel-2); }
+
+/* The terminal stays the darkest plane (its own code-bg) but still floats. */
+.sm-app[data-academy-theme="dark"] .sm-term {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 22px 50px -34px rgba(0, 0, 0, 1);
+}
+
+/* Calmer, longer entrances -- the same easing, more glide, so opening a step
+   feels like drifting in rather than snapping. Motion-reduce still wins below. */
+.sm-app[data-academy-theme="dark"] .sm-enter > section > *,
+.sm-app[data-academy-theme="dark"] .sm-enter.sm-done > * {
+  animation-duration: 720ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-app[data-academy-theme="dark"]::after { background: none; }
+}
