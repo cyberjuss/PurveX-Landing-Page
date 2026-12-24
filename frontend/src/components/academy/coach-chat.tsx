@@ -159,7 +159,7 @@ function parse(text: string): Block[] {
   return blocks;
 }
 
-function CoachText({ text }: { text: string }) {
+export function CoachText({ text }: { text: string }) {
   return (
     <div className="pc-text">
       {parse(text).map((b, i) => {

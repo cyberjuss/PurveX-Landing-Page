@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
+import { CoachText } from "./coach-chat";
 import { useCoach } from "./coach-context";
 import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
 import "./soc-mission.css";
@@ -1304,50 +1305,90 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
             </div>
             <div className="sm-drawer__body">
               {coachLocked ? (
-                <div className="sm-turn">
-                  <p className="sm-turn__who"><Lock size={12} /> Coach</p>
-                  <p className="sm-turn__text">PurveX Coach is part of Range Pro. <a href="/range/upgrade">Get Pro</a> for guided hints like this one.</p>
+                <div className="pc-pro">
+                  <span className="pc-pro__icon">
+                    <Lock className="h-4 w-4" aria-hidden />
+                  </span>
+                  <p className="pc-pro__title">PurveX Coach is part of Range Pro</p>
+                  <ul className="pc-pro__list">
+                    <li>Knows your lab and where you got stuck</li>
+                    <li>Hints that lead you to the answer, not hand it over</li>
+                    <li>Scored mock interviews for Tier 1 roles</li>
+                    <li>20 questions a day, more as you finish drills</li>
+                  </ul>
+                  <a href="/range/upgrade" className="pc-pro__cta">
+                    Get Pro · $49 a month
+                  </a>
                 </div>
               ) : !coachEnabled ? (
-                <div className="sm-turn">
-                  <p className="sm-turn__who"><CircleSlash size={12} /> Coach</p>
-                  <p className="sm-turn__text">PurveX Coach is not on yet · Email support@purvex.io</p>
+                <p className="pc-error">
+                  <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  PurveX Coach is not on yet · Email support@purvex.io
+                </p>
+              ) : coachMsgs.length === 0 && coachRemaining === 0 ? (
+                <div className="pc-empty">
+                  <Moon className="h-5 w-5" aria-hidden />
+                  <p>
+                    That’s all for today
+                    <br />
+                    Your {coachLimit} chats reset tomorrow
+                  </p>
                 </div>
               ) : (
-                <>
+                <div className="pc-thread">
                   {coachMsgs.length === 0 && (
-                    <div className="sm-turn">
-                      <p className="sm-turn__who"><Bot size={12} /> Coach</p>
-                      <p className="sm-turn__text">{coach.nudge} What are you working on?</p>
+                    <div className="pc-turn">
+                      <p className="pc-reply__who"><Bot className="h-3 w-3" aria-hidden /> Coach</p>
+                      <CoachText text={`${coach.nudge} What are you working on?`} />
                     </div>
                   )}
                   {coachMsgs.map((m, i) =>
                     m.role === "user" ? (
-                      <p key={i} className="sm-turn__user">{m.content}</p>
+                      <div key={i} className="pc-turn">
+                        <p className="pc-reply__who"><User className="h-3 w-3" aria-hidden /> You</p>
+                        <p className="pc-user">{m.content}</p>
+                      </div>
                     ) : (
-                      <div key={i} className="sm-turn">
-                        <p className="sm-turn__who"><Bot size={12} /> Coach</p>
-                        <p className="sm-turn__text">{m.content}</p>
+                      <div key={i} className="pc-turn">
+                        <p className="pc-reply__who"><Bot className="h-3 w-3" aria-hidden /> Coach</p>
+                        <CoachText text={m.content} />
+                        {i === coachMsgs.length - 1 && !coachBusy && coachRemaining !== 0 && (
+                          <div className="pc-followups" role="group" aria-label="Suggested follow-ups">
+                            <span className="pc-followups__label"><Sparkles className="h-3 w-3" aria-hidden /> Keep going</span>
+                            {(m.followups?.length ? m.followups : coach.prompts).map((q) => (
+                              <button key={q} type="button" className="pc-followup" onClick={() => askCoach(q)}>
+                                <span>{q}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ),
                   )}
                   {coachBusy && (
-                    <div className="sm-turn">
-                      <p className="sm-turn__who"><Bot size={12} /> Coach</p>
-                      <span className="sm-dots" aria-label="Coach is thinking"><i /><i /><i /></span>
+                    <div className="pc-turn">
+                      <p className="pc-reply__who"><Bot className="h-3 w-3" aria-hidden /> Coach</p>
+                      <div className="pc-thinking">
+                        <span className="pc-dots" aria-hidden="true"><i /><i /><i /></span>
+                        <p>Looking that up…</p>
+                      </div>
                     </div>
                   )}
-                  {!coachBusy && coachRemaining !== 0 && (
-                    <div className="sm-followups">
-                      <span className="sm-followups__label"><Sparkles size={12} /> Keep going</span>
-                      {(coachMsgs[coachMsgs.length - 1]?.followups ?? coach.prompts).map((q) => (
-                        <button key={q} type="button" className="sm-followup" onClick={() => askCoach(q)}>{q}</button>
+                  {!coachBusy && coachMsgs.length === 0 && coachRemaining !== 0 && (
+                    <div className="pc-followups" role="group" aria-label="Suggested follow-ups">
+                      <span className="pc-followups__label"><Sparkles className="h-3 w-3" aria-hidden /> Keep going</span>
+                      {coach.prompts.map((q) => (
+                        <button key={q} type="button" className="pc-followup" onClick={() => askCoach(q)}>
+                          <span>{q}</span>
+                        </button>
                       ))}
                     </div>
                   )}
-                  {coachErr && <p className="sm-turn__text">{coachErr}</p>}
-                  {!coachErr && coachRemaining === 0 && <p className="sm-turn__text">That’s all for today · Your {coachLimit} chats reset tomorrow</p>}
-                </>
+                  {coachErr && <p className="pc-error">{coachErr}</p>}
+                  {!coachErr && coachRemaining === 0 && coachMsgs.length > 0 && (
+                    <p className="pc-dock__done">That’s all for today · Your {coachLimit} chats reset tomorrow</p>
+                  )}
+                </div>
               )}
             </div>
             {!coachLocked && coachEnabled && (
