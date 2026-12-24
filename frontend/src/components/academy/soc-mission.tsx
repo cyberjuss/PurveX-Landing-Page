@@ -650,7 +650,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
               </p>
             )}
             {step === 1 && !complete && (
-              <section>
+              <section className="sm-open">
                 <p className="sm-eyebrow">{DEMO.eyebrow}</p>
                 <h1 className="sm-h">{DEMO.title}</h1>
                 <p className="sm-lead">{DEMO.lead}</p>

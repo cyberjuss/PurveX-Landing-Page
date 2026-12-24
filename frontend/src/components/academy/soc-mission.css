@@ -1103,3 +1103,87 @@ button.sm-frow:hover { transform: translateX(2px); }
   .sm-app--boot .sm-proof,
   .sm-app--boot .sm-main__inner { animation: none; }
 }
+
+/* Cinematic brief (2026-12-24): the step-1 opening reads like a product reveal.
+   A centred, spacious hero -- oversized gradient headline, generous air, and a
+   connected scene timeline with one breathing node where the student stands. */
+.sm-open { text-align: center; padding-top: 20px; }
+.sm-open > * { margin-left: auto; margin-right: auto; }
+.sm-open .sm-eyebrow {
+  font-size: var(--ty-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.sm-open .sm-h {
+  margin: 16px auto 18px;
+  max-width: 17ch;
+  font-size: clamp(38px, 6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.sm-open .sm-lead {
+  margin: 0 auto 44px;
+  max-width: 52ch;
+  font-size: var(--ty-lead);
+  line-height: 1.6;
+}
+
+/* Scene strip becomes a connected timeline: three nodes on one gradient line. */
+.sm-open .sm-scene {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  max-width: 600px;
+  margin: 0 auto 44px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  position: relative;
+}
+.sm-open .sm-scene::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 16.6%;
+  right: 16.6%;
+  height: 2px;
+  z-index: 0;
+  background: linear-gradient(90deg, var(--rd-accent), #f5b84b, #2fae7a);
+  opacity: 0.45;
+}
+.sm-open .sm-scene__beat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  position: relative;
+  z-index: 1;
+}
+.sm-open .sm-scene__ic { grid-row: auto; width: 48px; height: 48px; }
+.sm-open .sm-scene__k { order: 2; align-self: center; }
+.sm-open .sm-scene__d { order: 3; align-self: center; max-width: 15ch; line-height: 1.35; }
+/* Beat the dark .sm-scene lift (higher specificity) so the timeline is a clean
+   connected line, not a boxed strip. */
+.sm-app[data-academy-theme="dark"] .sm-open .sm-scene { background: none; box-shadow: none; }
+.sm-app[data-academy-theme="dark"] .sm-open .sm-scene__beat:hover { background: none; }
+.sm-open .sm-scene__beat--you .sm-scene__ic { animation: sm-breathe 2800ms ease-in-out infinite; }
+@keyframes sm-breathe {
+  0%, 100% { box-shadow: 0 0 20px -4px rgba(47, 174, 122, 0.55); }
+  50% { box-shadow: 0 0 30px 1px rgba(47, 174, 122, 0.85); }
+}
+
+/* Brief card and facts sit in a readable centred column, left-aligned inside. */
+.sm-open .sm-brief,
+.sm-open .sm-facts { max-width: 600px; margin-left: auto; margin-right: auto; text-align: left; }
+.sm-open .sm-facts { margin-top: 30px; }
+
+@media (max-width: 720px) {
+  .sm-open .sm-scene { grid-template-columns: 1fr; gap: 20px; }
+  .sm-open .sm-scene::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-open .sm-scene__beat--you .sm-scene__ic { animation: none; }
+}
