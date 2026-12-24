@@ -269,11 +269,11 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     const working = phase === "checking" || phase === "starting" || phase === "planting";
     // A rough ETA for the start, so the wait is bounded. "Ready" here means the
     // lab has linked (posted a fresh snapshot), which needs Active Directory
-    // and the sync task up, not just the network stack answering -- a live
-    // resume was seen taking several minutes past the point SSM reported it
-    // reachable. 70 seconds promised far less than that and sent students
-    // stopping and retrying a resume that was already working. Caps the bar at
-    // 94% so it never claims done before the lab says so.
+    // and the sync task up, not just the network stack answering. The
+    // "several minutes" this used to budget for a resume came from a missing
+    // ssm:DescribeInstanceInformation permission that made every readiness
+    // check fail and look stuck, not from the pod itself being slow. Caps the
+    // bar at 94% so it never claims done before the lab says so.
     const firstBoot = Boolean(lab.status?.firstBoot);
     const title =
       phase === "starting" ? (firstBoot ? "Building your lab" : "Starting your lab") : phase === "planting" ? "Setting up your case" : "Opening your case";
@@ -285,11 +285,11 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
         : phase === "planting"
           ? "Planting this week\u2019s activity."
           : "Checking for a case in progress.";
-    const totalS = firstBoot ? 300 : 180;
+    const totalS = firstBoot ? 300 : 90;
     const elapsedS = startAtRef.current ? (Date.now() - startAtRef.current) / 1000 : 0;
     const pct = Math.min(94, (elapsedS / totalS) * 100);
     const leftMin = Math.max(1, Math.ceil((totalS - elapsedS) / 60));
-    const eta = elapsedS <= totalS ? `About ${leftMin} min left` : "Taking longer than usual \u00b7 A " + (firstBoot ? "first build" : "resume") + " can run a few minutes";
+    const eta = elapsedS <= totalS ? `About ${leftMin} min left` : firstBoot ? "Taking longer than usual \u00b7 A first build can take a while" : "Taking longer than usual \u00b7 Still waking up";
     body = (
       <div className="sm-app" data-academy-theme={theme} style={gateWrap}>
         <style>{`@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@keyframes pvx-core{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.06);opacity:1}}@keyframes pvx-ripple{0%{transform:scale(.34);opacity:.85}100%{transform:scale(1);opacity:0}}@keyframes pvx-indet{0%{transform:translateX(-120%)}100%{transform:translateX(430%)}}@keyframes pvx-shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}

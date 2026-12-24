@@ -373,16 +373,15 @@ const FIRST_BOOT = [
   { label: "Building PurveX Financial", until: 265 },
   { label: "Linking to Range", until: 300 },
 ];
-// "Ready" needs Active Directory and the sync task back up, not just the
-// network stack answering -- a live resume was seen taking several minutes
-// past the point SSM reported the pod reachable. The old 32s promised far
-// less than that and sent students stopping and retrying a resume that was
-// already working.
+// A resumed pod answers SSM in well under a minute once the agent user can
+// actually see it -- the "several minutes" estimate this used to carry came
+// from a missing ssm:DescribeInstanceInformation permission that made every
+// readiness check fail and look stuck, not from the pod itself being slow.
 const RESUME = [
-  { label: "Waking the server", until: 20 },
-  { label: "Resuming Windows", until: 50 },
-  { label: "Reconnecting to Range", until: 90 },
-  { label: "Syncing your lab", until: 180 },
+  { label: "Waking the server", until: 15 },
+  { label: "Resuming Windows", until: 35 },
+  { label: "Reconnecting to Range", until: 60 },
+  { label: "Syncing your lab", until: 90 },
 ];
 
 const SPECS: Record<string, string> = { "t3.small": "2 vCPU · 2 GB", "t3.medium": "2 vCPU · 4 GB", "t3.large": "2 vCPU · 8 GB", "t3.xlarge": "4 vCPU · 16 GB" };
@@ -463,7 +462,7 @@ function StartTracker({ status }: { status: Status }) {
             whole thing can run to twenty. "Almost there" for a quarter of an
             hour reads as broken, and the student has no way to tell whether
             it is. */}
-        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Taking longer than usual · A resume can run a few minutes"}</em>
+        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Taking longer than usual · Still waking up"}</em>
       </p>
       {/* A 4px rule with a 5% fill read as a stray dash, so the empty part of
           the track is drawn and the fill never shrinks below a visible stub. */}

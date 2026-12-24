@@ -22,16 +22,15 @@ const FIRST_BOOT: Step[] = [
   { label: "Starting Active Directory", until: 160, icon: Network },
   { label: "Building PurveX Financial", until: 200, icon: Database },
 ];
-// "Ready" needs Active Directory and the sync task back up, not just the
-// network stack answering -- a live resume was seen taking several minutes
-// past the point SSM reported the pod reachable. The old 32s promised far
-// less than that and sent students stopping and retrying a resume that was
-// already working.
+// A resumed pod answers SSM in well under a minute once the agent user can
+// actually see it -- the "several minutes" estimate this used to carry came
+// from a missing ssm:DescribeInstanceInformation permission that made every
+// readiness check fail and look stuck, not from the pod itself being slow.
 const RESUME: Step[] = [
-  { label: "Waking your server", until: 20, icon: Server },
-  { label: "Resuming Windows", until: 50, icon: Workflow },
-  { label: "Reconnecting to Range", until: 90, icon: ShieldCheck },
-  { label: "Syncing your lab", until: 180, icon: Database },
+  { label: "Waking your server", until: 15, icon: Server },
+  { label: "Resuming Windows", until: 35, icon: Workflow },
+  { label: "Reconnecting to Range", until: 60, icon: ShieldCheck },
+  { label: "Syncing your lab", until: 90, icon: Database },
 ];
 
 // Something worth reading while the server boots: one desk habit at a time.
@@ -173,7 +172,7 @@ export function LabSetupScreen() {
         <div className="lsx__foot">
           <span className="lsx__eta">
             {/* A first build is usually about five minutes but can run to twenty. */}
-            {elapsed <= total ? `About ${left} min left` : firstBoot ? "Taking longer than usual · The first time can take 20 minutes" : "Taking longer than usual · A resume can run a few minutes"}
+            {elapsed <= total ? `About ${left} min left` : firstBoot ? "Taking longer than usual · The first time can take 20 minutes" : "Taking longer than usual · Still waking up"}
           </span>
           <button type="button" className="lsx__hide" aria-label="Hide and keep reading while the lab builds" onClick={() => setHidden(true)}>
             <X aria-hidden="true" /> Hide
