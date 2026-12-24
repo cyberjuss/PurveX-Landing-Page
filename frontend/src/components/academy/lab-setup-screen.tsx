@@ -19,18 +19,15 @@ const FIRST_BOOT: Step[] = [
   { label: "Starting Active Directory", until: 160 },
   { label: "Building PurveX Financial", until: 200 },
 ];
-// A hibernated pod answers SSM in about thirteen to twenty-six seconds, but
-// "ready" here means linked -- the lab has posted a fresh snapshot, which
-// needs Active Directory and the sync task up too, not just the network
-// stack. 32 seconds only ever measured the first part: a live pod was seen
-// taking several minutes past that to post its first snapshot after waking,
-// which against a 32-second promise reads as hung and invites exactly the
-// "stop it and try again" loop this was supposed to prevent.
+// A resumed pod answers SSM in well under a minute once the agent user can
+// actually see it -- the "several minutes" estimate this used to carry came
+// from a missing ssm:DescribeInstanceInformation permission that made every
+// readiness check fail and look stuck, not from the pod itself being slow.
 const RESUME: Step[] = [
-  { label: "Waking your server", until: 20 },
-  { label: "Resuming Windows", until: 50 },
-  { label: "Reconnecting to Range", until: 90 },
-  { label: "Syncing your lab", until: 180 },
+  { label: "Waking your server", until: 15 },
+  { label: "Resuming Windows", until: 35 },
+  { label: "Reconnecting to Range", until: 60 },
+  { label: "Syncing your lab", until: 90 },
 ];
 
 /** Black in the dark portal, white in the light one. The screen is portaled to
@@ -89,7 +86,7 @@ export function LabSetupScreen() {
       ? `About ${left} min left`
       : firstBoot
         ? "Taking longer than usual · The first time can take 20 minutes"
-        : "Taking longer than usual · A resume can run a few minutes";
+        : "Taking longer than usual · Still waking up";
 
   // Portaled to <body>. The lesson wrapper animates with a transform, and a
   // transformed ancestor makes position: fixed resolve against it rather than
