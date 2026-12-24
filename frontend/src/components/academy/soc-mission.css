@@ -4,19 +4,22 @@
    mirrored here, light by default and dark via data-academy-theme. Main actions
    are the portal's square purple gradient; everything else is outlined. */
 .sm-app {
-  --rd-ink: #0f172a;
+  --rd-ink: #16203a;
   --rd-ink-2: #475569;
   --rd-ink-3: #8a94a8;
-  --rd-line: rgba(15, 23, 42, 0.09);
+  --rd-line: rgba(15, 23, 42, 0.08);
   --rd-line-2: rgba(15, 23, 42, 0.05);
   --rd-accent: #5546e0;
   --rd-accent-2: #7c6cff;
   --rd-good: #0f9f6e;
   --rd-warn: #c4820e;
   --rd-bad: #d93a3f;
-  --bg: #ffffff;
+  /* A soft off-white work area with white chrome and cards, so surfaces lift
+     off the background with gentle depth rather than meeting at a hard edge on
+     pure white -- the light-theme counterpart to the dark near-black below. */
+  --bg: #f6f7fa;
   --panel: #ffffff;
-  --panel-2: #f7f8fc;
+  --panel-2: #ffffff;
   --code-bg: #0c1222;
   --code-ink: #e2e8f0;
   --code-dim: #64748b;
@@ -37,20 +40,23 @@
   -webkit-font-smoothing: antialiased;
 }
 .sm-app[data-academy-theme="dark"] {
-  --rd-ink: #e8eef8;
+  --rd-ink: #dde4f0;
   --rd-ink-2: #9aa8bc;
   --rd-ink-3: #6b768a;
-  --rd-line: rgba(255, 255, 255, 0.1);
+  --rd-line: rgba(255, 255, 255, 0.08);
   --rd-line-2: rgba(255, 255, 255, 0.05);
   --rd-accent: #7e70e8;
   --rd-accent-2: #b3a8ff;
   --rd-good: #34d399;
   --rd-warn: #fbbf24;
   --rd-bad: #f87171;
-  --bg: #000000;
-  --panel: #000000;
-  --panel-2: #08080d;
-  --code-bg: #07070c;
+  /* A soft near-black rather than pure black, with panels and cards a step
+     lighter so they lift off the background -- pure #000 under bright text and
+     neon glows was the main thing that read as heavy on the eye. */
+  --bg: #0b0c11;
+  --panel: #0b0c11;
+  --panel-2: #13141d;
+  --code-bg: #0e0f16;
   --glow: 0 8px 24px -14px rgba(124, 108, 255, 0.6);
   color-scheme: dark;
 }
@@ -59,12 +65,12 @@
 /* The portal's faint dot grid, fading down from the top of the work area. */
 .sm-main::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: 420px; z-index: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(16, 25, 46, 0.1) 1.6px, transparent 1.6px);
+  background-image: radial-gradient(rgba(16, 25, 46, 0.06) 1.6px, transparent 1.6px);
   background-size: 24px 24px;
   mask-image: linear-gradient(to bottom, black, transparent);
   -webkit-mask-image: linear-gradient(to bottom, black, transparent);
 }
-.sm-app[data-academy-theme="dark"] .sm-main::before { background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.6px, transparent 1.6px); }
+.sm-app[data-academy-theme="dark"] .sm-main::before { background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1.6px, transparent 1.6px); }
 
 /* ---- buttons ---- */
 .sm-btn {
@@ -98,7 +104,7 @@
 .sm-dot--good { background: var(--rd-good); box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd-good) 45%, transparent); animation: sm-ping 2.4s ease-out infinite; }
 @keyframes sm-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd-good) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
 .sm-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--rd-line-2); }
-.sm-prog__fill { height: 100%; background: var(--grad); box-shadow: 0 0 12px rgba(124, 108, 255, 0.6); transition: width 700ms var(--ax-ease); }
+.sm-prog__fill { height: 100%; background: var(--grad); transition: width 700ms var(--ax-ease); }
 
 /* ---- body ---- */
 .sm-body { display: grid; grid-template-columns: 304px minmax(0, 1fr); min-height: 0; }
@@ -118,7 +124,7 @@
 .sm-kc { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--rd-line); }
 .sm-kc__bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .sm-kc__seg { height: 6px; background: var(--rd-line); }
-.sm-kc__seg--on { background: var(--grad); box-shadow: 0 0 10px rgba(124, 108, 255, 0.5); }
+.sm-kc__seg--on { background: var(--grad); }
 .sm-kc__row { display: flex; justify-content: space-between; margin-top: 8px; font-size: var(--ty-micro); color: var(--rd-ink-3); }
 .sm-kc__row strong { color: var(--rd-ink); font-weight: 600; }
 
