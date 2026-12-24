@@ -158,11 +158,12 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
           return;
         }
       }
-      // No stored run: get the lab up, then plant. Shown as "starting" until the
-      // lab effect flips it to "planting"; if the lab is already ready it plants
-      // at once.
+      // No stored run: get the lab up, then plant. Stay on the neutral "checking"
+      // screen until the lab effect knows the real state -- it shows "starting"
+      // only if the lab is actually off, and goes straight to "planting" when the
+      // lab is already running, so we never claim to boot a lab that is already up.
       wantPlant.current = true;
-      setPhase("starting");
+      setPhase("checking");
     } catch {
       setErr("Could not reach Range. Check your connection and try again.");
       setPhase("error");
@@ -183,18 +184,25 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     if (!wantPlant.current) return;
     const t = setTimeout(() => {
       if (!wantPlant.current) return;
-      // The lab status has loaded and this account has no hosted lab.
-      if (lab.status && !lab.available) {
+      // Wait for the lab status to load before deciding anything, so we never
+      // flash "Starting your lab" (or fire a start) for a lab already running.
+      if (!lab.status) return;
+      // Loaded, but this account has no hosted lab.
+      if (!lab.available) {
         wantPlant.current = false;
         setErr("This case runs on your hosted lab, which is not available on your plan yet.");
         setPhase("error");
         return;
       }
+      // Already running: skip the booting screen and set the case up at once.
       if (lab.state === "ready") {
         void doPlant();
         return;
       }
-      // Off: start it. The store takes it to "starting" and polls to ready.
+      // Not ready: we are genuinely waiting on the lab now, so show the start
+      // screen (and arm the ETA/cap). Kick off a start only if it is off; if it
+      // is already coming up, just wait for the store to poll it to ready.
+      setPhase("starting");
       if ((lab.state === "none" || lab.state === "stopped") && !triedStart.current) {
         triedStart.current = true;
         void startHostedLabNow();
