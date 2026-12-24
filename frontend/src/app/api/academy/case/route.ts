@@ -7,14 +7,16 @@ import { gradeCase, loadCaseRun, saveCaseRun, saveCaseScore } from "@/lib/academ
 // "wait a moment"; the rest name the real problem so it is not a mystery.
 const PLANT_MESSAGE: Record<PlantFailReason, string> = {
   "lab-not-running": "Your lab is not running yet. Give it a moment to come online, then try again.",
-  "ssm-warming": "Your lab is starting up. Give it a moment, then try again.",
+  "ssm-warming": "Your lab is finishing start-up. Give it a moment, then try again.",
+  "lab-unavailable": "Cloud labs are temporarily unavailable. This is on our side, not something you did. You can work through the case on sample data in the meantime.",
   timeout: "Setting up the case is taking longer than usual. Try again in a moment.",
   "no-output": "The case setup did not report back. Try again in a moment.",
   "no-record": "The lab ran the case but wrote no activity. Try again, and contact support if it keeps happening.",
   "bad-record": "The case data came back unreadable. Try again, and contact support if it keeps happening.",
 };
 // Reasons worth an automatic retry (the lab just needs a moment); the rest are
-// unlikely to fix themselves on an identical retry.
+// unlikely to fix themselves on an identical retry. lab-unavailable is our
+// outage, not a warming lab, so it is deliberately not retryable.
 const RETRYABLE: ReadonlySet<PlantFailReason> = new Set<PlantFailReason>(["ssm-warming", "timeout", "no-output", "lab-not-running"]);
 
 export const runtime = "nodejs";

@@ -11,6 +11,7 @@ import {
   hostedLabIdleReadyMinutes,
   hostedLabSessionHours,
   hostedLabStatus,
+  isAwsConfigError,
   labHours,
   linuxCredentials,
   LabHoursSpentError,
@@ -199,6 +200,16 @@ export async function POST(request: Request) {
     if (err instanceof LabUsageUnreadableError) {
       console.error("hosted lab blocked: lab hours unreadable", err.cause);
       return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    // Our AWS credentials or permissions are being rejected -- the whole lab
+    // backend is down, not this one student's lab. "Try again in a minute" sends
+    // them round a loop that cannot end until someone fixes the key, so say so.
+    if (isAwsConfigError(err)) {
+      console.error("hosted lab blocked: AWS credentials/permissions rejected", action, err instanceof Error ? err.message : err);
+      return NextResponse.json(
+        { error: "Cloud labs are temporarily unavailable · This is on our side, not you — try again later", unavailable: true },
+        { status: 503 },
+      );
     }
     console.error("hosted lab action failed", action, err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "Your lab didn't accept that · Try again in a minute" }, { status: 502 });
