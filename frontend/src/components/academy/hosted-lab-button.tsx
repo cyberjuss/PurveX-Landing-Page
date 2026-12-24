@@ -64,7 +64,15 @@ if (typeof document !== "undefined") {
   if (!w.__purvexLabVisibilityWired) {
     w.__purvexLabVisibilityWired = true;
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") void load();
+      if (document.visibilityState !== "visible") return;
+      // A long-hidden tab's interval can be throttled or frozen without its id
+      // ever clearing, so set()'s "already polling" check would otherwise skip
+      // re-arming it. Drop the id and let the next load() recreate it fresh.
+      if (poll) {
+        window.clearInterval(poll);
+        poll = 0;
+      }
+      void load();
     });
   }
 }

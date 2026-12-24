@@ -275,13 +275,6 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     body = <SocMission live caseDef={liveDef} onExit={back} onHuntComplete={grade} />;
   } else {
     const working = phase === "checking" || phase === "starting" || phase === "planting";
-    const title = phase === "starting" ? "Starting your lab" : phase === "planting" ? "Setting up your case" : "Opening your case";
-    const line =
-      phase === "starting"
-        ? "Booting your machines."
-        : phase === "planting"
-          ? "Planting this week\u2019s activity."
-          : "Checking for a case in progress.";
     // A rough ETA for the start, so the wait is bounded. "Ready" here means
     // the lab has linked (posted a fresh snapshot), which needs Active
     // Directory and the sync task up, not just the network stack answering --
@@ -290,6 +283,16 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     // students stopping and retrying a resume that was already working.
     // Caps the bar at 94% so it never claims done before the lab says so.
     const firstBoot = Boolean(lab.status?.firstBoot);
+    const title =
+      phase === "starting" ? (firstBoot ? "Building your lab" : "Starting your lab") : phase === "planting" ? "Setting up your case" : "Opening your case";
+    const line =
+      phase === "starting"
+        ? firstBoot
+          ? "Booting your machines."
+          : "Waking your lab."
+        : phase === "planting"
+          ? "Planting this week\u2019s activity."
+          : "Checking for a case in progress.";
     const totalS = firstBoot ? 300 : 180;
     const elapsedS = startAtRef.current ? (Date.now() - startAtRef.current) / 1000 : 0;
     const pct = Math.min(94, (elapsedS / totalS) * 100);
@@ -336,7 +339,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
                 {phase === "starting" ? (
                   <>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--rd-ink-3)", fontVariantNumeric: "tabular-nums" }}>
-                      <span>Waking your lab</span>
+                      <span>{firstBoot ? "Building your lab" : "Waking your lab"}</span>
                       <span>{eta}</span>
                     </div>
                     <div className="pvx-track">
