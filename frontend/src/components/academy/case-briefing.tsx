@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, FolderSearch, Radar } from "lucide-react";
 import { Markdown } from "@/lib/markdown";
+import { startHostedLabNow } from "./hosted-lab-button";
 
 // On the week page the case is a slim launch card, not a full briefing: the
 // kicker, the title and the one-line ask, then Open case. The full briefing
@@ -23,7 +24,11 @@ export function CaseBriefing({ brief, href, live = false }: { brief: string; hre
       </div>
       <Markdown content={teaser(brief)} />
       <div className="ax-casebrief__go">
-        <Link href={href} className="rd-cta rd-cta--primary">
+        <Link
+          href={href}
+          className="rd-cta rd-cta--primary"
+          onClick={live ? () => { startHostedLabNow(); } : undefined}
+        >
           Open case <ArrowRight className="h-4 w-4" />
         </Link>
         <span className="ax-casebrief__meta">
