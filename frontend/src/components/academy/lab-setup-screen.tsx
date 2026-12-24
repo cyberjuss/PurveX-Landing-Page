@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ShieldCheck, X } from "lucide-react";
-import { useHostedLab } from "./hosted-lab-button";
+import { useHostedLab, useLabSetupSuppressed } from "./hosted-lab-button";
 import "./lab-setup-screen.css";
 
 // The screen a student sees while their own PurveX Financial environment is
@@ -51,6 +51,7 @@ export function LabSetupScreen() {
   const { status, state } = useHostedLab();
   const theme = usePortalTheme();
   const [hidden, setHidden] = useState(false);
+  const suppressed = useLabSetupSuppressed();
   const starting = state === "starting";
 
   // Show again the next time a lab starts: reset when a start ends, during
@@ -69,7 +70,7 @@ export function LabSetupScreen() {
     return () => window.clearInterval(t);
   }, [starting]);
 
-  if (!starting || hidden || !status?.available) return null;
+  if (!starting || hidden || suppressed || !status?.available) return null;
 
   const firstBoot = status.firstBoot;
   const steps = firstBoot ? FIRST_BOOT : RESUME;
