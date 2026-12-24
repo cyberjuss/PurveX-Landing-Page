@@ -26,7 +26,7 @@
   --ls-line: rgba(255, 255, 255, 0.1);
   --ls-dot: rgba(255, 255, 255, 0.09);
   --ls-tile: rgba(255, 255, 255, 0.05);
-  --ls-accent: #9a8cff;
+  --ls-accent: #7e70e8;
   --ls-accent-2: #d9ceff;
 }
 .ls[data-academy-theme="light"] {

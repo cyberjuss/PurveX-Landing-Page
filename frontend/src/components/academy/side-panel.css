@@ -13,7 +13,7 @@
 .sp-root[data-academy-theme="dark"] {
   --rd-ink: #f2f2f6; --rd-ink-2: #a5a5ae; --rd-ink-3: #74747e;
   --rd-line: rgba(255, 255, 255, 0.12); --rd-line-2: rgba(255, 255, 255, 0.06);
-  --rd-accent: #9a8cff; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-bad: #f87171; --rd-none: rgba(255, 255, 255, 0.1);
+  --rd-accent: #7e70e8; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-bad: #f87171; --rd-none: rgba(255, 255, 255, 0.1);
 }
 .ad-drawer.sp-panel { width: min(520px, 100vw); }
 .ad-drawer.sp-panel--wide { width: min(640px, 100vw); }

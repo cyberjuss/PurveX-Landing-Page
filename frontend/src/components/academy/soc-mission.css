@@ -42,7 +42,7 @@
   --rd-ink-3: #6b768a;
   --rd-line: rgba(255, 255, 255, 0.1);
   --rd-line-2: rgba(255, 255, 255, 0.05);
-  --rd-accent: #9a8cff;
+  --rd-accent: #7e70e8;
   --rd-accent-2: #b3a8ff;
   --rd-good: #34d399;
   --rd-warn: #fbbf24;
@@ -219,7 +219,7 @@
 .sm-term .str { color: #86efac; }
 .sm-term .op { color: var(--code-dim); }
 .sm-copy { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: transparent; color: #e2e8f0; font: inherit; font-size: var(--ty-micro); cursor: pointer; white-space: nowrap; }
-.sm-copy:hover { border-color: #9a8cff; color: #c4bbff; }
+.sm-copy:hover { border-color: #7e70e8; color: #c4bbff; }
 .sm-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
 
 /* live feed (SIEM table) */
