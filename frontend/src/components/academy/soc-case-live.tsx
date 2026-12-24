@@ -29,6 +29,10 @@ const MAX_LAB_WAIT_MS = 20 * 60_000;
 // after a resume. Retry a handful of times before calling it a failure.
 const PLANT_RETRIES = 6;
 const PLANT_RETRY_MS = 6_000;
+// Hold the loading screen a touch longer before swapping to the console, so a
+// fast open (a stored run, or a lab already up) does not flash the radar in and
+// straight back out.
+const REVEAL_DELAY_MS = 500;
 
 type Phase = "checking" | "starting" | "planting" | "ready" | "error";
 
@@ -71,6 +75,17 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   const wantPlant = useRef(false);
   const planting = useRef(false);
   const triedStart = useRef(false);
+  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Set the run and swap to the console, but keep the loading screen up for a
+  // short floor first so a fast transition does not blink. Clear on unmount so a
+  // late timer never calls setState on a gone component.
+  const revealReady = useCallback((rec: CaseRunRecord) => {
+    setRecord(rec);
+    if (revealTimer.current) clearTimeout(revealTimer.current);
+    revealTimer.current = setTimeout(() => setPhase("ready"), REVEAL_DELAY_MS);
+  }, []);
+  useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
 
   // Plant the case on the (now running) lab, retrying while the SSM agent warms
   // up. Called from the lab effect once the lab reports ready.
@@ -85,8 +100,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
         const p = await post({ week: weekNum, action: "plant" });
         const data = (await p.json().catch(() => ({}))) as { record?: CaseRunRecord; error?: string; retryable?: boolean };
         if (p.ok && data.record) {
-          setRecord(data.record);
-          setPhase("ready");
+          revealReady(data.record);
           return;
         }
         if (p.status === 401) {
@@ -112,7 +126,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     } finally {
       planting.current = false;
     }
-  }, [weekNum]);
+  }, [weekNum, revealReady]);
 
   // Resume a stored run if there is one; otherwise ask for a plant, which the
   // lab effect fulfils once the lab is up.
@@ -132,8 +146,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       if (s.ok) {
         const data = (await s.json().catch(() => ({}))) as { run?: { record?: CaseRunRecord } };
         if (data.run?.record) {
-          setRecord(data.run.record);
-          setPhase("ready");
+          revealReady(data.run.record);
           return;
         }
       }
@@ -147,7 +160,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       setErr("Could not reach Range. Check your connection and try again.");
       setPhase("error");
     }
-  }, [weekNum]);
+  }, [weekNum, revealReady]);
 
   useEffect(() => {
     if (!weekNum || started.current) return;
