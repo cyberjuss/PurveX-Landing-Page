@@ -153,7 +153,7 @@ html[data-academy-theme="dark"] .hl-note,
 .hl__track { display: grid; gap: 10px; }
 /* The track is drawn, not just the fill: an unlit 4px rule on a dark panel was
    invisible, so a 5% fill looked like a stray dash rather than early progress.
-   Same bar the full-screen lab takeover uses (lab-setup-screen.css): a
+   Same bar the full-screen lab takeover uses (lab-loading.tsx): a
    travelling sheen over the fill, so the two read as one design. */
 .hl__bar { position: relative; height: 6px; background: var(--hl-line); overflow: hidden; }
 .hl__bar span { position: relative; display: block; height: 100%; overflow: hidden; background: var(--hl-grad); transition: width 1s linear; }

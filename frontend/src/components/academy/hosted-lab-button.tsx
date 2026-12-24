@@ -488,7 +488,7 @@ function StartTracker({ status }: { status: Status }) {
       </p>
       {/* A 4px rule with a 5% fill read as a stray dash, so the empty part of
           the track is drawn and the fill never shrinks below a visible stub.
-          Same bar the full-screen lab takeover uses (lab-setup-screen.tsx):
+          Same bar the full-screen lab takeover uses (lab-loading.tsx):
           a gradient fill with a travelling sheen, not a step list -- this is
           the compact version of the same "one bar, two end-labels" design. */}
       <div className="hl__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Lab start progress">
