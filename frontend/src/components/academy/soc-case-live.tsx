@@ -8,7 +8,7 @@ import { useMounted } from "@/lib/use-mounted";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { supabase } from "@/lib/supabase";
 import "./soc-mission.css";
-import { startHostedLabNow, useHostedLab } from "./hosted-lab-button";
+import { startHostedLabNow, suppressLabSetupScreen, useHostedLab } from "./hosted-lab-button";
 import { SocMission } from "./soc-mission";
 import { CASE_WEEK1, buildLiveVariant, type SocCaseDef } from "./soc-cases";
 import type { CaseRunRecord } from "@/lib/soc-case-record";
@@ -175,6 +175,14 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     const t = setTimeout(() => void begin(), 0);
     return () => clearTimeout(t);
   }, [weekNum, begin]);
+
+  // This screen has its own console-styled wait for the lab coming up, so the
+  // generic full-screen takeover (lab-setup-screen.tsx) stays off the whole
+  // time a case is open here rather than layering on top of it.
+  useEffect(() => {
+    suppressLabSetupScreen(true);
+    return () => suppressLabSetupScreen(false);
+  }, []);
 
   // Drive the lab to ready, then plant. Re-runs whenever the lab's state moves
   // (the shared store polls while it is starting). Deferred so the setState

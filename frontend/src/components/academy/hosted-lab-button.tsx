@@ -188,6 +188,28 @@ export function useHostedLab() {
 export const hasHostedLab = () => Boolean(snap.status?.available);
 export const startHostedLabNow = () => act("start");
 
+// A page with its own themed wait for the lab coming up (the SOC case's
+// console-styled gate) holds this open while it is showing it, so the
+// generic full-screen takeover below does not also render on top of it.
+// Ref-counted so two such screens mounting briefly during a route change
+// cannot uncover it early.
+let setupSuppressCount = 0;
+const setupSuppressListeners = new Set<() => void>();
+export function useLabSetupSuppressed(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      setupSuppressListeners.add(l);
+      return () => setupSuppressListeners.delete(l);
+    },
+    () => setupSuppressCount > 0,
+    () => false,
+  );
+}
+export function suppressLabSetupScreen(on: boolean) {
+  setupSuppressCount += on ? 1 : -1;
+  setupSuppressListeners.forEach((l) => l());
+}
+
 // ---- one anchored menu, opened from the header, the question strip, or a mission's lab light ----
 
 export function useLabMenu<T extends HTMLElement>() {
