@@ -1,7 +1,7 @@
 ```predict
 prompt: An attacker wants valid PurveX usernames before trying any passwords. Where do they most likely get them first?
 * Public sources such as staff profiles and the firm's own website :: Names on LinkedIn plus the firm's email format give a good list of likely usernames without touching a single PurveX system.
-By scanning the domain controller :: Possible, but noisy and risky. Attackers start with what they can learn without being seen.
+By triggering a password reset and reading the confirmation email for the real username :: That still means contacting PurveX's own systems, which can leave a trace. Public profiles and the firm's email format give the same list without ever touching anything PurveX can log.
 why: Attackers collect what they can quietly first. Guessing against the firm's own systems comes later, and that is the part you can see.
 ```
 

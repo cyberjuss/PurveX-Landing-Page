@@ -1,7 +1,7 @@
 ```predict
 prompt: An attacker wants 5,000 client files. Why gather them into one archive before sending?
 * One transfer is faster and less noticeable than 5,000 :: A single compressed file is smaller and leaves one connection instead of thousands.
-Because the C2 channel can only send zip files :: A channel can carry any data. Archiving is about speed and stealth.
+Sending the 5,000 files one at a time would actually blend in better with normal traffic :: Spread out over hours it might. But gathering them into one place first is a separate decision from how fast they leave. The archive answers whether you are leaving one compressed connection and one artifact to be found, or five thousand.
 why: Staging is the step between finding data and taking it. It is often the last place the data can be caught inside the network.
 ```
 

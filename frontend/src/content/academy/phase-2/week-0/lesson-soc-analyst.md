@@ -1,7 +1,7 @@
 ```predict
 prompt: AI now handles a large share of first-look alert work in many SOCs. What has that done to the Tier 1 analyst's job?
 * Shifted it from reading every alert toward checking, deciding and owning the case :: The repetitive first read is increasingly automated. The judgment about what it means, and the responsibility for it, stays with a person.
-Removed it, because AI now closes alerts on its own :: Some low-risk alerts are closed automatically, but someone still has to check the work, handle what the AI is unsure about and answer for the result.
+Made the role mostly unnecessary, since the alerts left for a person are the easy ones :: It is the opposite. The alerts an AI defers are usually the ambiguous or high-stakes ones, not the easy ones. Handing off the simple cases concentrates the hard judgment calls into the job, it does not shrink it.
 why: The job has moved up a level. Less copying fields between screens, more deciding whether the evidence really says what the summary claims.
 ```
 

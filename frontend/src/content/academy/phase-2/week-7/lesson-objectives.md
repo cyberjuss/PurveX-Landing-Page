@@ -1,7 +1,7 @@
 ```predict
 prompt: A ransomware group encrypts a firm's files. Before encrypting, what do most groups now do first?
 * Copy the data out, so they can threaten to publish it as well :: This is called double extortion. Restoring from backup no longer ends the problem.
-Nothing, they encrypt straight away :: That was common years ago. Most groups now steal first, because it gives them a second threat.
+They encrypt immediately, since getting paid fast matters more than taking the time to copy data out first :: The extra time is worth it to most groups now. Stealing data first adds a second way to pressure the victim, one that still works even when backups make the encryption itself pointless.
 why: Theft usually comes before damage. Catching the theft is often the last chance to stop both.
 ```
 

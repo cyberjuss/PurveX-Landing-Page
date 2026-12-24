@@ -1,7 +1,7 @@
 ```predict
 prompt: Why do attackers prefer to hide persistence in places Windows already uses, like scheduled tasks?
 * Because the place is normal, so one more entry looks normal too :: A server has dozens of legitimate tasks. One more with a plausible name blends in.
-Because those places cannot be audited :: They can be. Attackers rely on nobody looking, not on it being impossible.
+Because a task created by a regular process doesn't get logged the way an admin-created one does :: Task creation is audited the same way regardless of who creates it, when the right auditing is on. What actually hides the entry is the sheer number of legitimate tasks already there for it to blend into.
 why: Persistence hides in plain sight. The skill is knowing what normally lives in each place well enough to spot the entry that does not belong.
 ```
 

@@ -1,7 +1,7 @@
 ```predict
 prompt: A file was written at 01:00 and the alert about it fired at 01:05. An analyst first looked at the alert at 04:00. How long did it take the SOC to detect it?
 * It depends on what the SOC counts as detected, so the definition has to be agreed first :: Some teams count from the event to the alert, others from the event to a person confirming it. The same night can give five minutes or three hours.
-Five minutes, always :: That is the tool's speed. Many SOCs only count something as detected once a person has confirmed it.
+Five minutes, since that is when the alert actually fired :: An alert firing is one definition of detected. Many SOCs only stop the clock once a person has looked at it and confirmed something real is happening, which puts this closer to three hours.
 why: SOC numbers are only useful when everyone measures them the same way. Before you report one, know where its clock starts and stops.
 ```
 

@@ -1,7 +1,7 @@
 ```predict
 prompt: Why do many C2 channels use HTTPS on port 443?
 * Because almost every network allows it out, and it looks like ordinary web browsing :: Blocking 443 would break the web, so it is nearly always open, and encrypted traffic hides what is inside.
-Because it is faster than other ports :: The port number does not change speed. It changes what gets through.
+Because its encryption makes the traffic invisible to anyone monitoring the network :: Encryption hides the content, not the fact that a connection happened, where it went, how often, or how much data moved. Those outlines are exactly what catches most C2 regardless of the port.
 why: Attackers choose channels that blend in with traffic the firm cannot block. That is why the destination and the rhythm matter more than the port.
 ```
 

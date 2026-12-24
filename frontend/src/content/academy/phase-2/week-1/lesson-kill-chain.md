@@ -1,7 +1,7 @@
 ```predict
 prompt: A model splits an attack into stages. What is the main reason a defender cares which stage an attack has reached?
 * Stopping any one stage stops the attack, and earlier is cheaper :: Each stage depends on the one before it. Break the chain early and everything after it never happens.
-It decides which law the attacker broke :: Stages describe how an intrusion progresses, not the legal side of it.
+It tells you how skilled the attacker is :: Reaching a late stage says they went uncaught, not that they are advanced. A skilled attacker stopped at reconnaissance and a clumsy one who reaches exfiltration tell you about your defenses, not their talent.
 why: An attack is a sequence where each step needs the last one to have worked. That makes every stage a chance to stop it, and the earlier the chance, the less damage there is to clean up.
 ```
 
