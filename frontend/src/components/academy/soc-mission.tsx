@@ -158,6 +158,16 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // Step 1's checklist ticks "read" once the end of the brief has been on screen.
   const [briefSeen, setBriefSeen] = useState(false);
   const briefEnd = useRef<HTMLDivElement | null>(null);
+  // The SOC Center is meant to open as the dark, immersive workspace. Force the
+  // academy theme to dark on mount and restore what it was on the way out, so
+  // the console feels like its own space without flipping the rest of the portal.
+  // The sun/moon toggle still works while inside.
+  useEffect(() => {
+    const root = document.documentElement;
+    const prev = root.dataset.academyTheme === "dark" ? "dark" : "light";
+    root.dataset.academyTheme = "dark";
+    return () => { root.dataset.academyTheme = prev; };
+  }, []);
   useEffect(() => {
     const el = briefEnd.current;
     if (!el || briefSeen) return;
