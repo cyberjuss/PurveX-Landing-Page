@@ -11,7 +11,6 @@ import {
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
-import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { CoachText } from "./coach-chat";
 import { useCoach } from "./coach-context";
 import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
@@ -104,7 +103,12 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // (detection, triage, report) are still simulated until that integration.
   const sim = demo || preview || live;
   const simTag = preview ? "Preview" : "Demo";
-  const theme = useAcademyTheme();
+  // The console owns its own theme and opens dark, so it is reliably the dark
+  // immersive workspace regardless of the academy shell's global light/dark
+  // (the shell writes <html data-academy-theme> from a parent effect that would
+  // otherwise clobber a child-set value on a fresh page load). The toggle flips
+  // this and also writes <html> so portaled pieces (Coach, panels) follow.
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [step, setStep] = useState<StepId>(1);
   const [done, setDone] = useState<Set<StepId>>(new Set());
   const [elapsed, setElapsed] = useState(0);
@@ -165,9 +169,9 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   useEffect(() => {
     const root = document.documentElement;
     const prev = root.dataset.academyTheme === "dark" ? "dark" : "light";
-    root.dataset.academyTheme = "dark";
+    root.dataset.academyTheme = theme;
     return () => { root.dataset.academyTheme = prev; };
-  }, []);
+  }, [theme]);
   useEffect(() => {
     const el = briefEnd.current;
     if (!el || briefSeen) return;
@@ -394,7 +398,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   };
 
   const toggleTheme = () => {
-    document.documentElement.dataset.academyTheme = theme === "dark" ? "light" : "dark";
+    setTheme((t) => (t === "dark" ? "light" : "dark"));
   };
 
   // detection test track
