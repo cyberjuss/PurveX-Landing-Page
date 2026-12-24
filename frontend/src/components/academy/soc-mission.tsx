@@ -6,7 +6,7 @@
 
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, CircleSlash, Clock, Compass, Database, ExternalLink, Eye, FileText,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, CircleSlash, Clock, Compass, Database, ExternalLink, Eye, EyeOff, FileText,
   Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, Lock, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
@@ -117,6 +117,9 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const V = VARIANTS[variant];
   const [seen, setSeen] = useState(0);
   const [watching, setWatching] = useState(false);
+  // The recorded session is sealed so the hunt stays the student's to solve, but
+  // they can choose to read what actually ran -- a deliberate peek, not the default.
+  const [revealed, setRevealed] = useState(false);
   // step 3
   const [guesses, setGuesses] = useState<Record<string, string>>({});
   const [solved, setSolved] = useState<Record<string, boolean>>({});
@@ -716,6 +719,11 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                   <div className="sm-term__bar">
                     <span className="sm-term__dots" aria-hidden><i /><i /><i /></span>
                     <span className="sm-term__title">Recorded session · {DEMO.host} · {DEMO.sealTitle}</span>
+                    {seen >= V.commands.length && (
+                      <button type="button" className="sm-seal-toggle" onClick={() => setRevealed((r) => !r)} aria-pressed={revealed}>
+                        {revealed ? <><EyeOff size={12} /> Hide</> : <><Eye size={12} /> Reveal</>}
+                      </button>
+                    )}
                     {seen >= V.commands.length ? (
                       <span className="sm-ran"><Check size={13} strokeWidth={3} /> Ran {V.commands.length} of {V.commands.length}</span>
                     ) : (
@@ -729,7 +737,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       const state = i < seen ? "is-done" : watching && i === seen ? "is-run" : "";
                       return (
                         <div key={c} className={`sm-cmd ${state}`}>
-                          <span className="sm-cmd__code"><span className="ps">{DEMO.linePrompt}</span><span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 34)}ch` }} aria-label="Sealed command" /></span>
+                          <span className="sm-cmd__code"><span className="ps">{DEMO.linePrompt}</span>{revealed ? <span className="sm-cmd__cmd">{c}</span> : <span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 34)}ch` }} aria-label="Sealed command" />}</span>
                           <span className="sm-cmd__st">{i < seen ? <Check size={13} strokeWidth={3} /> : watching && i === seen ? <Loader2 size={13} className="sm-spin" /> : null}</span>
                         </div>
                       );
@@ -751,7 +759,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                             <td className="sm-mono">{eventTime(i)}</td>
                             <td>{DEMO.eventLabel}</td>
                             <td className="sm-mono">{DEMO.host}</td>
-                            <td><span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 26)}ch` }} aria-label="Sealed until you find it" /></td>
+                            <td>{revealed ? <span className="sm-mono">{c}</span> : <span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 26)}ch` }} aria-label="Sealed until you find it" />}</td>
                             <td><span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> In Sentinel</span></td>
                           </tr>
                         ) : (
