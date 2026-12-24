@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ShieldCheck, X } from "lucide-react";
 import { useHostedLab, useLabSetupSuppressed } from "./hosted-lab-button";
-import "./lab-setup-screen.css";
+import { LabLoading } from "./lab-loading";
 
 // The screen a student sees while their own PurveX Financial environment is
 // being built. A real server has to boot, so this says plainly what is
@@ -96,39 +95,14 @@ export function LabSetupScreen() {
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="ls" data-academy-theme={theme} role="status" aria-live="polite">
-      <div className="ls__inner">
-        <div className="ls__badge" aria-hidden="true">
-          <span className="ls__ring" />
-          <span className="ls__ring ls__ring--2" />
-          <ShieldCheck />
-        </div>
-
-        <h1 className="ls__title">{firstBoot ? "Building your lab" : "Starting your lab"}</h1>
-        <p className="ls__sub">{steps[current].label}.</p>
-
-        <div className="ls__progress">
-          <div
-            className="ls__bar"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(pct)}
-            aria-label="Setup progress"
-          >
-            <i style={{ width: `${pct}%` }} />
-          </div>
-          <div className="ls__labels">
-            <span>{firstBoot ? "Building your lab" : "Waking your lab"}</span>
-            <span>{eta}</span>
-          </div>
-        </div>
-
-        <button type="button" className="ls__hide" aria-label="Hide and keep reading while the lab builds" onClick={() => setHidden(true)}>
-          <X aria-hidden="true" /> Hide
-        </button>
-      </div>
-    </div>,
+    <LabLoading
+      theme={theme}
+      top
+      title={firstBoot ? "Building your lab" : "Starting your lab"}
+      line={`${steps[current].label}.`}
+      onHide={() => setHidden(true)}
+      progress={{ kind: "determinate", pct, leftLabel: firstBoot ? "Building your lab" : "Waking your lab", eta }}
+    />,
     document.body
   );
 }
