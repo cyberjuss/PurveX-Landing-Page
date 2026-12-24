@@ -36,8 +36,8 @@ function coachFor(o: {
       nudge: "You won't see the details here, just as you wouldn't see the attacker's screen. Your logs are the only witness, and you'll question them in step 3.",
       prompts: ["My events aren't appearing", "Why are the details hidden?"],
       replies: [
-        `Let's work through it. Think about the path each event takes: ${o.where}, the monitoring agent, then your workspace. Which of those can you check first?`,
-        "In a real SOC you only see what the logs recorded. Range keeps the details sealed so the hunt is yours to solve. Which field would you read first?",
+        `Each event follows a path: ${o.where}, the monitoring agent, then your workspace. Which can you check first?`,
+        "You only have what the logs recorded, and the details are sealed. Which field do you read first?",
       ],
     },
     3: {
@@ -46,7 +46,7 @@ function coachFor(o: {
       replies: [o.tableReply, o.countReply, "Tell me what you've run so far and what came back. What did you expect to see that wasn't there?"],
     },
     4: {
-      nudge: "Your rule should catch the pattern, not this one case. Think about the honest activity that looks most like it.",
+      nudge: "Your rule should catch the pattern, not this one case. What honest activity looks most like it?",
       prompts: ["What should my threshold be?", "How do I avoid false alerts?"],
       replies: [o.ruleReply, o.quietReply],
     },
@@ -56,7 +56,7 @@ function coachFor(o: {
       replies: [
         "What caused this incident? If the activity really happened and matches what your rule looks for, which classification fits? What evidence backs that up?",
         `Compare the two: ${o.actors}. The same pattern, the same host, a similar time? What would two unrelated events look like, and does this match it?`,
-        "Imagine Tier 2 reading it with no context. Who, what, where and when? What did you already rule out?",
+        "Tier 2 reads this with no context. Who, what, where and when? What did you already rule out?",
       ],
     },
     6: {
@@ -176,7 +176,7 @@ export const CASE_WEEK0: SocCaseDef = {
   coach: coachFor({
     lead: "Riley",
     question: "whether this file is routine work or something that should not be there",
-    first: "Before you open any logs, think about what normal looks like on a Finance share: who writes there, and when. What about this alert already looks different from that?",
+    first: "Before you open any logs, establish what normal looks like on a Finance share: who writes there, and when. What about this alert is already different?",
     why: "Why check the AI summary at all?",
     whyReply: "Because a summary is a claim, not evidence. Pick one fact it states, say the time or the account, and ask where in your logs you would prove it. What do you find?",
     where: "Sysmon on DC01",
@@ -257,7 +257,7 @@ export const CASE_WEEK2: SocCaseDef = {
     flag("f4", "Contents", "How many files does the container hold?", "Count the Event ID 11 rows extracted from the mounted image.", "Count what came out of the image: the shortcut, the hidden payload and what the victim is meant to see. How many is that?", (v) => <>{v.commands.length - 1} files inside: the shortcut, the hidden DLL and the decoy</>),
     flag("f5", "The decoy", "What harmless file is included to open in front of the victim?", "Read the file types extracted from the image. One is meant to be seen.", "Three files come out of the image. Two are the attack. One exists only so the victim sees something expected when they double-click. What type is that decoy?", () => <>A decoy <b>PDF</b> to open in front of the victim</>),
     flag("f6", "The DLL", "What is the name of the hidden DLL the shortcut runs?", "Read the shortcut's target command line, or the hidden file's own event.", "The shortcut's target names the file it runs. Set the decoy aside. Which hidden file does rundll32 actually load?", () => <>Loads the hidden <b>update.dll</b></>),
-    flag("f7", "The trick", "Packaging the payload in a disk image defeats which Windows protection?", "Think about what a mounted image does that a downloaded file does not.", "A file downloaded from the internet carries a warning flag. Files mounted from an image do not inherit it. What is that protection called?", () => <>Mounting bypasses the <b>mark of the web</b></>),
+    flag("f7", "The trick", "Packaging the payload in a disk image defeats which Windows protection?", "What does a mounted image do that a downloaded file does not?", "A file downloaded from the internet carries a warning flag. Files mounted from an image do not inherit it. What is that protection called?", () => <>Mounting bypasses the <b>mark of the web</b></>),
     flag("f8", "Audit event", "Which Sysmon event ID records each extracted file?", "It is the file-creation event you filtered on to open the hunt.", "Sysmon logs every new file under one event ID, the same one you have queried since the start. What is its number?", () => <>Extracted files recorded as Sysmon event 11</>),
     flag("f9", "The function", "The shortcut runs rundll32 against the DLL. Which export does it call?", "Read the end of the shortcut's target command line, after the DLL name.", "rundll32 needs to be told which function in the DLL to run. Read the command line after the comma. What is the export named?", () => <>Calls the DLL&apos;s <b>Start</b> export</>),
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does building a weapon like this map to?", "Preparing tooling before an attack is one named tactic.", "The attacker has not run anything on a victim yet. They have built the weapon. Assembling tooling and infrastructure sits under one tactic. Which one?", () => <>Maps to Resource Development</>),
@@ -402,7 +402,7 @@ export const CASE_WEEK3: SocCaseDef = {
     flag("f4", "Scope", "How many workstations had the file written?", "Count the distinct Computer values on the .iso's Event ID 11 across the fleet.", "One report, or a campaign? Count the different machines the container was written to, not the number of events.", (v) => <>Delivered to {v.answers.f4[0]} workstations</>),
     flag("f5", "The file", "What kind of file did the page build on disk?", "Read the extension on the file the browser wrote.", "A rebalance summary sounds like a document, but the page assembled something you have met before: a disk image a victim mounts. What file type is it?", () => <>Built an <b>ISO</b> image on disk</>),
     flag("f6", "Mark of the web", "What ZoneId does the Zone.Identifier stream record for a file from the internet?", "Read the ZoneId value on the Sysmon 15 stream.", "The mark of the web stores a zone number. Internet files get one particular value. Read it on the stream. What number is it?", () => <>Tagged <b>ZoneId=3</b>, straight from the internet</>),
-    flag("f7", "The technique", "What is this delivery technique, where the page's own script rebuilds the file in the browser, called?", "Think about how the file arrived with no attachment for the filter to scan.", "There was no attachment. The page carried the file as data and the browser's script wrote it out. That named technique is how it dodged the mail filter. What is it called?", () => <>Delivered by <b>HTML smuggling</b></>),
+    flag("f7", "The technique", "What is this delivery technique, where the page's own script rebuilds the file in the browser, called?", "The file arrived with no attachment for the filter to scan. How?", "There was no attachment. The page carried the file as data and the browser's script wrote it out. That named technique is how it dodged the mail filter. What is it called?", () => <>Delivered by <b>HTML smuggling</b></>),
     flag("f8", "Zone event", "Which Sysmon event ID records the Zone.Identifier stream?", "It is the second event you queried alongside file creation.", "File creation is one event. The mark-of-the-web stream is recorded under its own event ID, the other one in your opening query. What is its number?", () => <>Source recorded in Sysmon event 15</>),
     flag("f9", "Where it landed", "Into which folder did the browser write the file?", "Read the folder on the file-creation event's path.", "Read the path the browser wrote to. It is the ordinary place a browser saves things. Which folder?", () => <>Written to <b>Downloads</b></>),
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does getting a file onto a victim's machine map to?", "The first foothold on a target is one named tactic.", "This is the attacker's way in, the first file to land on a real victim. Getting that foothold sits under one tactic. Which one?", () => <>Maps to Initial Access</>),
@@ -451,7 +451,7 @@ export const CASE_WEEK3: SocCaseDef = {
   coach: coachFor({
     lead: "Riley",
     question: "how the container reached the firm without the filter seeing it",
-    first: "Before you query anything, think about where a delivered file leaves a trace: what wrote it, where Windows thinks it came from, and how many places it landed. Which of those would you trust most?",
+    first: "Before you query anything, map where a delivered file leaves a trace: what wrote it, where Windows thinks it came from, and how many places it landed. Which do you trust most?",
     why: "What is HTML smuggling?",
     whyReply: "Instead of attaching the file, the attacker sends a link to a page whose own script rebuilds the file in the browser and saves it. There is no attachment to scan, and the browser is what writes it to disk. What process, then, would you expect on the file's creation event?",
     where: "Sysmon on DC01",
@@ -838,7 +838,7 @@ export const CASE_WEEK6: SocCaseDef = {
     flag("f3", "Rhythm", "About how many minutes apart are the beacons, on average?", "Sort the connections by time and look at the gaps. They jitter, so take the rough average.", "The gaps are not identical: that is the jitter, meant to beat a fixed-interval rule. Put them in order and average them. Roughly how many minutes?", (v) => <>Roughly every <b>{v.answers.f3[0]}</b> minutes, jittered</>),
     flag("f4", "The fallback", "When the web channel is blocked, which domain does it tunnel out to over DNS?", "Sysmon DNS events (Event ID 22) from the same process show repeated TXT queries to one domain.", "When HTTPS stops working it does not give up. It hides traffic in DNS lookups. Which domain do the repeated TXT queries go to?", (v) => <>Falls back to DNS tunnelling to <b>{v.answers.f4[0]}</b></>),
     flag("f5", "The process", "Which process on the host is making the calls?", "Read the Image on the Sysmon 3 connections.", "Every beacon comes from one process, the one that persisted in the last case. Read the Image on the connections. What is it called?", (v) => <>Beaconing process is <b>{v.answers.f5[0]}</b></>),
-    flag("f6", "The evasion", "The gaps between beacons are deliberately uneven. What is that called?", "Think about why no two intervals match exactly.", "A clean fixed timer is easy to catch. Making each gap a little different defeats a same-interval rule. What is that technique called?", () => <>Gaps vary by design: <b>jitter</b></>),
+    flag("f6", "The evasion", "The gaps between beacons are deliberately uneven. What is that called?", "Why do no two intervals match exactly?", "A clean fixed timer is easy to catch. Making each gap a little different defeats a same-interval rule. What is that technique called?", () => <>Gaps vary by design: <b>jitter</b></>),
     flag("f7", "The record type", "The DNS fallback hides data in which DNS record type?", "Read the query type on the repeated DNS events.", "DNS has a record type meant for free text, which is why tunnels abuse it. Read the repeated queries. Which record type do they use?", () => <>Tunnels over <b>TXT</b> records</>),
     flag("f8", "Connection event", "Which Sysmon event ID records an outbound network connection?", "It is the connection event you filtered on to find the beacon.", "Each call out is logged by Sysmon under one event ID, the one you opened the hunt with. What is its number?", () => <>Connections recorded as Sysmon event 3</>),
     flag("f9", "DNS event", "Which Sysmon event ID records a DNS query?", "It is the event you used to find the TXT-record flood.", "DNS lookups are logged by Sysmon under their own event ID, the one that showed you the tunnel. What is its number?", () => <>DNS queries recorded as Sysmon event 22</>),
@@ -891,7 +891,7 @@ union web, dns`,
   coach: coachFor({
     lead: "Riley",
     question: "where it calls and how to cut every way out, not just the obvious one",
-    first: "Before you query anything, think about what makes a machine's traffic look like a heartbeat, and why an attacker would make the heartbeat irregular on purpose.",
+    first: "Before you query anything: what makes a machine's traffic look like a heartbeat, and why would an attacker make the heartbeat irregular on purpose?",
     why: "Why add jitter and a DNS fallback?",
     whyReply: "Jitter beats a rule that looks for an exact interval. The DNS fallback beats a firewall that only blocks the web port. Both are there to survive your first move. How would you measure a beacon whose gaps are never the same?",
     where: "Sysmon on DC01",
@@ -1036,7 +1036,7 @@ export const CASE_WEEK7: SocCaseDef = {
   coach: coachFor({
     lead: "Riley",
     question: "what the attacker was here to take, and how they took the keys to do it",
-    first: "Before you query anything, think about the last two moves of an intrusion: grab the master credentials, then take the data. What would each leave on a domain controller?",
+    first: "Before you query anything, take the last two moves of an intrusion: grab the master credentials, then take the data. What would each leave on a domain controller?",
     why: "What is a DCSync, and why dump LSASS first?",
     whyReply: "Dumping LSASS gives them a privileged account's credentials, and with those they can pretend to be a domain controller and ask the real one to replicate, which hands over every password hash. Only domain controllers should ever ask. Which event shows that request?",
     where: "Sysmon and the Security log on DC01",

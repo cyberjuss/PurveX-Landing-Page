@@ -226,7 +226,7 @@ export const CASE_DEMO: SocCaseDef = {
       nudge: "Noor's core question is whether this is a user exploring the system or someone mapping the environment. Keep it in mind at every step.",
       prompts: ["What should I look for first?", "What is domain discovery?"],
       replies: [
-        "A good place to start. Before you look at any logs, consider this: what would a curious finance clerk run on a domain controller, and what would someone mapping the network run? Write down two or three differences. You'll test them against your own telemetry in step 3.",
+        "Before you look at any logs: what would a curious finance clerk run on a domain controller, and what would someone mapping the network run? Write down two or three differences. You'll test them against your own telemetry in step 3.",
         "Discovery is an attacker asking the network to describe itself: who the users are, which groups have power, which domains trust each other. When you find the commands in step 3, ask which of those questions each one answers.",
       ],
     },
@@ -234,8 +234,8 @@ export const CASE_DEMO: SocCaseDef = {
       nudge: "You won't see the account or the commands here, just as you wouldn't see an attacker's screen. Your logs are the only witness, and you'll question them in step 3.",
       prompts: ["My events aren't appearing", "Why are the details hidden?"],
       replies: [
-        "Let's work through it. Did every command finish without an error in PowerShell? Then think about the path the event takes: Sysmon on DC01, the monitoring agent, then your workspace. Which of those can you check from the Defender portal?",
-        "In a real SOC you never watch the attacker type. You see only what Sysmon recorded and Sentinel kept. Range hides the account and the commands so the hunt is yours to solve. Which field would you check first to find out who ran them?",
+        "Did every command finish without an error in PowerShell? Then trace the path the event takes: Sysmon on DC01, the monitoring agent, then your workspace. Which can you check from the Defender portal?",
+        "You never watch the attacker type. You see only what Sysmon recorded and Sentinel kept, and the account and commands are sealed. Which field do you check first to find who ran them?",
       ],
     },
     3: {
@@ -444,7 +444,7 @@ export const CASE_WEEK1: SocCaseDef = {
       nudge: "Riley's question is whether this is someone with a reason or someone mapping the domain. Keep it in mind at every step.",
       prompts: ["What should I look for first?", "Why would anyone read the whole directory?"],
       replies: [
-        "A good place to start. Before you open any logs, think about what normal looks like: how much of the directory does an ordinary user ever read in a day? Hold that number in your head, because what flagged this was the volume.",
+        "Before you open any logs, establish what normal looks like: how much of the directory does an ordinary user read in a day? That volume is what flagged this.",
         "Because the directory is a map. Who the admins are, which computers exist, which domains are trusted, who is logged in where. An attacker with one foothold reads all of it to plan the next step without touching anything loud. Which of those would you expect to see in the logs?",
       ],
     },
@@ -452,8 +452,8 @@ export const CASE_WEEK1: SocCaseDef = {
       nudge: "You won't see the tool here, just as you wouldn't see the attacker's screen. The directory's own access log is the only witness, and you'll question it in step 3.",
       prompts: ["My events aren't appearing", "Why are the details hidden?"],
       replies: [
-        "Let's work through it. Every read of a directory object is audited on the domain controller as event 4662, then the agent sends it to your workspace. Which of those two places can you check first?",
-        "In a real SOC you never watch the tool run. You see only what the domain controller recorded. Range hides the account and the host so the hunt is yours. Which field would you read first?",
+        "Every read of a directory object is audited on the domain controller as event 4662, then the agent sends it to your workspace. Which of those two places can you check first?",
+        "You never watch the tool run. You see only what the domain controller recorded, and the account and host are sealed. Which field do you read first?",
       ],
     },
     3: {
@@ -466,10 +466,10 @@ export const CASE_WEEK1: SocCaseDef = {
       ],
     },
     4: {
-      nudge: "Your rule should catch the pattern, not this one account. Think about what reads the directory legitimately.",
+      nudge: "Your rule should catch the pattern, not this one account. What reads the directory legitimately?",
       prompts: ["What should my threshold be?", "How do I avoid false alerts?"],
       replies: [
-        "Look back at the burst you found: how many objects, in how many minutes? Now think of a normal user's day. Where would you set the threshold so the sweep trips the rule and ordinary work does not?",
+        "Look back at the burst you found: how many objects, in how many minutes? Now take a normal user's day. Where would you set the threshold so the sweep trips the rule and ordinary work does not?",
         "Range will replay a directory sync account reading objects on its schedule. What is different about it: the account, the volume, or the timing? And whose names end with a dollar sign that you might want to exclude?",
       ],
     },

@@ -701,7 +701,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
               <section>
                 {head(2)}
                 {noor(T[1], DEMO.msgs.replay)}
-                <p className="sm-lead">Range runs the recorded session on your {DEMO.host}, exactly as it happened. The details stay sealed here and appear only in your Sentinel logs.</p>
+                <p className="sm-lead">Range runs the recorded session on your {DEMO.host}. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
                   <div className="sm-attck__head">
                     <span className="sm-attck__k">{building ? <><Loader2 size={13} className="sm-spin" /> Generating a new variant</> : "MITRE ATT&CK mapping"}</span>
