@@ -634,7 +634,7 @@ const w5v = (code: string, account: string, runkey: string, service: string, pay
   ],
   commands: [
     `Reg set: ...\\CurrentVersion\\Run\\${runkey}`,
-    `Service installed: ${service}  (7045)`,
+    `Service installed: ${service}  (4697)`,
     `Task created: ${service}Refresh  (4698)`,
     `All three → ${folder}\\${payload}`,
   ],
@@ -688,8 +688,8 @@ export const CASE_WEEK5: SocCaseDef = {
   ],
   flags: [
     flag("f1", "The Run key", "What name did the attacker's Run key use to look legitimate?", "Sysmon registry events (Event ID 13) under ...\\CurrentVersion\\Run show the value name.", "The Run key is named to blend in with real updaters. Read the value name set under the Run key. Which one does not match any software actually installed?", (v) => <>Run key <b>{v.answers.f1[0]}</b> added</>),
-    flag("f2", "How many", "How many separate autostart mechanisms did they plant?", "Look for a Run key (Sysmon 13), a service (Security 7045) and a scheduled task (Security 4698) that all point at the same file.", "Finding one and stopping is the mistake. How many different ways to restart point at the same payload? Count the kinds, not the events.", () => <>Three mechanisms, all redundant</>),
-    flag("f3", "The service", "Which service did they install?", "Security Event ID 7045 records a service install, with its name and binary path.", "A service install has its own event. Which service name appears that you would not expect on this machine, pointing at a file under a user profile?", (v) => <>Service <b>{v.answers.f3[0]}</b> installed</>),
+    flag("f2", "How many", "How many separate autostart mechanisms did they plant?", "Look for a Run key (Sysmon 13), a service (Security 4697) and a scheduled task (Security 4698) that all point at the same file.", "Finding one and stopping is the mistake. How many different ways to restart point at the same payload? Count the kinds, not the events.", () => <>Three mechanisms, all redundant</>),
+    flag("f3", "The service", "Which service did they install?", "Security Event ID 4697 records a service install, with its name and binary path.", "A service install has its own event. Which service name appears that you would not expect on this machine, pointing at a file under a user profile?", (v) => <>Service <b>{v.answers.f3[0]}</b> installed</>),
     flag("f4", "The payload", "All three point at the same file. What is it called?", "Read the binary path on the service, the Run key value, or the task action. They share one file.", "The three mechanisms are just ways to start one thing. Read the path each points at. What is the file at the end of it?", (v) => <>All three start <b>{v.answers.f4[0]}</b></>),
     flag("f5", "The task", "What is the name of the scheduled task they created?", "Security Event ID 4698 records a task being created, with its name.", "The third mechanism is a scheduled task, named to sit beside the service. Read the task-created event. What is it called?", (v) => <>Scheduled task <b>{v.answers.f5[0]}</b> created</>),
     flag("f6", "Service event", "Which Security event ID records a new service being installed?", "It is one of the two Security events you queried for persistence.", "A service install has its own Security event, the one you opened the hunt with alongside the task event. What is its number?", () => <>Service install recorded as event 4697</>),
@@ -747,7 +747,7 @@ export const CASE_WEEK5: SocCaseDef = {
     where: "the Security log and Sysmon on DC01",
     huntNudge: "Start with each kind of autostart, then tie them together by the one file they share.",
     table: "Which events record these mechanisms?",
-    tableReply: "7045 is a service install, 4698 a scheduled task, Sysmon 13 a registry value set. Query all three and tell me which field holds the path each one points at.",
+    tableReply: "4697 is a service install, 4698 a scheduled task, Sysmon 13 a registry value set. Query all three and tell me which field holds the path each one points at.",
     countReply: "Count the kinds of autostart that point at the same payload, not the number of events. How many different mechanisms share that one file?",
     ruleReply: "What does real software almost never do that this does: start itself from a file under a user profile instead of Program Files? Which field would your rule read?",
     quietReply: "Range will replay a genuine updater that registers a Run key and a service. Where does its binary live, and how is that different from this one?",
