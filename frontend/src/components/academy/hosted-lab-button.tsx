@@ -64,7 +64,15 @@ if (typeof document !== "undefined") {
   if (!w.__purvexLabVisibilityWired) {
     w.__purvexLabVisibilityWired = true;
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") void load();
+      if (document.visibilityState !== "visible") return;
+      // A long-hidden tab's interval can be throttled or frozen without its id
+      // ever clearing, so set()'s "already polling" check would otherwise skip
+      // re-arming it. Drop the id and let the next load() recreate it fresh.
+      if (poll) {
+        window.clearInterval(poll);
+        poll = 0;
+      }
+      void load();
     });
   }
 }
@@ -365,13 +373,16 @@ const FIRST_BOOT = [
   { label: "Building PurveX Financial", until: 265 },
   { label: "Linking to Range", until: 300 },
 ];
-// Measured, not guessed: a hibernated pod is running at thirteen seconds and
-// answering at twenty-six, because hibernation brings the sync loop back with
-// it. The old eighty made a half-minute resume read as though it had stalled.
+// "Ready" needs Active Directory and the sync task back up, not just the
+// network stack answering -- a live resume was seen taking several minutes
+// past the point SSM reported the pod reachable. The old 32s promised far
+// less than that and sent students stopping and retrying a resume that was
+// already working.
 const RESUME = [
-  { label: "Waking the server", until: 12 },
-  { label: "Resuming Windows", until: 22 },
-  { label: "Reconnecting to Range", until: 32 },
+  { label: "Waking the server", until: 20 },
+  { label: "Resuming Windows", until: 50 },
+  { label: "Reconnecting to Range", until: 90 },
+  { label: "Syncing your lab", until: 180 },
 ];
 
 const SPECS: Record<string, string> = { "t3.small": "2 vCPU · 2 GB", "t3.medium": "2 vCPU · 4 GB", "t3.large": "2 vCPU · 8 GB", "t3.xlarge": "4 vCPU · 16 GB" };
@@ -452,7 +463,7 @@ function StartTracker({ status }: { status: Status }) {
             whole thing can run to twenty. "Almost there" for a quarter of an
             hour reads as broken, and the student has no way to tell whether
             it is. */}
-        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Almost there"}</em>
+        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Taking longer than usual · A resume can run a few minutes"}</em>
       </p>
       {/* A 4px rule with a 5% fill read as a stray dash, so the empty part of
           the track is drawn and the fill never shrinks below a visible stub. */}
