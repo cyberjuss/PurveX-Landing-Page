@@ -40,13 +40,16 @@
 .ax-wkbar__where[aria-expanded="true"] .ax-wkbar__all svg { transform: rotate(180deg); }
 .ax-wkbar__meter { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; }
 .ax-wkbar__meter i { display: block; height: 100%; background: linear-gradient(90deg, #7c6cff, #5546e0); transition: width 400ms var(--ax-ease); }
+/* Same violet as every other primary action in the portal (.rd-cta--primary),
+   not its own gradient -- the two sat one chapter apart (Open case, then
+   Week 2 -- Weaponization) and read as different buttons. */
 .ax-wkbar__next {
   display: inline-flex; align-items: center; gap: 8px; max-width: 260px; padding: 0 16px 0 18px;
   color: #fff !important; font-size: 14px; font-weight: 600;
-  background: linear-gradient(135deg, #7c6cff, #5546e0) !important; box-shadow: 0 8px 22px -14px rgba(85, 70, 224, 0.5);
+  background: var(--rd-accent, #5546e0) !important; box-shadow: 0 8px 22px -14px rgba(85, 70, 224, 0.5);
 }
 .ax-wkbar__next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ax-wkbar__next:hover:not(:disabled) { filter: brightness(1.08); }
+.ax-wkbar__next:hover:not(:disabled) { background: color-mix(in srgb, var(--rd-accent, #5546e0) 88%, #000) !important; }
 .ax-wkbar__menu {
   position: absolute; left: 43px; right: 0; top: 100%; margin: 0; padding: 6px; list-style: none;
   max-height: min(70vh, 520px); overflow-y: auto;
@@ -65,7 +68,7 @@
 }
 .ax-wkbar__menu i svg { width: 13px; height: 13px; }
 .ax-wkbar__menu .is-done i { border-color: transparent; color: #fff; background: var(--rd-good, #0f9f6e); }
-.ax-wkbar__menu .is-on i { border-color: transparent; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); }
+.ax-wkbar__menu .is-on i { border-color: transparent; color: #fff; background: var(--rd-accent, #5546e0); }
 .ax-wkbar__menu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ax-wkbar__menu em { font-style: normal; font-size: 12px; color: var(--rd-ink-3); }
 @media (max-width: 640px) {
