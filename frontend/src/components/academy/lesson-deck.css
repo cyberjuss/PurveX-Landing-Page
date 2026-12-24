@@ -878,7 +878,7 @@ button.lkd__card:hover { border-color: var(--rd-accent); }
    the -700 end of each hue, the dark set the -400 end. */
 .lk-c0 { --hue: #5546e0; } .lk-c1 { --hue: #0369a1; } .lk-c2 { --hue: #047857; } .lk-c3 { --hue: #b45309; }
 .lk-c4 { --hue: #be123c; } .lk-c5 { --hue: #0f766e; } .lk-c6 { --hue: #c2410c; } .lk-c7 { --hue: #4338ca; }
-.academy-bg[data-academy-theme="dark"] .lk-c0 { --hue: #9a8cff; }
+.academy-bg[data-academy-theme="dark"] .lk-c0 { --hue: #7e70e8; }
 .academy-bg[data-academy-theme="dark"] .lk-c1 { --hue: #38bdf8; }
 .academy-bg[data-academy-theme="dark"] .lk-c2 { --hue: #34d399; }
 .academy-bg[data-academy-theme="dark"] .lk-c3 { --hue: #fbbf24; }

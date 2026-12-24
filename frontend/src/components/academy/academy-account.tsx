@@ -210,7 +210,7 @@ export function AcademyProfileMenu({ onSignOut }: { onSignOut: () => void }) {
                 height: 90%;
                 transform: translateX(-50%);
                 background: radial-gradient(ellipse at 50% 0%,
-                  color-mix(in srgb, #9a8cff var(--sf-wash-strength, 30%), transparent),
+                  color-mix(in srgb, #7e70e8 var(--sf-wash-strength, 30%), transparent),
                   transparent var(--sf-wash-stop, 48%));
                 pointer-events: none;
               }
@@ -226,11 +226,11 @@ export function AcademyProfileMenu({ onSignOut }: { onSignOut: () => void }) {
               [data-ax-account] .ax-account__rank .rd-kicker, [data-ax-account] .ax-account__rank b { grid-column: 1; }
               [data-ax-account] .ax-account__rank b { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; font-weight: 600; }
               [data-ax-account] .ax-account__rank-arrow { grid-column: 2; opacity: 0.6; }
-              [data-ax-account] .ax-account__rank:hover b { color: #9a8cff; }
+              [data-ax-account] .ax-account__rank:hover b { color: #7e70e8; }
               [data-ax-account][data-theme="light"] .ax-account__rank { border-color: rgba(15,23,42,0.12); }
               [data-ax-account][data-theme="light"] .ax-account__rank:hover b { color: #5546e0; }
               [data-ax-account] .ax-account__score { display: block; padding: 14px 0 12px; border-top: 1px solid rgba(255,255,255,0.12); border-bottom: 1px solid rgba(255,255,255,0.12); }
-              [data-ax-account] .ax-account__score em { display: block; margin: 6px 0 4px; font-size: 36px; font-style: normal; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: #9a8cff; }
+              [data-ax-account] .ax-account__score em { display: block; margin: 6px 0 4px; font-size: 36px; font-style: normal; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: #7e70e8; }
               [data-ax-account] .ax-account__score small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.55; }
               [data-ax-account] .ax-account__score b { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 13px; font-weight: 600; }
               [data-ax-account] .ax-account__ask { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 0 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }

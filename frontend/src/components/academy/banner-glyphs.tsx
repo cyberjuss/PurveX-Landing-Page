@@ -19,7 +19,7 @@ export interface BannerIdentity {
 }
 
 // All close cousins of the house violet, so the week still reads as one brand.
-const ACCENTS = ["#9a8cff", "#8ea2ff", "#b58cff", "#8cd4ff", "#a9b4ff"];
+const ACCENTS = ["#7e70e8", "#8ea2ff", "#b58cff", "#8cd4ff", "#a9b4ff"];
 const POSITIONS = ["center", "22% center", "78% center", "center 28%", "center 72%"];
 const CYCLE: GlyphId[] = ["network", "radar", "waveform", "hash", "server", "terminal"];
 
