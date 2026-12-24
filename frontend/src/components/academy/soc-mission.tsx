@@ -176,8 +176,10 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // class drives the boot animation, then clears so it never replays mid-case.
   const [booting, setBooting] = useState(true);
   useEffect(() => {
-    if (calm()) { setBooting(false); return; }
-    const t = setTimeout(() => setBooting(false), 1200);
+    // Always clear via a timer so we never setState synchronously in the effect.
+    // Under reduced motion the class is gone almost at once and the boot CSS is
+    // disabled anyway, so nothing animates.
+    const t = setTimeout(() => setBooting(false), calm() ? 0 : 1200);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
