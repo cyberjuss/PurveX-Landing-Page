@@ -901,7 +901,10 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       ))}
                     </ol>
                   </div>
-                  {sim && (
+                  {/* Shown only once a flag has run out tries worth of patience,
+                      not on every visit -- sample data still has an answer to
+                      find, and surfacing it before anyone's stuck skips that. */}
+                  {sim && DEMO.flags.some((f) => !solved[f.id] && (tries[f.id] ?? 0) >= 3) && (
                     <p className="sm-demo-ans">
                       <span>{preview ? "Sample answers" : "Demo answers"}</span>
                       {V.answerHint.split(" · ").map((a) => <code key={a}>{a}</code>)}
