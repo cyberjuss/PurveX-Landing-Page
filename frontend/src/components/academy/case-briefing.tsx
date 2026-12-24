@@ -3,7 +3,20 @@
 import Link from "next/link";
 import { ArrowRight, FolderSearch, Radar } from "lucide-react";
 import { Markdown } from "@/lib/markdown";
-import { startHostedLabNow } from "./hosted-lab-button";
+import { startHostedLabNow, suppressLabSetupScreen } from "./hosted-lab-button";
+
+// Open case on a live week warm-starts the lab here, before the page navigates,
+// so the boot is already running by the time the case gate mounts. The gate has
+// its own console-styled wait, so suppress the generic full-screen lab takeover
+// from the moment of the click through the route change -- otherwise it flashes
+// up on this week page first and the student sees two loading screens. The
+// suppression is ref-counted: the gate adds its own on mount, so this temporary
+// hold can release on a timer once the gate has taken over.
+function warmStartLab() {
+  suppressLabSetupScreen(true);
+  startHostedLabNow();
+  window.setTimeout(() => suppressLabSetupScreen(false), 6000);
+}
 
 // On the week page the case is a slim launch card, not a full briefing: the
 // kicker, the title and the one-line ask, then Open case. The full briefing
@@ -27,7 +40,7 @@ export function CaseBriefing({ brief, href, live = false }: { brief: string; hre
         <Link
           href={href}
           className="rd-cta rd-cta--primary"
-          onClick={live ? () => { startHostedLabNow(); } : undefined}
+          onClick={live ? warmStartLab : undefined}
         >
           Open case <ArrowRight className="h-4 w-4" />
         </Link>
