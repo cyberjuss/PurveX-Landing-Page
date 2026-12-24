@@ -662,6 +662,25 @@ function parseStateTransition(reason: string | undefined): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
+// AWS errors that mean our own credentials, permissions or config are wrong --
+// not that the student's lab is merely still coming up. None of these fix
+// themselves on a retry, so the surfaces that classify a failure treat them as
+// "temporarily unavailable, on us" rather than "give it a moment".
+const AWS_CONFIG_ERROR_NAMES = new Set([
+  "InvalidClientTokenId",
+  "AuthFailure",
+  "UnrecognizedClientException",
+  "SignatureDoesNotMatch",
+  "AccessDenied",
+  "AccessDeniedException",
+  "UnauthorizedOperation",
+  "CredentialsProviderError",
+]);
+export function isAwsConfigError(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name;
+  return typeof name === "string" && AWS_CONFIG_ERROR_NAMES.has(name);
+}
+
 async function describe(instanceId: string) {
   const out = await ec2().send(new DescribeInstancesCommand({ InstanceIds: [instanceId] }));
   const inst = out.Reservations?.[0]?.Instances?.[0];
@@ -1752,6 +1771,7 @@ function caseReadCommand(script: string): string {
 export type PlantFailReason =
   | "lab-not-running" // no running pod for this student
   | "ssm-warming" // pod running, but its SSM agent is not online yet
+  | "lab-unavailable" // our AWS credentials/permissions are rejected -- on us, not the student
   | "timeout" // command sent but did not finish in the window
   | "no-output" // command finished but printed no record markers
   | "no-record" // ran, but wrote no record file (the script likely threw)
@@ -1760,11 +1780,29 @@ export type PlantFailReason =
 export type PlantResult = { record: CaseRunRecord } | { record: null; reason: PlantFailReason };
 
 /** Is this student's pod ready to take an SSM command right now? Used to turn a
- *  null plant into a specific reason. */
-async function caseLabReadiness(userId: string): Promise<"ready" | "lab-not-running" | "ssm-warming"> {
-  const id = await runningInstance(userId);
-  if (!id) return "lab-not-running";
-  return (await ssmOnline(id)) ? "ready" : "ssm-warming";
+ *  null plant into a specific reason. Unlike runningInstance/ssmOnline, this does
+ *  not swallow a credentials/permissions error as "not running" or "warming":
+ *  that is our outage, not the lab warming up, so it gets its own reason. */
+async function caseLabReadiness(
+  userId: string,
+): Promise<"ready" | "lab-not-running" | "ssm-warming" | "lab-unavailable"> {
+  const row = await loadHostedLab(userId);
+  if (!row) return "lab-not-running";
+  let inst: Awaited<ReturnType<typeof describe>>;
+  try {
+    inst = await describe(row.instanceId);
+  } catch (err) {
+    return isAwsConfigError(err) ? "lab-unavailable" : "lab-not-running";
+  }
+  if (inst?.state !== "running") return "lab-not-running";
+  try {
+    const out = await ssm().send(
+      new DescribeInstanceInformationCommand({ Filters: [{ Key: "InstanceIds", Values: [row.instanceId] }] }),
+    );
+    return out.InstanceInformationList?.[0]?.PingStatus === "Online" ? "ready" : "ssm-warming";
+  } catch (err) {
+    return isAwsConfigError(err) ? "lab-unavailable" : "ssm-warming";
+  }
 }
 
 /** Plant a Phase 2 case AND read back the run record it writes, so the console
