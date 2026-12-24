@@ -662,9 +662,13 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-run:hover:not(:disabled) { filter: brightness(1.1); }
 .sm-run:disabled { opacity: 0.8; cursor: default; }
 .sm-ran { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; color: #34d399; font-size: var(--ty-micro); font-weight: 700; border: 1px solid rgba(52, 211, 153, 0.4); white-space: nowrap; }
+/* Let the student choose to read what actually ran, instead of the sealed bars. */
+.sm-seal-toggle { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: transparent; color: #94a3b8; font: inherit; font-size: var(--ty-micro); font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color var(--ax-dur-fast), color var(--ax-dur-fast); }
+.sm-seal-toggle:hover { border-color: var(--rd-accent-2); color: var(--rd-accent-2); }
 .sm-term__lines { padding: 12px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--ty-small); }
 .sm-cmd { display: flex; align-items: center; gap: 12px; padding: 4px 18px; line-height: 1.7; transition: background var(--ax-dur), opacity var(--ax-dur); }
 .sm-cmd__code { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
+.sm-cmd__cmd { margin-left: 8px; color: var(--code-ink, #e2e8f0); }
 .sm-cmd__st { flex: none; display: inline-flex; width: 16px; color: #34d399; }
 .sm-cmd.is-run { background: rgba(124, 108, 255, 0.14); }
 .sm-cmd.is-run .sm-cmd__st { color: #b3a8ff; }
