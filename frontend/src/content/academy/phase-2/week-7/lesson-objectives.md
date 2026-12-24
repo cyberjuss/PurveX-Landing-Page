@@ -30,9 +30,9 @@ Backups deleted and files renamed with a new extension = Impact
 
 ### Why Financial Firms Are Targets
 
-A wealth management firm holds exactly what attackers can turn into money: names, account numbers, balances and identity documents for wealthy clients. That data supports fraud and resale, and the firm's legal duty to protect it makes extortion more likely to pay. Regulators also expect the firm to report a breach quickly, which is why knowing exactly what was taken, and when, matters as much as stopping it.
+A wealth management firm holds exactly what attackers can turn into money, from names and account numbers to balances and identity documents for wealthy clients. That data supports fraud and resale, and the firm's legal duty to protect it makes extortion more likely to pay. Regulators also expect the firm to report a breach quickly, which is why knowing exactly what was taken, and when, matters as much as stopping it.
 
-That last point shapes how you work this stage. Every finding has to answer three questions for the people who will report it: what data, how much of it, and did it leave?
+That last point shapes how you work this stage. Every finding has to answer three questions for the people who will report it. What data, how much of it, and did it leave?
 
 ```check
 prompt: You find client records copied into an archive on an IT share. What is the most important open question?
@@ -45,7 +45,7 @@ why: Staged and exfiltrated are different outcomes with very different consequen
 
 ### Catching It Early
 
-The best time to catch this stage is before it finishes. Collection is slow and noisy compared with the stages before it: data has to be found, copied and gathered somewhere, and those copies land in places they do not belong. That is the window an analyst can use.
+The best time to catch this stage is before it finishes. Collection is slow and noisy compared with the stages before it. Data has to be found, copied and gathered somewhere, and those copies land in places they do not belong. That is the window an analyst can use.
 
 These are the signs to watch for:
 

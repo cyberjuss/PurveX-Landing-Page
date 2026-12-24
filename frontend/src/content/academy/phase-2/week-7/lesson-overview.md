@@ -14,7 +14,7 @@ why: Actions on Objectives is the reason the intrusion exists. Knowing what atta
 
 Every earlier stage was preparation. Reconnaissance chose the target, Weaponization and Delivery got a foothold in front of it, Exploitation got in, Installation made it last and Command and Control gave the attacker a way to steer. Actions on Objectives is the stage where they finally do what they came for.
 
-For a firm like PurveX that usually means one of three things: copying client data out, taking the credentials that control the domain, or doing damage such as encrypting files for ransom. Each one has its own evidence, and the earlier you catch it, the less it costs.
+For a firm like PurveX that usually means one of three things, copying client data out, taking the credentials that control the domain, or doing damage such as encrypting files for ransom. Each one has its own evidence, and the earlier you catch it, the less it costs.
 
 We will cover:
 

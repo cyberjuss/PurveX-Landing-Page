@@ -40,7 +40,7 @@ Here is what to look for:
 
 There is a second kind of research you will meet constantly, and it happens after the attacker is already in. Once they control one account, they ask the domain itself who the administrators are, which machines exist and which groups matter. ATT&CK files this under the Discovery tactic rather than Reconnaissance, because the attacker is now working from inside the network.
 
-Commands such as `net group "Domain Admins" /domain` and `nltest /dclist:` are ordinary tools that administrators also use, which is exactly why they are useful to attackers. What gives them away is context: a Finance user's account running them, from a workstation, at a strange hour. Process logging, such as Sysmon on your domain controller, records each command with the account that ran it and the program that started it, so you can judge that context.
+Commands such as `net group "Domain Admins" /domain` and `nltest /dclist:` are ordinary tools that administrators also use, which is exactly why they are useful to attackers. What gives them away is context, a Finance user's account running them, from a workstation, at a strange hour. Process logging, such as Sysmon on your domain controller, records each command with the account that ran it and the program that started it, so you can judge that context.
 
 ```check
 prompt: Sysmon shows jordan.ellis, a Finance analyst, running net group "Domain Admins" /domain from a Finance laptop. What is the strongest reason to treat it as suspicious?

@@ -12,7 +12,7 @@ why: Exploitation is the moment an attempt works. Analysts learn to read failure
 
 ### Overview
 
-Delivery put something in front of the firm. Exploitation is the moment it works: a person runs the attachment, a flaw is triggered, or a password turns out to be right. It is the first stage where the attacker gains something real on PurveX systems, which is why the language of a case changes here from "attempted" to "compromised".
+Delivery put something in front of the firm. Exploitation is the moment it works. A person runs the attachment, a flaw is triggered, or a password turns out to be right. It is the first stage where the attacker gains something real on PurveX systems, which is why the language of a case changes here from "attempted" to "compromised".
 
 For a Tier 1 analyst, most exploitation evidence is about credentials. Attackers who cannot get a person to open a file will try passwords instead, and Active Directory has a few weaknesses that let them crack passwords without anyone noticing. This week's evidence is all in your Security log already.
 

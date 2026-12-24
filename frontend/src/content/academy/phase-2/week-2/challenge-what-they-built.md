@@ -45,7 +45,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The file starts with 58 35 4F 21, which is neither %PDF nor MZ. So the name lies twice: it is not a PDF, and despite ending in .exe it is not a working Windows program either. You learned that without opening it, which is the whole point of reading signatures first.</p>
+<p>The file starts with 58 35 4F 21, which is neither %PDF nor MZ. So the name lies twice. It is not a PDF, and despite ending in .exe it is not a working Windows program either. You learned that without opening it, which is the whole point of reading signatures first.</p>
 </div>
 </div>
 </div>
@@ -104,7 +104,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>That hash is now an indicator: any file anywhere with the same SHA-256 is this exact file. Sharing it is safe in a way sharing the file never is, and it lets the endpoint and mail teams stop every identical copy without anyone having to look at it again.</p>
+<p>That hash is now an indicator. Any file anywhere with the same SHA-256 is this exact file. Sharing it is safe in a way sharing the file never is, and it lets the endpoint and mail teams stop every identical copy without anyone having to look at it again.</p>
 </div>
 </div>
 </div>
@@ -172,7 +172,7 @@
 <div class="ad-mission" data-id="wpn-06" data-attempts="0">
 <span class="ad-mission__num">Ticket 06 · Apply it · CVSS · High · NVD · INC-1074</span>
 <h4>The Flaw They Used Last Time</h4>
-<p><strong>Marcus Lee · Threat Intel · 10:00 AM</strong><br>"The group that favors lures like this used an Outlook flaw against another firm last quarter: CVE-2023-23397. Every one of our laptops runs Outlook. How serious is it on paper?"</p>
+<p><strong>Marcus Lee · Threat Intel · 10:00 AM</strong><br>"The group that favors lures like this used an Outlook flaw against another firm last quarter, CVE-2023-23397. Every one of our laptops runs Outlook. How serious is it on paper?"</p>
 <p><strong>Task:</strong> Look up CVE-2023-23397 on NVD.<br>Report its CVSS 3.x base score.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Flaw They Used Last Time" placeholder="a score like 7.5" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -192,7 +192,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>9.8 is Critical. The vector explains why: it can be triggered over the network, needs no account and no click, because Outlook processed a specially crafted message on arrival. CISA also lists it in the KEV catalog, so it has been used in real attacks. A Critical, actively exploited flaw in software the whole firm runs is exactly the case where confirming the patch is everywhere becomes urgent.</p>
+<p>9.8 is Critical. The vector explains why. It can be triggered over the network, needs no account and no click, because Outlook processed a specially crafted message on arrival. CISA also lists it in the KEV catalog, so it has been used in real attacks. A Critical, actively exploited flaw in software the whole firm runs is exactly the case where confirming the patch is everywhere becomes urgent.</p>
 </div>
 </div>
 </div>
@@ -222,7 +222,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>T1588.005 is Obtain Capabilities: Exploits. A group that adapts public exploits tends to move quickly after a flaw is announced, so the gap between a patch being released and that group using the flaw can be days. That is useful for planning: for this group, patch speed matters more than anything else you can do at the weaponization stage.</p>
+<p>T1588.005 is Obtain Capabilities: Exploits. A group that adapts public exploits tends to move quickly after a flaw is announced, so the gap between a patch being released and that group using the flaw can be days. That is useful for planning. For this group, patch speed matters more than anything else you can do at the weaponization stage.</p>
 </div>
 </div>
 </div>
@@ -231,7 +231,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="wpn-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 08 · Stretch · Response · Report to Threat Intel · INC-1074</span>
 <h4>Turn It Into Defense</h4>
-<p><strong>Marcus Lee · Threat Intel · 10:30 AM</strong><br>"Summing up: a disguised file, a hash, and a group known for a Critical Outlook flaw. What do we do with it now?"<br><strong>A</strong> Block the hash, confirm the Outlook patch on every laptop, and leave the sample in place for the delivery investigation<br><strong>B</strong> Delete the sample so nobody opens it, then close the ticket<br><strong>C</strong> Run the sample on a spare laptop to see what it does</p>
+<p><strong>Marcus Lee · Threat Intel · 10:30 AM</strong><br>"Summing up, a disguised file, a hash, and a group known for a Critical Outlook flaw. What do we do with it now?"<br><strong>A</strong> Block the hash, confirm the Outlook patch on every laptop, and leave the sample in place for the delivery investigation<br><strong>B</strong> Delete the sample so nobody opens it, then close the ticket<br><strong>C</strong> Run the sample on a spare laptop to see what it does</p>
 <p><strong>Task:</strong> Select the right response, then enter the corresponding letter.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Turn It Into Defense" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -252,7 +252,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>This is the most a defender can do at the weaponization stage: turn what the attacker built into blocks and patches before the next copy arrives. Keeping the sample matters too, because next week's question is how it reached the firm, who it reached, and when, and the file itself is part of that evidence.</p>
+<p>This is the most a defender can do at the weaponization stage, turning what the attacker built into blocks and patches before the next copy arrives. Keeping the sample matters too, because next week's question is how it reached the firm, who it reached, and when, and the file itself is part of that evidence.</p>
 </div>
 </div>
 </div>

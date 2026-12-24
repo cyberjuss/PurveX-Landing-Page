@@ -8,7 +8,7 @@ why: Everything a reader sees first, the name, the subject and the signature, is
 ### Reading a Phishing Email
 <!-- art: ticket -->
 
-Every email carries a block of headers that most mail programs hide. They record the message's journey: which servers handled it, which domain it claims to be from, and whether that claim survived checking. In Outlook you can see them under File, then Properties, in the Internet headers box. Reading them is the core skill of email triage.
+Every email carries a block of headers that most mail programs hide. They record the message's journey, which servers handled it, which domain it claims to be from, and whether that claim survived checking. In Outlook you can see them under File, then Properties, in the Internet headers box. Reading them is the core skill of email triage.
 
 These are the headers worth reading first:
 

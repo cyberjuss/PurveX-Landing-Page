@@ -7,12 +7,12 @@
 prompt: The attacker builds their payload on their own laptop, weeks before sending it. When does a SOC usually first get to study it?
 * When a copy is caught or reported, or when someone else publishes it :: You rarely watch it being built. You study it once a sample reaches you, or once another victim's analysis is shared.
 Once the attacker tests the payload against a copy of the firm's own antivirus product :: Attackers do sometimes buy the same security product to test against. But testing a copy on their own machine still never reaches a single sensor or log on the firm's actual network.
-why: Weaponization leaves no trace on your network. What you get instead is the finished product: a sample, a hash, or a report from someone who has already met it.
+why: Weaponization leaves no trace on your network. What you get instead is the finished product, a sample, a hash, or a report from someone who has already met it.
 ```
 
 ### Overview
 
-Last week the attacker learned who works at PurveX and which names are real. Weaponization is what they do with that research: they build the thing they intend to send. That might be a document that runs code when it is opened, a program dressed up as a PDF, or an exploit for a flaw in software the firm uses.
+Last week the attacker learned who works at PurveX and which names are real. Weaponization is what they do with that research. They build the thing they intend to send. That might be a document that runs code when it is opened, a program dressed up as a PDF, or an exploit for a flaw in software the firm uses.
 
 All of it happens on the attacker's side, so there is nothing for your logs to catch while it is being built. That does not leave you powerless, though, because a finished weapon can be studied. When the mail gateway catches a suspicious attachment, or another firm publishes what hit them, an analyst can work out what it is, fingerprint it, and make sure the next copy is recognized on arrival.
 

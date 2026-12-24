@@ -40,7 +40,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Six real accounts, one wrong password each, seconds apart: ruth.okonkwo, dmitri.volkov, ines.pelletier, hassan.aziz, clara.lindgren and femi.adeyemi. That is Password Spraying (T1110.003). One guess per account never reaches a lockout, so nobody called the help desk, and the only place this attack shows is the log you just read.</p>
+<p>Six real accounts, one wrong password each, seconds apart. They were ruth.okonkwo, dmitri.volkov, ines.pelletier, hassan.aziz, clara.lindgren and femi.adeyemi. That is Password Spraying (T1110.003). One guess per account never reaches a lockout, so nobody called the help desk, and the only place this attack shows is the log you just read.</p>
 </div>
 </div>
 </div>
@@ -254,7 +254,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>Update the Description to say why it was disabled and when. For service accounts that are still needed, the fix is AES only and a long password, or a managed service account. Next week: what an attacker who did get in does to stay in.</p>
+<p>Update the Description to say why it was disabled and when. For service accounts that are still needed, the fix is AES only and a long password, or a managed service account. Next week covers what an attacker who did get in does to stay in.</p>
 </div>
 </div>
 </div>

@@ -33,7 +33,7 @@ Get-Item -LiteralPath "C:\PurveX\Shares\IT\settlement-upload.ps1" | Select-Objec
 <details class="lk-answer">
 <summary>What you should see</summary>
 
-The first bytes spell the start of the script's own text, because a PowerShell script is a plain text file with no binary signature. Text files have no magic bytes, which is itself a clue: if a file claiming to be a PDF opens as readable text, it is not a PDF.
+The first bytes spell the start of the script's own text, because a PowerShell script is a plain text file with no binary signature. Text files have no magic bytes, which is itself a clue. If a file claiming to be a PDF opens as readable text, it is not a PDF.
 
 </details>
 

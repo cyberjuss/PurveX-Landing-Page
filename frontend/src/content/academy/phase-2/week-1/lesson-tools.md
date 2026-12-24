@@ -17,7 +17,7 @@ The middle line is the part worth understanding. Every Windows event stores its 
 
 ### Sysmon
 
-**Sysmon** is a free Microsoft tool that records far more detail than the Security log does. On your lab it records two things: every process that starts (event ID 1) and every network connection a process makes (event ID 3). Its log lives in Event Viewer under Applications and Services Logs, then Microsoft, Windows, Sysmon, Operational.
+**Sysmon** is a free Microsoft tool that records far more detail than the Security log does. On your lab it records two things, every process that starts (event ID 1) and every network connection a process makes (event ID 3). Its log lives in Event Viewer under Applications and Services Logs, then Microsoft, Windows, Sysmon, Operational.
 
 Each process event records the program that ran, its full command line, the account that ran it and the program that started it:
 

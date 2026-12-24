@@ -12,7 +12,7 @@ why: Reconnaissance is mostly done in public, on systems the firm does not own. 
 
 ### Overview
 
-Last week you learned the job: the five Ws, triage and escalation, checking an AI summary against the evidence, and writing a ticket nobody has to ask about. Now an attacker has picked PurveX Financial, and the rest of Phase 2 follows them from their first piece of research to what they came for. Every case from here on is worked the same way you worked The First Alert.
+Last week you learned the job, the five Ws, triage and escalation, checking an AI summary against the evidence, and writing a ticket nobody has to ask about. Now an attacker has picked PurveX Financial, and the rest of Phase 2 follows them from their first piece of research to what they came for. Every case from here on is worked the same way you worked The First Alert.
 
 To do that without drowning in events, analysts lean on a model of how an intrusion unfolds. The one this phase follows is the Cyber Kill Chain, which splits an attack into seven stages. You will spend one week on each stage, and every week ends with a case worked in your own lab against evidence that is already sitting in your domain controller's logs.
 

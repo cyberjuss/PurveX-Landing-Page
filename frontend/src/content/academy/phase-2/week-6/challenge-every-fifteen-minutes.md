@@ -39,7 +39,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>203.0.113.91 is the C2 destination, and it becomes the indicator everything else hangs on: the block rule, the hunt across other hosts, and the note to other defenders. Reading it from the task is quick, but treat it as a claim until another source agrees, which is what the next tickets do.</p>
+<p>203.0.113.91 is the C2 destination, and it becomes the indicator everything else hangs on, the block rule, the hunt across other hosts, and the note to other defenders. Reading it from the task is quick, but treat it as a claim until another source agrees, which is what the next tickets do.</p>
 </div>
 </div>
 </div>
@@ -98,7 +98,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>An allow rule named to match the task, permitting exactly its address and port. The attacker disguised the rule the same way they disguised the task. Notice the pattern: every piece of this intrusion has borrowed a trusted name. Reading what a thing does, rather than what it is called, is the habit that catches all of them.</p>
+<p>An allow rule named to match the task, permitting exactly its address and port. The attacker disguised the rule the same way they disguised the task. Notice the pattern. Every piece of this intrusion has borrowed a trusted name. Reading what a thing does, rather than what it is called, is the habit that catches all of them.</p>
 </div>
 </div>
 </div>
@@ -166,7 +166,7 @@
 <div class="ad-mission" data-id="cnc-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 06 · Apply it · ATT&amp;CK · Medium · MITRE ATT&amp;CK · INC-1075</span>
 <h4>Name the Channel</h4>
-<p><strong>Marcus Lee · Threat Intel · 8:55 AM</strong><br>"For the report: it's a connection to port 9443 where you'd expect 443. Which technique covers that choice?"</p>
+<p><strong>Marcus Lee · Threat Intel · 8:55 AM</strong><br>"For the report, it's a connection to port 9443 where you'd expect 443. Which technique covers that choice?"</p>
 <p><strong>Task:</strong> Find the ATT&amp;CK technique for using a port a protocol does not normally use.<br>Report its ID.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Channel" placeholder="a technique ID like T1234" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -187,7 +187,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>T1571, Non-Standard Port. It is a detection opportunity as much as a label: a firm that only allows web traffic out on 80 and 443 makes this choice fail outright, and a proxy that alerts on HTTPS to unusual ports catches it as it happens.</p>
+<p>T1571, Non-Standard Port. It is a detection opportunity as much as a label. A firm that only allows web traffic out on 80 and 443 makes this choice fail outright, and a proxy that alerts on HTTPS to unusual ports catches it as it happens.</p>
 </div>
 </div>
 </div>
@@ -226,7 +226,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="cnc-08" data-attempts="0">
 <span class="ad-mission__num">Ticket 08 · Stretch · Containment · Report to Tier 2 · INC-1075</span>
 <h4>Cut the Line</h4>
-<p><strong>Riley Grant · Tier 2 Lead · 9:20 AM</strong><br>"Do it properly: a scoped block named for the ticket, and the attacker's allow rule turned off, not deleted."</p>
+<p><strong>Riley Grant · Tier 2 Lead · 9:20 AM</strong><br>"Do it properly, with a scoped block named for the ticket, and the attacker's allow rule turned off, not deleted."</p>
 <p><strong>Task:</strong> Create an enabled outbound block rule named <code>INC-1075 Beacon Block</code> for 203.0.113.91, and disable the Office Telemetry Upload rule. Then find the ATT&amp;CK tactic ID for Command and Control.<br>Report the tactic ID.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Cut the Line" placeholder="a tactic ID like TA0001" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -246,11 +246,11 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Command and Control, TA0011, is now closed for this destination in two layers: a block that stops the traffic, and the attacker's allow rule turned off so removing the block alone would not reopen it. The block's name points to the ticket, and the task and the old rule are still there for the investigation.</p>
+<p>Command and Control, TA0011, is now closed for this destination in two layers, a block that stops the traffic, and the attacker's allow rule turned off so removing the block alone would not reopen it. The block's name points to the ticket, and the task and the old rule are still there for the investigation.</p>
 </div>
 <div>
 <span>What to do</span>
-<p>Ask the network team to search for 203.0.113.91 and the 15-minute rhythm on every other host. Next week: what the attacker was here to take.</p>
+<p>Ask the network team to search for 203.0.113.91 and the 15-minute rhythm on every other host. Next week covers what the attacker was here to take.</p>
 </div>
 </div>
 </div>

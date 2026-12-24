@@ -12,7 +12,7 @@ why: Command and Control is the channel an attacker uses to steer what they inst
 
 ### Overview
 
-Installation left something behind that runs by itself. On its own, that is not much use to an attacker: they need to tell it what to do and get results back. Command and Control (C2) is that channel, and it nearly always works the same way. The implant calls out from inside to a server the attacker controls, because outbound traffic is far less restricted than inbound.
+Installation left something behind that runs by itself. On its own, that is not much use to an attacker. They need to tell it what to do and get results back. Command and Control (C2) is that channel, and it nearly always works the same way. The implant calls out from inside to a server the attacker controls, because outbound traffic is far less restricted than inbound.
 
 For a defender, that is good news. Every check-in crosses the network edge, often on a regular rhythm, to an address the firm has no business talking to. Those are three things you can see, and C2 is the stage where many intrusions are first caught.
 

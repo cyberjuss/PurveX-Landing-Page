@@ -117,7 +117,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The log and the directory agree: none of the four names exist. Checking a second source before you write something down is a habit Tier 2 will notice, because it means your ticket can be trusted without being re-done. It also tells you no real account was at risk from this batch, which keeps the response proportionate.</p>
+<p>The log and the directory agree that none of the four names exist. Checking a second source before you write something down is a habit Tier 2 will notice, because it means your ticket can be trusted without being re-done. It also tells you no real account was at risk from this batch, which keeps the response proportionate.</p>
 </div>
 </div>
 </div>
@@ -212,7 +212,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>On current Windows, net.exe hands most of its work to net1.exe, so one command leaves two process events. Detections and searches that only look for net.exe catch the first and miss the second, and attackers sometimes call net1.exe directly to slip past them. Knowing the full chain means you search for both. Notice too what Sysmon gave you for free: the exact command line and the account that ran it, which is the context that decides whether a discovery command is IT doing its job or someone mapping the domain.</p>
+<p>On current Windows, net.exe hands most of its work to net1.exe, so one command leaves two process events. Detections and searches that only look for net.exe catch the first and miss the second, and attackers sometimes call net1.exe directly to slip past them. Knowing the full chain means you search for both. Notice too what Sysmon gave you for free, the exact command line and the account that ran it, which is the context that decides whether a discovery command is IT doing its job or someone mapping the domain.</p>
 </div>
 </div>
 </div>
@@ -232,7 +232,7 @@
 <p>The command asks which accounts hold a permission, through group membership. Browse the Discovery tactic at <code>attack.mitre.org/tactics/TA0007</code> for the technique about permission groups, then pick its sub-technique for domain groups.</p>
 </div>
 <p class="ad-guess__feedback"></p>
-<div class="ad-miss" data-guess="T1069">That is the parent technique. Riley asked for the sub-technique too: which kind of group was listed?</div>
+<div class="ad-miss" data-guess="T1069">That is the parent technique. Riley asked for the sub-technique too. Which kind of group was listed?</div>
 <div class="ad-miss" data-guess="T1087|T1087.002">Account Discovery is close, but it covers listing accounts. This command lists the members of a permission group, which has its own technique.</div>
 <div class="ad-flag">
 <div class="ad-break">
@@ -276,7 +276,7 @@
 </div>
 <div>
 <span>What to do</span>
-<p>Add the source and the four names to the ticket, and note the trigger: any successful sign-in from that source gets escalated at once.</p>
+<p>Add the source and the four names to the ticket, and note the trigger. Any successful sign-in from that source gets escalated at once.</p>
 </div>
 </div>
 </div>

@@ -8,7 +8,7 @@ why: Investigations start with the concrete facts and work toward meaning. Jumpi
 ### The Five Ws
 <!-- art: detective -->
 
-Journalists have used five questions for over a century to make sure a story is complete: who, what, when, where and why. They work just as well for an alert, because an investigation is a story you have to prove. A ticket that answers all five is one Tier 2 can act on without calling you back.
+Journalists have used five questions for over a century to make sure a story is complete, covering who, what, when, where and why. They work just as well for an alert, because an investigation is a story you have to prove. A ticket that answers all five is one Tier 2 can act on without calling you back.
 
 | Question | What it asks | Where the evidence usually is |
 | :---- | :---- | :---- |
@@ -39,7 +39,7 @@ Assumption: Jordan changed the file in person | Someone asked Jordan to change i
 
 ### Answer With Evidence, Not Memory
 
-For each W, write down where the answer came from. "Owner jordan.ellis, from Get-Acl" lets anyone repeat your check in ten seconds. "Owner jordan.ellis" on its own asks them to trust you. When an AI summary gives you an answer, the same rule applies: it is a claim until you have found the evidence behind it.
+For each W, write down where the answer came from. "Owner jordan.ellis, from Get-Acl" lets anyone repeat your check in ten seconds. "Owner jordan.ellis" on its own asks them to trust you. When an AI summary gives you an answer, the same rule applies, because it is a claim until you have found the evidence behind it.
 
 ```match
 prompt: Match each W to where you would find its answer for a file on a share.

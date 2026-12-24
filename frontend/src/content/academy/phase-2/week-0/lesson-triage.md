@@ -8,7 +8,7 @@ why: Telling "the rule was wrong" from "the rule was right, and it was fine" mat
 ### Triage
 <!-- art: radar -->
 
-Triage is the word hospitals use for deciding who needs a doctor first. In a SOC it means the same thing: deciding, quickly and with evidence, what an alert is and how urgently it needs a person. A busy SOC can receive more alerts in a shift than anyone could investigate fully. Triage makes sure the dangerous ones are not stuck waiting behind the harmless ones.
+Triage is the word hospitals use for deciding who needs a doctor first. In a SOC it means the same thing, deciding quickly and with evidence what an alert is and how urgently it needs a person. A busy SOC can receive more alerts in a shift than anyone could investigate fully. Triage makes sure the dangerous ones are not stuck waiting behind the harmless ones.
 
 Every alert ends up in one of these buckets:
 
@@ -51,7 +51,7 @@ Escalate when any of these is true:
 - **It is still happening**, or something harmful is scheduled to happen.
 - **The fix needs authority you do not have**, such as disabling a person's account or blocking a vendor.
 
-A good escalation is short and complete: what you found, the evidence, what you have already done and what you think should happen next. Escalating early with a clear note is rarely the wrong call. Escalating late, or with "something looks weird", often is.
+A good escalation is short and complete, covering what you found, the evidence, what you have already done and what you think should happen next. Escalating early with a clear note is rarely the wrong call. Escalating late, or with "something looks weird", often is.
 
 ```check
 prompt: A real Wealth Management account copied 4,000 client records to a folder named Personal at 22:00, the night before its owner's last day. You have not reached the owner. What do you do?

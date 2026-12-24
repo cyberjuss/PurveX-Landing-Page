@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Export Nobody Asked For</h3>
 <p class="ad-brief__ask">Can you find what the attacker was here to take, stop it before it leaves, and close the gap that hid their biggest move?</p>
-<p>The channel is cut, but the attacker had weeks inside before anyone noticed. Riley Grant wants to know what they were reaching for: data gathered somewhere it should not be, and any sign they went after the domain's own passwords. Then one last look at the whole intrusion, end to end.</p>
+<p>The channel is cut, but the attacker had weeks inside before anyone noticed. Riley Grant wants to know what they were reaching for, the data gathered somewhere it should not be, and any sign they went after the domain's own passwords. Then one last look at the whole intrusion, end to end.</p>
 <ul>
 <li>Data staged for theft, and what it really is</li>
 <li>Evidence of a DCSync, and who ran it</li>
@@ -39,7 +39,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A file called staged-export.zip that nobody in IT made, on a share few people browse. That is exactly where an attacker gathers data before taking it out. Finding it here, still on the share, is the best outcome this stage offers: the data may not have left yet.</p>
+<p>A file called staged-export.zip that nobody in IT made, on a share few people browse. That is exactly where an attacker gathers data before taking it out. Finding it here, still on the share, is the best outcome this stage offers. The data may not have left yet.</p>
 </div>
 </div>
 </div>
@@ -98,7 +98,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Local Data Staging, T1074.001. The file is now out of reach on the share and kept intact, with its hash recorded, so Compliance can work out what was in it and whether a copy left. The open question for the report is the one from What Attackers Come For: did it leave? The network team's search for transfers after it was written answers that.</p>
+<p>Local Data Staging, T1074.001. The file is now out of reach on the share and kept intact, with its hash recorded, so Compliance can work out what was in it and whether a copy left. The open question for the report is the one from What Attackers Come For. Did it leave? The network team's search for transfers after it was written answers that.</p>
 </div>
 </div>
 </div>
@@ -127,7 +127,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>A user account asking for replication, including the secret-data right. That is a DCSync, and it is the same account you found holding Server Admins with no paperwork in Week 5. The finding links Installation to Actions on Objectives: the privilege the attacker granted was used to take every password hash in the domain. Treat every account as compromised, starting with krbtgt.</p>
+<p>A user account asking for replication, including the secret-data right. That is a DCSync, and it is the same account you found holding Server Admins with no paperwork in Week 5. The finding links Installation to Actions on Objectives. The privilege the attacker granted was used to take every password hash in the domain. Treat every account as compromised, starting with krbtgt.</p>
 </div>
 </div>
 </div>
@@ -157,7 +157,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>DS-Replication-Get-Changes-All, 1131f6ad-…, is the right that includes password hashes. It is the GUID to build a detection on: alert whenever it appears in a 4662 whose Subject does not end in $. That one rule would have caught this DCSync the moment it happened.</p>
+<p>DS-Replication-Get-Changes-All, 1131f6ad-…, is the right that includes password hashes. It is the GUID to build a detection on. Alert whenever it appears in a 4662 whose Subject does not end in $. That one rule would have caught this DCSync the moment it happened.</p>
 </div>
 </div>
 </div>
@@ -166,7 +166,7 @@
 <div class="ad-mission" data-id="aoo-06" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 06 · Apply it · ATT&amp;CK · Medium · MITRE ATT&amp;CK · INC-1080</span>
 <h4>Name the Theft</h4>
-<p><strong>Marcus Lee · Threat Intel · 9:25 AM</strong><br>"For the report: which ATT&amp;CK sub-technique is a DCSync?"</p>
+<p><strong>Marcus Lee · Threat Intel · 9:25 AM</strong><br>"For the report, which ATT&amp;CK sub-technique is a DCSync?"</p>
 <p><strong>Task:</strong> Find the sub-technique.<br>Report its ID.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Name the Theft" placeholder="a technique ID like T1234.001" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -187,7 +187,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>T1003.006, OS Credential Dumping: DCSync. It sits under Credential Access, and in this intrusion it is the attacker's real objective alongside the staged data: with every hash in hand, including krbtgt's, they can come back as anyone. The recovery plan follows from that, starting with resetting krbtgt twice.</p>
+<p>T1003.006, OS Credential Dumping: DCSync. It sits under Credential Access, and in this intrusion it is the attacker's real objective alongside the staged data. With every hash in hand, including krbtgt's, they can come back as anyone. The recovery plan follows from that, starting with resetting krbtgt twice.</p>
 </div>
 </div>
 </div>
@@ -225,7 +225,7 @@
 <div class="ad-mission ad-mission--capstone" data-id="aoo-08" data-attempts="0" data-hands-on="false">
 <span class="ad-mission__num">Ticket 08 · Stretch · Kill Chain Review · Report to Leadership · INC-1072 to INC-1080</span>
 <h4>The Whole Chain</h4>
-<p><strong>Riley Grant · Tier 2 Lead · 10:00 AM</strong><br>"Leadership will fund one control first. Look back over all seven weeks: fake names, a disguised attachment nobody opened, a service account signing in with the right password, a task, a grant, a beacon, staged data and a DCSync. Which control breaks this chain earliest?"<br><strong>A</strong> Enforce DMARC and block executable attachments at the mail gateway<br><strong>B</strong> Long unique passwords and MFA for every account that can sign in over the network, service accounts included<br><strong>C</strong> Block all outbound traffic to destinations the business does not need</p>
+<p><strong>Riley Grant · Tier 2 Lead · 10:00 AM</strong><br>"Leadership will fund one control first. Look back over all seven weeks. Fake names, a disguised attachment nobody opened, a service account signing in with the right password, a task, a grant, a beacon, staged data and a DCSync. Which control breaks this chain earliest?"<br><strong>A</strong> Enforce DMARC and block executable attachments at the mail gateway<br><strong>B</strong> Long unique passwords and MFA for every account that can sign in over the network, service accounts included<br><strong>C</strong> Block all outbound traffic to destinations the business does not need</p>
 <p><strong>Task:</strong> Find the stage where the attacker actually got in, then enter the letter of the control that stops that stage.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for The Whole Chain" placeholder="A, B, or C" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -246,7 +246,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The attacker got in with a working password for a service account. Everything after, the task, the grant, the beacon, the staging and the DCSync, depended on that one sign-in. Strong unique passwords and MFA stop it at Exploitation, the earliest stage in this chain where the attacker succeeded. That is the core lesson of the kill chain: break the earliest link that actually held, and every later stage never happens.</p>
+<p>The attacker got in with a working password for a service account. Everything after, the task, the grant, the beacon, the staging and the DCSync, depended on that one sign-in. Strong unique passwords and MFA stop it at Exploitation, the earliest stage in this chain where the attacker succeeded. That is the core lesson of the kill chain. Break the earliest link that actually held, and every later stage never happens.</p>
 </div>
 <div>
 <span>What to do</span>
