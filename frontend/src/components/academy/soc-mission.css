@@ -1035,3 +1035,71 @@ button.sm-frow:hover { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) {
   .sm-app--capture::before { animation: none; background: none; }
 }
+
+/* Cinematic power-on (2026-12-24): the console assembles from the void once on
+   mount. A purple pulse washes up from black, the chrome settles in from its
+   edges, and the work area rises out of blur. One-shot -- the boot class clears
+   after ~1.2s so it never replays mid-case. */
+.sm-app[data-academy-theme="dark"].sm-app--boot {
+  animation: sm-boot-wash 1000ms var(--sm-ease) both;
+}
+@keyframes sm-boot-wash {
+  0%   { background: radial-gradient(72% 62% at 50% 42%, color-mix(in srgb, var(--rd-accent) 30%, #000), #000 72%); }
+  55%  { background: radial-gradient(95% 82% at 50% 45%, color-mix(in srgb, var(--rd-accent) 9%, var(--bg)), var(--bg) 72%); }
+  100% { background: var(--bg); }
+}
+.sm-app--boot .sm-top { animation: sm-boot-top 820ms var(--sm-ease) both; }
+.sm-app--boot .sm-rail { animation: sm-boot-left 900ms var(--sm-ease) 60ms both; }
+.sm-app--boot .sm-proof { animation: sm-boot-right 900ms var(--sm-ease) 100ms both; }
+.sm-app--boot .sm-main__inner { animation: sm-boot-rise 940ms var(--sm-ease) 150ms both; }
+@keyframes sm-boot-top { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes sm-boot-left { from { opacity: 0; transform: translateX(-22px); } }
+@keyframes sm-boot-right { from { opacity: 0; transform: translateX(22px); } }
+@keyframes sm-boot-rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* Breathtaking front layout: the brief hero reads like a title card in dark.
+   A gradient headline, an ambient glow blooming behind it, and the scene strip
+   lifts off the void with glowing beats. */
+.sm-app[data-academy-theme="dark"] .sm-main__inner { position: relative; z-index: 1; }
+.sm-app[data-academy-theme="dark"] .sm-main__inner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -56px;
+  transform: translateX(-50%);
+  width: 720px;
+  max-width: 108%;
+  height: 300px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(58% 62% at 50% 0%, color-mix(in srgb, var(--rd-accent) 26%, transparent), transparent 70%);
+  filter: blur(14px);
+}
+.sm-app[data-academy-theme="dark"] .sm-eyebrow { color: var(--rd-accent-2); letter-spacing: 0.01em; }
+.sm-app[data-academy-theme="dark"] .sm-h {
+  background: linear-gradient(176deg, #f7f6ff 0%, #c7bcff 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.sm-app[data-academy-theme="dark"] .sm-scene {
+  background: color-mix(in srgb, #ffffff 3%, var(--bg));
+  box-shadow: 0 24px 60px -34px rgba(0, 0, 0, 0.85);
+}
+.sm-scene__beat { transition: background var(--ax-dur) var(--sm-ease); }
+.sm-app[data-academy-theme="dark"] .sm-scene__beat:hover { background: color-mix(in srgb, var(--rd-accent) 9%, transparent); }
+.sm-app[data-academy-theme="dark"] .sm-scene__ic { box-shadow: 0 0 20px -3px color-mix(in srgb, var(--rd-accent) 75%, transparent); }
+.sm-app[data-academy-theme="dark"] .sm-scene__beat--alert .sm-scene__ic { box-shadow: 0 0 20px -3px rgba(245, 184, 75, 0.6); }
+.sm-app[data-academy-theme="dark"] .sm-scene__beat--you .sm-scene__ic { box-shadow: 0 0 20px -3px rgba(47, 174, 122, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-app[data-academy-theme="dark"].sm-app--boot,
+  .sm-app--boot .sm-top,
+  .sm-app--boot .sm-rail,
+  .sm-app--boot .sm-proof,
+  .sm-app--boot .sm-main__inner { animation: none; }
+}

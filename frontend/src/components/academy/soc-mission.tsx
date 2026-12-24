@@ -172,6 +172,14 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     root.dataset.academyTheme = theme;
     return () => { root.dataset.academyTheme = prev; };
   }, [theme]);
+  // Cinematic power-on: the console assembles from the void once on mount. The
+  // class drives the boot animation, then clears so it never replays mid-case.
+  const [booting, setBooting] = useState(true);
+  useEffect(() => {
+    if (calm()) { setBooting(false); return; }
+    const t = setTimeout(() => setBooting(false), 1200);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     const el = briefEnd.current;
     if (!el || briefSeen) return;
@@ -544,7 +552,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   );
 
   return (
-    <div className={`sm-app${win ? " sm-app--capture" : ""}`} data-academy-theme={theme}>
+    <div className={`sm-app${win ? " sm-app--capture" : ""}${booting ? " sm-app--boot" : ""}`} data-academy-theme={theme}>
       <header className="sm-top">
         {onExit && (
           <button type="button" className="sm-back" onClick={onExit} aria-label="Back to the week" title="Back to the week">
