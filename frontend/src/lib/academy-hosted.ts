@@ -1530,7 +1530,10 @@ async function ssmOnline(instanceId: string): Promise<boolean> {
   try {
     const out = await ssm().send(new DescribeInstanceInformationCommand({ Filters: [{ Key: "InstanceIds", Values: [instanceId] }] }));
     return out.InstanceInformationList?.[0]?.PingStatus === "Online";
-  } catch {
+  } catch (err) {
+    // Quiet by design when the agent just isn't up yet, but a thrown call
+    // (vs. a plain non-online ping) is not that -- worth a trace to find.
+    console.error("ssmOnline: ping threw", instanceId, err instanceof Error ? `${err.name}: ${err.message}` : err);
     return false;
   }
 }
@@ -1792,6 +1795,9 @@ async function caseLabReadiness(
   try {
     inst = await describe(row.instanceId);
   } catch (err) {
+    // Swallowed into one of two bland reasons below, so the actual AWS error
+    // never reached a log anywhere -- "lab-unavailable" was unfalsifiable.
+    console.error("caseLabReadiness: describe failed", userId, err instanceof Error ? `${err.name}: ${err.message}` : err);
     return isAwsConfigError(err) ? "lab-unavailable" : "lab-not-running";
   }
   if (inst?.state !== "running") return "lab-not-running";
@@ -1801,6 +1807,7 @@ async function caseLabReadiness(
     );
     return out.InstanceInformationList?.[0]?.PingStatus === "Online" ? "ready" : "ssm-warming";
   } catch (err) {
+    console.error("caseLabReadiness: ssm ping failed", userId, err instanceof Error ? `${err.name}: ${err.message}` : err);
     return isAwsConfigError(err) ? "lab-unavailable" : "ssm-warming";
   }
 }
