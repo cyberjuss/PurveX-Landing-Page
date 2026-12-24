@@ -1013,3 +1013,25 @@ button.sm-frow:hover { transform: translateX(2px); }
 @media (prefers-reduced-motion: reduce) {
   .sm-app[data-academy-theme="dark"]::after { background: none; }
 }
+
+/* Capture moment (2026-12-24): the whole console reacts when a flag lands.
+   Event-driven and one-shot -- it blooms once on capture and clears itself,
+   so it reads as a reward, not ambient motion. The burst particles glow like
+   sparks against the dark void. */
+.sm-app--capture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(58% 55% at 50% 46%, color-mix(in srgb, var(--rd-good) 20%, transparent), transparent 70%);
+  animation: sm-capture 900ms var(--sm-ease) both;
+}
+@keyframes sm-capture { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+.sm-app[data-academy-theme="dark"].sm-app--capture::before {
+  background: radial-gradient(58% 55% at 50% 46%, color-mix(in srgb, var(--rd-good) 32%, transparent), transparent 72%);
+}
+.sm-app[data-academy-theme="dark"] .sm-burst { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rd-good) 55%, transparent)); }
+@media (prefers-reduced-motion: reduce) {
+  .sm-app--capture::before { animation: none; background: none; }
+}
