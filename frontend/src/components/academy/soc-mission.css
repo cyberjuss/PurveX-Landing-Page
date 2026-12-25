@@ -1186,7 +1186,7 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-note__who small { font-size: var(--ty-small); color: var(--rd-ink-3); }
 .sm-note__at { font-size: var(--ty-small); color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
 .sm-note__body { padding: 20px 20px 18px; }
-.sm-note__body p { margin: 0 0 12px; font-size: var(--ty-body); line-height: 1.62; }
+.sm-note__body p { margin: 0 0 12px; max-width: 68ch; font-size: var(--ty-body); line-height: 1.62; }
 .sm-note__body p:last-child { margin-bottom: 0; }
 .sm-note__asks { padding: 16px 20px 18px; border-top: 1px solid var(--rd-line-2); }
 .sm-note__k {
@@ -1198,21 +1198,19 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-note .sm-msg__asks { margin: 0; }
 
 /* The four things to demonstrate are the case in order, so they are numbered
-   and each says which step proves it. */
+   and each says which step proves it. Two across, one short line each: the
+   plan should be scannable in a glance, not another block to read. */
 .sm-prove {
   list-style: none;
   margin: 0; padding: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  border-top: 1px solid var(--rd-line-2);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 28px;
 }
 .sm-prove__item {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  column-gap: 14px; row-gap: 3px;
-  align-items: center;
-  padding: 15px 2px;
-  border-bottom: 1px solid var(--rd-line-2);
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 13px; row-gap: 4px;
+  align-items: start;
 }
 .sm-prove__ic {
   grid-row: 1 / 3; grid-column: 1;
@@ -1221,21 +1219,24 @@ button.sm-frow:hover { transform: translateX(2px); }
   color: var(--rd-accent);
   background: color-mix(in srgb, var(--rd-accent) 10%, var(--bg));
 }
-.sm-prove__n {
-  grid-row: 1; grid-column: 2;
-  justify-self: start;
+.sm-prove__t {
+  grid-column: 2;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 9px;
+  min-height: 30px;
+  font-size: var(--ty-note); font-weight: 650; color: var(--rd-ink);
+}
+.sm-prove__t b {
   font-size: var(--ty-micro); font-weight: 700;
   color: var(--rd-ink-3); font-variant-numeric: tabular-nums;
 }
-.sm-prove__t { grid-row: 1; grid-column: 2; margin-left: 22px; font-size: var(--ty-note); font-weight: 650; color: var(--rd-ink); }
 .sm-prove__at {
-  grid-row: 1; grid-column: 3;
   font-size: var(--ty-micro); font-weight: 600;
   letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--rd-accent);
 }
-.sm-prove__s { grid-row: 2; grid-column: 2 / 4; margin-left: 22px; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-3); }
-.sm-prove__item:last-child { border-bottom: 0; }
+.sm-prove__s { grid-column: 2; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-3); }
+
+@media (max-width: 620px) { .sm-prove { grid-template-columns: minmax(0, 1fr); } }
 
 /* Accepting is the end of the step, so the button carries what happens next
    instead of sitting alone above the dock. */
