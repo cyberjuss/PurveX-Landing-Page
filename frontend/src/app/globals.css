@@ -7434,7 +7434,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .ax-casebrief__badge { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: #fff; background: var(--rd-accent, #5546e0); box-shadow: 0 2px 10px color-mix(in srgb, var(--rd-accent, #5546e0) 35%, transparent); }
 .ax-casebrief__label { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rd-ink-3, #64748b); }
 .ax-casebrief[data-academy-theme="dark"].ax-casebrief--card,
-[data-academy-theme="dark"] .ax-casebrief--card { border-color: #223047; background: radial-gradient(130% 150% at 100% -30%, color-mix(in srgb, var(--rd-accent, #7e70e8) 20%, transparent), transparent 52%), linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #7e70e8) 14%, transparent), transparent 170px), #0d0b12; }
+[data-academy-theme="dark"] .ax-casebrief--card { border-color: #192234; background: radial-gradient(130% 150% at 100% -30%, color-mix(in srgb, var(--rd-accent, #7e70e8) 13%, transparent), transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #7e70e8) 7%, transparent), transparent 160px), #070810; }
 [data-academy-theme="dark"] .ax-casebrief--card::after { opacity: .7; }
 [data-academy-theme="dark"] .ax-casebrief__label { color: #8aa0bf; }
 [data-academy-theme="dark"] .ax-casebrief__status[data-live] { color: #b9b2f3; }
