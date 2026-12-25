@@ -40,8 +40,8 @@ html[data-academy-theme="dark"] .pm,
 .pm__scrim { position: absolute; inset: 0; background: rgba(8, 11, 22, 0.55); }
 .pm__panel {
   position: relative;
-  width: min(760px, 100%);
-  max-height: min(88vh, 820px);
+  width: min(900px, 100%);
+  max-height: min(90vh, 880px);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 26px;
@@ -121,7 +121,22 @@ html[data-academy-theme="dark"] .pm,
   mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black, transparent 90%);
 }
 .pm__canvas { position: relative; margin: 0 auto; }
-.pm__wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.pm__wires { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+/* The AWS network layers the assets sit inside, as labelled backdrops. Dashed
+   so they read as boundaries rather than more boxes, each tinted for what it
+   is: the VPC (accent), the subnet (neutral), the isolated pod (good). */
+.pm__zone { position: absolute; z-index: 1; border: 1px dashed var(--pm-line-strong); pointer-events: none; }
+.pm__zone > span {
+  position: absolute; top: -8px; left: 12px; padding: 0 7px;
+  background: var(--pm-soft);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px);
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--pm-ink-3); white-space: nowrap;
+}
+.pm__zone--vpc { border-color: color-mix(in srgb, var(--pm-accent) 42%, var(--pm-line-strong)); }
+.pm__zone--subnet { border-color: var(--pm-line-strong); }
+.pm__zone--pod { border-color: color-mix(in srgb, var(--pm-good) 46%, var(--pm-line-strong)); }
+.pm__zone--pod > span { color: color-mix(in srgb, var(--pm-good) 60%, var(--pm-ink-3)); }
 
 .pm__node {
   position: absolute; z-index: 6;
