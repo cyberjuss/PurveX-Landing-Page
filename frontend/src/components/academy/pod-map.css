@@ -40,7 +40,7 @@ html[data-academy-theme="dark"] .pm,
 .pm__scrim { position: absolute; inset: 0; background: rgba(8, 11, 22, 0.55); }
 .pm__panel {
   position: relative;
-  width: min(980px, 100%);
+  width: min(1240px, 100%);
   max-height: min(92vh, 940px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -102,7 +102,12 @@ html[data-academy-theme="dark"] .pm,
 .pm__chip[aria-pressed="true"] { color: var(--pm-ink); border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--pm-bg)); }
 .pm__chip--reset { margin-left: auto; color: var(--pm-ink-3); }
 
-.pm__board { display: grid; gap: 12px; }
+/* Console layout: the map on the left, a persistent detail reader on the right.
+   Stacks on narrower screens. */
+.pm__board { display: grid; grid-template-columns: auto minmax(300px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1240px) {
+  .pm__board { grid-template-columns: 1fr; }
+}
 
 /* The canvas: the same dot-grid stage lesson art uses, so it reads as a real
    place. Fixed-size canvas inside a scrollable stage, so narrow screens pan
@@ -183,7 +188,12 @@ html[data-academy-theme="dark"] .pm,
 /* The reader: what the selected box is, a few facts, why it is shaped that way,
    and the live DNS / firewall detail folded in for the machines and the
    firewall. */
-.pm__reader { border: 1px solid var(--pm-line); background: var(--pm-soft); padding: 15px 16px 16px; min-width: 0; }
+.pm__reader { align-self: stretch; border: 1px solid var(--pm-line); background: var(--pm-soft); padding: 14px 16px 16px; min-width: 0; }
+.pm__reader-head {
+  margin: 0 0 13px; padding-bottom: 11px; border-bottom: 1px solid var(--pm-line);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px);
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--pm-ink-3);
+}
 .pm__reader-kd { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px); letter-spacing: 0.1em; text-transform: uppercase; color: var(--pm-ink-3); }
 .pm__reader-nm { margin: 5px 0 0; font-family: var(--font-display); font-size: var(--ty-h4, 18px); font-weight: 700; letter-spacing: -0.01em; color: var(--pm-ink); }
 .pm__reader-facts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }

@@ -482,6 +482,7 @@ export function PodMap({ onClose }: { onClose: () => void }) {
               </div>
 
               <aside className="pm__reader" aria-live="polite">
+                <p className="pm__reader-head">Detail</p>
                 {selNode ? (
                   <>
                     <p className="pm__reader-kd">{selNode.kind}</p>
