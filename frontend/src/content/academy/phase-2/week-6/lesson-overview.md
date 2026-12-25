@@ -32,3 +32,11 @@ level: 2
 C2 evidence: A connection to the same outside address every 15 minutes | An outbound allow rule for one unknown address and port | PowerShell started by a task, connecting to the internet
 Not C2: A user browsing a news site | Windows Update contacting Microsoft | A failed sign-in from inside the network
 ```
+
+### Where This Week Sits
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and how much of it ever reaches your logs.
+
+```killchain
+at: 5
+```

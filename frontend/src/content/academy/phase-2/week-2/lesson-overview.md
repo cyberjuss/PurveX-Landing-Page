@@ -32,3 +32,11 @@ level: 1
 Can be studied: A caught attachment's first bytes | A sample's SHA-256 hash | Another firm's published analysis of the same lure
 Never seen: The attacker writing the payload | The attacker testing it against antivirus | The attacker choosing which exploit to buy
 ```
+
+### Where This Week Sits
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and how much of it ever reaches your logs.
+
+```killchain
+at: 1
+```

@@ -1,0 +1,53 @@
+/* The console's "How a case works" walkthrough. It borrows the portal tour's
+   card and spotlight (tour.css) and adds the motion: the step icon pops in
+   with a ring behind it, and the lit control breathes so the eye finds it. */
+
+.cg .tour__ic {
+  position: relative;
+  overflow: visible;
+}
+
+/* The icon itself pops in on every step (the card is keyed on the step index,
+   so this replays as you move through the run). */
+.cg__ic > svg {
+  animation: cg-pop 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* A ring that expands out of the icon once, then settles. */
+.cg__ic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--tour-accent);
+  opacity: 0;
+  animation: cg-ring 1.6s ease-out 160ms infinite;
+  pointer-events: none;
+}
+
+@keyframes cg-pop {
+  from { transform: scale(0.5) rotate(-12deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes cg-ring {
+  0%   { transform: scale(1); opacity: 0.55; }
+  70%  { transform: scale(1.75); opacity: 0; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* The lit control breathes, so it reads as "this is the thing I mean". */
+.cg .tour__spot {
+  animation: cg-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes cg-breathe {
+  0%, 100% { outline-color: var(--tour-accent); }
+  50%      { outline-color: color-mix(in srgb, var(--tour-accent) 45%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg__ic > svg,
+  .cg__ic::after,
+  .cg .tour__spot { animation: none; }
+  .cg__ic::after { opacity: 0; }
+}

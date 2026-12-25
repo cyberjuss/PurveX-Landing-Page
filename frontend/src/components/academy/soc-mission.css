@@ -891,22 +891,9 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-stuck__item--reveal:hover { background: color-mix(in srgb, var(--rd-warn, #f5b84b) 14%, transparent); }
 .sm-stuck__rule { height: 1px; margin: 6px 8px; background: var(--rd-line); }
 
-/* ---- Guide ---- */
-.sm-guide { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
-.sm-guide__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.66); backdrop-filter: blur(2px); }
-.sm-guide__card {
-  position: relative; width: min(560px, 100%); padding: 26px 26px 22px;
-  background: var(--panel); border: 1px solid var(--rd-line); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
-  animation: sm-stuck-in 0.22s var(--sm-ease) both;
-}
-.sm-guide__card .sm-eyebrow { display: flex; align-items: center; gap: 6px; }
-.sm-guide__h { margin: 6px 0 18px; font-family: var(--font-display, inherit); font-size: var(--ty-h2, 1.6rem); font-weight: 650; letter-spacing: -0.02em; color: var(--rd-ink); }
-.sm-guide__list { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 14px; }
-.sm-guide__list li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
-.sm-guide__ic { display: grid; place-items: center; width: 40px; height: 40px; color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 14%, transparent); }
-.sm-guide__list b { display: block; font-size: var(--ty-note); font-weight: 650; color: var(--rd-ink); }
-.sm-guide__list small { display: block; margin-top: 3px; font-size: var(--ty-small); line-height: 1.55; color: var(--rd-ink-2); }
-.sm-guide__go { width: 100%; justify-content: center; }
+/* The Guide is no longer a modal: it is an anchored walkthrough that points at
+   the real controls on the page. Its styles live in case-guide.css, on top of
+   the portal's own coach-mark styles in tour.css. */
 
 @media (max-width: 720px) {
   .sm-dock { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px; }
@@ -919,7 +906,7 @@ button.sm-frow:hover { transform: translateX(2px); }
   .sm-dock { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sm-stuck, .sm-guide__card { animation: none; }
+  .sm-stuck { animation: none; }
 }
 
 /* ==== A week's case in the SOC Center console (soc-case.tsx) ====

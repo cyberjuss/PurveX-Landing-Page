@@ -32,3 +32,11 @@ level: 2
 Exploitation: A guessed password signs in successfully | A user runs a disguised attachment | A flaw in a public server lets code run
 Not yet: Failed sign-ins against names that do not exist | An attachment caught by the gateway | A phishing email that nobody opened
 ```
+
+### Where This Week Sits
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and how much of it ever reaches your logs.
+
+```killchain
+at: 3
+```

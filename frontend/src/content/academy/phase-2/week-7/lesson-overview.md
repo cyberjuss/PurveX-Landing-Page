@@ -32,3 +32,11 @@ level: 2
 Actions on Objectives: Client records copied into one archive on an IT share | An account replicating password data from the domain controller | Files encrypted with a ransom note
 Earlier stage: A scheduled task that beacons every 15 minutes | A password spray against six accounts | A disguised attachment on a share
 ```
+
+### Where This Week Sits
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and how much of it ever reaches your logs.
+
+```killchain
+at: 6
+```

@@ -11,6 +11,7 @@ import {
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
+import { CaseGuide } from "./case-guide";
 import { CoachChat } from "./coach-chat";
 import { useCoach } from "./coach-context";
 import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
@@ -1293,31 +1294,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
 
       </div>
 
-      {guideOpen && (
-        <div className="sm-guide" role="dialog" aria-modal="true" aria-labelledby="sm-guide-h">
-          <div className="sm-guide__scrim" onClick={closeGuide} aria-hidden />
-          <div className="sm-guide__card">
-            <p className="sm-eyebrow"><Compass size={13} aria-hidden /> Guide</p>
-            <h2 id="sm-guide-h" className="sm-guide__h">How a case works</h2>
-            <ul className="sm-guide__list">
-              {[
-                { icon: ListOrdered, t: "Six steps, in order", s: "They run down the left. Each one opens when the one before it is done, and you can go back to any step you have finished." },
-                { icon: Target, t: "One thing at a time", s: "Every step starts with your goal and a short list. The thing to do now is marked, and items tick themselves as your work lands." },
-                { icon: ShieldCheck, t: "Range checks your work", s: "Your answers come from your own lab and Sentinel logs, and Range verifies them there. Typing a guess is not enough." },
-                { icon: LifeBuoy, t: "Stuck? Ask for a hint", s: "Stuck? at the foot of every step has hints, the brief and Coach. Coach asks you questions back rather than giving you the answer." },
-              ].map((r) => (
-                <li key={r.t}>
-                  <span className="sm-guide__ic" aria-hidden><r.icon size={18} /></span>
-                  <span><b>{r.t}</b><small>{r.s}</small></span>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="sm-btn sm-btn--prim sm-guide__go" onClick={closeGuide} autoFocus>
-              {started ? "Back to the case" : "Start the case"} <ArrowRight size={16} aria-hidden />
-            </button>
-          </div>
-        </div>
-      )}
+      {guideOpen && <CaseGuide onClose={closeGuide} started={started} />}
 
       {toast && (
         <div className="sm-toast" key={toast.n} role="status">

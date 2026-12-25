@@ -350,7 +350,7 @@ function markSeen(key: string) {
 
 /** The first element the selector matches that is actually rendered. A hidden
  *  element still matches, so size is what decides. */
-function findTarget(sel?: string): HTMLElement | null {
+export function findTarget(sel?: string): HTMLElement | null {
   if (!sel) return null;
   for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
     const r = el.getBoundingClientRect();
@@ -361,14 +361,14 @@ function findTarget(sel?: string): HTMLElement | null {
 
 /** Below this width every step is a centred card: there is no room beside a
  *  control for a card that does not cover it. */
-const NARROW = 720;
-const CARD_W = 380;
+export const NARROW = 720;
+export const CARD_W = 380;
 const GAP = 14;
 const EDGE = 12;
 /** Room the lit outline gets around its control. */
-const PAD = 6;
+export const PAD = 6;
 
-type Box = { top: number; left: number; width: number; height: number };
+export type Box = { top: number; left: number; width: number; height: number };
 
 /** Brings the control into view, with room above or below it for the card,
  *  clear of the sticky header. */
@@ -391,10 +391,10 @@ function reveal(el: HTMLElement, ch: number) {
   window.scrollTo({ top: window.scrollY + y, behavior: reduce ? "auto" : "smooth" });
 }
 
-type Side = "below" | "above" | "right" | "left" | "over";
+export type Side = "below" | "above" | "right" | "left" | "over";
 
 /** Where the card goes: under the control, else over it, else beside it. */
-function place(b: Box, cw: number, ch: number): { top: number; left: number; side: Side } {
+export function place(b: Box, cw: number, ch: number): { top: number; left: number; side: Side } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const x = (v: number) => Math.min(Math.max(v, EDGE), vw - cw - EDGE);
@@ -411,7 +411,7 @@ function place(b: Box, cw: number, ch: number): { top: number; left: number; sid
 }
 
 /** The small pointer on the card's edge, aimed at the middle of the control. */
-function caret(b: Box, at: { top: number; left: number; side: Side }, cw: number, ch: number) {
+export function caret(b: Box, at: { top: number; left: number; side: Side }, cw: number, ch: number) {
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
   const cx = clamp(b.left + b.width / 2, at.left + 22, at.left + cw - 22);
   const cy = clamp(b.top + Math.min(b.height, 120) / 2, at.top + 22, at.top + ch - 22);
