@@ -1,12 +1,30 @@
-/* The case lead's portrait (case-face.tsx). Flat shapes, square like every
-   other surface in the console, so the figure reads as part of the interface
-   rather than a pasted-in illustration. Skin and hair are literal tones: a
-   face should not invert with the theme. Only the tile and the shoulders
-   follow the academy tokens. */
-.cf { display: block; flex: none; }
-.cf__bg { fill: color-mix(in srgb, var(--rd-accent) 16%, var(--bg)); }
-.cf__body { fill: var(--rd-accent); }
+/* Portraits for the people in a case (case-face.tsx). Flat shapes, square
+   like every other surface in the console, so a figure reads as part of the
+   interface rather than a pasted-in illustration.
+
+   Skin and hair are literal tones on the element: a face should not invert
+   with the theme. Everything else comes from an accent the host sets, so the
+   same portrait works in the SOC console and in the Coach panel, which carry
+   different token sets. The tile is a wash over whatever is behind it, so no
+   background token has to exist. */
+.cf {
+  --cf-accent: var(--rd-accent, #5546e0);
+  display: block;
+  flex: none;
+}
+.cf__bg { fill: color-mix(in srgb, var(--cf-accent) 17%, transparent); }
+.cf__body { fill: var(--cf-accent); }
 .cf__gear { stroke: #f4f4f8; opacity: 0.9; }
 .cf__gear--fill { fill: #f4f4f8; stroke: none; opacity: 0.9; }
 
-.sm-app[data-academy-theme="dark"] .cf__bg { fill: color-mix(in srgb, var(--rd-accent) 24%, #000); }
+/* Coach: a built thing, in the accent rather than in skin. */
+.cf__shell { stroke: var(--cf-accent); }
+.cf__shellfill { fill: var(--cf-accent); }
+.cf__visor { fill: color-mix(in srgb, var(--cf-accent) 72%, #000); }
+.cf__eye { fill: #f4f4f8; }
+
+/* The student: the figure with no features. */
+.cf__plain { fill: color-mix(in srgb, var(--cf-accent) 36%, transparent); }
+
+/* The Coach panel runs its own palette, so the portraits follow it there. */
+.pc .cf, .pc-turn .cf { --cf-accent: var(--pc-accent, #5546e0); }
