@@ -27,6 +27,8 @@ export interface DeckSlide {
   art?: string;
   /** A drag-and-drop activity, which takes the whole slide. */
   activity?: DeckActivity;
+  /** An interactive kill-chain diagram slide; the value is the stage (0-6) this week sits on. */
+  killchain?: number;
   /** The closing recap: each key term with the sentence that taught it. */
   recap?: RecapItem[];
   /** The week's essential question, shown as the deck's opening slide. */
@@ -218,7 +220,7 @@ function parseChoice(mode: "check" | "predict", lines: string[]): DeckActivity |
 // block becomes a slide of its own.
 export function splitLessonIntoDeck(markdown: string, label: string): DeckSlide[] {
   const tokens = marked.lexer(markdown.replace(/\r\n/g, "\n"));
-  type Draft = { title: string; cont: boolean; raw: string[]; words: number; art?: string; activity?: DeckActivity };
+  type Draft = { title: string; cont: boolean; raw: string[]; words: number; art?: string; activity?: DeckActivity; killchain?: number };
   const slides: Draft[] = [];
   let title = label;
   let depth = 0;
@@ -252,6 +254,14 @@ export function splitLessonIntoDeck(markdown: string, label: string): DeckSlide[
         continue;
       }
     }
+    // An interactive kill-chain diagram: ```killchain with `at: N` (the stage,
+    // 0-6, this week sits on). It becomes a slide of its own, like an activity.
+    if (depth === 0 && token.type === "code" && token.lang === "killchain") {
+      const m = /^\s*at:\s*([0-6])\s*$/im.exec(token.text);
+      slides.push({ title, cont: Boolean(current()), raw: [], words: 0, killchain: m ? Number(m[1]) : 0 });
+      open(true);
+      continue;
+    }
     const n = words(token.raw);
     const startsBlock = token.type === "paragraph" || token.type === "html" || token.type === "blockquote";
     const slide = current();
@@ -263,7 +273,7 @@ export function splitLessonIntoDeck(markdown: string, label: string): DeckSlide[
   }
 
   const deck: DeckSlide[] = slides
-    .filter((s) => s.activity || s.raw.join("").trim().length > 0)
+    .filter((s) => s.activity || s.killchain !== undefined || s.raw.join("").trim().length > 0)
     .map((s) => {
       // Two newlines, not one: "space" tokens between blocks were dropped
       // above, so a single join() newline let a list swallow the paragraph
@@ -271,11 +281,12 @@ export function splitLessonIntoDeck(markdown: string, label: string): DeckSlide[
       const body = s.raw.join("\n\n").trim();
       return {
         title: s.title,
-        cont: s.cont && !s.activity,
+        cont: s.cont && !s.activity && s.killchain === undefined,
         markdown: body,
         visual: VISUAL.test(body),
         ...(s.art ? { art: s.art } : {}),
         ...(s.activity ? { activity: s.activity } : {}),
+        ...(s.killchain !== undefined ? { killchain: s.killchain } : {}),
       };
     });
 
