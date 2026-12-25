@@ -1686,8 +1686,8 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 .lk__page--qhero .lk-question__art { display: none; }
 /* The photo hero gives the question the whole width, so let it run wider and
    larger instead of stacking into a tall narrow column. */
-.lk__page--qhero .lk-question__text { color: #fff; max-width: min(92%, 30ch); font-size: clamp(32px, 4.6vw, 58px); line-height: 1.06; }
-.lk__page--qhero .lk-question__text.is-long { max-width: min(94%, 36ch); font-size: clamp(30px, 4.2vw, 52px); line-height: 1.1; }
+.lk__page--qhero .lk-question__text { color: #fff; max-width: min(92%, 34ch); font-size: clamp(26px, 3.2vw, 42px); line-height: 1.14; }
+.lk__page--qhero .lk-question__text.is-long { max-width: min(94%, 46ch); font-size: clamp(23px, 2.7vw, 34px); line-height: 1.2; }
 .lk__page--qhero .lk-question .rd-kicker { color: var(--tab-accent, #c7bcff); }
 .lk__page--qhero .lk-question__path li { color: rgba(255, 255, 255, 0.84); }
 .lk__page--qhero .lk-question__path { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.2); }
