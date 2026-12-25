@@ -1,0 +1,43 @@
+/* Interactive kill-chain diagram for Phase 2 lessons. Inherits the academy
+   --rd-* tokens from the lesson shell, so it follows the portal light/dark
+   theme and stays square with hairline edges. */
+.kcm { display: grid; gap: 18px; }
+
+.kcm__track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 680px) { .kcm__track { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kcm__track li { min-width: 0; }
+
+.kcm__stage {
+  position: relative; width: 100%; display: grid; justify-items: center; gap: 7px;
+  padding: 13px 6px 10px; border: 1px solid var(--rd-line); background: var(--rd-surface, transparent);
+  color: var(--rd-ink-2); font: inherit; cursor: pointer; text-align: center;
+  transition: border-color var(--ax-dur-fast, 150ms), color var(--ax-dur-fast, 150ms), background var(--ax-dur-fast, 150ms);
+}
+.kcm__stage:hover { border-color: var(--rd-accent); color: var(--rd-accent); }
+.kcm__stage:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 2px; }
+.kcm__ic { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--rd-line); color: inherit; }
+.kcm__nm { font-size: 12px; font-weight: 650; line-height: 1.2; }
+.kcm__no { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
+
+.kcm__stage--past { color: var(--rd-ink-3); }
+.kcm__stage--here { border-color: var(--rd-accent); }
+.kcm__stage--here .kcm__ic { background: var(--rd-accent); border-color: var(--rd-accent); color: #fff; }
+.kcm__stage--here .kcm__nm { color: var(--rd-ink); }
+.kcm__stage.is-sel { border-color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 8%, transparent); color: var(--rd-ink); }
+.kcm__stage.is-sel .kcm__ic { color: var(--rd-accent); border-color: var(--rd-accent); }
+.kcm__stage--here.is-sel .kcm__ic { background: var(--rd-accent); color: #fff; }
+
+.kcm__detail { border: 1px solid var(--rd-line); padding: 16px 18px 18px; }
+.kcm__kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rd-accent); }
+.kcm__name { margin: 5px 0 7px; font-family: var(--font-display, inherit); font-size: clamp(19px, 2.2vw, 23px); font-weight: 700; letter-spacing: -0.01em; color: var(--rd-ink); }
+.kcm__does { margin: 0 0 14px; font-size: 15px; line-height: 1.55; color: var(--rd-ink-2); }
+
+.kcm__split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .kcm__split { grid-template-columns: 1fr; } }
+.kcm__lane { border: 1px solid var(--rd-line); padding: 12px 13px; }
+.kcm__lane-h { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.kcm__lane-h svg { flex: none; }
+.kcm__lane p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--rd-ink-2); }
+.kcm__lane--hidden .kcm__lane-h { color: var(--rd-ink-3); }
+.kcm__lane--seen .kcm__lane-h { color: var(--rd-good); }
+.kcm__lane--seen { border-color: color-mix(in srgb, var(--rd-good) 40%, var(--rd-line)); background: color-mix(in srgb, var(--rd-good) 6%, transparent); }

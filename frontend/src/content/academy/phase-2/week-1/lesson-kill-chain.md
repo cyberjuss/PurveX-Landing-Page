@@ -24,6 +24,14 @@ Here are the seven stages, in the order an attacker works through them:
 
 Notice that the first two stages happen almost entirely on the attacker's side. That matters for how you work, because it means most of the evidence you will ever hold begins at Delivery.
 
+### Walk the Chain
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and, the part that decides your job, how much of it ever reaches your logs.
+
+```killchain
+at: 0
+```
+
 ```order
 prompt: Put the seven stages of the Cyber Kill Chain in order.
 level: 1

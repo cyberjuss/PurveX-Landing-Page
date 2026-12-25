@@ -9,6 +9,7 @@ import { curlyQuotes } from "@/lib/typography";
 import type { TrailLink } from "./trail-dock";
 import { SlideArt, pickScenes, type Scene } from "./slide-art";
 import { DragActivity } from "./drag-activity";
+import { KillChainMap } from "./kill-chain-map";
 import { ConceptTriad } from "./concept-triad";
 import { RiskMatrix } from "./risk-matrix";
 import { LessonBanner } from "./lesson-banner";
@@ -518,7 +519,7 @@ export function LessonDeck({
         <div className="lk__stage">
         <div
           key={index}
-          className={`lk__slide${slide.visual ? " lk__slide--media" : ""}${slide.activity || slide.recap ? " lk__slide--activity" : ""}${
+          className={`lk__slide${slide.visual ? " lk__slide--media" : ""}${slide.activity || slide.recap || slide.killchain !== undefined ? " lk__slide--activity" : ""}${
             slide.recap ? " lk__slide--recap" : ""
           }${slide.question ? " lk__slide--question" : ""}${moved.current ? (dir === 1 ? " ax-enter-fwd" : " ax-enter-back") : ""}`}
         >
@@ -550,6 +551,8 @@ export function LessonDeck({
           <header className="lk__head">
             {slide.recap ? (
               <span className="rd-kicker">In 30 seconds</span>
+            ) : slide.killchain !== undefined ? (
+              <span className="rd-kicker">The kill chain</span>
             ) : slide.activity ? (
               <span className="rd-kicker">
                 {slide.activity.kind !== "choice" ? "Try it" : slide.activity.mode === "predict" ? "Predict first" : "Check yourself"}
@@ -563,7 +566,7 @@ export function LessonDeck({
               slide.title !== label && <span className="rd-kicker">{label}</span>
             )}
             <h2 className="lk__title">
-              {curlyQuotes(slide.recap ? `What ${label} taught you` : slide.activity ? label : slide.title)}
+              {curlyQuotes(slide.recap ? `What ${label} taught you` : slide.killchain !== undefined ? "Where this week sits on the kill chain" : slide.activity ? label : slide.title)}
               {slide.cont ? <span className="lk__cont"> (cont.)</span> : null}
             </h2>
           </header>
@@ -571,6 +574,8 @@ export function LessonDeck({
           <div className="lk__body">
             {slide.recap ? (
               <Recap items={slide.recap} slides={total - 1} activities={slides.filter((s) => s.activity).length} where={label} />
+            ) : slide.killchain !== undefined ? (
+              <KillChainMap at={slide.killchain} />
             ) : slide.activity ? (
               <DragActivity activity={slide.activity} />
             ) : (
