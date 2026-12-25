@@ -649,12 +649,10 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
 
         <main className="sm-main" ref={mainRef}>
           <div className="sm-main__inner sm-enter" key={complete ? "done" : step}>
-            {(preview || live) && !previewHidden && (
+            {preview && !previewHidden && (
               <p className="sm-preview">
                 <Sparkles size={14} aria-hidden />
-                <span>{live
-                  ? <><strong>Live hunt.</strong> Steps 1 to 3 run on the case Range just planted in your lab, and your ten answers are graded against it. The detection, triage and report steps are simulated until the Sentinel integration ships.</>
-                  : <><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. Steps that wait on your lab and Sentinel are simulated with a button.</>}</span>
+                <span><strong>Preview on sample data.</strong> Nothing here touches your lab or is saved. Steps that wait on your lab and Sentinel are simulated with a button.</span>
                 <button type="button" className="sm-preview__x" onClick={() => setPreviewHidden(true)} aria-label="Hide this note"><X size={14} /></button>
               </p>
             )}
