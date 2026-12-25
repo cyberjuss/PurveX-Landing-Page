@@ -109,6 +109,16 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // When the lead speaks: the brief, then each step, then the close.
   const T = caseDef.clock ?? ["13:58", "13:59", "14:01", "14:12", "14:22", "14:27", "14:34"];
   const eventTime = (i: number) => `${caseDef.burstAt}:${String(12 + i * 9).padStart(2, "0")}`;
+  /** Every case runs on its own shift: Week 0 opens at 06:10, Week 7 at 13:00.
+   *  The case log and the rule panel used to be stamped with Week 1's
+   *  afternoon, so a 06:10 alert logged its findings at 14:05. These place a
+   *  moment on the case's own clock instead, between two of its messages. */
+  const mins = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+  const clock = (total: number) => `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  /** Step n of the way from a to b, so n findings land in order between two messages. */
+  const between = (a: string, b: string, n: number, of: number) => clock(mins(a) + Math.round(((mins(b) - mins(a)) * (n + 1)) / (of + 1)));
+  const ruleAt = between(T[3], T[4], 0, 1);
+  const raisedAt = T[4];
   // Controls that stand in for the student's real lab and workspace. In live
   // mode the hunt runs on the real plant, but the Sentinel-backed steps
   // (detection, triage, report) are still simulated until that integration.
@@ -455,13 +465,13 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   type LogRow = { t: string; e: ReactNode; i: LucideIcon };
   const caseLog = ([
     started && { t: T[0], i: MessageSquare, e: <>{DEMO.incident} assigned to you by {P.name}</> },
-    done.has(2) && { t: "14:01", i: Terminal, e: <>Activity replayed on {DEMO.host}: {V.commands.length} events</> },
-    ...DEMO.flags.map((f, i) => !!solved[f.id] && { t: `14:${String(5 + i * 2).padStart(2, "0")}`, i: [User, ListOrdered, Clock, Server][i] ?? Flag, e: f.log(V) }),
-    ruleFound && { t: "14:16", i: ShieldCheck, e: <>Detection rule deployed</> },
-    pipeIdx >= raisedIdx && { t: "14:21", i: Siren, e: <>{DEMO.triageIncident} raised: <b>{DEMO.replayAccount}</b></> },
-    pipe === "pass" && { t: "14:22", i: Check, e: <>Rule tested: no false positive</> },
-    triaged && { t: "14:26", i: Gavel, e: <>{DEMO.triageIncident} classified as true positive</> },
-    submitted && { t: "14:33", i: Send, e: <>Report submitted to {P.name}</> },
+    done.has(2) && { t: T[2], i: Terminal, e: <>Activity replayed on {DEMO.host}: {V.commands.length} events</> },
+    ...DEMO.flags.map((f, i) => !!solved[f.id] && { t: between(T[2], T[3], i, DEMO.flags.length), i: [User, ListOrdered, Clock, Server][i] ?? Flag, e: f.log(V) }),
+    ruleFound && { t: ruleAt, i: ShieldCheck, e: <>Detection rule deployed</> },
+    pipeIdx >= raisedIdx && { t: raisedAt, i: Siren, e: <>{DEMO.triageIncident} raised: <b>{DEMO.replayAccount}</b></> },
+    pipe === "pass" && { t: raisedAt, i: Check, e: <>Rule tested: no false positive</> },
+    triaged && { t: between(T[4], T[5], 0, 1), i: Gavel, e: <>{DEMO.triageIncident} classified as true positive</> },
+    submitted && { t: T[6], i: Send, e: <>Report submitted to {P.name}</> },
   ] as (LogRow | false)[]).filter((x): x is LogRow => x !== false);
 
   // What each step asks for, as a goal and a short list that ticks itself as the
@@ -1026,11 +1036,11 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 {!ruleFound ? (
                   <div className="sm-card sm-scan">
                     <span className="sm-scan__ring" aria-hidden><i /></span>
-                    <span><strong>Scanning {DEMO.workspace} for new analytics rules</strong><span>No new rules since the mission started · last checked 14:12</span></span>
+                    <span><strong>Scanning {DEMO.workspace} for new analytics rules</strong><span>No new rules since the mission started · last checked {T[3]}</span></span>
                   </div>
                 ) : (
                   <div className="sm-card sm-rule">
-                    <div className="sm-rule__head"><ShieldCheck size={17} className="sm-ic--good" /><span className="sm-rule__name">{DEMO.rule.name}</span><span className="sm-rule__meta">Scheduled · every 5 min · found 14:16</span></div>
+                    <div className="sm-rule__head"><ShieldCheck size={17} className="sm-ic--good" /><span className="sm-rule__name">{DEMO.rule.name}</span><span className="sm-rule__meta">Scheduled · every 5 min · found {ruleAt}</span></div>
                     <div className="sm-term"><pre><Kql code={DEMO.rule.kql} /></pre></div>
                   </div>
                 )}
@@ -1091,7 +1101,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     <div className="sm-inc__meta">
                       <span className="sm-sev">{DEMO.severity}</span>
                       <span className="sm-inc__no">{DEMO.triageIncident}</span>
-                      <span>· Raised 14:21 by your rule</span>
+                      <span>· Raised {raisedAt} by your rule</span>
                     </div>
                     <p className="sm-inc__title">{DEMO.rule.name} on {DEMO.host}</p>
                     <div className="sm-ents">
