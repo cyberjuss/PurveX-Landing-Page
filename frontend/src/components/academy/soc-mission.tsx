@@ -144,6 +144,8 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const [shake, setShake] = useState<string | null>(null);
   const [win, setWin] = useState<string | null>(null);
   const [firstTry, setFirstTry] = useState(false);
+  /** The flag whose answer is being shown, right after the last try is spent. */
+  const [shown, setShown] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
   // Rewards: a toast for every verified step.
   const [toast, setToast] = useState<{ n: number; title: string; sub: string; icon: LucideIcon } | null>(null);
@@ -207,7 +209,13 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const { busy: coachBusy, send: sendCoach, setPlace } = useCoach();
 
   const solvedCount = DEMO.flags.filter((f) => solved[f.id]).length;
-  const activeFlag = focusFlag && !solved[focusFlag] ? focusFlag : DEMO.flags.find((f) => !solved[f.id])?.id;
+  /** A flag nobody can answer any more: five misses and the answer is shown.
+   *  It still counts as finished, or the case would be unwinnable from one
+   *  bad run of guesses. "Captured" stays honest and counts only the ones
+   *  the student actually got. */
+  const spent = (id: string) => !solved[id] && (tries[id] ?? 0) >= MAX_TRIES;
+  const flagsLeft = DEMO.flags.filter((f) => !solved[f.id] && !spent(f.id)).length;
+  const activeFlag = focusFlag && !solved[focusFlag] && !spent(focusFlag) ? focusFlag : DEMO.flags.find((f) => !solved[f.id] && !spent(f.id))?.id;
   const queries = DEMO.queries.map((q) => ({ ...q, q: q.q.replace("{last}", V.account.split(".")[1]) }));
   const queriesSeen = queries.length + solvedCount;
   const complete = done.size === 6;
@@ -216,11 +224,11 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // records the hunt score server-side. Fire once.
   const huntSent = useRef(false);
   useEffect(() => {
-    if (live && onHuntComplete && !huntSent.current && DEMO.flags.length > 0 && solvedCount === DEMO.flags.length) {
+    if (live && onHuntComplete && !huntSent.current && DEMO.flags.length > 0 && flagsLeft === 0) {
       huntSent.current = true;
       onHuntComplete(guesses);
     }
-  }, [live, onHuntComplete, solvedCount, DEMO.flags.length, guesses]);
+  }, [live, onHuntComplete, flagsLeft, DEMO.flags.length, guesses]);
   const started = done.has(1);
   const verified = ([2, 3, 4, 5, 6] as StepId[]).filter((id) => done.has(id)).length;
 
@@ -296,11 +304,14 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
         setWin(null);
       }, 1300);
     } else {
+      const spentNow = (tries[id] ?? 0) + 1 >= MAX_TRIES;
       setTries((t) => ({ ...t, [id]: (t[id] ?? 0) + 1 }));
       setMissMsg((m) => ({ ...m, [id]: "That answer doesn't match your telemetry. Review the events and try again." }));
       setShake(id);
       setStreak(0);
       setTimeout(() => setShake((s) => (s === id ? null : s)), 650);
+      // Out of tries: show the answer rather than leaving a dead form behind.
+      if (spentNow) setShown(id);
     }
   };
 
@@ -479,7 +490,9 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     3: {
       goal: DEMO.huntGoal,
       time: "15 min",
-      todos: DEMO.flags.map((f, i) => ({ icon: flagIcons[i] ?? Flag, text: `Flag ${i + 1} · ${f.name}`, ok: !!solved[f.id] })),
+      // A flag whose tries are spent is finished too, or the dock would keep
+      // pointing at a flag nobody can answer any more.
+      todos: DEMO.flags.map((f, i) => ({ icon: flagIcons[i] ?? Flag, text: `Flag ${i + 1} · ${f.name}`, ok: !!solved[f.id] || spent(f.id) })),
     },
     4: {
       goal: "Write a rule that catches this pattern again, then prove it on a new variant.",
@@ -661,7 +674,6 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 <header className="sm-open__top">
                   <p className="sm-eyebrow">{DEMO.eyebrow}</p>
                   <h1 className="sm-h">{DEMO.title}</h1>
-                  <p className="sm-lead">{DEMO.lead}</p>
                 </header>
 
                 <div className="sm-open__grid">
@@ -761,7 +773,6 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
               <section>
                 {head(2)}
                 {noor(T[1], DEMO.msgs.replay)}
-                <p className="sm-lead">Range runs the recorded session on your {DEMO.host}. The details stay sealed here and appear only in your Sentinel logs.</p>
                 <div className={building ? "sm-attck is-building" : "sm-attck"} key={V.code}>
                   <div className="sm-attck__head">
                     <span className="sm-attck__k">{building ? <><Loader2 size={13} className="sm-spin" /> Generating a new variant</> : "MITRE ATT&CK mapping"}</span>
@@ -880,7 +891,17 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                         </div>
                       );
                     }
-                    if (f.id !== activeFlag) {
+                    if (left <= 0 && shown !== f.id) {
+                      return (
+                        <div key={f.id} className="sm-frow sm-frow--shown">
+                          <span className="sm-frow__ic"><Eye size={14} /></span>
+                          <span className="sm-frow__name">Flag {i + 1} · {f.name}</span>
+                          <span className="sm-frow__q sm-mono">{V.answers[f.id]?.[0]}</span>
+                          <span className="sm-frow__pts">Answer shown</span>
+                        </div>
+                      );
+                    }
+                    if (f.id !== activeFlag && f.id !== shown) {
                       return (
                         <button key={f.id} type="button" className="sm-frow" onClick={() => setFocusFlag(f.id)}>
                           <span className="sm-frow__ic"><Flag size={13} /></span>
@@ -909,6 +930,15 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                               <span className="sm-badge"><Sparkles size={13} /> {streak > 1 ? `${streak} consecutive first attempts` : "First attempt"}</span>
                             )}
                           </div>
+                        ) : shown === f.id ? (
+                          <div className="sm-shown" role="status">
+                            <span className="sm-shown__ic" aria-hidden><Eye size={18} /></span>
+                            <span className="sm-shown__t">
+                              <strong>Out of tries</strong>
+                              <span>The answer was <span className="sm-mono">{V.answers[f.id]?.[0]}</span>. Find it in your own logs before you move on, so the next one is yours.</span>
+                            </span>
+                            <button type="button" className="sm-btn" onClick={() => setShown(null)}>Next flag <ArrowRight size={15} /></button>
+                          </div>
                         ) : (
                           <>
                             <form className="sm-guess" onSubmit={(e) => { e.preventDefault(); submitFlag(f.id, V.answers[f.id]); }}>
@@ -929,7 +959,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                               {missMsg[f.id] && <span className="sm-miss" role="status" key={tries[f.id]}><X size={14} strokeWidth={3} /> {missMsg[f.id]}</span>}
                               {!hints[f.id] && <button type="button" className="sm-linkbtn" onClick={() => setHints((h) => ({ ...h, [f.id]: true }))}><Lightbulb size={14} /> Show a hint</button>}
                               <button type="button" className="sm-linkbtn" onClick={() => askCoach(`I'm stuck on flag ${i + 1}: ${f.q}`)}><Bot size={14} /> Ask Coach</button>
-                              <span className="sm-tries">{left} of {MAX_TRIES} tries left</span>
+                              <span className={left === 1 ? "sm-tries sm-tries--last" : "sm-tries"}>{left === 1 ? "Last try, then the answer is shown" : `${left} of ${MAX_TRIES} tries left`}</span>
                             </div>
                             {hints[f.id] && <p className="sm-hint"><Lightbulb size={14} /> <span>{f.hint}</span></p>}
                           </>
@@ -938,7 +968,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     );
                   })}
                 </div>
-                {solvedCount === DEMO.flags.length && (
+                {flagsLeft === 0 && (
                   <div className="sm-sec sm-unsealed">
                     <h2 className="sm-sec__h"><Fingerprint size={17} className="sm-ic--accent" /> What you uncovered<small>Unsealed from your logs</small></h2>
                     <div className="sm-card">
@@ -974,20 +1004,11 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       ))}
                     </ol>
                   </div>
-                  {/* Shown only once a flag has run out tries worth of patience,
-                      not on every visit -- sample data still has an answer to
-                      find, and surfacing it before anyone's stuck skips that. */}
-                  {sim && DEMO.flags.some((f) => !solved[f.id] && (tries[f.id] ?? 0) >= 3) && (
-                    <p className="sm-demo-ans">
-                      <span>{preview ? "Sample answers" : "Demo answers"}</span>
-                      {V.answerHint.split(" · ").map((a) => <code key={a}>{a}</code>)}
-                    </p>
-                  )}
                 </div>
                 <div className="sm-actions">
-                  <button type="button" className="sm-btn sm-btn--prim" disabled={solvedCount < DEMO.flags.length} onClick={() => finish(3)}>Build the detection</button>
+                  <button type="button" className="sm-btn sm-btn--prim" disabled={flagsLeft > 0} onClick={() => finish(3)}>Build the detection</button>
                   {openDefender}
-                  {solvedCount < DEMO.flags.length && <span className="sm-actions__note">Capture all {DEMO.flags.length} flags to continue.</span>}
+                  {flagsLeft > 0 && <span className="sm-actions__note">{flagsLeft} {flagsLeft === 1 ? "flag" : "flags"} still open.</span>}
                 </div>
               </section>
             )}
