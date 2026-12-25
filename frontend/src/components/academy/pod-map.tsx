@@ -2,17 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { Database, Globe, Loader2, Monitor, RotateCcw, ShieldCheck, X, type LucideIcon } from "lucide-react";
+import { Database, Globe, Loader2, Lock, Monitor, Network, RotateCcw, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
 import "./pod-map.css";
 
-// The pod's own network, read from the lab's live snapshot rather than drawn
-// from memory -- same data the "confirm the map" challenge has the student pull
-// by hand, surfaced here as a diagram they can move around and poke at. It is an
-// orientation aid for a lab they have not opened yet, a surface-level version of
-// the full AWS architecture map: only the four things a student actually touches
-// (the internet, the firewall it has to cross, and their two machines), not the
-// gateway, IAM and SSM plumbing underneath.
+// The analyst's own environment, drawn as an interactive AWS architecture map:
+// their two assets (the AD domain controller and the Ubuntu box) sitting inside
+// the real network the range builds around them -- the VPC, the public subnet,
+// the security group that isolates their pod, and the internet gateway. The two
+// machines and their live detail (IP, DNS, host firewall) come from the pod's
+// own snapshot; the AWS network pieces are constant across every pod and come
+// from the range's Terraform (lab-environment/hosted/terraform/main.tf).
 type Node = { role: "dc" | "desktop"; label: string; os: string; ip: string | null };
 type Dns = { name: string; ip: string };
 type Rule = { name: string; enabled: boolean; direction: string; action: string; localPort: string; remoteAddress: string };
@@ -40,17 +40,16 @@ function useNetwork() {
   return { net, error };
 }
 
-// ---- canvas + node geometry ------------------------------------------------
+// ---- canvas + geometry -----------------------------------------------------
 // Node size is fixed so the wire maths needs no DOM measurement: a line runs
-// centre to centre and is trimmed to each node's border, the same way the full
-// architecture map draws it.
-const CW = 600;
-const CH = 360;
+// centre to centre and is trimmed to each node's border.
+const CW = 720;
+const CH = 470;
 const NODE_W = 156;
 const NODE_H = 82;
 
 type Tone = "accent" | "good" | "muted";
-type FlowId = "internal" | "egress";
+type FlowId = "internal" | "egress" | "isolation";
 
 type NodeDef = {
   id: string;
@@ -65,19 +64,32 @@ type NodeDef = {
   flows: FlowId[];
 };
 
-type EdgeDef = { a: string; b: string; label: string; flow: FlowId; bi?: boolean };
+type EdgeDef = { a: string; b: string; flow: FlowId; bi?: boolean; dashed?: boolean };
 
 const FLOWS: { id: FlowId; label: string; color: string }[] = [
-  { id: "internal", label: "Inside your lab", color: "var(--pm-good)" },
+  { id: "internal", label: "Inside the pod", color: "var(--pm-good)" },
   { id: "egress", label: "Out to the internet", color: "var(--pm-egress)" },
+  { id: "isolation", label: "Isolation", color: "var(--pm-accent)" },
 ];
-const FLOW_COLOR: Record<FlowId, string> = { internal: "var(--pm-good)", egress: "var(--pm-egress)" };
+const FLOW_COLOR: Record<FlowId, string> = {
+  internal: "var(--pm-good)",
+  egress: "var(--pm-egress)",
+  isolation: "var(--pm-accent)",
+};
+
+// Nested AWS network layers, drawn as labelled backdrops the nodes sit inside.
+const ZONES: { label: string; x: number; y: number; w: number; h: number; tone: "vpc" | "subnet" | "pod" }[] = [
+  { label: "VPC casefile-labs · 10.60.0.0/16", x: 30, y: 92, w: 660, h: 366, tone: "vpc" },
+  { label: "Public subnet · 10.60.1.0/24", x: 60, y: 200, w: 600, h: 250, tone: "subnet" },
+  { label: "Your pod · one security group", x: 84, y: 266, w: 372, h: 165, tone: "pod" },
+];
 
 const DEFAULT_POS: Record<string, { x: number; y: number }> = {
   internet: { x: (CW - NODE_W) / 2, y: 6 },
-  firewall: { x: (CW - NODE_W) / 2, y: 138 },
-  dc: { x: 34, y: 270 },
-  web01: { x: CW - NODE_W - 34, y: 270 },
+  igw: { x: (CW - NODE_W) / 2, y: 110 },
+  dc: { x: 100, y: 310 },
+  web01: { x: 300, y: 310 },
+  sg: { x: 486, y: 330 },
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -108,36 +120,45 @@ function arrowPoints(px: number, py: number, fromx: number, fromy: number) {
 function buildNodes(net: Network): NodeDef[] {
   const dc = net.nodes.find((n) => n.role === "dc");
   const desktop = net.nodes.find((n) => n.role === "desktop");
-  const ruleCount = net.firewall.length;
 
   const list: NodeDef[] = [
     {
       id: "internet",
       name: "The internet",
-      kind: "Outside your lab",
+      kind: "Outside AWS",
       Icon: Globe,
       tone: "muted",
-      facts: [
-        "Where updates and the sync back to Range come from",
-        "Nothing out here can start a connection to you",
-      ],
-      why: "Your machines call out for updates and to save your work. The internet never calls in, because no rule lets it.",
+      facts: ["Where updates and the sync back to Range come from", "Nothing out here can start a connection in"],
+      why: "Your machines call out for updates and to save your work. The internet never calls in, because no rule allows it.",
       ports: ["80", "443"],
       flows: ["egress"],
     },
     {
-      id: "firewall",
-      name: "Firewall",
-      kind: ruleCount > 0 ? `Boundary · ${ruleCount} rule${ruleCount === 1 ? "" : "s"}` : "The boundary",
-      Icon: ShieldCheck,
+      id: "igw",
+      name: "Internet gateway",
+      kind: "VPC edge",
+      Icon: Network,
       tone: "good",
-      facts: [
-        "Everything in or out of your lab crosses here",
-        "By default nothing gets in uninvited",
-      ],
-      why: "Your machine decides what is allowed across. Outbound to the web on 80 and 443 is open; inbound from the internet is not.",
+      facts: ["The VPC's one door to the internet", "A default route (0.0.0.0/0) points here", "Lets the subnet reach out, no NAT needed"],
+      why: "Public addresses let your pod pull updates directly. Nothing on the internet can open a connection back: no rule names the internet as an inbound source.",
       ports: [],
       flows: ["egress"],
+    },
+    {
+      id: "sg",
+      name: "Pod security group",
+      kind: "Network firewall · AWS",
+      Icon: Lock,
+      tone: "good",
+      facts: [
+        "One group per student, claimed when the pod is built",
+        "Self rule: your two machines, every port",
+        "From the gateway: 3389 and 22 only",
+        "Egress: 80 and 443 to the web, plus self",
+      ],
+      why: "A security group is default-deny, and your pod names only itself and the gateway. Another student's lab has no route to yours, even in the same subnet.",
+      ports: [],
+      flows: ["isolation"],
     },
   ];
 
@@ -145,38 +166,40 @@ function buildNodes(net: Network): NodeDef[] {
     list.push({
       id: "dc",
       name: dc.label,
-      kind: "Domain controller",
+      kind: "Asset · domain controller",
       Icon: Database,
       tone: "accent",
       ip: dc.ip,
-      facts: [dc.os, "Runs the purvexfinancial.local domain", desktop ? "Reaches web01 on every port" : "Your main machine on this network"],
-      why: "The heart of the lab: the domain every mission runs against. You are Administrator on it.",
+      facts: [dc.os, "Runs the purvexfinancial.local domain (AD DS + DNS)", desktop ? "Reaches web01 on every port" : "Your main machine on this network"],
+      why: "The heart of the lab: the domain every mission runs against. You are Administrator on it, so it is the asset you inventory first.",
       ports: ["RDP 3389"],
-      flows: desktop ? ["internal", "egress"] : ["egress"],
+      flows: desktop ? ["internal", "egress", "isolation"] : ["egress", "isolation"],
     });
   }
   if (desktop) {
     list.push({
       id: "web01",
       name: desktop.label,
-      kind: "Workstation",
+      kind: "Asset · workstation",
       Icon: Monitor,
       tone: "accent",
       ip: desktop.ip,
       facts: [desktop.os, "Not domain-joined yet — joining it is a lab", "Reaches the DC on every port"],
-      why: "It boots on its own, so the domain join is something you do by hand, with the tools already installed.",
+      why: "It boots on its own, so the domain join is something you do by hand. A second asset to inventory and watch.",
       ports: ["SSH 22"],
-      flows: ["internal", "egress"],
+      flows: ["internal", "egress", "isolation"],
     });
   }
   return list;
 }
 
 const EDGES: EdgeDef[] = [
-  { a: "dc", b: "web01", label: "every port", flow: "internal", bi: true },
-  { a: "dc", b: "firewall", label: "80 / 443", flow: "egress" },
-  { a: "web01", b: "firewall", label: "80 / 443", flow: "egress" },
-  { a: "firewall", b: "internet", label: "updates · sync", flow: "egress" },
+  { a: "dc", b: "web01", flow: "internal", bi: true },
+  { a: "dc", b: "igw", flow: "egress" },
+  { a: "web01", b: "igw", flow: "egress" },
+  { a: "igw", b: "internet", flow: "egress" },
+  { a: "sg", b: "dc", flow: "isolation", dashed: true },
+  { a: "sg", b: "web01", flow: "isolation", dashed: true },
 ];
 
 function NodeIcon({ Icon, tone }: { Icon: LucideIcon; tone: Tone }) {
@@ -190,7 +213,6 @@ function NodeIcon({ Icon, tone }: { Icon: LucideIcon; tone: Tone }) {
 export function PodMap({ onClose }: { onClose: () => void }) {
   const { net, error } = useNetwork();
   const panel = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
 
   const [pos, setPos] = useState<Record<string, { x: number; y: number }>>(() => ({ ...DEFAULT_POS }));
   const [sel, setSel] = useState<string | null>(null);
@@ -215,7 +237,6 @@ export function PodMap({ onClose }: { onClose: () => void }) {
   const present = useMemo(() => new Set(nodes.map((n) => n.id)), [nodes]);
   const edges = useMemo(() => EDGES.filter((e) => present.has(e.a) && present.has(e.b)), [present]);
 
-  // Which nodes belong to the active flow (for dimming the rest).
   const lit = useMemo(() => {
     if (!flow) return null;
     const s = new Set<string>();
@@ -274,7 +295,7 @@ export function PodMap({ onClose }: { onClose: () => void }) {
           <div>
             <p className="pm__kicker">Your hosted lab</p>
             <h2 className="pm__title" id="pm-title">
-              Your lab environment
+              Your environment on AWS
             </h2>
           </div>
           <button type="button" className="pm__x" onClick={onClose} aria-label="Close">
@@ -283,8 +304,8 @@ export function PodMap({ onClose }: { onClose: () => void }) {
         </header>
 
         <p className="pm__intro">
-          Two machines on a private network only you can reach. Drag the boxes to untangle them, tap one to read what it
-          is, and use the chips to light up a path.
+          Your two assets and the AWS network built around them. Drag the boxes to untangle it, tap one to read what it
+          is and why, and use the chips to light up a path.
         </p>
 
         {error ? (
@@ -318,7 +339,18 @@ export function PodMap({ onClose }: { onClose: () => void }) {
 
             <div className="pm__board">
               <div className={`pm__stage${flow ? " is-filtered" : ""}`}>
-                <div className="pm__canvas" ref={canvasRef} style={{ width: CW, height: CH }}>
+                <div className="pm__canvas" style={{ width: CW, height: CH }}>
+                  {ZONES.map((z) => (
+                    <div
+                      key={z.label}
+                      className={`pm__zone pm__zone--${z.tone}`}
+                      style={{ left: z.x, top: z.y, width: z.w, height: z.h }}
+                      aria-hidden="true"
+                    >
+                      <span>{z.label}</span>
+                    </div>
+                  ))}
+
                   <svg className="pm__wires" viewBox={`0 0 ${CW} ${CH}`} preserveAspectRatio="none" aria-hidden="true">
                     {edges.map((e, i) => {
                       const a = pos[e.a];
@@ -341,6 +373,7 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                             style={{ stroke: color }}
                             strokeWidth={on ? 2 : 1.4}
                             strokeOpacity={flow ? (on ? 0.95 : 0.3) : 0.6}
+                            strokeDasharray={e.dashed ? "5 4" : undefined}
                           />
                           <polygon points={arrowPoints(pb.x, pb.y, pa.x, pa.y)} style={{ fill: color }} />
                           {e.bi && <polygon points={arrowPoints(pa.x, pa.y, pb.x, pb.y)} style={{ fill: color }} />}
@@ -404,21 +437,6 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                       <p>{selNode.why}</p>
                     </div>
 
-                    {selNode.id === "firewall" && net.firewall.length > 0 && (
-                      <div className="pm__reader-live">
-                        <em>Rules on your machine</em>
-                        <ul>
-                          {net.firewall.map((f) => (
-                            <li key={f.name}>
-                              <code>{f.name}</code>
-                              <span>
-                                {f.direction} · {f.action} · {f.localPort || f.remoteAddress}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
                     {selNode.id === "dc" && net.dns.length > 0 && (
                       <div className="pm__reader-live">
                         <em>Names it answers for</em>
@@ -427,6 +445,21 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                             <li key={d.name}>
                               <code>{d.name}</code>
                               <span>{d.ip}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {selNode.id === "dc" && net.firewall.length > 0 && (
+                      <div className="pm__reader-live">
+                        <em>Host firewall (on the machine)</em>
+                        <ul>
+                          {net.firewall.map((f) => (
+                            <li key={f.name}>
+                              <code>{f.name}</code>
+                              <span>
+                                {f.direction} · {f.action} · {f.localPort || f.remoteAddress}
+                              </span>
                             </li>
                           ))}
                         </ul>
