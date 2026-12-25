@@ -293,12 +293,12 @@ export const CASE_WEEK1: SocCaseDef = {
   title: "The Map Before the Move",
   kicker: "Phase 2 · SOC Center · Week 1 · Reconnaissance",
   eyebrow: "Week 1 · Reconnaissance · about 45 minutes",
-  lead: "This morning, one account read thousands of directory objects from a single workstation in a couple of minutes: users, groups, computers, trusts and the membership of the most privileged groups. You are the Tier 1 analyst on shift, and the case is yours.",
+  lead: "In a couple of minutes this morning, one account read thousands of records out of the company directory from a single workstation. Names, groups, computers, the trusts that link its domains, and the full membership of the accounts that can change anything. You are the Tier 1 analyst on shift, and this one is yours.",
   host: "DC01",
   workspace: "ws-soc-4821",
   person: { name: "Riley Grant", role: "Tier 2 lead", initial: "R" },
   brief: [
-    <>Defender flagged a single account reading an unusual amount of the directory from one workstation this morning. Before the AD team&apos;s stand-up I need to know what it is: someone with a legitimate reason, or someone mapping the domain to plan their next move.</>,
+    <>Defender flagged a single account reading an unusual amount of the directory from one workstation this morning. Before the directory team&apos;s stand-up I need to know what it is. Someone with a legitimate reason, or someone mapping the domain to plan their next move.</>,
     <>We will replay the enumeration in your lab first. Then here is what I need from you:</>,
   ],
   briefTasks: [
