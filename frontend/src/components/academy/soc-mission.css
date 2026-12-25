@@ -1067,15 +1067,14 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-app[data-academy-theme="dark"] .sm-main__inner::before {
   content: "";
   position: absolute;
-  left: 50%;
+  left: -40px;
   top: -56px;
-  transform: translateX(-50%);
-  width: 720px;
-  max-width: 108%;
-  height: 300px;
+  width: 620px;
+  max-width: 90%;
+  height: 280px;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(58% 62% at 50% 0%, color-mix(in srgb, var(--rd-accent) 26%, transparent), transparent 70%);
+  background: radial-gradient(60% 62% at 20% 0%, color-mix(in srgb, var(--rd-accent) 24%, transparent), transparent 68%);
   filter: blur(14px);
 }
 .sm-app[data-academy-theme="dark"] .sm-eyebrow { color: var(--rd-accent-2); letter-spacing: 0.01em; }
@@ -1104,11 +1103,10 @@ button.sm-frow:hover { transform: translateX(2px); }
   .sm-app--boot .sm-main__inner { animation: none; }
 }
 
-/* Cinematic brief (2026-12-24): the step-1 opening reads like a product reveal.
-   A centred, spacious hero -- oversized gradient headline, generous air, and a
-   connected scene timeline with one breathing node where the student stands. */
-.sm-open { text-align: center; padding-top: 20px; }
-.sm-open > * { margin-left: auto; margin-right: auto; }
+/* Brief opening (step 1): a left-aligned reading layout, not a centred landing
+   page. Keeps the polish -- gradient headline, generous air and a connected
+   scene timeline with one breathing node -- but everything anchors left. */
+.sm-open { text-align: left; padding-top: 6px; }
 .sm-open .sm-eyebrow {
   font-size: var(--ty-small);
   font-weight: 700;
@@ -1116,25 +1114,26 @@ button.sm-frow:hover { transform: translateX(2px); }
   letter-spacing: 0.15em;
 }
 .sm-open .sm-h {
-  margin: 16px auto 18px;
-  max-width: 17ch;
-  font-size: clamp(38px, 6vw, 60px);
-  line-height: 1.02;
+  margin: 12px 0 16px;
+  max-width: 20ch;
+  font-size: clamp(34px, 4.6vw, 52px);
+  line-height: 1.04;
   letter-spacing: -0.03em;
 }
 .sm-open .sm-lead {
-  margin: 0 auto 44px;
-  max-width: 52ch;
+  margin: 0 0 40px;
+  max-width: 60ch;
   font-size: var(--ty-lead);
   line-height: 1.6;
 }
 
-/* Scene strip becomes a connected timeline: three nodes on one gradient line. */
+/* Scene strip is a connected timeline: three nodes on one gradient line,
+   anchored left and flowing left to right. */
 .sm-open .sm-scene {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 200px));
   gap: 0;
   max-width: 600px;
-  margin: 0 auto 44px;
+  margin: 0 0 40px;
   border: 0;
   background: none;
   box-shadow: none;
@@ -1144,8 +1143,8 @@ button.sm-frow:hover { transform: translateX(2px); }
   content: "";
   position: absolute;
   top: 24px;
-  left: 16.6%;
-  right: 16.6%;
+  left: 12%;
+  right: 12%;
   height: 2px;
   z-index: 0;
   background: linear-gradient(90deg, var(--rd-accent), #f5b84b, #2fae7a);
@@ -1164,7 +1163,7 @@ button.sm-frow:hover { transform: translateX(2px); }
 }
 .sm-open .sm-scene__ic { grid-row: auto; width: 48px; height: 48px; }
 .sm-open .sm-scene__k { order: 2; align-self: center; }
-.sm-open .sm-scene__d { order: 3; align-self: center; max-width: 15ch; line-height: 1.35; }
+.sm-open .sm-scene__d { order: 3; align-self: center; max-width: 15ch; line-height: 1.35; text-align: center; }
 /* Beat the dark .sm-scene lift (higher specificity) so the timeline is a clean
    connected line, not a boxed strip. */
 .sm-app[data-academy-theme="dark"] .sm-open .sm-scene { background: none; box-shadow: none; }
@@ -1175,9 +1174,9 @@ button.sm-frow:hover { transform: translateX(2px); }
   50% { box-shadow: 0 0 30px 1px rgba(47, 174, 122, 0.85); }
 }
 
-/* Brief card and facts sit in a readable centred column, left-aligned inside. */
+/* Brief card and facts in a readable left-anchored column. */
 .sm-open .sm-brief,
-.sm-open .sm-facts { max-width: 600px; margin-left: auto; margin-right: auto; text-align: left; }
+.sm-open .sm-facts { max-width: 680px; margin-left: 0; margin-right: 0; text-align: left; }
 .sm-open .sm-facts { margin-top: 30px; }
 
 @media (max-width: 720px) {
