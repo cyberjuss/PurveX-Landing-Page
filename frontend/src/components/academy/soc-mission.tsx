@@ -554,13 +554,17 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
 
   /** The Tier 2 lead opens each step with what the last one changed. */
   const noor = (time: string, body: ReactNode) => (
-    <div className="sm-card sm-msg sm-msg--step">
-      <CaseFace name={P.name} size={40} />
-      <div>
-        <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {time}</p>
-        {body}
-      </div>
-    </div>
+    <article className="sm-card sm-note sm-note--step">
+      <header className="sm-note__top">
+        <CaseFace name={P.name} size={38} />
+        <span className="sm-note__who">
+          <strong>{P.name}</strong>
+          <small>{P.role}</small>
+        </span>
+        <span className="sm-note__at">{time}</span>
+      </header>
+      <div className="sm-note__body">{body}</div>
+    </article>
   );
 
   const nudge = (
@@ -681,7 +685,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     <div className="sm-brief">
                       <article className="sm-card sm-note">
                         <header className="sm-note__top">
-                          <CaseFace name={P.name} size={56} />
+                          <CaseFace name={P.name} size={44} />
                           <span className="sm-note__who">
                             <strong>{P.name}</strong>
                             <small>{P.role}</small>

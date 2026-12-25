@@ -62,8 +62,8 @@
   --panel: #000000;
   --panel-2: #000000;
   --rd-surface: #000000;
-  --brand: #6a5cff;
-  --brand-hover: #7d70ff;
+  --brand: var(--rd-accent);
+  --brand-hover: color-mix(in srgb, var(--rd-accent) 82%, #fff);
   --code-bg: #0a0b11;
   --glow: none;
   color-scheme: dark;
@@ -198,11 +198,6 @@
 
 /* brief */
 .sm-brief { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.sm-msg { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 22px; }
-.sm-msg__from { margin: 2px 0 10px; font-size: var(--ty-small); color: var(--rd-ink-3); }
-.sm-msg__from strong { color: var(--rd-ink); font-size: var(--ty-body); margin-right: 8px; }
-.sm-msg p { margin: 0 0 10px; font-size: var(--ty-body); line-height: 1.62; }
-.sm-msg p:last-child { margin-bottom: 0; }
 .sm-msg__asks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; }
 .sm-msg__asks li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: var(--ty-body); line-height: 1.5; }
 .sm-msg__asks svg { margin-top: 3px; color: var(--rd-accent); flex: none; }
@@ -266,7 +261,7 @@
 .sm-score__n { display: block; font-size: var(--ty-h2); font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .sm-score__n small { font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-3); }
 .sm-score__l { display: block; margin-top: 4px; font-size: var(--ty-micro); color: var(--rd-ink-3); }
-.sm-score__cell--hot .sm-score__n { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sm-score__cell--hot .sm-score__n { color: var(--rd-accent); }
 .sm-flags { display: grid; gap: 12px; }
 .sm-flag { position: relative; padding: 22px 24px; border: 1px solid var(--rd-line); background: var(--bg); transition: border-color var(--ax-dur), background var(--ax-dur); }
 .sm-flag--solved { border-color: color-mix(in srgb, var(--rd-good) 55%, transparent); background: color-mix(in srgb, var(--rd-good) 5%, var(--bg)); animation: sm-pop 520ms var(--ax-ease); }
@@ -485,10 +480,12 @@
 
 /* ---- calm layout pieces ---- */
 .sm-main::before { display: none; }
-.sm-eyebrow { margin: 0; font-size: var(--ty-small); font-weight: 600; color: var(--rd-accent); }
+/* One kicker voice on the page: the step eyebrows, the rail panel keys and
+   the message labels are all the same small caps mark. */
+.sm-eyebrow { margin: 0; font-size: var(--ty-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rd-accent); }
 .sm-status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ty-small); color: var(--rd-ink-3); white-space: nowrap; }
 .sm-top .sm-clock { display: inline-flex; align-items: center; gap: 6px; padding-left: 14px; border-left: 1px solid var(--rd-line); color: var(--rd-ink-2); font-size: var(--ty-small); }
-.sm-nudge { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; margin: 0 0 28px; padding: 12px 14px; border: 0; background: color-mix(in srgb, var(--rd-accent) 5%, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background var(--ax-dur-fast); }
+.sm-nudge { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; margin: 0 0 28px; padding: 12px 14px; border: 1px solid var(--rd-line); background: color-mix(in srgb, var(--rd-accent) 5%, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background var(--ax-dur-fast); }
 .sm-nudge:hover { background: color-mix(in srgb, var(--rd-accent) 9%, transparent); }
 .sm-nudge:focus-visible { outline: 2px solid var(--rd-accent); outline-offset: 2px; }
 .sm-nudge__t { font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-2); }
@@ -521,8 +518,8 @@
 .sm-ctf { margin-bottom: 26px; }
 .sm-ctf__row { display: flex; align-items: baseline; justify-content: space-between; font-size: var(--ty-note); color: var(--rd-ink-2); }
 .sm-ctf__row b { color: var(--rd-ink); }
-.sm-ctf__pts { font-size: var(--ty-h4); font-weight: 750; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sm-ctf__pts small { font-size: var(--ty-small); font-weight: 600; -webkit-text-fill-color: var(--rd-ink-3); }
+.sm-ctf__pts { font-size: var(--ty-h4); font-weight: 750; font-variant-numeric: tabular-nums; color: var(--rd-accent); }
+.sm-ctf__pts small { font-size: var(--ty-small); font-weight: 600; color: var(--rd-ink-3); }
 .sm-ctf__bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 8px; }
 .sm-ctf__bar i { height: 6px; background: var(--rd-line); transition: background var(--ax-dur-slow); }
 .sm-ctf__bar i.on { background: var(--rd-good); }
@@ -770,10 +767,11 @@ button.sm-frow:hover { transform: translateX(2px); }
 }
 
 /* Story: Noor opens each step, sealed replay, case log, unsealed evidence */
-.sm-msg--step { margin: 0 0 26px; padding: 18px 20px; gap: 14px; border-left: 3px solid var(--rd-accent); }
-.sm-msg--step .sm-msg__from { margin-bottom: 6px; }
-.sm-msg--step p { font-size: var(--ty-body); line-height: 1.6; color: var(--rd-ink-2); }
-.sm-msg--step strong { color: var(--rd-ink); }
+/* The same message, one size down: every step opens with the lead speaking
+   and it should look the same each time. */
+.sm-note--step { margin: 0 0 26px; }
+.sm-note--step .sm-note__top { padding: 11px 16px 11px 12px; }
+.sm-note--step .sm-note__body { padding: 15px 18px 16px; }
 .sm-seal-bar { display: inline-block; max-width: 100%; height: 0.72em; vertical-align: middle; background: repeating-linear-gradient(135deg, var(--rd-line) 0 6px, var(--rd-line-2) 6px 12px); }
 .sm-seal-bar--dim { opacity: 0.55; }
 .sm-term .sm-seal-bar { background: repeating-linear-gradient(135deg, rgba(255,255,255,0.18) 0 6px, rgba(255,255,255,0.08) 6px 12px); }
@@ -789,7 +787,7 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-unsealed tbody tr { animation: sm-unseal 520ms var(--sm-ease) both; }
 @keyframes sm-unseal { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
 .sm-done__noor { width: 100%; margin: 6px 0 24px; text-align: left; }
-.sm-done__noor .sm-msg--step { margin: 0; }
+.sm-done__noor .sm-note--step { margin: 0; }
 @media (max-width: 820px) { .sm-case { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sm-case li.is-new, .sm-case li.is-new span, .sm-unsealed tbody tr { animation: none; } }
 
@@ -843,7 +841,7 @@ button.sm-frow:hover { transform: translateX(2px); }
 }
 .sm-stephead .sm-h { margin: 2px 0 0; }
 .sm-stephead .sm-eyebrow { display: flex; align-items: center; gap: 12px; }
-.sm-stephead__time { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: var(--rd-ink-3); }
+.sm-stephead__time { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--rd-ink-3); }
 
 /* ---- Dock ---- */
 .sm-main { padding-bottom: 0; }
@@ -1034,7 +1032,7 @@ button.sm-frow:hover { transform: translateX(2px); }
   background: radial-gradient(60% 62% at 20% 0%, color-mix(in srgb, var(--rd-accent) 24%, transparent), transparent 68%);
   filter: blur(14px);
 }
-.sm-app[data-academy-theme="dark"] .sm-eyebrow { color: var(--rd-accent-2); letter-spacing: 0.01em; }
+.sm-app[data-academy-theme="dark"] .sm-eyebrow { color: var(--rd-accent-2); }
 .sm-app[data-academy-theme="dark"] .sm-h {
   background: linear-gradient(176deg, #f7f6ff 0%, #c7bcff 130%);
   -webkit-background-clip: text;
@@ -1066,12 +1064,6 @@ button.sm-frow:hover { transform: translateX(2px); }
    glancing back at -- how the case reached them, and the facts of it -- so
    the page uses its width instead of stacking into one tall scroll. */
 .sm-open { text-align: left; padding-top: 6px; }
-.sm-open .sm-eyebrow {
-  font-size: var(--ty-small);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-}
 .sm-open .sm-h {
   margin: 12px 0 16px;
   max-width: 20ch;
@@ -1177,21 +1169,21 @@ button.sm-frow:hover { transform: translateX(2px); }
 /* The brief is a message, so it is built like one: a sender strip on a
    hairline, the body under it, and the asks in their own block at the
    bottom rather than loose ticks trailing the last paragraph. */
-.sm-note { display: block; padding: 0; }
+.sm-note { display: block; padding: 0; border-left: 3px solid var(--rd-accent); }
 .sm-note__top {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center; gap: 12px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--rd-line);
 }
-.sm-note__top { padding: 13px 16px 13px 13px; }
-.sm-note__who strong { font-size: var(--ty-body); }
+.sm-note__top { padding: 13px 18px 13px 14px; }
 .sm-note__who { display: grid; min-width: 0; }
 .sm-note__who strong { font-size: var(--ty-note); font-weight: 650; color: var(--rd-ink); }
 .sm-note__who small { font-size: var(--ty-small); color: var(--rd-ink-3); }
 .sm-note__at { font-size: var(--ty-small); color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
 .sm-note__body { padding: 20px 20px 18px; }
-.sm-note__body p { margin: 0 0 12px; max-width: 68ch; font-size: var(--ty-body); line-height: 1.62; }
+.sm-note__body p { margin: 0 0 12px; max-width: 68ch; font-size: var(--ty-body); line-height: 1.62; color: var(--rd-ink-2); }
+.sm-note__body strong { color: var(--rd-ink); }
 .sm-note__body p:last-child { margin-bottom: 0; }
 .sm-note__asks { padding: 16px 20px 18px; border-top: 1px solid var(--rd-line-2); }
 .sm-note__k {
