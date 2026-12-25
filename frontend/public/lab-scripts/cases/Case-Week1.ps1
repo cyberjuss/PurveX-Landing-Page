@@ -1,28 +1,33 @@
-# Case-Week1.ps1 -- Phase 2, Week 1 (Recon): plant the discovery-burst telemetry
-# the console case grades.
+# Case-Week1.ps1 -- Phase 2, Week 1 (Recon): plant the directory-enumeration
+# telemetry the console case grades.
 #
-# What the student hunts: one finance account runs a short burst of read-only
-# domain-discovery commands on the domain controller, all recorded as Sysmon
-# event 1 (process creation). The ten flags read off those events -- who ran it,
-# how many distinct commands, which ran first, the /domain switch, the host,
-# event ID 1, the Discovery tactic, the Domain Admins read, the sub-two-minute
-# window, and the nltest trust query.
+# What the student hunts: one account runs a short burst of read-only LDAP
+# queries against the domain controller -- every user, group and computer, the
+# trusts, then the full membership of Domain Admins. Each object read is audited
+# on the DC as Directory Service Access (Security event 4662), and the account's
+# sign-in is event 4624. The ten flags read off those events: who ran it, how
+# many distinct objects they read, the source host, the privileged group, the
+# object class read first, the host they touched, event 4662, event 4624, the
+# minute the sweep began, and the Discovery tactic.
 #
-# Nothing here attacks anything. Every command is a built-in, read-only query
-# (hostname, ipconfig, net user/group/share, nltest, arp) -- exactly what any
-# authenticated user may run, which is the whole point of low-privilege recon.
-# The only state this changes is one lab account's password (so the burst can
-# run AS that account, which is what puts its name on the Sysmon events). It is
-# undone by -Undo.
+# Nothing here attacks anything. Every query is an ordinary authenticated LDAP
+# read -- exactly what any domain user may run, which is the whole point of
+# low-privilege recon. The state this changes: one lab account's password (so
+# the burst runs AS that account, putting its name on the 4662 reads), one
+# audit subcategory (Directory Service Access, which DCSync detection depends on
+# anyway -- see INC-1080), and one audit-only SACL on the domain head scoped to
+# that single account. The account reset and the SACL are undone by -Undo; the
+# subcategory is left enabled, because an audited directory is the hardened
+# state later weeks (Week 7 / DCSync) also rely on.
 #
-# Attribution runs each command under the actor's own primary token:
+# Attribution runs the enumeration under the actor's own primary token:
 # LogonUser with LOGON32_LOGON_NETWORK_CLEARTEXT (type 8) followed by
-# CreateProcessWithTokenW. A type-8 logon is an ordinary network logon, which a
-# domain controller grants to normal users, so this needs none of the batch,
-# interactive, or local-logon rights that a DC denies ordinary users (which is
-# why a scheduled task cannot attribute the burst to a non-admin here). The
-# caller needs SeImpersonatePrivilege, which both Administrators and SYSTEM
-# hold, so this works whether the script is run by hand or dispatched over SSM.
+# CreateProcessWithTokenW, so the LDAP binds authenticate as the actor and the
+# DC records 4662 with the actor's name. A type-8 logon is an ordinary network
+# logon a DC grants to normal users, so this needs none of the batch or
+# interactive rights a DC denies them. The caller needs SeImpersonatePrivilege
+# (Administrators and SYSTEM hold it) plus the rights to set the domain-head
+# SACL and the audit policy, so this runs by hand or dispatched over SSM.
 param([switch]$Undo)
 $ErrorActionPreference = "Continue"
 Import-Module ActiveDirectory -ErrorAction SilentlyContinue
@@ -31,18 +36,18 @@ $stateDir  = Join-Path $env:ProgramData "PurveX"
 $marker    = Join-Path $stateDir "case-week1.json"
 
 # The Phase B exemplar runs one fixed variant. Deriving the variant from the run
-# record is Phase C; until then this is the console's R-4821-C variant.
+# record is Phase C; until then this is the console's R-1073-C variant.
 $actor    = "a.lindqvist"
 $actorCN  = "Anna Lindqvist"
 $group    = "Domain Admins"
+# The directory operations the burst runs, shown in the console's sealed command
+# list. Order matters: the first read (users) is a flag.
 $commands = @(
-    "hostname",
-    "ipconfig /all",
-    "net user /domain",
-    "net group `"$group`" /domain",
-    "nltest /domain_trusts /all_trusts",
-    "arp -a",
-    "net share"
+    "LDAP (objectClass=user) -- all user objects",
+    "LDAP (objectClass=group)",
+    "LDAP (objectClass=computer)",
+    "LDAP (objectClass=trustedDomain)",
+    "LDAP member of `"$group`""
 )
 
 function New-BurstPassword {
@@ -50,11 +55,54 @@ function New-BurstPassword {
     "Pvx-" + (-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 16 | ForEach-Object { [char]$_ })) + "-9k"
 }
 
+# --- audit-only SACL on the domain head ------------------------------------
+# Audits the actor reading any descendant object's properties, so each object
+# the enumeration touches lands as a 4662 with the actor's name. Scoped to the
+# one account, so it adds no noise from anything else on the DC.
+function Add-ActorReadAudit {
+    param([string]$SamAccountName)
+    try {
+        $sid    = (Get-ADUser -Identity $SamAccountName -ErrorAction Stop).SID
+        $domDN  = (Get-ADDomain).DistinguishedName
+        $path   = "AD:\$domDN"
+        $acl    = Get-Acl -Path $path -Audit -ErrorAction Stop
+        $rule   = New-Object System.DirectoryServices.ActiveDirectoryAuditRule(
+            $sid,
+            [System.DirectoryServices.ActiveDirectoryRights]::ReadProperty,
+            [System.Security.AccessControl.AuditFlags]::Success,
+            [System.DirectoryServices.ActiveDirectorySecurityInheritance]::Descendents
+        )
+        $acl.AddAuditRule($rule)
+        Set-Acl -Path $path -AclObject $acl -ErrorAction Stop
+        return $true
+    }
+    catch {
+        Write-Host "  Could not set the directory read-audit SACL: $($_.Exception.Message)" -ForegroundColor Yellow
+        return $false
+    }
+}
+
+function Remove-ActorReadAudit {
+    param([string]$SamAccountName)
+    try {
+        $sid   = (Get-ADUser -Identity $SamAccountName -ErrorAction SilentlyContinue).SID
+        if (-not $sid) { return }
+        $domDN = (Get-ADDomain).DistinguishedName
+        $path  = "AD:\$domDN"
+        $acl   = Get-Acl -Path $path -Audit -ErrorAction Stop
+        $acl.PurgeAuditRules([System.Security.Principal.IdentityReference]$sid)
+        Set-Acl -Path $path -AclObject $acl -ErrorAction Stop
+    }
+    catch { Write-Host "  Could not remove the directory read-audit SACL: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+
 if ($Undo) {
     if (Test-Path $marker) {
         $state = $null
         try { $state = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json } catch { }
         if ($state) {
+            # Take the audit-only SACL back off the domain head.
+            if ($state.saclAdded) { Remove-ActorReadAudit -SamAccountName $actor }
             try {
                 if ($state.actorCreated) {
                     # We made the prop account; take it back out.
@@ -74,6 +122,7 @@ if ($Undo) {
             }
             catch { }
         }
+        # The Directory Service Access subcategory is intentionally left enabled.
     }
     Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
     return
@@ -100,11 +149,19 @@ else {
     $actorCreated = $true
 }
 
+# Directory Service Access is off by default (this is the gap INC-1080 is about).
+# Enable it so each directory read is audited, then scope a read-audit SACL to
+# the actor so only this burst is recorded.
+& auditpol.exe /set /subcategory:"Directory Service Access" /success:enable /failure:disable | Out-Null
+$saclAdded = Add-ActorReadAudit -SamAccountName $actor
+Start-Sleep -Seconds 2
+
 # The token-spawn helper. RunAs does a type-8 (network-cleartext) logon for the
-# actor and launches one process under that primary token, so Sysmon records
-# one event 1 per command with the actor's name on it. The last-error is read
-# inside the compiled method, where nothing clobbers it, and
-# CreateProcessAsUser is a SYSTEM-context fallback for CreateProcessWithTokenW.
+# actor and launches one process under that primary token, so the LDAP binds it
+# makes authenticate as the actor and the DC records 4662 reads with the actor's
+# name. The last-error is read inside the compiled method, where nothing
+# clobbers it, and CreateProcessAsUser is a SYSTEM-context fallback for
+# CreateProcessWithTokenW.
 if (-not ('PurveX.Spawn' -as [type])) {
 Add-Type -Namespace PurveX -Name Spawn -MemberDefinition @'
 [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
@@ -138,53 +195,96 @@ public static string RunAs(string user, string domain, string pass, string app, 
 '@
 }
 
-# The ordered, read-only commands, each spawned as its real System32 image with
-# short gaps so the whole sweep lands inside one sub-two-minute window and the
-# first one is clearly first.
-$sys = Join-Path $env:SystemRoot "System32"
-$steps = @(
-    @{ exe = (Join-Path $sys "hostname.exe"); cmd = "hostname.exe" },
-    @{ exe = (Join-Path $sys "ipconfig.exe"); cmd = "ipconfig.exe /all" },
-    @{ exe = (Join-Path $sys "net.exe");      cmd = "net.exe user /domain" },
-    @{ exe = (Join-Path $sys "net.exe");      cmd = ('net.exe group "' + $group + '" /domain') },
-    @{ exe = (Join-Path $sys "nltest.exe");   cmd = "nltest.exe /domain_trusts /all_trusts" },
-    @{ exe = (Join-Path $sys "arp.exe");      cmd = "arp.exe -a" },
-    @{ exe = (Join-Path $sys "net.exe");      cmd = "net.exe share" }
-)
-
-$startedAt    = (Get-Date).ToUniversalTime()
-$spawnResults = @()
-Start-Sleep -Seconds 2
-for ($i = 0; $i -lt $steps.Count; $i++) {
-    $spawnResults += [PurveX.Spawn]::RunAs($actor, $nb, $pw, $steps[$i].exe, $steps[$i].cmd)
-    if ($i -lt $steps.Count - 1) { Start-Sleep -Seconds 6 }
+# The enumeration itself, written out as a short script the actor's process runs.
+# Raw LDAP (DirectorySearcher) binds directly to the DC as the actor, so the
+# reads are audited under the actor -- unlike the ActiveDirectory module, which
+# proxies through ADWS. Each subtree search reads the matching objects' audited
+# properties, so each object lands as its own 4662. The order opens with users
+# (the first-read flag) and finishes on the Domain Admins membership.
+$enumPath = Join-Path $stateDir ("enum-" + ([guid]::NewGuid().ToString("N")) + ".ps1")
+$enumBody = @"
+`$ErrorActionPreference = 'SilentlyContinue'
+function Read-Objects([string]`$filter) {
+  `$base = ([ADSI]'LDAP://RootDSE').defaultNamingContext
+  `$s = New-Object System.DirectoryServices.DirectorySearcher
+  `$s.SearchRoot = [ADSI]("LDAP://" + `$base)
+  `$s.Filter = `$filter
+  `$s.PageSize = 200
+  [void]`$s.PropertiesToLoad.Add('distinguishedName')
+  [void]`$s.PropertiesToLoad.Add('samAccountName')
+  [void]`$s.PropertiesToLoad.Add('member')
+  [void]`$s.PropertiesToLoad.Add('memberOf')
+  `$r = `$s.FindAll()
+  foreach (`$e in `$r) { `$null = `$e.Properties['distinguishedname'] }
+  `$r.Dispose()
 }
-# Let the last processes finish and Sysmon flush before stamping the record.
-Start-Sleep -Seconds 3
+Read-Objects '(objectClass=user)'
+Start-Sleep -Milliseconds 400
+Read-Objects '(objectClass=group)'
+Start-Sleep -Milliseconds 400
+Read-Objects '(objectClass=computer)'
+Start-Sleep -Milliseconds 400
+Read-Objects '(objectClass=trustedDomain)'
+Start-Sleep -Milliseconds 400
+Read-Objects '(&(objectClass=group)(cn=$group))'
+"@
+Set-Content -LiteralPath $enumPath -Value $enumBody -Encoding UTF8
+
+$startedAt = (Get-Date).ToUniversalTime()
+$ps        = Join-Path (Join-Path $env:SystemRoot "System32") "WindowsPowerShell\v1.0\powershell.exe"
+$spawnRes  = [PurveX.Spawn]::RunAs($actor, $nb, $pw, $ps, ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $enumPath + '"'))
+
+# Let the enumeration run and the DC flush its 4662 reads before reading back.
+Start-Sleep -Seconds 12
 $finishedAt = (Get-Date).ToUniversalTime()
-$spawnedOk  = ($spawnResults | Where-Object { $_ -like "ok:*" }).Count
+Remove-Item -LiteralPath $enumPath -Force -ErrorAction SilentlyContinue
+
+# Read the ground truth back out of the Security log: the distinct objects the
+# actor's burst actually read (dcount(ObjectName), the same count the student
+# gets in Sentinel) and the minute the first read landed. The student queries
+# the forwarded copy in their workspace; this is the same data, locally.
+$objectNames = New-Object "System.Collections.Generic.HashSet[string]"
+$firstRead   = $null
+try {
+    $evs = Get-WinEvent -FilterHashtable @{ LogName = "Security"; Id = 4662; StartTime = $startedAt.ToLocalTime() } -ErrorAction SilentlyContinue
+    foreach ($e in $evs) {
+        $x = [xml]$e.ToXml()
+        $d = @{}
+        foreach ($n in $x.Event.EventData.Data) { $d[$n.Name] = $n.'#text' }
+        if ($d['SubjectUserName'] -ne $actor) { continue }
+        if ($d['ObjectName']) { [void]$objectNames.Add($d['ObjectName']) }
+        if (-not $firstRead -or $e.TimeCreated -lt $firstRead) { $firstRead = $e.TimeCreated }
+    }
+}
+catch { Write-Host "  Could not read back 4662 events: $($_.Exception.Message)" -ForegroundColor Yellow }
+
+$objectCount = $objectNames.Count
+$burstStart  = if ($firstRead) { $firstRead.ToUniversalTime().ToString("HH:mm") } else { $startedAt.ToString("HH:mm") }
+$spawnedOk   = if ($spawnRes -like "ok:*") { 1 } else { 0 }
 
 # The run record: the ground truth Phase C grades against, independent of how
-# the student queries the log.
+# the student queries the log. host is the pod DC; on a single-DC pod the reads
+# and the sign-in both originate there, so it is the source (f3) and the
+# session-target host (f6) too.
 $record = [ordered]@{
     week            = 1
-    variant         = "R-4821-C"
+    variant         = "R-1073-C"
     actor           = $actor
     host            = $env:COMPUTERNAME
     commands        = $commands
-    commandCount    = $commands.Count
-    firstCommand    = "hostname"
-    domainSwitch    = "/domain"
-    sysmonEventId   = 1
+    objectCount     = $objectCount
+    firstObjectClass = "user"
+    targetGroup     = $group
+    auditEventId    = 4662
+    signInEventId   = 4624
     tactic          = "Discovery"
     tacticId        = "TA0007"
-    privilegedGroup = $group
-    underMinutes    = 2
-    trustTool       = "nltest"
+    burstStart      = $burstStart
     actorCreated    = $actorCreated
+    saclAdded       = $saclAdded
     spawnedOk       = $spawnedOk
     plantedAt       = $startedAt.ToString("o")
     finishedAt      = $finishedAt.ToString("o")
 }
 $record | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $marker -Encoding UTF8
-Write-Host ("Case Week 1 planted: " + $spawnedOk + "/" + $commands.Count + " discovery commands as " + $actor + " on " + $env:COMPUTERNAME + ".")
+Write-Host ("Case Week 1 planted: " + $objectCount + " directory objects read as " + $actor + " on " + $env:COMPUTERNAME + " (burst " + $burstStart + " UTC).")

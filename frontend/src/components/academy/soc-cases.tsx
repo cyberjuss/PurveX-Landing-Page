@@ -509,6 +509,11 @@ const numAnswers = (n: number) => [String(n), COUNT_WORDS[n]].filter(Boolean);
  *  against what Range actually planted. Must stay in step with the server-side
  *  acceptedFlagAnswers in academy-case-runs.ts. */
 export function buildLiveVariant(record: CaseRunRecord, template: CaseVariant): CaseVariant {
+  // The real pod host (its Computer field in the student's own telemetry), and
+  // "DC01" too, the name the brief uses for it until the two are unified. On a
+  // single-DC pod the reads happen on the DC itself, so the source workstation
+  // (f3) and the session-target host (f6) are that same host.
+  const host = [record.host, "dc01"];
   return {
     code: record.variant || template.code,
     account: record.actor,
@@ -517,29 +522,27 @@ export function buildLiveVariant(record: CaseRunRecord, template: CaseVariant): 
     commands: record.commands,
     answers: {
       f1: [record.actor, `purvex${record.actor}`],
-      f2: numAnswers(record.commandCount),
-      f3: [record.firstCommand],
-      f4: [record.domainSwitch, "domain"],
-      // The real pod host (its Computer field in the student's own telemetry),
-      // and "DC01" too, the name the brief uses for it until the two are unified.
-      f5: [record.host, "dc01"],
-      f6: [String(record.sysmonEventId)],
-      f7: [record.tactic, record.tacticId],
-      f8: [record.privilegedGroup],
-      f9: numAnswers(record.underMinutes),
-      f10: [record.trustTool],
+      f2: numAnswers(record.objectCount),
+      f3: host,
+      f4: [record.targetGroup],
+      f5: [record.firstObjectClass],
+      f6: host,
+      f7: [String(record.auditEventId)],
+      f8: [String(record.signInEventId)],
+      f9: [record.burstStart],
+      f10: [record.tactic, record.tacticId],
     },
     answerHint: [
       record.actor,
-      record.commandCount,
-      record.firstCommand,
-      record.domainSwitch,
+      record.objectCount,
       record.host,
-      record.sysmonEventId,
+      record.targetGroup,
+      record.firstObjectClass,
+      record.host,
+      record.auditEventId,
+      record.signInEventId,
+      record.burstStart,
       record.tactic,
-      record.privilegedGroup,
-      record.underMinutes,
-      record.trustTool,
     ].join(" · "),
   };
 }
