@@ -657,72 +657,88 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
             )}
             {step === 1 && !complete && (
               <section className="sm-open">
-                <p className="sm-eyebrow">{DEMO.eyebrow}</p>
-                <h1 className="sm-h">{DEMO.title}</h1>
-                <p className="sm-lead">{DEMO.lead}</p>
-                {DEMO.scene && (
-                  <ol className="sm-scene" aria-label="How this case reached you">
-                    <li className="sm-scene__beat">
-                      <span className="sm-scene__ic"><Clock size={17} aria-hidden /></span>
-                      <span className="sm-scene__k">{DEMO.burstAt}</span>
-                      <span className="sm-scene__d">{DEMO.scene.signal}</span>
-                    </li>
-                    <li className="sm-scene__beat sm-scene__beat--alert">
-                      <span className="sm-scene__ic"><Siren size={17} aria-hidden /></span>
-                      <span className="sm-scene__k">Flagged</span>
-                      <span className="sm-scene__d">{DEMO.scene.by}</span>
-                    </li>
-                    <li className="sm-scene__beat sm-scene__beat--you">
-                      <span className="sm-scene__ic"><User size={17} aria-hidden /></span>
-                      <span className="sm-scene__k">Now</span>
-                      <span className="sm-scene__d">The case is yours</span>
-                    </li>
-                  </ol>
-                )}
-                <div className="sm-brief">
-                  <div className="sm-card sm-msg">
-                    <div className="sm-avatar" aria-hidden>{P.initial}</div>
-                    <div>
-                      <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {T[0]}</p>
-                      {DEMO.brief.map((p, i) => <p key={i}>{p}</p>)}
-                      {DEMO.briefTasks && (
-                        <ul className="sm-msg__asks">
-                          {DEMO.briefTasks.map((t, i) => <li key={i}><Check size={14} aria-hidden />{t}</li>)}
-                        </ul>
-                      )}
+                <header className="sm-open__top">
+                  <p className="sm-eyebrow">{DEMO.eyebrow}</p>
+                  <h1 className="sm-h">{DEMO.title}</h1>
+                  <p className="sm-lead">{DEMO.lead}</p>
+                </header>
+
+                <div className="sm-open__grid">
+                  <div className="sm-open__col">
+                    <div className="sm-brief">
+                      <div className="sm-card sm-msg">
+                        <div className="sm-avatar" aria-hidden>{P.initial}</div>
+                        <div>
+                          <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {T[0]}</p>
+                          {DEMO.brief.map((p, i) => <p key={i}>{p}</p>)}
+                          {DEMO.briefTasks && (
+                            <ul className="sm-msg__asks">
+                              {DEMO.briefTasks.map((t, i) => <li key={i}><Check size={14} aria-hidden />{t}</li>)}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="sm-sec">
+                      <h2 className="sm-sec__h"><Compass size={17} className="sm-ic--accent" /> What you will demonstrate</h2>
+                      <div className="sm-prove">
+                        {[
+                          { icon: Search, t: "Investigation", s: DEMO.investigation },
+                          { icon: ShieldCheck, t: "Detection", s: "Build a rule that detects a new variant of the attack and ignores legitimate activity that looks similar." },
+                          { icon: Target, t: "Triage", s: "Classify the incident correctly and attach the supporting evidence." },
+                          { icon: FileText, t: "Reporting", s: "Write a report the next analyst can act on without needing to follow up with you." },
+                        ].map((p) => (
+                          <div key={p.t} className="sm-prove__item">
+                            <span className="sm-prove__ic"><p.icon size={17} /></span>
+                            <span><span className="sm-prove__t">{p.t}</span><span className="sm-prove__s">{p.s}</span></span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="sm-values"><Fingerprint size={15} /> The names, timestamps and events in this case were generated for you. Every flag and every fact in your report must come from your own logs.</p>
+                    <div className="sm-actions" ref={briefEnd}>
+                      <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}><Check size={16} strokeWidth={3} /> Accept the case</button>
                     </div>
                   </div>
-                </div>
-                <dl className="sm-facts">
-                  <div><dt><Database size={13} aria-hidden /> Workspace</dt><dd className="sm-mono">{DEMO.workspace}</dd></div>
-                  <div><dt><Server size={13} aria-hidden /> Target host</dt><dd>{DEMO.host}</dd></div>
-                  <div><dt><Flag size={13} aria-hidden /> Flags</dt><dd>{DEMO.flags.length} to capture</dd></div>
-                  {DEMO.chain && (
-                  <div className="sm-facts__kc">
-                    <dt><Route size={13} aria-hidden /> Kill chain · stage {DEMO.chain.at + 1} of {DEMO.chain.stages.length}</dt>
-                    <dd><span className="sm-facts__bar">{DEMO.chain.stages.map((k, i) => <i key={k} title={k} className={i === DEMO.chain!.at ? "on" : undefined} />)}</span>{DEMO.chain.stages[DEMO.chain.at]}</dd>
-                  </div>
-                  )}
-                </dl>
-                <div className="sm-sec">
-                  <h2 className="sm-sec__h"><Compass size={17} className="sm-ic--accent" /> What you will demonstrate</h2>
-                  <div className="sm-prove">
-                    {[
-                      { icon: Search, t: "Investigation", s: DEMO.investigation },
-                      { icon: ShieldCheck, t: "Detection", s: "Build a rule that detects a new variant of the attack and ignores legitimate activity that looks similar." },
-                      { icon: Target, t: "Triage", s: "Classify the incident correctly and attach the supporting evidence." },
-                      { icon: FileText, t: "Reporting", s: "Write a report the next analyst can act on without needing to follow up with you." },
-                    ].map((p) => (
-                      <div key={p.t} className="sm-prove__item">
-                        <span className="sm-prove__ic"><p.icon size={17} /></span>
-                        <span><span className="sm-prove__t">{p.t}</span><span className="sm-prove__s">{p.s}</span></span>
+
+                  <aside className="sm-open__side" aria-label="Case file">
+                    {DEMO.scene && (
+                      <div className="sm-file">
+                        <p className="sm-file__k"><Clock size={12} aria-hidden /> How it reached you</p>
+                        <ol className="sm-scene" aria-label="How this case reached you">
+                          <li className="sm-scene__beat">
+                            <span className="sm-scene__ic"><Clock size={15} aria-hidden /></span>
+                            <span className="sm-scene__k">{DEMO.burstAt}</span>
+                            <span className="sm-scene__d">{DEMO.scene.signal}</span>
+                          </li>
+                          <li className="sm-scene__beat sm-scene__beat--alert">
+                            <span className="sm-scene__ic"><Siren size={15} aria-hidden /></span>
+                            <span className="sm-scene__k">Flagged</span>
+                            <span className="sm-scene__d">{DEMO.scene.by}</span>
+                          </li>
+                          <li className="sm-scene__beat sm-scene__beat--you">
+                            <span className="sm-scene__ic"><User size={15} aria-hidden /></span>
+                            <span className="sm-scene__k">Now</span>
+                            <span className="sm-scene__d">The case is yours</span>
+                          </li>
+                        </ol>
                       </div>
-                    ))}
-                  </div>
-                </div>
-                <p className="sm-values"><Fingerprint size={15} /> The names, timestamps and events in this case were generated for you. Every flag and every fact in your report must come from your own logs.</p>
-                <div className="sm-actions" ref={briefEnd}>
-                  <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}><Check size={16} strokeWidth={3} /> Accept the case</button>
+                    )}
+                    <div className="sm-file">
+                      <p className="sm-file__k"><FileText size={12} aria-hidden /> Case file</p>
+                      <dl className="sm-facts">
+                        <div><dt><Database size={13} aria-hidden /> Workspace</dt><dd className="sm-mono">{DEMO.workspace}</dd></div>
+                        <div><dt><Server size={13} aria-hidden /> Target host</dt><dd>{DEMO.host}</dd></div>
+                        <div><dt><Flag size={13} aria-hidden /> Flags</dt><dd>{DEMO.flags.length} to capture</dd></div>
+                        {DEMO.chain && (
+                        <div className="sm-facts__kc">
+                          <dt><Route size={13} aria-hidden /> Kill chain · stage {DEMO.chain.at + 1} of {DEMO.chain.stages.length}</dt>
+                          <dd><span className="sm-facts__bar">{DEMO.chain.stages.map((k, i) => <i key={k} title={k} className={i === DEMO.chain!.at ? "on" : undefined} />)}</span>{DEMO.chain.stages[DEMO.chain.at]}</dd>
+                        </div>
+                        )}
+                      </dl>
+                    </div>
+                  </aside>
                 </div>
               </section>
             )}
