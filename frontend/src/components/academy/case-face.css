@@ -1,0 +1,12 @@
+/* The case lead's portrait (case-face.tsx). Flat shapes, square like every
+   other surface in the console, so the figure reads as part of the interface
+   rather than a pasted-in illustration. Skin and hair are literal tones: a
+   face should not invert with the theme. Only the tile and the shoulders
+   follow the academy tokens. */
+.cf { display: block; flex: none; }
+.cf__bg { fill: color-mix(in srgb, var(--rd-accent) 16%, var(--bg)); }
+.cf__body { fill: var(--rd-accent); }
+.cf__gear { stroke: #f4f4f8; opacity: 0.9; }
+.cf__gear--fill { fill: #f4f4f8; stroke: none; opacity: 0.9; }
+
+.sm-app[data-academy-theme="dark"] .cf__bg { fill: color-mix(in srgb, var(--rd-accent) 24%, #000); }
