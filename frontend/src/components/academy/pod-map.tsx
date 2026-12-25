@@ -413,17 +413,31 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                       const color = FLOW_COLOR[e.flow];
                       const on = !flow || flow === e.flow;
                       return (
-                        <g key={i} style={{ opacity: on ? 1 : 0.12 }}>
+                        <g key={i} style={{ opacity: on ? 1 : 0.1 }}>
+                          {/* faint track */}
                           <line
                             x1={pa.x}
                             y1={pa.y}
                             x2={pb.x}
                             y2={pb.y}
                             style={{ stroke: color }}
-                            strokeWidth={on ? 1.75 : 1.4}
-                            strokeOpacity={flow ? (on ? 0.95 : 0.3) : 0.55}
+                            strokeWidth={1.5}
+                            strokeOpacity={e.dashed ? (on ? 0.6 : 0.3) : 0.28}
                             strokeDasharray={e.dashed ? "5 4" : undefined}
                           />
+                          {/* traffic flowing toward the arrow; guard (dashed) lines do not flow */}
+                          {!e.dashed && (
+                            <line
+                              className="pm__wire-flow"
+                              x1={pa.x}
+                              y1={pa.y}
+                              x2={pb.x}
+                              y2={pb.y}
+                              style={{ stroke: color }}
+                              strokeWidth={2}
+                              strokeOpacity={flow ? (on ? 0.95 : 0) : 0.6}
+                            />
+                          )}
                           <polygon points={arrowPoints(pb.x, pb.y, pa.x, pa.y)} style={{ fill: color }} />
                           {e.bi && <polygon points={arrowPoints(pa.x, pa.y, pb.x, pb.y)} style={{ fill: color }} />}
                         </g>
@@ -527,6 +541,21 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                   </p>
                 )}
               </aside>
+            </div>
+
+            <div className="pm__spec">
+              <span>
+                <b>Region</b> single AZ
+              </span>
+              <span>
+                <b>VPC</b> 10.60.0.0/16
+              </span>
+              <span>
+                <b>Subnet</b> 10.60.1.0/24
+              </span>
+              <span>
+                <b>Pod</b> 2 machines · 1 security group
+              </span>
             </div>
           </>
         )}
