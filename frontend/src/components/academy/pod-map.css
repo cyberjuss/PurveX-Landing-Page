@@ -223,6 +223,27 @@ html[data-academy-theme="dark"] .pm,
 }
 .pm__spec b { color: var(--pm-ink-2); font-weight: 600; margin-right: 6px; }
 
+/* What the four words above actually mean. Not a card: four definitions on
+   one hairline, so it reads as the footnote to the map rather than another
+   panel competing with it. */
+.pm__gloss {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 26px;
+  margin: 16px 0 0; padding-top: 15px;
+  border-top: 1px solid var(--pm-line);
+}
+.pm__gloss > div { min-width: 0; }
+.pm__gloss dt {
+  margin: 0 0 5px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--ty-kicker); font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--pm-accent, var(--pm-ink-2));
+}
+.pm__gloss dd { margin: 0; font-size: var(--ty-small); line-height: 1.55; color: var(--pm-ink-3); }
+
+@media (max-width: 980px) { .pm__gloss { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; } }
+@media (max-width: 620px) { .pm__gloss { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
 @media (prefers-reduced-motion: reduce) {
   .pm__panel { animation: none; }
   .pm__wire-flow { animation: none; }

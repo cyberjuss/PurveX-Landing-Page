@@ -340,9 +340,9 @@ export function PodMap({ onClose }: { onClose: () => void }) {
       <div className="pm__panel" ref={panel} tabIndex={-1}>
         <header className="pm__head">
           <div>
-            <p className="pm__kicker">Your hosted lab</p>
+            <p className="pm__kicker">Hosted lab</p>
             <h2 className="pm__title" id="pm-title">
-              Your environment on AWS
+              The AWS environment
             </h2>
           </div>
           <button type="button" className="pm__x" onClick={onClose} aria-label="Close">
@@ -361,7 +361,7 @@ export function PodMap({ onClose }: { onClose: () => void }) {
           </p>
         ) : !net ? (
           <p className="pm__loading">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Reading your pod&apos;s network…
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Reading the pod network…
           </p>
         ) : (
           <>
@@ -558,6 +558,37 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                 <b>Pod</b> 2 machines · 1 security group
               </span>
             </div>
+
+            <dl className="pm__gloss">
+              <div>
+                <dt>VPC</dt>
+                <dd>
+                  A private network that exists only for this lab. Nothing outside it can reach the machines unless a
+                  rule allows it. Everything on the map above lives inside one.
+                </dd>
+              </div>
+              <div>
+                <dt>Public subnet</dt>
+                <dd>
+                  The slice of the VPC both machines sit in. Public means it has a route out through the internet
+                  gateway. It does not mean the internet has a route in.
+                </dd>
+              </div>
+              <div>
+                <dt>Security group</dt>
+                <dd>
+                  The firewall AWS applies at the machine rather than at the edge. It denies everything by default. One
+                  group is claimed per pod and it allows your two machines to talk to each other plus 80 and 443 out.
+                </dd>
+              </div>
+              <div>
+                <dt>The design</dt>
+                <dd>
+                  One subnet and one security group per student. Pods share a region and a subnet but no rule lets one
+                  pod reach another so your traffic stays yours.
+                </dd>
+              </div>
+            </dl>
           </>
         )}
       </div>
