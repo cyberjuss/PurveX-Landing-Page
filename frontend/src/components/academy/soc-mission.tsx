@@ -6,12 +6,13 @@
 
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, CircleSlash, Clock, Compass, Database, ExternalLink, Eye, EyeOff, FileText,
-  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, Lock, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
+  ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, Eye, EyeOff, FileText,
+  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
-import { CoachText } from "./coach-chat";
+import { CaseGuide } from "./case-guide";
+import { CoachChat } from "./coach-chat";
 import { useCoach } from "./coach-context";
 import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
 import "./soc-mission.css";
@@ -200,10 +201,9 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   }, [step, briefSeen]);
   const [coachClosing, setCoachClosing] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
-  const [coachInput, setCoachInput] = useState("");
   // Coach is the same PurveX Coach as everywhere else in Range: one real
   // conversation, the daily question limit included, not a scripted replay.
-  const { messages: coachMsgs, busy: coachBusy, send: sendCoach, setPlace, locked: coachLocked, enabled: coachEnabled, remaining: coachRemaining, limit: coachLimit, error: coachErr } = useCoach();
+  const { busy: coachBusy, send: sendCoach, setPlace } = useCoach();
 
   const solvedCount = DEMO.flags.filter((f) => solved[f.id]).length;
   const activeFlag = focusFlag && !solved[focusFlag] ? focusFlag : DEMO.flags.find((f) => !solved[f.id])?.id;
@@ -319,7 +319,6 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     const q = text.trim();
     if (!q || coachBusy) return;
     setCoachOpen(true);
-    setCoachInput("");
     sendCoach(q);
   };
 
@@ -1295,31 +1294,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
 
       </div>
 
-      {guideOpen && (
-        <div className="sm-guide" role="dialog" aria-modal="true" aria-labelledby="sm-guide-h">
-          <div className="sm-guide__scrim" onClick={closeGuide} aria-hidden />
-          <div className="sm-guide__card">
-            <p className="sm-eyebrow"><Compass size={13} aria-hidden /> Guide</p>
-            <h2 id="sm-guide-h" className="sm-guide__h">How a case works</h2>
-            <ul className="sm-guide__list">
-              {[
-                { icon: ListOrdered, t: "Six steps, in order", s: "They run down the left. Each one opens when the one before it is done, and you can go back to any step you have finished." },
-                { icon: Target, t: "One thing at a time", s: "Every step starts with your goal and a short list. The thing to do now is marked, and items tick themselves as your work lands." },
-                { icon: ShieldCheck, t: "Range checks your work", s: "Your answers come from your own lab and Sentinel logs, and Range verifies them there. Typing a guess is not enough." },
-                { icon: LifeBuoy, t: "Stuck? Ask for a hint", s: "Stuck? at the foot of every step has hints, the brief and Coach. Coach asks you questions back rather than giving you the answer." },
-              ].map((r) => (
-                <li key={r.t}>
-                  <span className="sm-guide__ic" aria-hidden><r.icon size={18} /></span>
-                  <span><b>{r.t}</b><small>{r.s}</small></span>
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="sm-btn sm-btn--prim sm-guide__go" onClick={closeGuide} autoFocus>
-              {started ? "Back to the case" : "Start the case"} <ArrowRight size={16} aria-hidden />
-            </button>
-          </div>
-        </div>
-      )}
+      {guideOpen && <CaseGuide onClose={closeGuide} started={started} />}
 
       {toast && (
         <div className="sm-toast" key={toast.n} role="status">
@@ -1342,100 +1317,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
               <span className="sm-tag sm-tag--accent"><StepIcon size={12} /> Step {step} · {STEPS[step - 1].short}</span>
               <span className="sm-tag"><Database size={12} /> {DEMO.workspace}</span>
             </div>
-            <div className="sm-drawer__body">
-              {coachLocked ? (
-                <div className="pc-pro">
-                  <span className="pc-pro__icon">
-                    <Lock className="h-4 w-4" aria-hidden />
-                  </span>
-                  <p className="pc-pro__title">PurveX Coach is part of Range Pro</p>
-                  <ul className="pc-pro__list">
-                    <li>Knows your lab and where you got stuck</li>
-                    <li>Hints that lead you to the answer, not hand it over</li>
-                    <li>Scored mock interviews for Tier 1 roles</li>
-                    <li>20 questions a day, more as you finish drills</li>
-                  </ul>
-                  <a href="/range/upgrade" className="pc-pro__cta">
-                    Get Pro · $49 a month
-                  </a>
-                </div>
-              ) : !coachEnabled ? (
-                <p className="pc-error">
-                  <CircleSlash className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  PurveX Coach is not on yet · Email support@purvex.io
-                </p>
-              ) : coachMsgs.length === 0 && coachRemaining === 0 ? (
-                <div className="pc-empty">
-                  <Moon className="h-5 w-5" aria-hidden />
-                  <p>
-                    That’s all for today
-                    <br />
-                    Your {coachLimit} chats reset tomorrow
-                  </p>
-                </div>
-              ) : (
-                <div className="pc-thread">
-                  {coachMsgs.length === 0 && (
-                    <div className="pc-turn">
-                      <p className="pc-reply__who"><Bot className="h-3 w-3" aria-hidden /> Coach</p>
-                      <CoachText text={`${coach.nudge} What are you working on?`} />
-                    </div>
-                  )}
-                  {coachMsgs.map((m, i) =>
-                    m.role === "user" ? (
-                      <div key={i} className="pc-turn">
-                        <p className="pc-reply__who"><User className="h-3 w-3" aria-hidden /> You</p>
-                        <p className="pc-user">{m.content}</p>
-                      </div>
-                    ) : (
-                      <div key={i} className="pc-turn">
-                        <p className="pc-reply__who"><Bot className="h-3 w-3" aria-hidden /> Coach</p>
-                        <CoachText text={m.content} />
-                        {i === coachMsgs.length - 1 && !coachBusy && coachRemaining !== 0 && (
-                          <div className="pc-followups" role="group" aria-label="Suggested follow-ups">
-                            <span className="pc-followups__label"><Sparkles className="h-3 w-3" aria-hidden /> Keep going</span>
-                            {(m.followups?.length ? m.followups : coach.prompts).map((q) => (
-                              <button key={q} type="button" className="pc-followup" onClick={() => askCoach(q)}>
-                                <span>{q}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ),
-                  )}
-                  {coachBusy && (
-                    <div className="pc-turn">
-                      <p className="pc-reply__who"><Bot className="h-3 w-3" aria-hidden /> Coach</p>
-                      <div className="pc-thinking">
-                        <span className="pc-dots" aria-hidden="true"><i /><i /><i /></span>
-                        <p>Looking that up…</p>
-                      </div>
-                    </div>
-                  )}
-                  {!coachBusy && coachMsgs.length === 0 && coachRemaining !== 0 && (
-                    <div className="pc-followups" role="group" aria-label="Suggested follow-ups">
-                      <span className="pc-followups__label"><Sparkles className="h-3 w-3" aria-hidden /> Keep going</span>
-                      {coach.prompts.map((q) => (
-                        <button key={q} type="button" className="pc-followup" onClick={() => askCoach(q)}>
-                          <span>{q}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {coachErr && <p className="pc-error">{coachErr}</p>}
-                  {!coachErr && coachRemaining === 0 && coachMsgs.length > 0 && (
-                    <p className="pc-dock__done">That’s all for today · Your {coachLimit} chats reset tomorrow</p>
-                  )}
-                </div>
-              )}
-            </div>
-            {!coachLocked && coachEnabled && (
-              <form className="sm-drawer__foot" onSubmit={(e) => { e.preventDefault(); askCoach(coachInput); }}>
-                <input className="sm-input" id="coach-input" aria-label="Message Coach" placeholder="Ask about this step" value={coachInput} onChange={(e) => setCoachInput(e.target.value)} autoComplete="off" disabled={coachRemaining === 0} />
-                <button type="submit" className="sm-btn sm-btn--prim" aria-label="Send" disabled={!coachInput.trim() || coachBusy || coachRemaining === 0}><Send size={16} /></button>
-              </form>
-            )}
+            <CoachChat />
           </aside>
         </>
       )}

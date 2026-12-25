@@ -32,3 +32,11 @@ level: 2
 Stops delivery: A mail filter that enforces DMARC | A rule that blocks .exe attachments | Staff who report lookalike senders
 Too late for delivery: Disabling an account after a bad sign-in | Removing an attacker's scheduled task | Blocking a beacon's outbound connection
 ```
+
+### Where This Week Sits
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and how much of it ever reaches your logs.
+
+```killchain
+at: 2
+```

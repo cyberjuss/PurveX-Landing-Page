@@ -32,3 +32,11 @@ level: 2
 Persistence: A new scheduled task that runs PowerShell every 15 minutes | An account added to Server Admins with no change ticket | A new service set to start automatically
 Not persistence: A single failed sign-in | A file that was opened once and deleted | A phishing email in the junk folder
 ```
+
+### Where This Week Sits
+
+Each stage below is one week of this phase. Select any stage to see what the attacker does there and how much of it ever reaches your logs.
+
+```killchain
+at: 4
+```
