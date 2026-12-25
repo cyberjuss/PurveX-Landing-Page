@@ -11,7 +11,7 @@ import {
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
-import { CaseFace } from "./case-face";
+import { CaseFace, CoachFace } from "./case-face";
 import { CaseGuide } from "./case-guide";
 import { CoachChat } from "./coach-chat";
 import { useCoach } from "./coach-context";
@@ -552,7 +552,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
 
   const nudge = (
     <button type="button" className="sm-nudge" onClick={() => setCoachOpen(true)}>
-      <span className="sm-nudge__av"><Bot size={14} /></span>
+      <CoachFace size={28} />
       <span className="sm-nudge__t">{coach.nudge}</span>
       <span className="sm-nudge__go">Ask Coach <ArrowRight size={14} /></span>
     </button>
@@ -1198,7 +1198,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       </ul>
                     </div>
                     <div className="sm-card sm-grade">
-                      <div className="sm-grade__head"><span className="sm-coach__av sm-coach__av--sm"><Bot size={14} /></span><strong>Coach review</strong><span className="sm-grade__score">Strong</span></div>
+                      <div className="sm-grade__head"><CoachFace size={26} /><strong>Coach review</strong><span className="sm-grade__score">Strong</span></div>
                       <ul>
                         <li><span className="sm-ic sm-ic--good"><Check size={16} strokeWidth={3} /></span>Connects the two accounts and supports who, what and when with timestamps from the logs.</li>
                         <li><span className="sm-ic sm-ic--good"><Check size={16} strokeWidth={3} /></span>The decision is supported by the evidence.</li>
@@ -1339,7 +1339,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
           <div className={coachClosing ? "sm-scrim is-closing" : "sm-scrim"} onClick={closeCoach} aria-hidden />
           <aside className={coachClosing ? "sm-drawer is-closing" : "sm-drawer"} role="dialog" aria-label="Coach">
             <div className="sm-drawer__head">
-              <span className="sm-coach__av"><Bot size={17} /></span>
+              <CoachFace size={38} />
               <span className="sm-drawer__title"><strong>Coach</strong><span>Guides you with questions · never gives the answer</span></span>
               <button type="button" className="sm-x" onClick={closeCoach} aria-label="Close Coach"><X size={16} /></button>
             </div>

@@ -5856,6 +5856,10 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-user { margin: 0; white-space: pre-wrap; background: none; color: var(--pc-text); font-size: var(--ty-lead); line-height: 1.55; }
 .pc-reply__who { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pc-text-3); }
 .pc-reply__who svg { flex-shrink: 0; opacity: 0.8; }
+/* The speaker is a drawn portrait (case-face.tsx), not a 12px glyph: it
+   keeps its own colour and sits on the label's baseline block. */
+.pc-reply__who .cf { opacity: 1; align-self: center; }
+.pc-reply__who:has(.cf) { gap: 8px; margin-bottom: 9px; }
 .pc-turn:has(.pc-text) .pc-reply__who { color: var(--pc-accent); }
 .pc-text { font-size: var(--ty-body); line-height: 1.65; color: var(--pc-text); }
 .pc-text > * + * { margin-top: 10px; }

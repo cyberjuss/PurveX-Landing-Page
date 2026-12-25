@@ -3,7 +3,6 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
 import {
   ArrowUp,
-  Bot,
   Check,
   CircleSlash,
   Compass,
@@ -20,9 +19,9 @@ import {
   Square,
   ThumbsDown,
   ThumbsUp,
-  User,
   X,
 } from "lucide-react";
+import { CoachFace, YouFace } from "@/components/academy/case-face";
 import { useCoach, type CoachMessage, type FeedbackTag } from "@/components/academy/coach-context";
 import { COACH_MODE_LABELS, COACH_MODES, coachStarters, interviewStarters } from "@/lib/academy-coach-mode";
 import { useResults } from "@/lib/academy-client";
@@ -486,7 +485,7 @@ export function CoachChat() {
             m.role === "user" ? (
               <div key={i} className="pc-turn">
                 <p className="pc-reply__who">
-                  <User className="h-3 w-3" aria-hidden />
+                  <YouFace size={22} />
                   You
                 </p>
                 {m.images?.length ? (
@@ -503,7 +502,7 @@ export function CoachChat() {
             ) : (
               <div key={i} className="pc-turn">
                 <p className="pc-reply__who">
-                  <Bot className="h-3 w-3" aria-hidden />
+                  <CoachFace size={22} />
                   Coach
                 </p>
                 <CoachText text={m.content} />
@@ -526,7 +525,7 @@ export function CoachChat() {
           {busy && (
             <div className="pc-turn">
               <p className="pc-reply__who">
-                <Bot className="h-3 w-3" aria-hidden />
+                <CoachFace size={22} />
                 Coach
               </p>
               <div className="pc-thinking">
