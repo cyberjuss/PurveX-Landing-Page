@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Database, Globe, Loader2, Monitor, Route, ShieldCheck, X, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Database, Globe, Loader2, Lock, Monitor, Route, Share2, ShieldCheck, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
 import "./pod-map.css";
 
@@ -99,13 +99,18 @@ export function PodMap({ onClose }: { onClose: () => void }) {
           <div>
             <p className="pm__kicker">Your hosted lab</p>
             <h2 className="pm__title" id="pm-title">
-              How your pod connects
+              Your lab environment
             </h2>
           </div>
           <button type="button" className="pm__x" onClick={onClose} aria-label="Close">
             <X className="h-[18px] w-[18px]" aria-hidden />
           </button>
         </header>
+
+        <p className="pm__intro">
+          Two machines on a private network only you can reach. Here is what is inside it, and how it talks to the
+          outside world.
+        </p>
 
         {error ? (
           <p className="pm__error" role="alert">
@@ -121,6 +126,7 @@ export function PodMap({ onClose }: { onClose: () => void }) {
               <div className="pm__tier">
                 <Glyph Icon={Globe} tone="muted" />
                 <span className="pm__tier-label">Internet</span>
+                <span className="pm__tier-note">Nothing out here can open a connection to your lab</span>
               </div>
               <div className="pm__flow pm__flow--v" aria-hidden="true">
                 <span className="pm__wire pm__wire--v" />
@@ -134,6 +140,7 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                     {net.firewall.length} rule{net.firewall.length === 1 ? "" : "s"}
                   </em>
                 )}
+                <span className="pm__tier-note">Your machine decides what crosses</span>
               </div>
               <div className="pm__flow pm__flow--v" aria-hidden="true">
                 <span className="pm__wire pm__wire--v" />
@@ -151,6 +158,35 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                   )}
                   {desktop && <PodNode node={desktop} />}
                 </div>
+                <p className="pm__pod-note">
+                  {desktop
+                    ? "Your two machines share this private network and reach each other on every port. They reach the web on 80 and 443 only, for updates."
+                    : "Your machine reaches the web on 80 and 443 only, for updates. Nothing on the internet can reach back."}
+                </p>
+              </div>
+            </div>
+
+            <div className="pm__facts">
+              <div className="pm__fact">
+                <span className="pm__fact-mark" aria-hidden>
+                  <Lock className="h-[14px] w-[14px]" />
+                </span>
+                <strong>Only you reach it</strong>
+                <span>No other student&apos;s lab can see yours, and nothing on the internet can start a connection in.</span>
+              </div>
+              <div className="pm__fact">
+                <span className="pm__fact-mark" aria-hidden>
+                  <ArrowUpRight className="h-[14px] w-[14px]" />
+                </span>
+                <strong>One way out</strong>
+                <span>Your machines call out on 80 and 443 for updates and to sync your work. Nothing comes in uninvited.</span>
+              </div>
+              <div className="pm__fact">
+                <span className="pm__fact-mark" aria-hidden>
+                  <Share2 className="h-[14px] w-[14px]" />
+                </span>
+                <strong>One private network</strong>
+                <span>{desktop ? "Your two machines talk to each other freely, like a small office network." : "Your machine sits on its own private network, ready for a second machine to join."}</span>
               </div>
             </div>
 
