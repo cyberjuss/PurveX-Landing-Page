@@ -11,6 +11,7 @@ import {
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
+import { CaseFace } from "./case-face";
 import { CaseGuide } from "./case-guide";
 import { CoachChat } from "./coach-chat";
 import { useCoach } from "./coach-context";
@@ -541,7 +542,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   /** The Tier 2 lead opens each step with what the last one changed. */
   const noor = (time: string, body: ReactNode) => (
     <div className="sm-card sm-msg sm-msg--step">
-      <div className="sm-avatar" aria-hidden>{P.initial}</div>
+      <CaseFace name={P.name} size={40} />
       <div>
         <p className="sm-msg__from"><strong>{P.name}</strong>{P.role} · {time}</p>
         {body}
@@ -668,7 +669,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     <div className="sm-brief">
                       <article className="sm-card sm-note">
                         <header className="sm-note__top">
-                          <span className="sm-avatar" aria-hidden>{P.initial}</span>
+                          <CaseFace name={P.name} size={56} />
                           <span className="sm-note__who">
                             <strong>{P.name}</strong>
                             <small>{P.role}</small>
@@ -698,7 +699,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                           { icon: FileText, t: "Reporting", at: "Step 6", s: "Write a report the next analyst can act on." },
                         ].map((p, i) => (
                           <li key={p.t} className="sm-prove__item">
-                            <span className="sm-prove__ic"><p.icon size={16} /></span>
+                            <span className="sm-prove__ic"><p.icon size={20} /></span>
                             <span className="sm-prove__t">
                               <b aria-hidden>{i + 1}</b>{p.t}<span className="sm-prove__at">{p.at}</span>
                             </span>
@@ -720,17 +721,17 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                         <p className="sm-file__k"><Clock size={12} aria-hidden /> How it reached you</p>
                         <ol className="sm-scene" aria-label="How this case reached you">
                           <li className="sm-scene__beat">
-                            <span className="sm-scene__ic"><Clock size={15} aria-hidden /></span>
+                            <span className="sm-scene__ic"><Clock size={19} aria-hidden /></span>
                             <span className="sm-scene__k">{DEMO.burstAt}</span>
                             <span className="sm-scene__d">{DEMO.scene.signal}</span>
                           </li>
                           <li className="sm-scene__beat sm-scene__beat--alert">
-                            <span className="sm-scene__ic"><Siren size={15} aria-hidden /></span>
+                            <span className="sm-scene__ic"><Siren size={19} aria-hidden /></span>
                             <span className="sm-scene__k">Flagged</span>
                             <span className="sm-scene__d">{DEMO.scene.by}</span>
                           </li>
                           <li className="sm-scene__beat sm-scene__beat--you">
-                            <span className="sm-scene__ic"><User size={15} aria-hidden /></span>
+                            <span className="sm-scene__ic"><User size={19} aria-hidden /></span>
                             <span className="sm-scene__k">Now</span>
                             <span className="sm-scene__d">The case is yours</span>
                           </li>
