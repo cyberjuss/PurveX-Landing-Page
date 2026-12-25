@@ -75,6 +75,30 @@ html[data-academy-theme="dark"] .pm,
 }
 .pm__error { color: var(--pm-bad); }
 
+/* A plain-language line under the title, so the diagram reads as "your
+   environment" rather than a bare topology. */
+.pm__intro { margin: -6px 0 2px; font-size: var(--ty-note); color: var(--pm-ink-2); line-height: 1.55; max-width: 62ch; }
+
+/* One short note per tier and under the pod, turning each icon into something
+   the student can reason about instead of just a label. */
+.pm__tier-note { max-width: 26ch; text-align: center; font-size: var(--ty-small); color: var(--pm-ink-3); line-height: 1.35; }
+.pm__pod-note { margin: 10px 2px 2px; padding-top: 10px; border-top: 1px solid var(--pm-line); font-size: var(--ty-small); color: var(--pm-ink-3); line-height: 1.45; }
+
+/* Three facts about how the environment behaves: who can reach it, how it
+   reaches out, and that the machines share one network. The teaching the
+   topology cannot show on its own. */
+.pm__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.pm__fact { display: grid; gap: 6px; align-content: start; padding: 13px 14px; border: 1px solid var(--pm-line); background: var(--pm-soft); min-width: 0; }
+.pm__fact-mark {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px;
+  color: var(--pm-accent);
+  background: color-mix(in srgb, var(--pm-accent) var(--sf-mark-fill, 14%), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-accent) var(--sf-mark-line, 30%), transparent);
+}
+.pm__fact strong { font-size: var(--ty-note); font-weight: 650; color: var(--pm-ink); }
+.pm__fact span { font-size: var(--ty-small); color: var(--pm-ink-3); line-height: 1.45; }
+@media (max-width: 520px) { .pm__facts { grid-template-columns: 1fr; } }
+
 /* The whole topology -- Internet, the firewall it has to cross, then the
    pod -- drawn on the same dot-grid stage lesson art uses, so this reads as
    a real place rather than a form. The grid lives on a pseudo-element so

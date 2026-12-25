@@ -450,7 +450,7 @@
 .sm-coach__prompt:hover { background: color-mix(in srgb, var(--rd-accent) 10%, var(--bg)); }
 .sm-scrim { position: absolute; inset: 0; z-index: 70; background: rgba(8, 10, 20, 0.28); animation: sm-fade 200ms ease both; }
 @keyframes sm-fade { from { opacity: 0; } }
-.sm-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 71; width: min(440px, 100%); display: grid; grid-template-rows: auto auto 1fr auto; background: var(--bg); border-left: 1px solid var(--rd-line); box-shadow: -24px 0 60px -30px rgba(15, 23, 42, 0.45); animation: sm-slide 320ms var(--ax-ease) both; }
+.sm-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 71; width: min(440px, 100%); display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--bg); border-left: 1px solid var(--rd-line); box-shadow: -24px 0 60px -30px rgba(15, 23, 42, 0.45); animation: sm-slide 320ms var(--ax-ease) both; }
 @keyframes sm-slide { from { transform: translateX(40px); opacity: 0; } }
 .sm-drawer__head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--rd-line); }
 .sm-drawer__title { flex: 1; min-width: 0; }
@@ -1121,7 +1121,7 @@ button.sm-frow:hover { transform: translateX(2px); }
   letter-spacing: -0.03em;
 }
 .sm-open .sm-lead {
-  margin: 0 0 40px;
+  margin: 0 0 26px;
   max-width: 60ch;
   font-size: var(--ty-lead);
   line-height: 1.6;
@@ -1133,7 +1133,7 @@ button.sm-frow:hover { transform: translateX(2px); }
   grid-template-columns: repeat(3, minmax(0, 200px));
   gap: 0;
   max-width: 600px;
-  margin: 0 0 40px;
+  margin: 0 0 26px;
   border: 0;
   background: none;
   box-shadow: none;
@@ -1177,7 +1177,7 @@ button.sm-frow:hover { transform: translateX(2px); }
 /* Brief card and facts in a readable left-anchored column. */
 .sm-open .sm-brief,
 .sm-open .sm-facts { max-width: 680px; margin-left: 0; margin-right: 0; text-align: left; }
-.sm-open .sm-facts { margin-top: 30px; }
+.sm-open .sm-facts { margin-top: 26px; }
 
 @media (max-width: 720px) {
   .sm-open .sm-scene { grid-template-columns: 1fr; gap: 20px; }
