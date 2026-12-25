@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { Database, Globe, Loader2, Lock, Monitor, Network, RotateCcw, X, type LucideIcon } from "lucide-react";
 import { academyFetch } from "@/lib/academy-client";
@@ -41,12 +49,12 @@ function useNetwork() {
 }
 
 // ---- canvas + geometry -----------------------------------------------------
-// Node size is fixed so the wire maths needs no DOM measurement: a line runs
-// centre to centre and is trimmed to each node's border.
+// Width is fixed; height is measured from the rendered node, so a wire runs
+// centre to centre and is trimmed to the real border whatever the text wraps to.
 const CW = 720;
 const CH = 470;
-const NODE_W = 156;
-const NODE_H = 82;
+const NODE_W = 168;
+const NODE_H = 86; // fallback until measured
 
 type Tone = "accent" | "good" | "muted";
 type FlowId = "internal" | "egress" | "isolation";
@@ -81,25 +89,24 @@ const FLOW_COLOR: Record<FlowId, string> = {
 const ZONES: { label: string; x: number; y: number; w: number; h: number; tone: "vpc" | "subnet" | "pod" }[] = [
   { label: "VPC casefile-labs · 10.60.0.0/16", x: 30, y: 92, w: 660, h: 366, tone: "vpc" },
   { label: "Public subnet · 10.60.1.0/24", x: 60, y: 200, w: 600, h: 250, tone: "subnet" },
-  { label: "Your pod · one security group", x: 84, y: 266, w: 372, h: 165, tone: "pod" },
+  { label: "Your pod · one security group", x: 80, y: 266, w: 400, h: 165, tone: "pod" },
 ];
 
 const DEFAULT_POS: Record<string, { x: number; y: number }> = {
   internet: { x: (CW - NODE_W) / 2, y: 6 },
   igw: { x: (CW - NODE_W) / 2, y: 110 },
-  dc: { x: 100, y: 310 },
-  web01: { x: 300, y: 310 },
-  sg: { x: 486, y: 330 },
+  dc: { x: 96, y: 308 },
+  web01: { x: 300, y: 308 },
+  sg: { x: 488, y: 326 },
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-function borderPoint(cx: number, cy: number, tx: number, ty: number) {
+function borderPoint(cx: number, cy: number, hh: number, tx: number, ty: number) {
   const dx = tx - cx;
   const dy = ty - cy;
   if (dx === 0 && dy === 0) return { x: cx, y: cy };
   const hw = NODE_W / 2;
-  const hh = NODE_H / 2;
   const t = Math.min(
     Math.abs(dx) > 1e-3 ? hw / Math.abs(dx) : Infinity,
     Math.abs(dy) > 1e-3 ? hh / Math.abs(dy) : Infinity
@@ -205,7 +212,7 @@ const EDGES: EdgeDef[] = [
 function NodeIcon({ Icon, tone }: { Icon: LucideIcon; tone: Tone }) {
   return (
     <span className={`pm__node-ic pm__node-ic--${tone}`} aria-hidden>
-      <Icon className="h-[15px] w-[15px]" />
+      <Icon className="h-4 w-4" />
     </span>
   );
 }
@@ -215,9 +222,11 @@ export function PodMap({ onClose }: { onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
 
   const [pos, setPos] = useState<Record<string, { x: number; y: number }>>(() => ({ ...DEFAULT_POS }));
+  const [heights, setHeights] = useState<Record<string, number>>({});
   const [sel, setSel] = useState<string | null>(null);
   const [flow, setFlow] = useState<FlowId | null>(null);
   const drag = useRef<{ id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     panel.current?.focus();
@@ -236,6 +245,41 @@ export function PodMap({ onClose }: { onClose: () => void }) {
   const nodes = useMemo(() => (net ? buildNodes(net) : []), [net]);
   const present = useMemo(() => new Set(nodes.map((n) => n.id)), [nodes]);
   const edges = useMemo(() => EDGES.filter((e) => present.has(e.a) && present.has(e.b)), [present]);
+
+  // Measure the rendered node heights so the wires meet the real borders, and
+  // re-measure once the web fonts land (they change the wrap).
+  const measure = useCallback(() => {
+    setHeights((prev) => {
+      const next: Record<string, number> = {};
+      let changed = false;
+      for (const n of nodes) {
+        const el = nodeRefs.current[n.id];
+        const h = el ? el.offsetHeight : prev[n.id] ?? NODE_H;
+        next[n.id] = h;
+        if (prev[n.id] !== h) changed = true;
+      }
+      return changed || Object.keys(prev).length !== Object.keys(next).length ? next : prev;
+    });
+  }, [nodes]);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure]);
+  useEffect(() => {
+    let done = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!done) measure();
+      });
+    }
+    window.addEventListener("resize", measure);
+    return () => {
+      done = true;
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+
+  const hOf = useCallback((id: string) => heights[id] ?? NODE_H, [heights]);
 
   const lit = useMemo(() => {
     if (!flow) return null;
@@ -260,17 +304,20 @@ export function PodMap({ onClose }: { onClose: () => void }) {
     },
     [pos]
   );
-  const onPointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>, id: string) => {
-    const d = drag.current;
-    if (!d || d.id !== id) return;
-    const dx = e.clientX - d.sx;
-    const dy = e.clientY - d.sy;
-    if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
-    setPos((p) => ({
-      ...p,
-      [id]: { x: clamp(d.ox + dx, 0, CW - NODE_W), y: clamp(d.oy + dy, 0, CH - NODE_H) },
-    }));
-  }, []);
+  const onPointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>, id: string) => {
+      const d = drag.current;
+      if (!d || d.id !== id) return;
+      const dx = e.clientX - d.sx;
+      const dy = e.clientY - d.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
+      setPos((p) => ({
+        ...p,
+        [id]: { x: clamp(d.ox + dx, 0, CW - NODE_W), y: clamp(d.oy + dy, 0, CH - hOf(id)) },
+      }));
+    },
+    [hOf]
+  );
   const onPointerUp = useCallback((id: string) => {
     const d = drag.current;
     drag.current = null;
@@ -355,24 +402,26 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                     {edges.map((e, i) => {
                       const a = pos[e.a];
                       const b = pos[e.b];
+                      const ha = hOf(e.a);
+                      const hb = hOf(e.b);
                       const acx = a.x + NODE_W / 2;
-                      const acy = a.y + NODE_H / 2;
+                      const acy = a.y + ha / 2;
                       const bcx = b.x + NODE_W / 2;
-                      const bcy = b.y + NODE_H / 2;
-                      const pa = borderPoint(acx, acy, bcx, bcy);
-                      const pb = borderPoint(bcx, bcy, acx, acy);
+                      const bcy = b.y + hb / 2;
+                      const pa = borderPoint(acx, acy, ha / 2, bcx, bcy);
+                      const pb = borderPoint(bcx, bcy, hb / 2, acx, acy);
                       const color = FLOW_COLOR[e.flow];
                       const on = !flow || flow === e.flow;
                       return (
-                        <g key={i} style={{ opacity: on ? 1 : 0.1 }}>
+                        <g key={i} style={{ opacity: on ? 1 : 0.12 }}>
                           <line
                             x1={pa.x}
                             y1={pa.y}
                             x2={pb.x}
                             y2={pb.y}
                             style={{ stroke: color }}
-                            strokeWidth={on ? 2 : 1.4}
-                            strokeOpacity={flow ? (on ? 0.95 : 0.3) : 0.6}
+                            strokeWidth={on ? 1.75 : 1.4}
+                            strokeOpacity={flow ? (on ? 0.95 : 0.3) : 0.55}
                             strokeDasharray={e.dashed ? "5 4" : undefined}
                           />
                           <polygon points={arrowPoints(pb.x, pb.y, pa.x, pa.y)} style={{ fill: color }} />
@@ -388,7 +437,10 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                     return (
                       <div
                         key={n.id}
-                        className={`pm__node${sel === n.id ? " is-sel" : ""}${dim ? " is-dim" : ""}`}
+                        ref={(el) => {
+                          nodeRefs.current[n.id] = el;
+                        }}
+                        className={`pm__node pm__node--${n.tone}${sel === n.id ? " is-sel" : ""}${dim ? " is-dim" : ""}`}
                         style={{ left: p.x, top: p.y, width: NODE_W }}
                         role="button"
                         tabIndex={0}
@@ -403,10 +455,12 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                           }
                         }}
                       >
-                        <NodeIcon Icon={n.Icon} tone={n.tone} />
+                        <span className="pm__node-top">
+                          <NodeIcon Icon={n.Icon} tone={n.tone} />
+                          {n.ip ? <code className="pm__node-ip">{n.ip}</code> : null}
+                        </span>
                         <span className="pm__node-nm">{n.name}</span>
                         <span className="pm__node-kd">{n.kind}</span>
-                        {n.ip ? <span className="pm__node-ip">{n.ip}</span> : null}
                       </div>
                     );
                   })}

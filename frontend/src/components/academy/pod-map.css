@@ -128,39 +128,52 @@ html[data-academy-theme="dark"] .pm,
    is: the VPC (accent), the subnet (neutral), the isolated pod (good). */
 .pm__zone { position: absolute; z-index: 1; border: 1px dashed var(--pm-line-strong); pointer-events: none; }
 .pm__zone > span {
-  position: absolute; top: -8px; left: 12px; padding: 0 7px;
+  position: absolute; top: -8px; left: 12px; padding: 1px 8px;
   background: var(--pm-soft);
   font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px);
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--pm-ink-3); white-space: nowrap;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--pm-ink-3); white-space: nowrap;
 }
-.pm__zone--vpc { border-color: color-mix(in srgb, var(--pm-accent) 42%, var(--pm-line-strong)); }
+.pm__zone--vpc { border-color: color-mix(in srgb, var(--pm-accent) 38%, var(--pm-line-strong)); background: color-mix(in srgb, var(--pm-accent) 3%, transparent); }
+.pm__zone--vpc > span { color: color-mix(in srgb, var(--pm-accent) 55%, var(--pm-ink-3)); }
 .pm__zone--subnet { border-color: var(--pm-line-strong); }
-.pm__zone--pod { border-color: color-mix(in srgb, var(--pm-good) 46%, var(--pm-line-strong)); }
+.pm__zone--pod { border-color: color-mix(in srgb, var(--pm-good) 46%, var(--pm-line-strong)); background: color-mix(in srgb, var(--pm-good) 5%, transparent); }
 .pm__zone--pod > span { color: color-mix(in srgb, var(--pm-good) 60%, var(--pm-ink-3)); }
 
+/* A card that sizes to its own content (height is measured in JS for the wires)
+   with a little elevation and a hairline top sheen, so the map reads as a set
+   of real objects rather than flat labels. */
 .pm__node {
   position: absolute; z-index: 6;
-  display: grid; gap: 2px; align-content: start;
-  height: 82px; padding: 9px 11px;
-  background: var(--pm-bg); border: 1px solid var(--pm-line);
+  display: grid; gap: 7px; align-content: start;
+  min-height: 78px; padding: 12px 13px 13px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pm-ink) 4%, var(--pm-bg)), var(--pm-bg) 62%);
+  border: 1px solid var(--pm-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px -16px rgba(0, 0, 0, 0.7);
   cursor: grab; user-select: none; touch-action: none;
-  transition: border-color 0.12s, box-shadow 0.12s, opacity 0.18s;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease, opacity 0.2s ease;
 }
-.pm__node:hover { border-color: var(--pm-line-strong); }
+.pm__node:hover { border-color: var(--pm-line-strong); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 30px -16px rgba(0, 0, 0, 0.8); }
 .pm__node:focus-visible { outline: 2px solid var(--pm-accent); outline-offset: 2px; }
-.pm__node:active { cursor: grabbing; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); z-index: 30; }
-.pm__node.is-sel { border-color: var(--pm-accent); box-shadow: inset 0 0 0 1px var(--pm-accent-soft), 0 0 0 1px var(--pm-accent); }
-.pm__node.is-dim { opacity: 0.26; }
-.pm__node-ic {
-  display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 3px;
-  color: var(--pm-accent); background: var(--pm-accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-accent) 30%, transparent);
+.pm__node:active { cursor: grabbing; z-index: 30; }
+.pm__node.is-sel {
+  border-color: var(--pm-accent); z-index: 20;
+  box-shadow: 0 0 0 1px var(--pm-accent), 0 14px 34px -16px color-mix(in srgb, var(--pm-accent) 55%, transparent);
 }
-.pm__node-ic--good { color: var(--pm-good); background: color-mix(in srgb, var(--pm-good) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-good) 30%, transparent); }
-.pm__node-ic--muted { color: var(--pm-ink-3); background: color-mix(in srgb, var(--pm-ink-3) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-ink-3) 26%, transparent); }
-.pm__node-nm { font-family: var(--font-display); font-weight: 650; font-size: var(--ty-note); line-height: 1.12; color: var(--pm-ink); }
-.pm__node-kd { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px); letter-spacing: 0.05em; text-transform: uppercase; color: var(--pm-ink-3); line-height: 1.2; }
-.pm__node-ip { margin-top: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); color: var(--pm-ink-2); }
+.pm__node.is-dim { opacity: 0.22; filter: saturate(0.6); }
+
+.pm__node-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pm__node-ic {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px;
+  color: var(--pm-accent);
+  background: color-mix(in srgb, var(--pm-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-accent) 36%, transparent);
+}
+.pm__node-ic--good { color: var(--pm-good); background: color-mix(in srgb, var(--pm-good) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-good) 34%, transparent); }
+.pm__node-ic--muted { color: var(--pm-ink-3); background: color-mix(in srgb, var(--pm-ink-3) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-ink-3) 28%, transparent); }
+.pm__node-ip { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-variant-numeric: tabular-nums; color: var(--pm-ink-2); white-space: nowrap; }
+.pm__node-nm { font-family: var(--font-display); font-weight: 650; font-size: var(--ty-note); line-height: 1.18; letter-spacing: -0.005em; color: var(--pm-ink); }
+.pm__node-kd { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro, 11px); letter-spacing: 0.05em; text-transform: uppercase; color: var(--pm-ink-3); line-height: 1.25; }
 
 /* The reader: what the selected box is, a few facts, why it is shaped that way,
    and the live DNS / firewall detail folded in for the machines and the
