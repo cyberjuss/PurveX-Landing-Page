@@ -218,11 +218,6 @@
 .sm-mcard__row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--rd-line-2); font-size: var(--ty-small); }
 .sm-mcard__row dt { color: var(--rd-ink-3); }
 .sm-mcard__row dd { margin: 0; font-weight: 600; text-align: right; }
-.sm-prove { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.sm-prove__item { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 16px; }
-.sm-prove__ic { display: grid; place-items: center; width: 34px; height: 34px; color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 10%, var(--bg)); }
-.sm-prove__t { display: block; font-size: var(--ty-note); font-weight: 600; }
-.sm-prove__s { display: block; margin-top: 2px; font-size: var(--ty-small); color: var(--rd-ink-3); line-height: 1.45; }
 
 /* code / terminal */
 .sm-term { border: 1px solid var(--rd-line); background: var(--code-bg); color: var(--code-ink); }
@@ -511,8 +506,6 @@
 .sm-verified__row b { font-variant-numeric: tabular-nums; }
 .sm-verified .sm-meter__bar { margin-bottom: 10px; }
 .sm-verified p { margin: 0; font-size: var(--ty-micro); line-height: 1.5; color: var(--rd-ink-3); }
-.sm-prove { gap: 22px 28px; }
-.sm-prove__item { padding: 0; }
 .sm-values { display: flex; gap: 10px; align-items: flex-start; margin: 28px 0 0; font-size: var(--ty-small); line-height: 1.55; color: var(--rd-ink-3); }
 .sm-values svg { flex: none; margin-top: 2px; color: var(--rd-accent); }
 .sm-done .sm-pcard { margin-top: 22px; }
@@ -1176,6 +1169,78 @@ button.sm-frow:hover { transform: translateX(2px); }
   0% { transform: scale(0.82); opacity: 0.55; }
   70%, 100% { transform: scale(1.18); opacity: 0; }
 }
+
+/* The brief is a message, so it is built like one: a sender strip on a
+   hairline, the body under it, and the asks in their own block at the
+   bottom rather than loose ticks trailing the last paragraph. */
+.sm-note { display: block; padding: 0; }
+.sm-note__top {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rd-line);
+}
+.sm-note__top .sm-avatar { width: 34px; height: 34px; font-size: var(--ty-small); }
+.sm-note__who { display: grid; min-width: 0; }
+.sm-note__who strong { font-size: var(--ty-note); font-weight: 650; color: var(--rd-ink); }
+.sm-note__who small { font-size: var(--ty-small); color: var(--rd-ink-3); }
+.sm-note__at { font-size: var(--ty-small); color: var(--rd-ink-3); font-variant-numeric: tabular-nums; }
+.sm-note__body { padding: 20px 20px 18px; }
+.sm-note__body p { margin: 0 0 12px; font-size: var(--ty-body); line-height: 1.62; }
+.sm-note__body p:last-child { margin-bottom: 0; }
+.sm-note__asks { padding: 16px 20px 18px; border-top: 1px solid var(--rd-line-2); }
+.sm-note__k {
+  margin: 0 0 11px;
+  font-size: var(--ty-micro); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--rd-ink-3);
+}
+.sm-note .sm-msg__asks { margin: 0; }
+
+/* The four things to demonstrate are the case in order, so they are numbered
+   and each says which step proves it. */
+.sm-prove {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--rd-line-2);
+}
+.sm-prove__item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  column-gap: 14px; row-gap: 3px;
+  align-items: center;
+  padding: 15px 2px;
+  border-bottom: 1px solid var(--rd-line-2);
+}
+.sm-prove__ic {
+  grid-row: 1 / 3; grid-column: 1;
+  display: grid; place-items: center;
+  width: 30px; height: 30px;
+  color: var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 10%, var(--bg));
+}
+.sm-prove__n {
+  grid-row: 1; grid-column: 2;
+  justify-self: start;
+  font-size: var(--ty-micro); font-weight: 700;
+  color: var(--rd-ink-3); font-variant-numeric: tabular-nums;
+}
+.sm-prove__t { grid-row: 1; grid-column: 2; margin-left: 22px; font-size: var(--ty-note); font-weight: 650; color: var(--rd-ink); }
+.sm-prove__at {
+  grid-row: 1; grid-column: 3;
+  font-size: var(--ty-micro); font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--rd-accent);
+}
+.sm-prove__s { grid-row: 2; grid-column: 2 / 4; margin-left: 22px; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-3); }
+.sm-prove__item:last-child { border-bottom: 0; }
+
+/* Accepting is the end of the step, so the button carries what happens next
+   instead of sitting alone above the dock. */
+.sm-accept { align-items: center; gap: 18px; }
+.sm-accept__next { margin: 0; flex: 1 1 320px; min-width: 0; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-3); }
 
 /* Facts stack down the rail, one per row on a hairline. */
 .sm-open .sm-brief { max-width: none; margin: 0; text-align: left; }
