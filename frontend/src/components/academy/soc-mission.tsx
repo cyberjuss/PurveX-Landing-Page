@@ -49,6 +49,15 @@ function Burst({ count = 16 }: { count?: number }) {
 /** True when the student has asked their system for less motion. */
 const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// The lab's Microsoft Defender XDR tenant. The hunt runs in advanced hunting
+// (DeviceProcessEvents etc., where command-line activity lands once a lab host
+// is onboarded to Defender for Endpoint); triage works the incident queue. The
+// tenant id is not a secret, but it can move to NEXT_PUBLIC_DEFENDER_TID if this
+// repo should not carry it.
+const DEFENDER_TID = "175a4ab8-bcb2-4229-9d91-052b78bb6f06";
+const DEFENDER_HUNT_URL = `https://security.microsoft.com/v2/advanced-hunting?tid=${DEFENDER_TID}`;
+const DEFENDER_INCIDENTS_URL = `https://security.microsoft.com/incidents?tid=${DEFENDER_TID}`;
+
 type Pipe = "idle" | "replay" | "waiting" | "raised" | "lookalike" | "quiet" | "pass";
 const PIPE_ORDER: Pipe[] = ["idle", "replay", "waiting", "raised", "lookalike", "quiet", "pass"];
 
@@ -550,7 +559,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   );
   const upNext = (id: StepId) => <span className="sm-actions__note">Up next: {STEPS[id].title}</span>;
   const openDefender = (
-    <a className="sm-btn" href="https://security.microsoft.com" target="_blank" rel="noreferrer">Open Defender <ExternalLink size={14} /></a>
+    <a className="sm-btn" href={DEFENDER_HUNT_URL} target="_blank" rel="noreferrer">Open Defender <ExternalLink size={14} /></a>
   );
 
   return (
@@ -574,7 +583,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
           ) : (
             <span className="sm-status" title={`Lab ${DEMO.host} and Sentinel workspace ${DEMO.workspace}`}><span className="sm-dot sm-dot--good" />Lab and Sentinel connected</span>
           )}
-          <a className="sm-btn sm-btn--sm sm-defender" href="https://security.microsoft.com" target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab" aria-label="Open Microsoft Defender in a new tab">
+          <a className="sm-btn sm-btn--sm sm-defender" href={DEFENDER_HUNT_URL} target="_blank" rel="noreferrer" title="Open Microsoft Defender in a new tab" aria-label="Open Microsoft Defender in a new tab">
             <Shield size={15} /><span>Defender</span><ExternalLink size={12} />
           </a>
           <button type="button" className="sm-btn sm-btn--sm" onClick={() => setGuideOpen(true)} title="How a case works">
@@ -1063,7 +1072,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 <div className="sm-actions">
                   {!triaged ? (
                     <>
-                      <a className="sm-btn" href="https://security.microsoft.com" target="_blank" rel="noreferrer">Open the incident <ExternalLink size={14} /></a>
+                      <a className="sm-btn" href={DEFENDER_INCIDENTS_URL} target="_blank" rel="noreferrer">Open the incident <ExternalLink size={14} /></a>
                       <button type="button" className="sm-btn sm-btn--prim" disabled={checking} onClick={() => { setChecking(true); setTimeout(() => { setTriaged(true); setChecking(false); }, 1200); }}>
                         {checking ? <><Loader2 size={16} className="sm-spin" /> Checking your incident</> : "Check triage"}
                       </button>
