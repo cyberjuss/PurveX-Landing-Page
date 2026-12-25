@@ -136,7 +136,7 @@ function buildNodes(net: Network): NodeDef[] {
       Icon: Globe,
       tone: "muted",
       facts: ["Where updates and the sync back to Range come from", "Nothing out here can start a connection in"],
-      why: "Your machines call out for updates and to save your work. The internet never calls in, because no rule allows it.",
+      why: "Your machines call out for updates and to save your work. The internet never calls in because no rule allows it.",
       ports: ["80", "443"],
       flows: ["egress"],
     },
@@ -146,7 +146,7 @@ function buildNodes(net: Network): NodeDef[] {
       kind: "VPC edge",
       Icon: Network,
       tone: "good",
-      facts: ["The VPC's one door to the internet", "A default route (0.0.0.0/0) points here", "Lets the subnet reach out, no NAT needed"],
+      facts: ["The VPC's one door to the internet", "A default route (0.0.0.0/0) points here", "Lets the subnet reach out with no NAT needed"],
       why: "Public addresses let your pod pull updates directly. Nothing on the internet can open a connection back: no rule names the internet as an inbound source.",
       ports: [],
       flows: ["egress"],
@@ -158,12 +158,12 @@ function buildNodes(net: Network): NodeDef[] {
       Icon: Lock,
       tone: "good",
       facts: [
-        "One group per student, claimed when the pod is built",
-        "Self rule: your two machines, every port",
+        "One group per student claimed when the pod is built",
+        "Self rule covers your two machines on every port",
         "From the gateway: 3389 and 22 only",
-        "Egress: 80 and 443 to the web, plus self",
+        "Egress allows 80 and 443 to the web plus self",
       ],
-      why: "A security group is default-deny, and your pod names only itself and the gateway. Another student's lab has no route to yours, even in the same subnet.",
+      why: "A security group is default-deny and your pod names only itself and the gateway. Another student's lab has no route to yours even in the same subnet.",
       ports: [],
       flows: ["isolation"],
     },
@@ -178,7 +178,7 @@ function buildNodes(net: Network): NodeDef[] {
       tone: "accent",
       ip: dc.ip,
       facts: [dc.os, "Runs the purvexfinancial.local domain (AD DS + DNS)", desktop ? "Reaches web01 on every port" : "Your main machine on this network"],
-      why: "The heart of the lab: the domain every mission runs against. You are Administrator on it, so it is the asset you inventory first.",
+      why: "The heart of the lab: the domain every mission runs against. You are Administrator on it so it is the asset you inventory first.",
       ports: ["RDP 3389"],
       flows: desktop ? ["internal", "egress", "isolation"] : ["egress", "isolation"],
     });
@@ -192,7 +192,7 @@ function buildNodes(net: Network): NodeDef[] {
       tone: "accent",
       ip: desktop.ip,
       facts: [desktop.os, "Not domain-joined yet — joining it is a lab", "Reaches the DC on every port"],
-      why: "It boots on its own, so the domain join is something you do by hand. A second asset to inventory and watch.",
+      why: "It boots on its own so the domain join is something you do by hand. A second asset to inventory and watch.",
       ports: ["SSH 22"],
       flows: ["internal", "egress", "isolation"],
     });
@@ -351,8 +351,8 @@ export function PodMap({ onClose }: { onClose: () => void }) {
         </header>
 
         <p className="pm__intro">
-          Your two assets and the AWS network built around them. Drag the boxes to untangle it, tap one to read what it
-          is and why, and use the chips to light up a path.
+          The two assets you defend and the AWS network built around them. Drag any node to arrange the map. Select one to
+          inspect what it is and why it is built that way. Use the path filters to trace how traffic moves.
         </p>
 
         {error ? (
@@ -537,8 +537,8 @@ export function PodMap({ onClose }: { onClose: () => void }) {
                   </>
                 ) : (
                   <p className="pm__reader-empty">
-                    <strong>Tap a box</strong> to see what it is and why it is shaped that way. Drag the boxes to
-                    rearrange them, and use the chips above to light up one path at a time.
+                    <strong>Select a node</strong> to inspect what it is and why it is built that way. Drag any node to
+                    arrange the map. Use the path filters above to trace one route at a time.
                   </p>
                 )}
               </aside>
