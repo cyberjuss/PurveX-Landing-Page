@@ -51,10 +51,10 @@ function useNetwork() {
 // ---- canvas + geometry -----------------------------------------------------
 // Width is fixed; height is measured from the rendered node, so a wire runs
 // centre to centre and is trimmed to the real border whatever the text wraps to.
-const CW = 720;
-const CH = 470;
-const NODE_W = 168;
-const NODE_H = 86; // fallback until measured
+const CW = 800;
+const CH = 500;
+const NODE_W = 172;
+const NODE_H = 88; // fallback until measured
 
 type Tone = "accent" | "good" | "muted";
 type FlowId = "internal" | "egress" | "isolation";
@@ -87,17 +87,17 @@ const FLOW_COLOR: Record<FlowId, string> = {
 
 // Nested AWS network layers, drawn as labelled backdrops the nodes sit inside.
 const ZONES: { label: string; x: number; y: number; w: number; h: number; tone: "vpc" | "subnet" | "pod" }[] = [
-  { label: "VPC casefile-labs · 10.60.0.0/16", x: 30, y: 92, w: 660, h: 366, tone: "vpc" },
-  { label: "Public subnet · 10.60.1.0/24", x: 60, y: 200, w: 600, h: 250, tone: "subnet" },
-  { label: "Your pod · one security group", x: 80, y: 266, w: 400, h: 165, tone: "pod" },
+  { label: "VPC casefile-labs · 10.60.0.0/16", x: 30, y: 96, w: 740, h: 390, tone: "vpc" },
+  { label: "Public subnet · 10.60.1.0/24", x: 60, y: 210, w: 680, h: 266, tone: "subnet" },
+  { label: "Your pod · one security group", x: 84, y: 280, w: 420, h: 178, tone: "pod" },
 ];
 
 const DEFAULT_POS: Record<string, { x: number; y: number }> = {
-  internet: { x: (CW - NODE_W) / 2, y: 6 },
-  igw: { x: (CW - NODE_W) / 2, y: 110 },
-  dc: { x: 96, y: 308 },
-  web01: { x: 300, y: 308 },
-  sg: { x: 488, y: 326 },
+  internet: { x: (CW - NODE_W) / 2, y: 8 },
+  igw: { x: (CW - NODE_W) / 2, y: 120 },
+  dc: { x: 100, y: 330 },
+  web01: { x: 316, y: 330 },
+  sg: { x: 524, y: 350 },
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

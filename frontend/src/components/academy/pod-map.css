@@ -40,8 +40,8 @@ html[data-academy-theme="dark"] .pm,
 .pm__scrim { position: absolute; inset: 0; background: rgba(8, 11, 22, 0.55); }
 .pm__panel {
   position: relative;
-  width: min(900px, 100%);
-  max-height: min(90vh, 880px);
+  width: min(980px, 100%);
+  max-height: min(92vh, 940px);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 26px;
