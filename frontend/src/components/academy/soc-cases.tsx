@@ -33,7 +33,6 @@ export type SocCaseDef = {
   kicker: string;
   /** Step 1 eyebrow. */
   eyebrow: string;
-  lead: string;
   host: string;
   workspace: string;
   person: { name: string; role: string; initial: string };
@@ -95,7 +94,6 @@ export const CASE_DEMO: SocCaseDef = {
   title: "Domain discovery from a finance account",
   kicker: "Phase 2 · SOC Center · Case 1 of 7",
   eyebrow: "Case 1 of 7 · Reconnaissance · about 45 minutes",
-  lead: "Earlier today, an account with no IT responsibilities ran a series of domain discovery commands on a domain controller in under two minutes. You are the Tier 1 analyst on shift, and the case is yours.",
   host: "DC01",
   workspace: "ws-soc-4821",
   person: { name: "Noor", role: "Tier 2 lead", initial: "N" },
@@ -293,7 +291,6 @@ export const CASE_WEEK1: SocCaseDef = {
   title: "The Map Before the Move",
   kicker: "Phase 2 · SOC Center · Week 1 · Reconnaissance",
   eyebrow: "Week 1 · Reconnaissance · about 45 minutes",
-  lead: "In a couple of minutes this morning, one account read thousands of records out of the company directory from a single workstation. Names, groups, computers, the trusts that link its domains, and the full membership of the accounts that can change anything. You are the Tier 1 analyst on shift, and this one is yours.",
   host: "DC01",
   workspace: "ws-soc-4821",
   person: { name: "Riley Grant", role: "Tier 2 lead", initial: "R" },
