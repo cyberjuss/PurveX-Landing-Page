@@ -1127,10 +1127,10 @@ button.sm-frow:hover { transform: translateX(2px); }
   line-height: 1.6;
 }
 
-/* Scene strip is a connected timeline: three nodes on one gradient line,
-   anchored left and flowing left to right. */
+/* Scene strip is a connected timeline: three marks on one line, anchored left
+   and flowing left to right, so it reads in the same left column as the rest. */
 .sm-open .sm-scene {
-  grid-template-columns: repeat(3, minmax(0, 200px));
+  grid-template-columns: repeat(3, minmax(0, 188px));
   gap: 0;
   max-width: 600px;
   margin: 0 0 26px;
@@ -1139,31 +1139,34 @@ button.sm-frow:hover { transform: translateX(2px); }
   box-shadow: none;
   position: relative;
 }
-.sm-open .sm-scene::before {
-  content: "";
-  position: absolute;
-  top: 24px;
-  left: 12%;
-  right: 12%;
-  height: 2px;
-  z-index: 0;
-  background: linear-gradient(90deg, var(--rd-accent), #f5b84b, #2fae7a);
-  opacity: 0.45;
-}
 .sm-open .sm-scene__beat {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
-  padding: 0 12px;
+  padding: 0 18px 0 0;
   border: 0;
   background: none;
   position: relative;
   z-index: 1;
 }
-.sm-open .sm-scene__ic { grid-row: auto; width: 48px; height: 48px; }
-.sm-open .sm-scene__k { order: 2; align-self: center; }
-.sm-open .sm-scene__d { order: 3; align-self: center; max-width: 15ch; line-height: 1.35; text-align: center; }
+/* One connector segment per gap, drawn behind the icons from this mark's centre
+   to the next, tinted from this beat's tone into the next. */
+.sm-open .sm-scene__beat:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: 24px;
+  width: 100%;
+  height: 2px;
+  z-index: 0;
+  opacity: 0.5;
+}
+.sm-open .sm-scene__beat:first-child::after { background: linear-gradient(90deg, var(--rd-accent), #f5b84b); }
+.sm-open .sm-scene__beat--alert::after { background: linear-gradient(90deg, #f5b84b, #2fae7a); }
+.sm-open .sm-scene__ic { grid-row: auto; width: 48px; height: 48px; position: relative; z-index: 1; }
+.sm-open .sm-scene__k { order: 2; align-self: start; }
+.sm-open .sm-scene__d { order: 3; align-self: start; max-width: 16ch; line-height: 1.35; text-align: left; }
 /* Beat the dark .sm-scene lift (higher specificity) so the timeline is a clean
    connected line, not a boxed strip. */
 .sm-app[data-academy-theme="dark"] .sm-open .sm-scene { background: none; box-shadow: none; }
@@ -1177,11 +1180,20 @@ button.sm-frow:hover { transform: translateX(2px); }
 /* Brief card and facts in a readable left-anchored column. */
 .sm-open .sm-brief,
 .sm-open .sm-facts { max-width: 680px; margin-left: 0; margin-right: 0; text-align: left; }
-.sm-open .sm-facts { margin-top: 26px; }
+/* Four facts in a 2x2 grid so the kill-chain bar and its stage label have room
+   instead of overflowing the one-row strip. */
+.sm-open .sm-facts { margin-top: 26px; grid-template-columns: 1fr 1fr; }
+.sm-open .sm-facts > div { min-width: 0; }
+.sm-open .sm-facts > div:nth-child(even) { border-right: 0; }
+.sm-open .sm-facts > div:nth-child(-n+2) { border-bottom: 1px solid var(--rd-line-2); }
+.sm-open .sm-facts__kc dd { flex-wrap: wrap; }
 
 @media (max-width: 720px) {
   .sm-open .sm-scene { grid-template-columns: 1fr; gap: 20px; }
-  .sm-open .sm-scene::before { display: none; }
+  .sm-open .sm-scene__beat:not(:last-child)::after { display: none; }
+  .sm-open .sm-facts { grid-template-columns: 1fr; }
+  .sm-open .sm-facts > div:nth-child(-n+2) { border-bottom: 1px solid var(--rd-line-2); }
+  .sm-open .sm-facts > div:last-child { border-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sm-open .sm-scene__beat--you .sm-scene__ic { animation: none; }
