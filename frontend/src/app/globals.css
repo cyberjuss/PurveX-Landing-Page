@@ -7428,10 +7428,20 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 }
 
 /* ==== A Phase 2 case on its week: kicker, title, the one-line ask, Open case ==== */
-/* Not a panel. It used to be a bordered, gradient-filled card with a radar
-   scope in the corner, which made the week page look like it held the case.
-   The case file is the console; this is just the way in, so it sits in the
-   page like everything else around it. */
+/* A panel, in the portal's own panel language: one flat fill and a hairline,
+   square, the same as every other panel around it. What it is not any more is
+   three stacked gradients under an accent left rail with a radar scope in the
+   corner. That put a second and a third accent beside the one on the button,
+   and the scope was decoration standing in for structure: it said nothing the
+   kicker row does not already say. The fill and the padding do the work now. */
+.ax-casebrief {
+  padding: clamp(22px, 2.6vw, 30px);
+  border: 1px solid var(--rd-line, #e3e8f0);
+  background: var(--rd-surface, #fff);
+}
+/* Dark panels in the portal are the page's own black behind a hairline, but a
+   card wants to read as a surface, so this one lifts off it by a hair. */
+[data-academy-theme="dark"] .ax-casebrief { background: #0b0b12; }
 .ax-casebrief .ad-brief { margin: 0; }
 .ax-casebrief .ad-brief > :last-child { margin-bottom: 0; }
 .ax-casebrief .ad-brief__ask { margin-bottom: 0; }
@@ -7440,8 +7450,8 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .ax-casebrief__head { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin: 0 0 16px; }
 .ax-casebrief__badge { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: #fff; background: var(--rd-accent, #5546e0); }
 .ax-casebrief__label { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rd-ink-3, #656f81); }
-/* Rides along at the end of the kicker row now that there is no card corner
-   to pin it to. */
+/* In the kicker row rather than pinned to the card's corner, so it stays on
+   the same line as the label it qualifies and wraps with it on a phone. */
 .ax-casebrief__status { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-ink-3, #656f81); }
 .ax-casebrief__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rd-ink-3, #656f81); flex: none; }
 .ax-casebrief__status[data-live] { color: color-mix(in srgb, var(--rd-accent, #5546e0) 72%, var(--rd-ink, #0f172a)); }
