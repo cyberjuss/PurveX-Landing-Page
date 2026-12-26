@@ -411,7 +411,7 @@ export const CASE_WEEK1: SocCaseDef = {
   triageIncident: "INC-1098",
   severity: "Medium",
   msgs: {
-    replay: <p>Range has the enumeration from the alert. Replay it on DC01 and confirm every directory read lands in Sentinel. I&apos;ve kept the account and the host out of this view: finding them is your job.</p>,
+    replay: <><p>All Defender gave us is a volume spike. No account, no workstation, no idea which objects were read. Run the session on DC01 so every read is in your own logs, then take it into Defender and work out who ran it and from where.</p><p>I&apos;ve kept the account and the host off this screen on purpose. Those are your findings, not your setup.</p></>,
     hunt: <p>Everything is in Sentinel. Work the reads end to end and bring me ten answers, from who ran it and from where through to the privileged group they finished on. It all comes from your own telemetry.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong> from {v.answers.f3[0]}: {v.answers.f2[0]} directory objects read in minutes, down to the membership of {v.answers.f4[0]}. We only caught it because Defender flagged the volume. Build me a rule that catches mass enumeration on its own, without paging us every time the directory sync account does its rounds.</p>,
     triage: <><p>Your rule has its first catch: <strong>s.bauer</strong>, running the same enumeration from WS-ENG-02. Treat it as real from here on. Two accounts mapping the domain in one morning is someone working a foothold, not curiosity.</p><p>Work the incident and tell me whether the two are connected.</p></>,
