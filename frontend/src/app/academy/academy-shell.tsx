@@ -149,7 +149,12 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   }, [student, unlocked]);
 
   useEffect(() => {
-    if (!supabase) return;
+    // No client means no session to wait for. Settle on signed-out so the
+    // sign-in screen can say so, rather than spinning for ever.
+    if (!supabase) {
+      setStudent(null);
+      return;
+    }
     const toStudent = (
       u: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null | undefined
     ): Student | null => {
@@ -1632,8 +1637,9 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
 
   if (student === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+      <div className="academy-bg ax-boot" data-academy-theme={theme} role="status" aria-live="polite">
+        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+        <span>Opening Range</span>
       </div>
     );
   }
@@ -1713,8 +1719,9 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
         </header>
 
         {profile === undefined ? (
-          <div className="flex min-h-[60vh] items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+          <div className="ax-boot ax-boot--inline" role="status" aria-live="polite">
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+            <span>Loading your progress</span>
           </div>
         ) : asking ? (
           <main className="px-4 py-8 sm:px-6 sm:py-12">
