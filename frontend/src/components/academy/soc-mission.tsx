@@ -16,7 +16,7 @@ import { CaseGuide } from "./case-guide";
 import { CoachChat } from "./coach-chat";
 import { HostedLabButton } from "./hosted-lab-button";
 import { useCoach } from "./coach-context";
-import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
+import { CASE_DEMO, type CaseVariant, type SocCaseDef } from "./soc-cases";
 import "./soc-mission.css";
 
 import type { CaseStepId } from "./soc-cases";
@@ -103,7 +103,7 @@ function KqlInline({ code }: { code: string }) {
  * Sentinel back end exists, Case 1 on sample data, with the steps that would
  * wait on the student's lab simulated by a labelled button and nothing saved.
  */
-export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; caseDef?: SocCaseDef }) {
+export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
   const DEMO = caseDef;
   const VARIANTS = caseDef.variants;
   const P = caseDef.person;
@@ -140,8 +140,17 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // the same one. In production Range assigns the variant from the run record.
   const [variant, setVariant] = useState(() => Math.floor(Math.random() * caseDef.variants.length));
   const [building, setBuilding] = useState(false);
-  const V = VARIANTS[variant];
-  const [seen, setSeen] = useState(0);
+  // With onReplay the recorded session does not exist until the student runs
+  // it: the run happens on their own domain controller and Range reads back
+  // what it did, so there are no commands to show beforehand. The placeholder
+  // keeps every V.* read below valid while step 2 shows its own empty state,
+  // and nothing from it reaches the screen before the real one lands.
+  const [liveVariant, setLiveVariant] = useState<CaseVariant | null>(initialVariant ?? null);
+  const [running, setRunning] = useState(false);
+  const [runErr, setRunErr] = useState("");
+  const pending = Boolean(onReplay) && !liveVariant;
+  const V = liveVariant ?? VARIANTS[variant];
+  const [seen, setSeen] = useState(() => (initialVariant ? initialVariant.commands.length : 0));
   const [watching, setWatching] = useState(false);
   // The recorded session is sealed so the hunt stays the student's to solve, but
   // they can choose to read what actually ran -- a deliberate peek, not the default.
@@ -170,7 +179,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // step 6
   const [summary, setSummary] = useState("");
   const [timeline, setTimeline] = useState<{ t: string; e: string }[]>([
-    caseDef.timelineSeed(VARIANTS[variant]),
+    caseDef.timelineSeed(initialVariant ?? VARIANTS[variant]),
     { t: "", e: "" },
   ]);
   const [iocs, setIocs] = useState("");
@@ -250,7 +259,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   };
 
   const STEP_WIN: Partial<Record<StepId, [string, string, LucideIcon]>> = {
-    2: ["Attack confirmed", "All commands recorded in your Sentinel workspace", Terminal],
+    2: ["Session run", "The activity is on your domain controller", Terminal],
     3: ["Hunt complete", "Every flag drawn from your own telemetry", Search],
     4: ["Detection verified", "Added to your portfolio", ShieldCheck],
     5: ["Incident closed", "Triage verified against the incident record", Siren],
@@ -414,6 +423,34 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     }, 1100);
   };
 
+  // Step 2's Run button. With onReplay this is the attack itself: the case
+  // script runs on the student's own domain controller and comes back with
+  // what it actually did, which is also what the hunt is graded against. There
+  // is no sample session standing in for it, which is why the terminal above
+  // is empty until this returns. Without onReplay (preview, the design review)
+  // there is no lab, so the button plays the written session instead.
+  const runReplay = async () => {
+    if (!onReplay) {
+      setWatching(true);
+      return;
+    }
+    setRunning(true);
+    setRunErr("");
+    try {
+      const result = await onReplay();
+      if (typeof result === "string") {
+        setRunErr(result);
+        return;
+      }
+      setLiveVariant(result);
+      setTimeline([caseDef.timelineSeed(result), { t: "", e: "" }]);
+      setSeen(0);
+      setWatching(true);
+    } finally {
+      setRunning(false);
+    }
+  };
+
 
   // Live fact check while the report is written (in production: same checks, server-side).
   const reportText = `${summary} ${timeline.map((r) => r.e).join(" ")} ${iocs} ${escNote}`.toLowerCase();
@@ -430,7 +467,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const stepSub = (id: StepId): string => {
     switch (id) {
       case 1: return started ? "Mission started" : "Mission briefing";
-      case 2: return `${seen} of ${V.commands.length} events in Sentinel`;
+      case 2: return pending ? "Not run yet" : `${seen} of ${V.commands.length} events recorded`;
       case 3: return `${solvedCount} of ${DEMO.flags.length} flags captured`;
       case 4: return pipe === "pass" ? "Rule passed testing" : ruleFound ? "Rule found, not yet tested" : "No rule yet";
       case 5: return triaged ? "Incident closed" : "Awaiting triage";
@@ -490,12 +527,12 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
       ],
     },
     2: {
-      goal: `Replay the recorded attack on ${DEMO.host} so its events reach your Sentinel logs.`,
+      goal: `Run the attacker's session on ${DEMO.host} so the activity is in your own logs to hunt.`,
       time: "5 min",
       todos: [
-        { icon: Play, text: `Run the recorded session on ${DEMO.host}`, ok: watching || seen > 0 },
-        { icon: Radio, text: `Watch all ${V.commands.length} events arrive in Sentinel`, ok: seen >= V.commands.length },
-        { icon: ArrowRight, text: "Start the hunt", ok: done.has(2) },
+        { icon: Play, text: `Run the session on ${DEMO.host}`, ok: running || watching || seen > 0 },
+        { icon: Radio, text: "Read back what it did", ok: !pending && seen >= V.commands.length },
+        { icon: ArrowRight, text: "Start the hunt in Defender", ok: done.has(2) },
       ],
     },
     3: {
@@ -804,33 +841,43 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     <span className="sm-attck__k">{building ? <><Loader2 size={13} className="sm-spin" /> Generating a new variant</> : "MITRE ATT&CK mapping"}</span>
                     <a className="sm-attck__more" href={`https://attack.mitre.org/tactics/${DEMO.tactic.id}/`} target="_blank" rel="noreferrer">{DEMO.tactic.name} · {DEMO.tactic.id} <ExternalLink size={12} /></a>
                   </div>
-                  <ul className="sm-attck__list">
-                    {V.techniques.map((t) => (
-                      <li key={t.id}>
-                        <a href={`https://attack.mitre.org/techniques/${t.id.replace(".", "/")}/`} target="_blank" rel="noreferrer"><b>{t.id}</b>{t.name}<ExternalLink size={11} /></a>
-                      </li>
-                    ))}
-                  </ul>
+                  {pending ? (
+                    <p className="sm-attck__wait">Range maps the techniques from what your lab records, so this fills in once the session has run.</p>
+                  ) : (
+                    <ul className="sm-attck__list">
+                      {V.techniques.map((t) => (
+                        <li key={t.id}>
+                          <a href={`https://attack.mitre.org/techniques/${t.id.replace(".", "/")}/`} target="_blank" rel="noreferrer"><b>{t.id}</b>{t.name}<ExternalLink size={11} /></a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <div className="sm-term">
                   <div className="sm-term__bar">
                     <span className="sm-term__dots" aria-hidden><i /><i /><i /></span>
-                    <span className="sm-term__title">Recorded session · {DEMO.host} · {DEMO.sealTitle}</span>
-                    {seen >= V.commands.length && (
+                    <span className="sm-term__title">{pending ? <>Session on {DEMO.host} · not run yet</> : <>Recorded session · {DEMO.host} · {DEMO.sealTitle}</>}</span>
+                    {!pending && seen >= V.commands.length && (
                       <button type="button" className="sm-seal-toggle" onClick={() => setRevealed((r) => !r)} aria-pressed={revealed}>
                         {revealed ? <><EyeOff size={12} /> Hide</> : <><Eye size={12} /> Reveal</>}
                       </button>
                     )}
-                    {seen >= V.commands.length ? (
+                    {!pending && seen >= V.commands.length ? (
                       <span className="sm-ran"><Check size={13} strokeWidth={3} /> Ran {V.commands.length} of {V.commands.length}</span>
                     ) : (
-                      <button type="button" className="sm-run" onClick={() => setWatching(true)} disabled={watching || building}>
-                        {watching ? <><Loader2 size={13} className="sm-spin" /> Running</> : <><Play size={13} /> Run on {DEMO.host}</>}
+                      <button type="button" className="sm-run" onClick={runReplay} disabled={watching || running || building}>
+                        {running ? <><Loader2 size={13} className="sm-spin" /> Running on {DEMO.host}</> : watching ? <><Loader2 size={13} className="sm-spin" /> Running</> : <><Play size={13} /> Run on {DEMO.host}</>}
                       </button>
                     )}
                   </div>
                   <div className="sm-term__lines">
-                    {V.commands.map((c, i) => {
+                    {pending ? (
+                      <p className="sm-term__empty">
+                        {running
+                          ? `Running the session on ${DEMO.host}. It takes about a minute, and the terminal fills in with what it did.`
+                          : `Nothing has run on ${DEMO.host} yet. Press Run on ${DEMO.host} to execute the session, then hunt it in Defender.`}
+                      </p>
+                    ) : V.commands.map((c, i) => {
                       const state = i < seen ? "is-done" : watching && i === seen ? "is-run" : "";
                       return (
                         <div key={c} className={`sm-cmd ${state}`}>
@@ -839,13 +886,14 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                         </div>
                       );
                     })}
+                    {runErr && <p className="sm-term__err">{runErr} <button type="button" className="sm-term__retry" onClick={runReplay}>Try again</button></p>}
                   </div>
                 </div>
-                <div className="sm-sec">
+                {!pending && <div className="sm-sec">
                   <div className="sm-card">
                     <div className="sm-feed__head">
                       <span className={seen < V.commands.length ? "sm-live" : "sm-live sm-live--off"}><i />{seen < V.commands.length ? "LIVE" : "DONE"}</span>
-                      <span>{seen < V.commands.length ? <>Range is monitoring <strong>{DEMO.workspace}</strong></> : <><strong>All events confirmed</strong> in your workspace</>}</span>
+                      <span>{seen < V.commands.length ? <>Reading back the run on <strong>{DEMO.host}</strong></> : <><strong>All {V.commands.length} events</strong> recorded on {DEMO.host}</>}</span>
                       <span className="sm-feed__count">{seen} / {V.commands.length}</span>
                     </div>
                     <table className="sm-table">
@@ -857,7 +905,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                             <td>{DEMO.eventLabel}</td>
                             <td className="sm-mono">{DEMO.host}</td>
                             <td>{revealed ? <span className="sm-mono">{c}</span> : <span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 26)}ch` }} aria-label="Sealed until you find it" />}</td>
-                            <td><span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> In Sentinel</span></td>
+                            <td><span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> Recorded</span></td>
                           </tr>
                         ) : (
                           <tr key={c} className="dim">
@@ -869,19 +917,19 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </div>}
                 <div className="sm-actions">
-                  {seen < V.commands.length ? (
+                  {pending || seen < V.commands.length ? (
                     <>
                       {demo && seen === 0 && !watching && <button type="button" className="sm-btn sm-btn--demo" onClick={rebuild} disabled={building}>Demo: generate another student&apos;s variant</button>}
-                      {!demo && VARIANTS.length > 1 && seen === 0 && !watching && (
+                      {!demo && !onReplay && VARIANTS.length > 1 && seen === 0 && !watching && (
                         <button type="button" className="sm-btn" onClick={rebuild} disabled={building}><Shuffle size={15} /> Generate different commands</button>
                       )}
                     </>
                   ) : (
                     <>
                       <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(2)}>Start the hunt</button>
-                      {VARIANTS.length > 1 && (
+                      {!onReplay && VARIANTS.length > 1 && (
                         <button type="button" className="sm-btn" onClick={rebuild} disabled={building}><Shuffle size={15} /> Generate different commands</button>
                       )}
                       {upNext(2)}

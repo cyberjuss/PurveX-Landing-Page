@@ -658,6 +658,9 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-attck__list a:hover { border-color: var(--rd-accent); color: var(--rd-ink); }
 .sm-attck__list a svg { color: var(--rd-ink-3); }
 .sm-attck__list b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; color: var(--rd-accent); }
+/* A live case maps its techniques from the run, so the panel holds its place
+   with a line rather than showing some other student's techniques. */
+.sm-attck__wait { margin: 0; font-size: var(--ty-small); line-height: 1.6; color: var(--rd-ink-2); }
 
 /* step 2: terminal that Range runs */
 .sm-run { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 0; background: var(--grad); color: #fff; font: inherit; font-size: var(--ty-micro); font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -675,6 +678,13 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-cmd.is-run { background: rgba(124, 108, 255, 0.14); }
 .sm-cmd.is-run .sm-cmd__st { color: #b3a8ff; }
 .sm-term__lines:has(.is-run) .sm-cmd:not(.is-run):not(.is-done) { opacity: 0.45; }
+/* Before the student runs the session there is nothing to show: the lab has
+   not done anything yet, so the terminal says so rather than printing sealed
+   bars for a session that does not exist. Set in the console's prose face, not
+   the mono one, because it is an instruction and not a recorded line. */
+.sm-term__empty { margin: 0; padding: 10px 18px 14px; font-family: var(--font-sans, inherit); font-size: var(--ty-small); line-height: 1.65; color: var(--rd-ink-2); }
+.sm-term__err { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 10px 18px 14px; font-family: var(--font-sans, inherit); font-size: var(--ty-small); line-height: 1.65; color: var(--rd-warn); }
+.sm-term__retry { border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; padding: 2px 10px; cursor: pointer; }
 
 /* step 3: query history */
 .sm-qcard__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--rd-line); }
