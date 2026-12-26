@@ -96,11 +96,14 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" sizes="180x180" href="/logo.png?v=6" />
         <link rel="shortcut icon" href="/purvex-favicon.svg?v=3" />
         {nonce ? <meta name="csp-nonce" content={nonce} /> : null}
-        <script
-          type="application/ld+json"
-          nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
+        {structuredData.map((entry) => (
+          <script
+            key={entry["@type"]}
+            type="application/ld+json"
+            nonce={nonce}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+          />
+        ))}
       </head>
       <body className={`${inter.className} text-foreground`} suppressHydrationWarning>
         <RootClientLayout>{children}</RootClientLayout>

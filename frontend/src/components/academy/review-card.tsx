@@ -184,8 +184,8 @@ export function ReviewSession({ onClose }: { onClose: () => void }) {
                 <span className="rv-means" dangerouslySetInnerHTML={{ __html: inline(entry?.gist ?? card.sentence) }} />
               </span>
             </button>
-            {/* One sentence is the answer. The full definition, an example and
-                what it is confused with stay one tap away for anyone who wants them. */}
+            {/* One sentence is the answer. The full definition and an example
+                stay one tap away for anyone who wants them. */}
             {shown && entry && (
               <details className="rv-more">
                 <summary>More</summary>
@@ -194,12 +194,6 @@ export function ReviewSession({ onClose }: { onClose: () => void }) {
                   <span className="rv-part">
                     <em>On the job</em>
                     <span dangerouslySetInnerHTML={{ __html: inline(entry.example) }} />
-                  </span>
-                )}
-                {entry.notTo && (
-                  <span className="rv-part rv-part--not">
-                    <em>Not to be confused with</em>
-                    <span dangerouslySetInnerHTML={{ __html: inline(entry.notTo) }} />
                   </span>
                 )}
               </details>

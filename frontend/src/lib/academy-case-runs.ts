@@ -135,19 +135,22 @@ const numAnswers = (n: number) => [String(n), WORDS[n]].filter(Boolean) as strin
  *  the server-side source of truth; the console shows the same from the live
  *  variant it is handed. Matching is case- and punctuation-insensitive. */
 export function acceptedFlagAnswers(r: CaseRunRecord): Record<string, string[]> {
+  // The real pod host (its Computer field in the student's telemetry), and
+  // "DC01" too, the name the brief uses for it until the two are unified. On a
+  // single-DC pod the reads happen on the DC itself, so the source workstation
+  // (f3) and the session-target host (f6) are that same host.
+  const host = [r.host, "dc01"];
   return {
     f1: [r.actor, `purvex${r.actor}`],
-    f2: numAnswers(r.commandCount),
-    f3: [r.firstCommand],
-    f4: [r.domainSwitch, "domain"],
-    // The real pod host (its Computer field in the student's telemetry), and
-    // "DC01" too, the name the brief uses for it until the two are unified.
-    f5: [r.host, "dc01"],
-    f6: [String(r.sysmonEventId)],
-    f7: [r.tactic, r.tacticId],
-    f8: [r.privilegedGroup],
-    f9: numAnswers(r.underMinutes),
-    f10: [r.trustTool],
+    f2: numAnswers(r.objectCount),
+    f3: host,
+    f4: [r.targetGroup],
+    f5: [r.firstObjectClass],
+    f6: host,
+    f7: [String(r.auditEventId)],
+    f8: [String(r.signInEventId)],
+    f9: [r.burstStart],
+    f10: [r.tactic, r.tacticId],
   };
 }
 

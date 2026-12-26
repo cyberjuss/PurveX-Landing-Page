@@ -8,16 +8,23 @@ export type CaseRunRecord = {
   variant: string;
   actor: string;
   host: string;
+  /** The directory operations the enumeration ran, one line per read, shown in
+   *  the sealed command list. */
   commands: string[];
-  commandCount: number;
-  firstCommand: string;
-  domainSwitch: string;
-  sysmonEventId: number;
+  /** Distinct directory objects the account read during the burst (the volume flag). */
+  objectCount: number;
+  /** Object class read first (user / person). */
+  firstObjectClass: string;
+  /** Privileged group whose full membership was enumerated. */
+  targetGroup: string;
+  /** Windows Security event each directory-object read is audited under (4662). */
+  auditEventId: number;
+  /** Successful-logon event the reads tie back to for the source host (4624). */
+  signInEventId: number;
   tactic: string;
   tacticId: string;
-  privilegedGroup: string;
-  underMinutes: number;
-  trustTool: string;
+  /** When the sweep began, local "hh:mm". */
+  burstStart: string;
   actorCreated?: boolean;
   spawnedOk?: number;
   plantedAt: string;
@@ -42,8 +49,8 @@ export function isCaseRunRecord(v: unknown): v is CaseRunRecord {
   return (
     typeof r.actor === "string" &&
     typeof r.host === "string" &&
-    typeof r.firstCommand === "string" &&
-    typeof r.commandCount === "number" &&
+    typeof r.targetGroup === "string" &&
+    typeof r.objectCount === "number" &&
     Array.isArray(r.commands)
   );
 }
