@@ -30,14 +30,14 @@ function teaser(brief: string): string {
 
 export function CaseBriefing({ brief, href, live = false }: { brief: string; href: string; live?: boolean }) {
   return (
-    <div className="ax-casebrief ax-casebrief--card">
-      <span className="ax-casebrief__status" data-live={live || undefined}>
-        <span className="ax-casebrief__dot" aria-hidden />
-        {live ? "Live lab" : "Sample data"}
-      </span>
+    <div className="ax-casebrief">
       <div className="ax-casebrief__head">
         <span className="ax-casebrief__badge" aria-hidden><FolderSearch className="h-[18px] w-[18px]" /></span>
         <span className="ax-casebrief__label">Case briefing</span>
+        <span className="ax-casebrief__status" data-live={live || undefined}>
+          <span className="ax-casebrief__dot" aria-hidden />
+          {live ? "Live lab" : "Sample data"}
+        </span>
       </div>
       <Markdown content={teaser(brief)} />
       <div className="ax-casebrief__go">

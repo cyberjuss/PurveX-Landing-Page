@@ -1241,7 +1241,6 @@ button.sm-frow:hover { transform: translateX(2px); }
 /* Accepting is the end of the step, so the button carries what happens next
    instead of sitting alone above the dock. */
 .sm-accept { align-items: center; gap: 18px; }
-.sm-accept__next { margin: 0; flex: 1 1 320px; min-width: 0; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-3); }
 
 /* Facts stack down the rail, one per row on a hairline. */
 .sm-open .sm-brief { max-width: none; margin: 0; text-align: left; }

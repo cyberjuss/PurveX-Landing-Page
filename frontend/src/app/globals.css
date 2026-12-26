@@ -7427,34 +7427,30 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   border-color: #223047; background: #0d0b12; color: #e8eef8;
 }
 
-/* ==== A Phase 2 case on its week: a slim launch card, then Open case into the SOC Center console ==== */
-/* The week shows only the kicker, title and the one-line ask, styled as a
-   SOC Center case card, so the full brief is read once — inside the console. */
-.ax-casebrief--card { position: relative; overflow: hidden; padding: 26px 30px 28px; border: 1px solid var(--rd-line, #e3e8f0); border-left: 4px solid var(--rd-accent, #5546e0); background: radial-gradient(130% 150% at 100% -30%, color-mix(in srgb, var(--rd-accent, #5546e0) 9%, transparent), transparent 52%), linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #5546e0) 6%, transparent), transparent 150px), var(--rd-panel-2, #f7f8fb); }
-/* A faint radar scope in the top-right, echoing the lab loading screen, so the
-   card reads as a SOC case file rather than an alert banner. Purely decorative. */
-.ax-casebrief--card::after { content: ""; position: absolute; top: -82px; right: -62px; width: 276px; height: 276px; pointer-events: none; opacity: .5; background: radial-gradient(circle at center, color-mix(in srgb, var(--rd-accent, #5546e0) 18%, transparent) 0%, transparent 56%), conic-gradient(from 188deg, color-mix(in srgb, var(--rd-accent, #5546e0) 22%, transparent), transparent 120deg), repeating-radial-gradient(circle at center, color-mix(in srgb, var(--rd-accent, #5546e0) 15%, transparent) 0 1px, transparent 1px 24px); -webkit-mask: radial-gradient(circle at center, #000 28%, transparent 72%); mask: radial-gradient(circle at center, #000 28%, transparent 72%); }
-.ax-casebrief__status { position: absolute; top: 24px; right: 28px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-ink-3, #656f81); }
+/* ==== A Phase 2 case on its week: kicker, title, the one-line ask, Open case ==== */
+/* Not a panel. It used to be a bordered, gradient-filled card with a radar
+   scope in the corner, which made the week page look like it held the case.
+   The case file is the console; this is just the way in, so it sits in the
+   page like everything else around it. */
+.ax-casebrief .ad-brief { margin: 0; }
+.ax-casebrief .ad-brief > :last-child { margin-bottom: 0; }
+.ax-casebrief .ad-brief__ask { margin-bottom: 0; }
+.ax-casebrief .ad-brief .rd-kicker { display: none; }
+.ax-casebrief .ad-brief h3 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.05rem); letter-spacing: -0.01em; line-height: 1.12; }
+.ax-casebrief__head { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin: 0 0 16px; }
+.ax-casebrief__badge { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: #fff; background: var(--rd-accent, #5546e0); }
+.ax-casebrief__label { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rd-ink-3, #656f81); }
+/* Rides along at the end of the kicker row now that there is no card corner
+   to pin it to. */
+.ax-casebrief__status { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-ink-3, #656f81); }
 .ax-casebrief__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rd-ink-3, #656f81); flex: none; }
 .ax-casebrief__status[data-live] { color: color-mix(in srgb, var(--rd-accent, #5546e0) 72%, var(--rd-ink, #0f172a)); }
 .ax-casebrief__status[data-live] .ax-casebrief__dot { background: var(--rd-accent, #5546e0); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent, #5546e0) 20%, transparent); }
-@media (max-width: 520px) { .ax-casebrief--card::after { opacity: .32; } .ax-casebrief__status { position: static; margin: 0 0 12px; } }
-.ax-casebrief--card .ad-brief { margin: 0; }
-.ax-casebrief--card .ad-brief > :last-child { margin-bottom: 0; }
-.ax-casebrief--card .ad-brief__ask { margin-bottom: 0; }
-.ax-casebrief--card .ad-brief .rd-kicker { display: none; }
-.ax-casebrief--card .ad-brief h3 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.05rem); letter-spacing: -0.01em; line-height: 1.12; }
-.ax-casebrief__head { display: flex; align-items: center; gap: 11px; margin: 0 0 16px; }
-.ax-casebrief__badge { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: #fff; background: var(--rd-accent, #5546e0); box-shadow: 0 2px 10px color-mix(in srgb, var(--rd-accent, #5546e0) 35%, transparent); }
-.ax-casebrief__label { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rd-ink-3, #64748b); }
-.ax-casebrief[data-academy-theme="dark"].ax-casebrief--card,
-[data-academy-theme="dark"] .ax-casebrief--card { border-color: #192234; background: radial-gradient(130% 150% at 100% -30%, color-mix(in srgb, var(--rd-accent, #6a5cff) 13%, transparent), transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #6a5cff) 7%, transparent), transparent 160px), #070810; }
-[data-academy-theme="dark"] .ax-casebrief--card::after { opacity: .7; }
 [data-academy-theme="dark"] .ax-casebrief__label { color: #8aa0bf; }
 [data-academy-theme="dark"] .ax-casebrief__status[data-live] { color: #b9b2f3; }
-.ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 0; }
-.ax-casebrief--card .ax-casebrief__go { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--rd-line, #e3e8f0); }
-[data-academy-theme="dark"] .ax-casebrief--card .ax-casebrief__go { border-top-color: #223047; }
+/* One hairline between the ask and the action: a divider, not a card edge. */
+.ax-casebrief__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 22px 0 0; padding-top: 20px; border-top: 1px solid var(--rd-line, #e3e8f0); }
+[data-academy-theme="dark"] .ax-casebrief__go { border-top-color: #223047; }
 .ax-casebrief__go .rd-cta { text-decoration: none; }
 /* The main action is a fill, never an outline (portal rule). */
 .academy-bg .rd-cta--primary, .academy-bg[data-academy-theme="dark"] .rd-cta--primary { background: var(--rd-accent, #5546e0); border-color: var(--rd-accent, #5546e0); color: #fff; }

@@ -737,7 +737,6 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     <p className="sm-values"><Fingerprint size={15} /> Names and timestamps here are generated. Every flag and fact in your report must come from your own logs.</p>
                     <div className="sm-actions sm-accept" ref={briefEnd}>
                       <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(1)}><Check size={16} strokeWidth={3} /> Accept the case</button>
-                      <p className="sm-accept__next">Next, Range replays the session on your {DEMO.host}.</p>
                     </div>
                   </div>
 
