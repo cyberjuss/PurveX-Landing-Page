@@ -329,3 +329,20 @@ html[data-academy-theme] .uppercase[class*="tracking-"] { letter-spacing: normal
   .ad-trouble__img, .rd-stamp, .ax-complete__box, [class*="rd-tone-"], code, pre
 ),
 .academy-bg .academy-prose img { border-radius: 0; }
+
+/* The portal's own waiting state. It used to be a bare spinner on a white
+   page, which flashed white into a dark portal and said nothing about what
+   was happening. Drawn on the portal surface, with a word for what it is
+   waiting on. */
+.ax-boot {
+  display: flex; align-items: center; justify-content: center; gap: 11px;
+  min-height: 100vh;
+  background: var(--pvrx-bg-light, #fff);
+  color: var(--rd-ink-3);
+  font-size: var(--ty-small);
+}
+.ax-boot--inline { min-height: 60vh; background: none; }
+.ax-boot svg { color: var(--rd-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .ax-boot svg { animation: none; }
+}
