@@ -14,6 +14,7 @@ import { persistPortalFlag } from "@/lib/academy-client";
 import { CaseFace, CoachFace } from "./case-face";
 import { CaseGuide } from "./case-guide";
 import { CoachChat } from "./coach-chat";
+import { HostedLabButton } from "./hosted-lab-button";
 import { useCoach } from "./coach-context";
 import { CASE_DEMO, type SocCaseDef } from "./soc-cases";
 import "./soc-mission.css";
@@ -603,8 +604,12 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
           <p className="sm-top__name">{DEMO.incident} · {DEMO.title}</p>
         </div>
         <div className="sm-top__right">
+          {/* In a live case the lab is the thing the student is working on, so
+              the row carries the portal's own lab chip rather than a line of
+              text saying it is up: same light, same state, and the lab menu
+              behind it, which the console otherwise puts out of reach. */}
           {live ? (
-            <span className="sm-status sm-status--preview" title="The hunt runs on the case Range planted in your lab."><span className="sm-dot sm-dot--good" />Live · your lab</span>
+            <HostedLabButton className="sm-btn sm-btn--sm sm-lab" />
           ) : preview ? (
             <span className="sm-status sm-status--preview"><span className="sm-dot" />Preview · sample data</span>
           ) : (

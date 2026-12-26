@@ -269,8 +269,14 @@ const labTone = (state: State) => (state === "ready" ? "on" : state === "startin
 
 // ---- header chip ----------------------------------------------------------
 
+/* The top bar's own look. A host with its own surface, like the SOC console,
+   passes its own class instead so the chip sits in that row rather than
+   carrying the portal header's white pill into a dark console. */
+const CHIP_CLASS =
+  "flex h-9 items-center gap-2 rounded-md border border-[var(--pvrx-border-light)] bg-white px-3 text-sm font-semibold text-slate-600 transition hover:border-[rgba(106,92,255,0.35)] hover:text-[#5546e0]";
+
 /** A small status chip in the top bar, on every page. Opens the lab menu. */
-export function HostedLabButton() {
+export function HostedLabButton({ className = CHIP_CLASS }: { className?: string } = {}) {
   const { available, state, busy, error } = useHostedLab();
   const { anchor, isOpen, toggle, popover } = useLabMenu<HTMLButtonElement>();
   if (!available) return null;
@@ -290,7 +296,7 @@ export function HostedLabButton() {
         aria-expanded={isOpen}
         title={error ?? "Your lab"}
         data-tour="lab"
-        className="flex h-9 items-center gap-2 rounded-md border border-[var(--pvrx-border-light)] bg-white px-3 text-sm font-semibold text-slate-600 transition hover:border-[rgba(106,92,255,0.35)] hover:text-[#5546e0]"
+        className={className}
       >
         <span className={`flex hl-lab--${tone}`}>
           <LabMonitorIcon size={20} />

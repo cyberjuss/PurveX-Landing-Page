@@ -799,6 +799,11 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-defender svg:last-child { opacity: 0.6; }
 @media (max-width: 820px) { .sm-defender span, .sm-defender svg:last-child { display: none; } }
 
+/* The portal's lab chip, wearing the console's button. Its own markup brings
+   the monitor icon and the state light, so all this has to do is bring the
+   icon down to the size of the ones beside it. */
+.sm-lab svg { width: 18px; height: 18px; }
+
 /* Preview mode (live portal before the Sentinel back end exists) */
 .sm-status--preview { color: var(--rd-accent); }
 .sm-status--preview .sm-dot { background: var(--rd-accent); }
