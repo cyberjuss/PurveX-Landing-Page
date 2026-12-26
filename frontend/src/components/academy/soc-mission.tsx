@@ -1044,7 +1044,14 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                             <span className="sm-shown__ic" aria-hidden><Eye size={18} /></span>
                             <span className="sm-shown__t">
                               <strong>Out of tries</strong>
-                              <span>The answer was <span className="sm-mono">{V.answers[f.id]?.[0]}</span>. Find it in your own logs before you move on, so the next one is yours.</span>
+                              {/* Only name the answer when there is one to name. A flag whose
+                                  key did not come through is a fault on our side, and saying
+                                  "the answer was undefined" turns it into the student's. */}
+                              {V.answers[f.id]?.[0] ? (
+                                <span>The answer was <span className="sm-mono">{V.answers[f.id][0]}</span>. Find it in your own logs before you move on, so the next one is yours.</span>
+                              ) : (
+                                <span>Range could not read the answer for this one, so there is nothing to check you against. Find it in your own logs and carry on.</span>
+                              )}
                             </span>
                             <button type="button" className="sm-btn" onClick={() => setShown(null)}>Next flag <ArrowRight size={15} /></button>
                           </div>

@@ -46,11 +46,27 @@ export function isLiveCaseWeek(slug: string): boolean {
 export function isCaseRunRecord(v: unknown): v is CaseRunRecord {
   if (!v || typeof v !== "object") return false;
   const r = v as Record<string, unknown>;
+  const str = (k: string) => typeof r[k] === "string" && (r[k] as string).length > 0;
+  const num = (k: string) => typeof r[k] === "number" && Number.isFinite(r[k]);
+  // Every field an answer key is built from, not just the first few. A record
+  // that is missing one still passed the old check, and the key then carried
+  // the string "undefined" as the accepted answer for that flag: the console
+  // offered it as the right answer and the grader marked real answers wrong
+  // against it. A field this build cannot read makes the record unusable, so
+  // it is rejected here rather than halfway through a hunt.
   return (
-    typeof r.actor === "string" &&
-    typeof r.host === "string" &&
-    typeof r.targetGroup === "string" &&
-    typeof r.objectCount === "number" &&
-    Array.isArray(r.commands)
+    str("actor") &&
+    str("host") &&
+    str("targetGroup") &&
+    str("firstObjectClass") &&
+    str("tactic") &&
+    str("tacticId") &&
+    str("burstStart") &&
+    num("objectCount") &&
+    num("auditEventId") &&
+    num("signInEventId") &&
+    Array.isArray(r.commands) &&
+    r.commands.length > 0 &&
+    r.commands.every((c) => typeof c === "string")
   );
 }
