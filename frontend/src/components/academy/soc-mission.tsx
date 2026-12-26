@@ -13,7 +13,7 @@ import {
 import { persistPortalFlag } from "@/lib/academy-client";
 import { CaseFace, CoachFace } from "./case-face";
 import { CaseGuide } from "./case-guide";
-import { CoachChat } from "./coach-chat";
+import { CoachChat, CoachHeader } from "./coach-chat";
 import { HostedLabButton } from "./hosted-lab-button";
 import { useCoach } from "./coach-context";
 import { CASE_DEMO, type CaseVariant, type SocCaseDef } from "./soc-cases";
@@ -157,6 +157,13 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const [running, setRunning] = useState(false);
   const [runErr, setRunErr] = useState("");
   const pending = Boolean(onReplay) && !liveVariant;
+  // Step 2 has nothing of its own to show while it waits for a run, whether
+  // that is the first one or a replacement for a run already on screen.
+  const showEmpty = pending || running;
+  // A run takes the better part of a minute: the script signs in as the actor,
+  // runs the reads, then waits on the domain controller to audit them before
+  // reporting back. Without a count that is a spinner and a guess.
+  const [runSecs, setRunSecs] = useState(0);
   const V = liveVariant ?? VARIANTS[variant];
   const [seen, setSeen] = useState(() => (initialVariant ? initialVariant.commands.length : 0));
   const [watching, setWatching] = useState(false);
@@ -287,6 +294,13 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [started, complete]);
+
+  useEffect(() => {
+    if (!running) return;
+    setRunSecs(0);
+    const t = setInterval(() => setRunSecs((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [running]);
 
   // Step 2: events arrive one at a time (in production: Range polling the workspace).
   useEffect(() => {
@@ -480,7 +494,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const stepSub = (id: StepId): string => {
     switch (id) {
       case 1: return started ? "Mission started" : "Mission briefing";
-      case 2: return pending ? "Not run yet" : `${seen} of ${V.commands.length} events recorded`;
+      case 2: return running ? `Running on ${DEMO.host}` : pending ? "Not run yet" : `${seen} of ${V.commands.length} events recorded`;
       case 3: return `${solvedCount} of ${DEMO.flags.length} flags captured`;
       case 4: return pipe === "pass" ? "Rule passed testing" : ruleFound ? "Rule found, not yet tested" : "No rule yet";
       case 5: return triaged ? "Incident closed" : "Awaiting triage";
@@ -853,7 +867,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     <span className="sm-attck__k">{building ? <><Loader2 size={13} className="sm-spin" /> Generating a new variant</> : "MITRE ATT&CK mapping"}</span>
                     <a className="sm-attck__more" href={`https://attack.mitre.org/tactics/${DEMO.tactic.id}/`} target="_blank" rel="noreferrer">{DEMO.tactic.name} · {DEMO.tactic.id} <ExternalLink size={12} /></a>
                   </div>
-                  {pending ? (
+                  {showEmpty ? (
                     <p className="sm-attck__wait">Range maps the techniques from what your lab records, so this fills in once the session has run.</p>
                   ) : (
                     <ul className="sm-attck__list">
@@ -868,7 +882,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 <div className="sm-term">
                   <div className="sm-term__bar">
                     <span className="sm-term__dots" aria-hidden><i /><i /><i /></span>
-                    <span className="sm-term__title">{pending ? <>Session on {DEMO.host} · not run yet</> : <>Recorded session · {DEMO.host} · {DEMO.sealTitle}</>}</span>
+                    <span className="sm-term__title">{running ? <>Session on {DEMO.host} · running</> : pending ? <>Session on {DEMO.host} · not run yet</> : <>Recorded session · {DEMO.host} · {DEMO.sealTitle}</>}</span>
                     {!pending && seen >= V.commands.length && (
                       <button type="button" className="sm-seal-toggle" onClick={() => setRevealed((r) => !r)} aria-pressed={revealed}>
                         {revealed ? <><EyeOff size={12} /> Hide</> : <><Eye size={12} /> Reveal</>}
@@ -894,12 +908,24 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     )}
                   </div>
                   <div className="sm-term__lines">
-                    {pending ? (
-                      <p className="sm-term__empty">
-                        {running
-                          ? `Running the session on ${DEMO.host}. It takes about a minute, and the terminal fills in with what it did.`
-                          : `Nothing has run on ${DEMO.host} yet. Press Run on ${DEMO.host} to execute the session, then hunt it in Defender.`}
-                      </p>
+                    {showEmpty ? (
+                      running ? (
+                        <div className="sm-term__run">
+                          <p className="sm-term__empty">
+                            Running the session on {DEMO.host}. The script signs in as the actor, runs the reads, then waits for the
+                            domain controller to audit them, so this takes about a minute.
+                          </p>
+                          <div className="sm-runbar" aria-hidden><i style={{ width: `${Math.min(95, (runSecs / 55) * 100)}%` }} /></div>
+                          <p className="sm-term__meta">
+                            <span>{runSecs < 55 ? "Working" : "Nearly there"}</span>
+                            <span>{runSecs}s of about 55s</span>
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="sm-term__empty">
+                          Nothing has run on {DEMO.host} yet. Press Run on {DEMO.host} to execute the session, then hunt it in Defender.
+                        </p>
+                      )
                     ) : V.commands.map((c, i) => {
                       const state = i < seen ? "is-done" : watching && i === seen ? "is-run" : "";
                       return (
@@ -912,7 +938,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                     {runErr && <p className="sm-term__err">{runErr} <button type="button" className="sm-term__retry" onClick={runReplay}>Try again</button></p>}
                   </div>
                 </div>
-                {!pending && <div className="sm-sec">
+                {!showEmpty && <div className="sm-sec">
                   <div className="sm-card">
                     <div className="sm-feed__head">
                       <span className={seen < V.commands.length ? "sm-live" : "sm-live sm-live--off"}><i />{seen < V.commands.length ? "LIVE" : "DONE"}</span>
@@ -955,7 +981,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                   </div>
                 </div>}
                 <div className="sm-actions">
-                  {pending || seen < V.commands.length ? (
+                  {showEmpty || seen < V.commands.length ? (
                     <>
                       {demo && seen === 0 && !watching && <button type="button" className="sm-btn sm-btn--demo" onClick={rebuild} disabled={building}>Demo: generate another student&apos;s variant</button>}
                       {!demo && !onReplay && VARIANTS.length > 1 && seen === 0 && !watching && (
@@ -1475,11 +1501,13 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
         <>
           <div className={coachClosing ? "sm-scrim is-closing" : "sm-scrim"} onClick={closeCoach} aria-hidden />
           <aside className={coachClosing ? "sm-drawer is-closing" : "sm-drawer"} role="dialog" aria-label="Coach">
-            <div className="sm-drawer__head">
-              <CoachFace size={38} />
-              <span className="sm-drawer__title"><strong>Coach</strong><span>Guides you with questions · never gives the answer</span></span>
-              <button type="button" className="sm-x" onClick={closeCoach} aria-label="Close Coach"><X size={16} /></button>
-            </div>
+            {/* The portal's own coach header, not a second design of it: the same
+                live dot, the same type, the same New conversation control. The
+                console used to draw its own with an avatar and a tagline, so
+                Coach looked like a different product depending on the page. */}
+            <CoachHeader>
+              <button type="button" className="pc-icon" onClick={closeCoach} aria-label="Close Coach"><X className="h-4 w-4" /></button>
+            </CoachHeader>
             <div className="sm-drawer__ctx">
               <span className="sm-tag sm-tag--accent"><StepIcon size={12} /> Step {step} · {STEPS[step - 1].short}</span>
               <span className="sm-tag"><Database size={12} /> {DEMO.workspace}</span>
