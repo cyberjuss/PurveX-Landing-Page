@@ -4614,7 +4614,9 @@ html[data-academy-theme="dark"] .academy-bg {
 .academy-bg, .rd {
   --rd-ink: #0f172a;
   --rd-ink-2: #475569;
-  --rd-ink-3: #6b7689; /* 4.59:1 on white (was #8a94a8, 3.05:1) */
+  /* The old note was measured on pure white, but this ink mostly sits on
+     the rail and the panels, where it only reached 4.32:1. */
+  --rd-ink-3: #656f81; /* 4.77:1 on the rail, 5.07:1 on white */
   --rd-line: rgba(15, 23, 42, 0.08);
   --rd-line-2: rgba(15, 23, 42, 0.045);
   --rd-surface: rgba(15, 23, 42, 0.025);
@@ -6599,7 +6601,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .dr-jobsheet {
   --js-top: 0px;
   /* Same text colors as the main theme, so small labels clear 4.5:1 on white. */
-  --rd-ink: #0f172a; --rd-ink-2: #475569; --rd-ink-3: #6b7689;
+  --rd-ink: #0f172a; --rd-ink-2: #475569; --rd-ink-3: #656f81;
   --rd-line: #d9e2ec; --rd-accent: #5546e0; --rd-good: #0a7d55; --rd-warn: #9a6508; --rd-none: rgba(15, 23, 42, 0.1);
   position: fixed !important; inset: 0 !important; z-index: 35 !important; pointer-events: none;
 }
@@ -7432,8 +7434,8 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 /* A faint radar scope in the top-right, echoing the lab loading screen, so the
    card reads as a SOC case file rather than an alert banner. Purely decorative. */
 .ax-casebrief--card::after { content: ""; position: absolute; top: -82px; right: -62px; width: 276px; height: 276px; pointer-events: none; opacity: .5; background: radial-gradient(circle at center, color-mix(in srgb, var(--rd-accent, #5546e0) 18%, transparent) 0%, transparent 56%), conic-gradient(from 188deg, color-mix(in srgb, var(--rd-accent, #5546e0) 22%, transparent), transparent 120deg), repeating-radial-gradient(circle at center, color-mix(in srgb, var(--rd-accent, #5546e0) 15%, transparent) 0 1px, transparent 1px 24px); -webkit-mask: radial-gradient(circle at center, #000 28%, transparent 72%); mask: radial-gradient(circle at center, #000 28%, transparent 72%); }
-.ax-casebrief__status { position: absolute; top: 24px; right: 28px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-ink-3, #6b7689); }
-.ax-casebrief__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rd-ink-3, #6b7689); flex: none; }
+.ax-casebrief__status { position: absolute; top: 24px; right: 28px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rd-ink-3, #656f81); }
+.ax-casebrief__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rd-ink-3, #656f81); flex: none; }
 .ax-casebrief__status[data-live] { color: color-mix(in srgb, var(--rd-accent, #5546e0) 72%, var(--rd-ink, #0f172a)); }
 .ax-casebrief__status[data-live] .ax-casebrief__dot { background: var(--rd-accent, #5546e0); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent, #5546e0) 20%, transparent); }
 @media (max-width: 520px) { .ax-casebrief--card::after { opacity: .32; } .ax-casebrief__status { position: static; margin: 0 0 12px; } }
