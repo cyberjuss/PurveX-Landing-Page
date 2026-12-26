@@ -504,8 +504,6 @@
 .sm-verified__row b { font-variant-numeric: tabular-nums; }
 .sm-verified .sm-meter__bar { margin-bottom: 10px; }
 .sm-verified p { margin: 0; font-size: var(--ty-micro); line-height: 1.5; color: var(--rd-ink-3); }
-.sm-values { display: flex; gap: 10px; align-items: flex-start; margin: 28px 0 0; font-size: var(--ty-small); line-height: 1.55; color: var(--rd-ink-3); }
-.sm-values svg { flex: none; margin-top: 2px; color: var(--rd-accent); }
 .sm-done .sm-pcard { margin-top: 22px; }
 
 /* brief: one message, one facts strip */
