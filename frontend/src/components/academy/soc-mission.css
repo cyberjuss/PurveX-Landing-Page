@@ -45,10 +45,15 @@
   -webkit-font-smoothing: antialiased;
 }
 .sm-app[data-academy-theme="dark"] {
-  /* Portal dark ink, mirrored from globals.css / shift.css. */
-  --rd-ink: #e8eef8;
-  --rd-ink-2: #9aa8bc;
-  --rd-ink-3: #737e93;
+  /* Brighter than the portal's dark ink on purpose. The portal is a reading
+     surface where a softer ink is kinder over long prose; the console is a
+     workspace of short lines on pure black, and there the same ink read as
+     grey and tired. Prose is white here and the step below it is near enough
+     to pass for white; only the quiet meta line stays grey, so there is still
+     a hierarchy to read. */
+  --rd-ink: #ffffff;
+  --rd-ink-2: #e6ebf4;
+  --rd-ink-3: #a8b2c4;
   --rd-line: rgba(255, 255, 255, 0.09);
   --rd-line-2: rgba(255, 255, 255, 0.05);
   --rd-accent: #6a5cff;
@@ -160,12 +165,12 @@
 .sm-step__num { display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--rd-line); background: var(--panel-2); font-size: var(--ty-small); font-weight: 700; color: var(--rd-ink-3); font-variant-numeric: tabular-nums; transition: all var(--ax-dur) var(--ax-ease); }
 .sm-step--on .sm-step__num { border: 0; background: var(--grad); color: #fff; box-shadow: var(--glow); }
 .sm-step--done .sm-step__num { border-color: var(--rd-good); background: var(--rd-good); color: #fff; }
-.sm-step--locked { opacity: 0.5; }
+.sm-step--locked { opacity: 0.64; }
 .sm-step__sub--ok { color: var(--rd-good) !important; }
 .sm-step__title { display: block; padding-top: 6px; font-size: var(--ty-note); font-weight: 600; line-height: 1.3; }
 .sm-step__sub { display: block; margin-top: 3px; font-size: var(--ty-small); color: var(--rd-ink-3); line-height: 1.35; }
 .sm-step--on .sm-step__sub { color: var(--rd-accent); }
-.sm-rail__foot { margin-top: 22px; padding: 14px; border: 1px solid var(--rd-line); background: var(--panel-2); font-size: var(--ty-small); color: var(--rd-ink-3); line-height: 1.5; }
+.sm-rail__foot { margin-top: 22px; padding: 14px; border: 1px solid var(--rd-line); background: var(--panel-2); font-size: var(--ty-small); color: var(--rd-ink-2); line-height: 1.5; }
 .sm-rail__foot strong { display: block; margin-bottom: 4px; color: var(--rd-ink); font-weight: 600; }
 
 /* headings */
@@ -353,7 +358,7 @@
 .sm-report { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; align-items: start; }
 .sm-field { display: grid; gap: 7px; margin-bottom: 20px; }
 .sm-field__label { font-size: var(--ty-note); font-weight: 600; }
-.sm-field__help { font-size: var(--ty-small); color: var(--rd-ink-3); }
+.sm-field__help { font-size: var(--ty-small); color: var(--rd-ink-2); }
 .sm-tl { display: grid; gap: 8px; }
 .sm-tl__row { display: grid; grid-template-columns: 116px minmax(0, 1fr) 44px; gap: 8px; }
 .sm-tl__row .sm-input { flex: none; width: 100%; }
@@ -366,7 +371,7 @@
 .sm-choice:hover { border-color: color-mix(in srgb, var(--rd-accent) 50%, transparent); }
 .sm-choice--on { border-color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 7%, var(--bg)); box-shadow: inset 0 0 0 1px var(--rd-accent); }
 .sm-choice:has(input:focus-visible) { outline: 2px solid var(--rd-accent); outline-offset: 2px; }
-.sm-choice small { font-size: var(--ty-small); font-weight: 400; color: var(--rd-ink-3); line-height: 1.4; }
+.sm-choice small { font-size: var(--ty-small); font-weight: 400; color: var(--rd-ink-2); line-height: 1.4; }
 .sm-live-check { position: sticky; top: 0; }
 .sm-live-check__head { padding: 14px 16px; border-bottom: 1px solid var(--rd-line); }
 .sm-live-check__head p { margin: 0; font-size: var(--ty-note); font-weight: 700; }
@@ -385,7 +390,7 @@
 
 /* proof panel */
 .sm-proof__h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--ty-note); font-weight: 700; }
-.sm-proof__sub { margin: 4px 0 14px; font-size: var(--ty-small); color: var(--rd-ink-3); line-height: 1.45; }
+.sm-proof__sub { margin: 4px 0 14px; font-size: var(--ty-small); color: var(--rd-ink-2); line-height: 1.45; }
 .sm-meter { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .sm-meter b { font-size: var(--ty-h1); font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
 .sm-meter span { font-size: var(--ty-small); color: var(--rd-ink-3); }
@@ -1239,7 +1244,7 @@ button.sm-frow:hover { transform: translateX(2px); }
   letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--rd-accent);
 }
-.sm-prove__s { grid-column: 2; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-3); }
+.sm-prove__s { grid-column: 2; font-size: var(--ty-small); line-height: 1.5; color: var(--rd-ink-2); }
 
 @media (max-width: 620px) { .sm-prove { grid-template-columns: minmax(0, 1fr); } }
 
