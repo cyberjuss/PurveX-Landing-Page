@@ -98,7 +98,7 @@ body:has(.shift-app) [data-pc-root] { z-index: 80 !important; }
 }
 .sdk__input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--rd-accent); }
 .sdk__send { flex: none; padding: 0 16px; border: 0; font: 700 12px var(--font-mono, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--rd-accent); cursor: pointer; }
-.shift-app[data-academy-theme="dark"] .sdk__send { color: #0b0a12; }
+.shift-app[data-academy-theme="dark"] .sdk__send { color: #000000; }
 .sdk__send:disabled { opacity: 0.5; cursor: default; }
 
 /* ---- the verdict ---- */

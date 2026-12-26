@@ -48,7 +48,7 @@
   /* Portal dark ink, mirrored from globals.css / shift.css. */
   --rd-ink: #e8eef8;
   --rd-ink-2: #9aa8bc;
-  --rd-ink-3: #6b768a;
+  --rd-ink-3: #737e93;
   --rd-line: rgba(255, 255, 255, 0.09);
   --rd-line-2: rgba(255, 255, 255, 0.05);
   --rd-accent: #6a5cff;
@@ -1033,6 +1033,9 @@ button.sm-frow:hover { transform: translateX(2px); }
   filter: blur(14px);
 }
 .sm-app[data-academy-theme="dark"] .sm-eyebrow { color: var(--rd-accent-2); }
+/* On the lifted step card the plain accent only reaches 4.23:1. The
+   lighter one is what the eyebrow above already uses. */
+.sm-app[data-academy-theme="dark"] .sm-step--on .sm-step__sub { color: var(--rd-accent-2); }
 .sm-app[data-academy-theme="dark"] .sm-h {
   background: linear-gradient(176deg, #f7f6ff 0%, #c7bcff 130%);
   -webkit-background-clip: text;
