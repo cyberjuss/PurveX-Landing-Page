@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, FolderSearch, Radar } from "lucide-react";
 import { Markdown } from "@/lib/markdown";
-import { startHostedLabNow, suppressLabSetupScreen } from "./hosted-lab-button";
+import { startHostedLabNow, suppressLabSetupScreen, useHostedLab } from "./hosted-lab-button";
 
 // Open case on a live week warm-starts the lab here, before the page navigates,
 // so the boot is already running by the time the case gate mounts. The gate has
@@ -29,14 +29,20 @@ function teaser(brief: string): string {
 }
 
 export function CaseBriefing({ brief, href, live = false }: { brief: string; href: string; live?: boolean }) {
+  // A live week only runs live for a student who has a lab. On Explore it opens
+  // on sample data like every other week, so the marker has to say so rather
+  // than promise a lab that is not coming. Until the status is known the week's
+  // own answer stands, so the common case never flickers through a wrong label.
+  const lab = useHostedLab();
+  const onLab = live && (lab.status ? lab.available : true);
   return (
     <div className="ax-casebrief">
       <div className="ax-casebrief__head">
         <span className="ax-casebrief__badge" aria-hidden><FolderSearch className="h-[18px] w-[18px]" /></span>
         <span className="ax-casebrief__label">Case briefing</span>
-        <span className="ax-casebrief__status" data-live={live || undefined}>
+        <span className="ax-casebrief__status" data-live={onLab || undefined}>
           <span className="ax-casebrief__dot" aria-hidden />
-          {live ? "Live lab" : "Sample data"}
+          {onLab ? "Live lab" : "Sample data"}
         </span>
       </div>
       <Markdown content={teaser(brief)} />
@@ -44,13 +50,13 @@ export function CaseBriefing({ brief, href, live = false }: { brief: string; hre
         <Link
           href={href}
           className="rd-cta rd-cta--primary"
-          onClick={live ? warmStartLab : undefined}
+          onClick={onLab ? warmStartLab : undefined}
         >
           Open case <ArrowRight className="h-4 w-4" />
         </Link>
         <span className="ax-casebrief__meta">
           <Radar className="h-3.5 w-3.5" aria-hidden />
-          {live ? "Opens in the SOC Center · runs in your lab" : "Opens in the SOC Center · preview on sample data"}
+          {onLab ? "Opens in the SOC Center · runs in your lab" : "Opens in the SOC Center · preview on sample data"}
         </span>
       </div>
     </div>

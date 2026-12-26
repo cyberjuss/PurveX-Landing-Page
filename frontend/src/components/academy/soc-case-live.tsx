@@ -75,8 +75,13 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   const [sample, setSample] = useState(false);
   const started = useRef(false);
   // The orchestration below runs only while a plant is wanted (no stored run to
-  // resume). Refs so the status/lab effects don't fight over re-renders.
-  const wantPlant = useRef(false);
+  // resume). State, not a ref: the effect that acts on it only re-runs when the
+  // lab's status moves, and a ref set after that status has already arrived
+  // changes nothing, so the student sits on "Opening your case" for ever. That
+  // is a race, and which side wins depends on the account: the lab status
+  // answers at once when there is no lab to look up, which is exactly the
+  // account that then hangs.
+  const [wantPlant, setWantPlant] = useState(false);
   const planting = useRef(false);
   const triedStart = useRef(false);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,7 +105,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   const doPlant = useCallback(async () => {
     if (planting.current) return;
     planting.current = true;
-    wantPlant.current = false;
+    setWantPlant(false);
     setPhase("planting");
     try {
       let lastErr = "Could not set up the case right now.";
@@ -143,7 +148,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     setPhase("checking");
     setRecord(null);
     openedAt.current = Date.now();
-    wantPlant.current = false;
+    setWantPlant(false);
     planting.current = false;
     triedStart.current = false;
     try {
@@ -164,7 +169,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       // screen until the lab effect knows the real state -- it shows "starting"
       // only if the lab is actually off, and goes straight to "planting" when the
       // lab is already running, so we never claim to boot a lab that is already up.
-      wantPlant.current = true;
+      setWantPlant(true);
       setPhase("checking");
     } catch {
       setErr("Could not reach Range. Check your connection and try again.");
@@ -180,11 +185,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     if (!record || phase === "ready" || phase === "error") return;
     const t = setTimeout(() => {
       if (!lab.status) return;                 // nothing known yet, keep waiting
-      if (!lab.available) {
-        setErr("This case runs on your hosted lab, which is not available on your plan yet.");
-        setPhase("error");
-        return;
-      }
+      if (!lab.available) { setSample(true); return; }
       if (lab.state !== "ready") {
         // The run exists but the lab is not up. Say so, and get it coming.
         setPhase("starting");
@@ -201,10 +202,17 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     return () => clearTimeout(t);
   }, [record, phase, lab.state, lab.status, lab.available]);
 
+  // Claim the one run inside the callback, not in the effect body. Claiming it
+  // up front and then having the cleanup cancel the timer means a mount that is
+  // immediately torn down and re-run (which is every mount in development) has
+  // already spent the only attempt, and begin() never fires at all.
   useEffect(() => {
-    if (!weekNum || started.current) return;
-    started.current = true;
-    const t = setTimeout(() => void begin(), 0);
+    if (!weekNum) return;
+    const t = setTimeout(() => {
+      if (started.current) return;
+      started.current = true;
+      void begin();
+    }, 0);
     return () => clearTimeout(t);
   }, [weekNum, begin]);
 
@@ -220,17 +228,19 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   // (the shared store polls while it is starting). Deferred so the setState
   // calls land outside the effect's synchronous body.
   useEffect(() => {
-    if (!wantPlant.current) return;
+    if (!wantPlant) return;
     const t = setTimeout(() => {
-      if (!wantPlant.current) return;
+      if (!wantPlant) return;
       // Wait for the lab status to load before deciding anything, so we never
       // flash "Starting your lab" (or fire a start) for a lab already running.
       if (!lab.status) return;
-      // Loaded, but this account has no hosted lab.
+      // Loaded, and this account has no hosted lab. Nothing has gone wrong:
+      // Phase 2 is open to every student, and the lab is what makes this one
+      // week run on their own machines rather than what lets them in. Open the
+      // case on sample data, the way every other week opens.
       if (!lab.available) {
-        wantPlant.current = false;
-        setErr("This case runs on your hosted lab, which is not available on your plan yet.");
-        setPhase("error");
+        setWantPlant(false);
+        setSample(true);
         return;
       }
       // Already running: skip the booting screen and set the case up at once.
@@ -248,7 +258,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       }
     }, 0);
     return () => clearTimeout(t);
-  }, [lab.state, lab.status, lab.available, doPlant]);
+  }, [wantPlant, lab.state, lab.status, lab.available, doPlant]);
 
   // Cap the wait for a lab that never comes online, so the student is not left
   // on the spinner forever. Re-armed each time we enter "starting"; cleared when
@@ -256,7 +266,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   useEffect(() => {
     if (phase !== "starting") return;
     const t = setTimeout(() => {
-      wantPlant.current = false;
+      setWantPlant(false);
       setErr("Your lab is taking longer than usual to come online. You can try again, or work on sample data.");
       setPhase("error");
     }, MAX_LAB_WAIT_MS);
@@ -269,7 +279,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   useEffect(() => {
     if (phase !== "starting" || !lab.error) return;
     const t = setTimeout(() => {
-      wantPlant.current = false;
+      setWantPlant(false);
       setErr(lab.error || "Could not start your lab. Try again in a moment.");
       setPhase("error");
     }, 0);
