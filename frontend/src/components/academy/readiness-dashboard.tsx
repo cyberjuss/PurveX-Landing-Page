@@ -82,7 +82,10 @@ function joinNames(names: string[]) {
 
 /** The coach's read, one short line each: where you stand, then the quickest next step. */
 function verdict(s: Summary, badges: CompetencyBadge[]): string[] {
-  if (s.finished === 0) return ["Nothing on record yet", "Start with Operation Day One"];
+  // The score block beside this already says Not started, so the coach does
+  // not say it again. Their job is the answer to the question above and what
+  // makes it change.
+  if (s.finished === 0) return ["Too early to say", "Work Operation Day One and this page fills in"];
   const strong = badges.filter((b) => b.tier === "proficient" || b.tier === "verified");
   if (s.level === "ready" && strong.length === badges.length) {
     return [`Proficient in all ${badges.length} competencies`, "Redo a ticket on your lab with no hint"];
