@@ -685,6 +685,14 @@ button.sm-frow:hover { transform: translateX(2px); }
 .sm-term__empty { margin: 0; padding: 10px 18px 14px; font-family: var(--font-sans, inherit); font-size: var(--ty-small); line-height: 1.65; color: var(--rd-ink-2); }
 .sm-term__err { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 10px 18px 14px; font-family: var(--font-sans, inherit); font-size: var(--ty-small); line-height: 1.65; color: var(--rd-warn); }
 .sm-term__retry { border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; padding: 2px 10px; cursor: pointer; }
+/* Per-row "what is this?", beside the Recorded pill. It keeps its hairline at
+   rest: a student who does not know the button is there will never hover to
+   find out, so it has to read as a button before it is touched. Colour is the
+   quiet ink until then, so a column of them does not outshout the status they
+   sit next to. */
+.sm-why { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 8px; vertical-align: middle; border: 1px solid var(--rd-line); background: transparent; color: var(--rd-ink-3); cursor: pointer; transition: color var(--ax-dur-fast), border-color var(--ax-dur-fast), background var(--ax-dur-fast); }
+.sm-table tr:hover .sm-why { color: var(--rd-ink-2); }
+.sm-why:hover, .sm-why:focus-visible { border-color: var(--rd-accent); color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
 
 /* step 3: query history */
 .sm-qcard__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--rd-line); }

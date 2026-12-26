@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, Eye, EyeOff, FileText,
-  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, Route, Search, Send, Server,
+  Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, RotateCw, Route, Search, Send, Server,
   Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
@@ -109,7 +109,15 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const P = caseDef.person;
   // When the lead speaks: the brief, then each step, then the close.
   const T = caseDef.clock ?? ["13:58", "13:59", "14:01", "14:12", "14:22", "14:27", "14:34"];
-  const eventTime = (i: number) => `${caseDef.burstAt}:${String(12 + i * 9).padStart(2, "0")}`;
+  /** Nine seconds apart from the burst's start. Carried into minutes and hours
+   *  rather than printed straight into the seconds field, which gave a seventh
+   *  event the time 08:47:66. */
+  const eventTime = (i: number) => {
+    const [hh, mm] = caseDef.burstAt.split(":").map(Number);
+    const total = hh * 3600 + mm * 60 + 12 + i * 9;
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${p(Math.floor(total / 3600) % 24)}:${p(Math.floor(total / 60) % 60)}:${p(total % 60)}`;
+  };
   /** Every case runs on its own shift: Week 0 opens at 06:10, Week 7 at 13:00.
    *  The case log and the rule panel used to be stamped with Week 1's
    *  afternoon, so a 06:10 alert logged its findings at 14:05. These place a
@@ -431,6 +439,8 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // there is no lab, so the button plays the written session instead.
   const runReplay = async () => {
     if (!onReplay) {
+      setRevealed(false);
+      setSeen(0);
       setWatching(true);
       return;
     }
@@ -442,8 +452,11 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
         setRunErr(result);
         return;
       }
+      // Only on success, so a failed second run leaves the first one's
+      // record on screen rather than emptying the terminal and saying why.
       setLiveVariant(result);
       setTimeline([caseDef.timelineSeed(result), { t: "", e: "" }]);
+      setRevealed(false);
       setSeen(0);
       setWatching(true);
     } finally {
@@ -862,7 +875,18 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                         {revealed ? <><EyeOff size={12} /> Hide</> : <><Eye size={12} /> Reveal</>}
                       </button>
                     )}
-                    {!pending && seen >= V.commands.length ? (
+                    {!pending && !running && seen >= V.commands.length && !done.has(2) && (
+                      <button
+                        type="button"
+                        className="sm-seal-toggle"
+                        onClick={runReplay}
+                        disabled={building}
+                        title={onReplay ? `Run the session on ${DEMO.host} again. The first run stays in your logs.` : "Play the session again"}
+                      >
+                        <RotateCw size={12} /> Run again
+                      </button>
+                    )}
+                    {!pending && !running && seen >= V.commands.length ? (
                       <span className="sm-ran"><Check size={13} strokeWidth={3} /> Ran {V.commands.length} of {V.commands.length}</span>
                     ) : (
                       <button type="button" className="sm-run" onClick={runReplay} disabled={watching || running || building}>
@@ -905,7 +929,20 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                             <td>{DEMO.eventLabel}</td>
                             <td className="sm-mono">{DEMO.host}</td>
                             <td>{revealed ? <span className="sm-mono">{c}</span> : <span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 26)}ch` }} aria-label="Sealed until you find it" />}</td>
-                            <td><span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> Recorded</span></td>
+                            <td>
+                              <span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> Recorded</span>
+                              {revealed && (
+                                <button
+                                  type="button"
+                                  className="sm-why"
+                                  onClick={() => askCoach(`What does \`${c}\` do, and why would it show up in a ${DEMO.tactic.name.toLowerCase()} burst on ${DEMO.host}?`)}
+                                  title="Ask Coach what this does"
+                                  aria-label={`Ask Coach what ${c} does`}
+                                >
+                                  <Bot size={13} />
+                                </button>
+                              )}
+                            </td>
                           </tr>
                         ) : (
                           <tr key={c} className="dim">
