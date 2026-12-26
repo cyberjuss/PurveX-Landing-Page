@@ -29,10 +29,14 @@ const MAX_LAB_WAIT_MS = 20 * 60_000;
 // after a resume. Retry a handful of times before calling it a failure.
 const PLANT_RETRIES = 6;
 const PLANT_RETRY_MS = 6_000;
-// Hold the loading screen a touch longer before swapping to the console, so a
-// fast open (a stored run, or a lab already up) does not flash the radar in and
-// straight back out.
-const REVEAL_DELAY_MS = 500;
+// Two floors on the wait. The first is how long the loading screen stays up at
+// all, so a fast open does not flash the radar in and straight back out. The
+// second runs from the moment the lab first reports online: "running" is the
+// pod answering, and the domain behind it needs a breath after that, so the
+// console opens a little after the lab says it is up rather than the instant
+// it does.
+const MIN_WAIT_MS = 2_500;
+const LAB_SETTLE_MS = 3_000;
 
 type Phase = "checking" | "starting" | "planting" | "ready" | "error";
 
@@ -76,16 +80,20 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   const planting = useRef(false);
   const triedStart = useRef(false);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedAt = useRef(Date.now());
+  const labReadyAt = useRef(0);
 
-  // Set the run and swap to the console, but keep the loading screen up for a
-  // short floor first so a fast transition does not blink. Clear on unmount so a
-  // late timer never calls setState on a gone component.
-  const revealReady = useCallback((rec: CaseRunRecord) => {
-    setRecord(rec);
-    if (revealTimer.current) clearTimeout(revealTimer.current);
-    revealTimer.current = setTimeout(() => setPhase("ready"), REVEAL_DELAY_MS);
-  }, []);
+  // Hand the run over. It does not open the console: the gate effect below
+  // does that, once the lab is online and the floors are up.
+  const revealReady = useCallback((rec: CaseRunRecord) => setRecord(rec), []);
   useEffect(() => () => { if (revealTimer.current) clearTimeout(revealTimer.current); }, []);
+
+  // Remember when the lab first reported online, so the settle is measured
+  // from that moment and not from whenever this effect happens to re-run.
+  useEffect(() => {
+    if (lab.state === "ready") { if (!labReadyAt.current) labReadyAt.current = Date.now(); }
+    else labReadyAt.current = 0;
+  }, [lab.state]);
 
   // Plant the case on the (now running) lab, retrying while the SSM agent warms
   // up. Called from the lab effect once the lab reports ready.
@@ -133,6 +141,8 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   const begin = useCallback(async () => {
     setErr("");
     setPhase("checking");
+    setRecord(null);
+    openedAt.current = Date.now();
     wantPlant.current = false;
     planting.current = false;
     triedStart.current = false;
@@ -161,6 +171,35 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       setPhase("error");
     }
   }, [weekNum, revealReady]);
+
+  // The only path to the console. A run alone does not open it: the lab has to
+  // be online too, and both floors have to be up. Resuming a stored run used to
+  // go straight in, which could drop a student into the case with their lab
+  // stopped and every step failing against a machine that was not there.
+  useEffect(() => {
+    if (!record || phase === "ready" || phase === "error") return;
+    const t = setTimeout(() => {
+      if (!lab.status) return;                 // nothing known yet, keep waiting
+      if (!lab.available) {
+        setErr("This case runs on your hosted lab, which is not available on your plan yet.");
+        setPhase("error");
+        return;
+      }
+      if (lab.state !== "ready") {
+        // The run exists but the lab is not up. Say so, and get it coming.
+        setPhase("starting");
+        if ((lab.state === "none" || lab.state === "stopped") && !triedStart.current) {
+          triedStart.current = true;
+          void startHostedLabNow();
+        }
+        return;
+      }
+      const openAt = Math.max(openedAt.current + MIN_WAIT_MS, labReadyAt.current + LAB_SETTLE_MS);
+      if (revealTimer.current) clearTimeout(revealTimer.current);
+      revealTimer.current = setTimeout(() => setPhase("ready"), Math.max(0, openAt - Date.now()));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [record, phase, lab.state, lab.status, lab.available]);
 
   useEffect(() => {
     if (!weekNum || started.current) return;
@@ -217,7 +256,6 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   useEffect(() => {
     if (phase !== "starting") return;
     const t = setTimeout(() => {
-      if (!wantPlant.current) return;
       wantPlant.current = false;
       setErr("Your lab is taking longer than usual to come online. You can try again, or work on sample data.");
       setPhase("error");
@@ -231,7 +269,6 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
   useEffect(() => {
     if (phase !== "starting" || !lab.error) return;
     const t = setTimeout(() => {
-      if (!wantPlant.current) return;
       wantPlant.current = false;
       setErr(lab.error || "Could not start your lab. Try again in a moment.");
       setPhase("error");
