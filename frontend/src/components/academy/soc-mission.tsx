@@ -624,11 +624,19 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
           <button type="button" className="sm-btn sm-btn--sm sm-btn--coach" onClick={() => setCoachOpen(true)} aria-expanded={coachOpen}>
             <Bot size={15} /> Ask Coach
           </button>
-          {demo && (
-            <button type="button" className="sm-btn sm-btn--sm" onClick={toggleTheme} aria-label="Switch theme">
-              {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-          )}
+          {/* The console covers the portal header, so this is the only way to
+              change the theme while a case is open. It flips the console and
+              everything portaled out of it, and the portal's own saved choice
+              comes back on the way out. */}
+          <button
+            type="button"
+            className="sm-btn sm-btn--sm"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme"}
+            title={theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme"}
+          >
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
         </div>
         <div className="sm-prog"><div className="sm-prog__fill" style={{ width: `${(done.size / 6) * 100}%` }} /></div>
       </header>
