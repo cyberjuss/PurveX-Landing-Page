@@ -305,7 +305,7 @@
 .sh-labdot--wait { background: var(--rd-warn); animation: sh-pulse 1.4s ease-in-out infinite; }
 .sh-labdot--off { background: var(--rd-bad); }
 
-.sh-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; height: 48px; padding: 0 26px; margin-top: 8px; border: 0; border-radius: 0; background: linear-gradient(135deg, #7c6cff, #5546e0); color: #fff; font-size: var(--ty-lead); font-weight: 650; cursor: pointer; transition: background var(--ax-dur-fast), box-shadow var(--ax-dur-fast); }
+.sh-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; height: 48px; padding: 0 26px; margin-top: 8px; border: 0; border-radius: 0; background: var(--rd-accent, #5546e0); color: #fff; font-size: var(--ty-lead); font-weight: 650; cursor: pointer; transition: background var(--ax-dur-fast), box-shadow var(--ax-dur-fast); }
 .sh-go:hover:not(:disabled) { filter: brightness(1.12); }
 .sh-go--ghost:hover:not(:disabled) { filter: none; }
 .sh-go:disabled { opacity: 0.5; cursor: default; }
@@ -976,7 +976,7 @@
 .sx-verdict__left li { display: list-item; }
 
 .sx-resp__foot { display: grid; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--rd-line); background: var(--panel); }
-.sx-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 0; background: linear-gradient(135deg, #7c6cff, #5546e0); color: #fff; font-size: 0.9rem; font-weight: 750; cursor: pointer; transition: background var(--ax-dur-fast, 0.15s), transform var(--ax-dur-fast, 0.15s); }
+.sx-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 0; background: var(--rd-accent, #5546e0); color: #fff; font-size: 0.9rem; font-weight: 750; cursor: pointer; transition: background var(--ax-dur-fast, 0.15s), transform var(--ax-dur-fast, 0.15s); }
 .sx-submit:hover:not(:disabled) { filter: brightness(1.12); }
 .sx-submit:active:not(:disabled) { transform: scale(0.99); }
 .sx-submit:disabled { opacity: 0.65; cursor: default; }

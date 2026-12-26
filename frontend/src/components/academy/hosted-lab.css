@@ -11,7 +11,8 @@
   --hl-ink-2: #475569;
   --hl-ink-3: #8a94a8;
   --hl-line: rgba(15, 23, 42, 0.09);
-  --hl-grad: linear-gradient(135deg, #7c6cff, #5546e0);
+  /* Follows --hl-accent, which the dark block below overrides. */
+  --hl-grad: var(--hl-accent);
   --hl-glow: 0 8px 22px -14px rgba(85, 70, 224, 0.5);
   --hl-accent: #5546e0;
   --hl-accent-hi: #4636c9;

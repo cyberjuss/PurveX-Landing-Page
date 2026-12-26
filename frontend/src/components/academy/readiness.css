@@ -15,7 +15,7 @@
 .rd-stat.is-good dd { color: var(--rd-good); }
 
 /* The one main action, filled like the panels' primary buttons */
-.academy-bg .rd-cta.rd-cta--primary { border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); box-shadow: 0 8px 24px -10px #5546e0; }
+.academy-bg .rd-cta.rd-cta--primary { border: 0; color: #fff; background: var(--rd-accent, #5546e0); box-shadow: 0 8px 24px -10px #5546e0; }
 .academy-bg .rd-cta.rd-cta--primary:hover { color: #fff; filter: brightness(1.12); }
 
 /* Rank sits in a card like the competencies under it */
