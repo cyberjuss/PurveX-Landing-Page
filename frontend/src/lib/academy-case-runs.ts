@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import type { CaseRunRecord } from "@/lib/soc-case-record";
+import { isCaseRunRecord, type CaseRunRecord } from "@/lib/soc-case-record";
 
 // Phase 2 SOC Center run records and hunt grading. When a student opens a week's
 // case, the Case-Week<n>.ps1 plant runs on their pod and writes a run record
@@ -86,7 +86,19 @@ export async function loadCaseRun(userId: string, week: number): Promise<CaseRun
     .eq("week", week)
     .maybeSingle();
   if (error || !data) return null;
-  return rowToRun(data as Row);
+  const run = rowToRun(data as Row);
+  // A row written by an older build of the case script carries the fields that
+  // build used, so a rename leaves the ones this code reads undefined. Handing
+  // that record on produced an answer key of the literal string "undefined",
+  // which the console then offered as the right answer and the grader then
+  // marked correct answers wrong against. A record this code cannot read is no
+  // record: the week opens unplanted and the student's next run writes a good
+  // one.
+  if (!isCaseRunRecord(run.record)) {
+    console.warn("[case-runs] discarding a stored run this build cannot read", { week });
+    return null;
+  }
+  return run;
 }
 
 export async function saveCaseScore(userId: string, week: number, result: GradeResult): Promise<boolean> {
@@ -129,7 +141,9 @@ const WORDS: Record<number, string> = {
   12: "twelve",
 };
 
-const numAnswers = (n: number) => [String(n), WORDS[n]].filter(Boolean) as string[];
+// No accepted answers at all beats one accepted answer of "undefined", which
+// is what String() returns for a field the record does not carry.
+const numAnswers = (n: number) => (Number.isFinite(n) ? ([String(n), WORDS[n]].filter(Boolean) as string[]) : []);
 
 /** The accepted answers for each flag, derived from the real run record. This is
  *  the server-side source of truth; the console shows the same from the live

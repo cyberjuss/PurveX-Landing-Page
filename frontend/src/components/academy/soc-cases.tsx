@@ -498,7 +498,10 @@ export const CASE_WEEK1: SocCaseDef = {
 
 /** The case each week opens, keyed by the week entry slug. */
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-const numAnswers = (n: number) => [String(n), COUNT_WORDS[n]].filter(Boolean);
+// No accepted answers at all beats one accepted answer of "undefined", which
+// is what String() returns for a field the record does not carry. Must stay in
+// step with numAnswers in academy-case-runs.ts.
+const numAnswers = (n: number) => (Number.isFinite(n) ? [String(n), COUNT_WORDS[n]].filter(Boolean) : []);
 
 /** Build a week's live case variant from the real run record the plant wrote,
  *  reusing a static variant for the prose-only fields (summary, techniques).
