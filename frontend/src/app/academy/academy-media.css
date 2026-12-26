@@ -6,11 +6,11 @@
    do not fill the column and small dialogs are never upscaled. */
 .academy-prose .ad-shot {
   width: fit-content; max-width: min(100%, 500px); margin: 0.9rem 0 1.2rem; padding: 6px;
-  background: #fff; border: 1px solid var(--pvrx-border-light); box-shadow: 0 1px 2px rgba(16,25,46,0.04), 0 12px 28px -18px rgba(16,25,46,0.28);
+  background: var(--pvrx-surface-light); border: 1px solid var(--pvrx-border-light); box-shadow: 0 1px 2px rgba(16,25,46,0.04), 0 12px 28px -18px rgba(16,25,46,0.28);
 }
 .academy-prose .ad-shot img {
   display: block; width: auto; max-width: 100%; max-height: 310px; margin: 0; object-fit: contain;
-  border: 1px solid var(--pvrx-border-light); border-radius: 8px; background: #f6f7fb;
+  border: 1px solid var(--pvrx-border-light); border-radius: 8px; background: var(--pvrx-surface-alt-light);
 }
 .academy-prose .ad-shot { position: relative; }
 .academy-prose .ad-shot img, .academy-prose .ad-trouble__img { cursor: zoom-in; transition: border-color var(--ax-dur), filter var(--ax-dur); }
@@ -39,7 +39,7 @@
 .academy-prose .ad-shots__nav[hidden] { display: none; }
 .academy-prose .ad-shots__btn {
   display: grid; place-items: center; width: 30px; height: 30px; padding: 0 0 2px; border-radius: 50%;
-  border: 1px solid var(--pvrx-border-light); background: #fff; color: #10192e; font-size: var(--ty-h4); line-height: 1; cursor: pointer;
+  border: 1px solid var(--pvrx-border-light); background: var(--pvrx-surface-light); color: var(--pvrx-text-primary-light); font-size: var(--ty-h4); line-height: 1; cursor: pointer;
   transition: border-color var(--ax-dur), color var(--ax-dur);
 }
 .academy-prose .ad-shots__btn:hover:not(:disabled) { border-color: #5546e0; color: var(--rd-accent, #5546e0); }

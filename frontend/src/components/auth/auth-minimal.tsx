@@ -16,12 +16,12 @@ export const TEAMS_PRODUCT = "for Security Teams";
 /** maxWidth widens the column for a screen that needs the room, such as the Pro offer. */
 export function AuthMinimal({ children, product = "", maxWidth = 400 }: { children: ReactNode; product?: string; maxWidth?: number }) {
   return (
-    <div className={`am-page flex min-h-screen flex-col bg-white text-[#10192e]${product === "Range" ? " am-page--academy" : ""}`}>
+    <div className={`am-page flex min-h-screen flex-col${product === "Range" ? " am-page--academy" : ""}`}>
       <header className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label="PurveX home">
           <Image src="/logo.png" alt="" width={28} height={28} priority />
           <span className="whitespace-nowrap text-[1.05rem] font-bold tracking-tight">
-            PurveX{product ? <span className="font-medium text-slate-500"> {product}</span> : null}
+            PurveX{product ? <span className="am-muted font-medium"> {product}</span> : null}
           </span>
         </Link>
         {product === TEAMS_PRODUCT && (
@@ -38,14 +38,29 @@ export function AuthMinimal({ children, product = "", maxWidth = 400 }: { childr
         </div>
       </main>
 
-      <footer className="px-5 pb-8 text-center text-xs text-slate-500 sm:px-8">
-        <Link href="/legal/terms" className="hover:text-[#10192e]">Terms</Link>
+      <footer className="am-foot px-5 pb-8 text-center text-xs sm:px-8">
+        <Link href="/legal/terms">Terms</Link>
         <span className="mx-2">·</span>
-        <Link href="/legal/privacy" className="hover:text-[#10192e]">Privacy</Link>
+        <Link href="/legal/privacy">Privacy</Link>
       </footer>
 
       <style>{`
         @keyframes am-in { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
+        /* The colours the markup used to carry as Tailwind utilities. They live
+           here so a theme can reach them. */
+        .am-page { background: #fff; color: #10192e }
+        .am-ink { color: #10192e }
+        .am-muted { color: #64748b }
+        .am-sub { color: #475569 }
+        .am-err { color: #d92d20 }
+        .am-rule { background: #e2e8f0 }
+        .am-divider { color: #64748b }
+        .am-foot { color: #64748b }
+        .am-foot a:hover { color: #10192e }
+        .am-back { color: #10192e }
+        .am-back:hover { background: #f1f5f9 }
+        .am-eye { color: #64748b }
+        .am-eye:hover { color: #10192e }
         .am-step { animation: am-in .32s cubic-bezier(.16,1,.3,1) both }
         .am-input {
           width: 100%; height: 52px; padding: 0 16px; border: 2px solid transparent; border-radius: 10px;
@@ -77,6 +92,40 @@ export function AuthMinimal({ children, product = "", maxWidth = 400 }: { childr
         .am-page--academy .am-link { color: #6a5cff }
         .am-page--academy .am-link:hover { color: #5546e0 }
         .am-page--academy footer a:hover { color: #6a5cff }
+        /* A student picks a theme inside Range and it has to hold on the way in
+           and out. These screens were light only, so choosing dark and then
+           signing out threw a white page at them. Scoped to the attribute the
+           academy shell sets, so the product sign-in pages, which never carry
+           it, stay light. */
+        html[data-academy-theme="dark"] .am-page--academy { background: #000; color: #f2f2f6 }
+        html[data-academy-theme="dark"] .am-page--academy .am-muted,
+        html[data-academy-theme="dark"] .am-page--academy .am-sub,
+        html[data-academy-theme="dark"] .am-page--academy .am-divider,
+        html[data-academy-theme="dark"] .am-page--academy .am-foot,
+        html[data-academy-theme="dark"] .am-page--academy .am-legal,
+        html[data-academy-theme="dark"] .am-page--academy .am-eye { color: #a5a5ae }
+        html[data-academy-theme="dark"] .am-page--academy .am-rule { background: rgba(255,255,255,.14) }
+        html[data-academy-theme="dark"] .am-page--academy .am-err { color: #f87171 }
+        html[data-academy-theme="dark"] .am-page--academy .am-ink,
+        html[data-academy-theme="dark"] .am-page--academy .am-back,
+        html[data-academy-theme="dark"] .am-page--academy .am-eye:hover,
+        html[data-academy-theme="dark"] .am-page--academy .am-foot a:hover,
+        html[data-academy-theme="dark"] .am-page--academy .am-link { color: #f2f2f6 }
+        html[data-academy-theme="dark"] .am-page--academy .am-back:hover { background: rgba(255,255,255,.07) }
+        html[data-academy-theme="dark"] .am-page--academy .am-input {
+          background: rgba(255,255,255,.05); color: #f2f2f6; border-color: rgba(255,255,255,.12);
+        }
+        html[data-academy-theme="dark"] .am-page--academy .am-input::placeholder { color: #74747e }
+        html[data-academy-theme="dark"] .am-page--academy .am-input:focus {
+          background: rgba(255,255,255,.05); border-color: #7e70e8; box-shadow: 0 0 0 3px rgba(126,112,232,.2);
+        }
+        html[data-academy-theme="dark"] .am-page--academy .am-input[aria-invalid="true"] {
+          background: rgba(248,113,113,.07); border-color: #f87171;
+        }
+        html[data-academy-theme="dark"] .am-page--academy .am-secondary { background: rgba(255,255,255,.07); color: #f2f2f6 }
+        html[data-academy-theme="dark"] .am-page--academy .am-secondary:hover { background: rgba(255,255,255,.12) }
+        html[data-academy-theme="dark"] .am-page--academy .am-link:hover,
+        html[data-academy-theme="dark"] .am-page--academy .am-legal a { color: #9b8fff }
         @media (prefers-reduced-motion: reduce) { .am-step { animation: none } }
       `}</style>
     </div>
@@ -103,7 +152,7 @@ export function AuthHeading({ children, sub }: { children: ReactNode; sub?: Reac
   return (
     <>
       <h1 className="text-[2rem] font-bold leading-tight tracking-tight">{children}</h1>
-      {sub ? <p className="mt-2 text-base text-slate-600">{sub}</p> : null}
+      {sub ? <p className="am-sub mt-2 text-base">{sub}</p> : null}
     </>
   );
 }
@@ -111,7 +160,7 @@ export function AuthHeading({ children, sub }: { children: ReactNode; sub?: Reac
 export function AuthError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p className="mt-2 text-sm font-medium text-[#d92d20]" role="alert">
+    <p className="am-err mt-2 text-sm font-medium" role="alert">
       {children}
     </p>
   );
@@ -119,10 +168,10 @@ export function AuthError({ children }: { children: ReactNode }) {
 
 export function AuthDivider() {
   return (
-    <div className="my-6 flex items-center gap-4 text-sm text-slate-500">
-      <span className="h-px flex-1 bg-slate-200" />
+    <div className="am-divider my-6 flex items-center gap-4 text-sm">
+      <span className="am-rule h-px flex-1" />
       or
-      <span className="h-px flex-1 bg-slate-200" />
+      <span className="am-rule h-px flex-1" />
     </div>
   );
 }
@@ -144,7 +193,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Back"
-      className="-ml-2 mb-6 grid h-10 w-10 place-items-center rounded-full text-[#10192e] transition hover:bg-slate-100"
+      className="am-back -ml-2 mb-6 grid h-10 w-10 place-items-center rounded-full transition"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -195,7 +244,7 @@ export function PasswordInput({
         type="button"
         onClick={() => setShow((v) => !v)}
         aria-label={show ? "Hide password" : "Show password"}
-        className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-slate-500 hover:text-[#10192e]"
+        className="am-eye absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full"
       >
         {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
       </button>
@@ -220,10 +269,10 @@ export function StrengthBar({ password }: { password: string }) {
   const color = ["", "#e5484d", "#f0883e", "#e8a13a", "#5546e0", "#22a06b"][s] || "#e5484d";
   return (
     <div className="mt-3 flex items-center gap-3">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+      <div className="am-rule h-1.5 flex-1 overflow-hidden rounded-full">
         <div className="h-full rounded-full transition-all" style={{ width: `${(s / 5) * 100}%`, background: color }} />
       </div>
-      <span className="text-xs text-slate-500">{label}</span>
+      <span className="am-muted text-xs">{label}</span>
     </div>
   );
 }
