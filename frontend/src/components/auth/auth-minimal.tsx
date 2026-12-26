@@ -52,7 +52,7 @@ export function AuthMinimal({ children, product = "", maxWidth = 400 }: { childr
           background: #f2f2f5; color: #10192e; font-size: 16px; outline: none; transition: border-color .15s, background .15s;
         }
         .am-input::placeholder { color: #6b7280 }
-        .am-input:focus { border-color: #5546e0; background: #fff }
+        .am-input:focus { border-color: #5546e0; background: #fff; box-shadow: 0 0 0 3px rgba(85,70,224,.14) }
         .am-input:disabled { opacity: .6 }
         .am-input[aria-invalid="true"] { border-color: #d92d20; background: #fff }
         .am-primary, .am-secondary {
@@ -73,7 +73,7 @@ export function AuthMinimal({ children, product = "", maxWidth = 400 }: { childr
         .am-legal a:hover { color: #5546e0 }
         .am-page--academy .am-primary { background: #6a5cff }
         .am-page--academy .am-primary:hover { background: #5546e0 }
-        .am-page--academy .am-input:focus { border-color: #6a5cff }
+        .am-page--academy .am-input:focus { border-color: #6a5cff; box-shadow: 0 0 0 3px rgba(106,92,255,.14) }
         .am-page--academy .am-link { color: #6a5cff }
         .am-page--academy .am-link:hover { color: #5546e0 }
         .am-page--academy footer a:hover { color: #6a5cff }
