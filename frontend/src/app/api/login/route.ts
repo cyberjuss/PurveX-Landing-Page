@@ -106,14 +106,27 @@ export async function POST(request: Request) {
   const client = createClient(url, anonKey);
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error) {
+    const raw = error.message || "";
     // Only a wrong password should ever count against the lock -- an
     // unconfirmed account or a config hiccup is not the student's fault and
     // should not spend their five tries.
-    if (/invalid login credentials/i.test(error.message || "")) {
+    if (/invalid login credentials/i.test(raw)) {
       const left = await recordFailure(email);
       if (left > 0) return NextResponse.json({ error: lockedMessage(left) }, { status: 423 });
+      return NextResponse.json({ error: "That email and password do not match." }, { status: 400 });
     }
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    if (/email not confirmed/i.test(raw)) {
+      return NextResponse.json(
+        { error: "Confirm your email first. We sent a link when you signed up." },
+        { status: 400 }
+      );
+    }
+    // Anything else is ours, not theirs: a database error, a provider outage,
+    // a response that did not parse. Those were being handed to the student
+    // word for word, which is how a sign-in screen ends up reading "{}".
+    // The student gets something they can act on and the detail stays here.
+    console.error("login failed", error.status, raw);
+    return NextResponse.json({ error: "Could not sign in. Try again in a moment." }, { status: 400 });
   }
 
   await recordSuccess(email);

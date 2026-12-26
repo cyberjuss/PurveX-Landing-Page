@@ -261,8 +261,11 @@ export function ReadinessDashboard() {
         <div className="rd-hero">
           <div data-tour="ready-score" className="rd-hero__score">
             <p className="rd-kicker">Readiness</p>
-            <p className={`rd-bignum rd-text-${scoreTone}`}>
-              {s.finished === 0 ? "––" : s.overall}
+            <p
+              className={`rd-bignum rd-text-${scoreTone}${s.finished === 0 ? " rd-bignum--none" : ""}`}
+              aria-label={s.finished === 0 ? "Readiness not scored yet" : undefined}
+            >
+              {s.finished === 0 ? "\u2014" : s.overall}
               <span>/100</span>
             </p>
             <p className={`rd-stamp rd-text-${scoreTone}`}>{lv.label}</p>

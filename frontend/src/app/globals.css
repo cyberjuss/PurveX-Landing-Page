@@ -4671,6 +4671,13 @@ html:active-view-transition .ax-page { animation: none }
 .rd-kicker { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rd-ink-3); }
 .rd-bignum { margin-top: 6px; font-family: var(--font-display); font-size: clamp(96px, 14vw, 148px); line-height: 0.82; font-weight: 700; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
 .rd-bignum span { margin-left: 6px; font-size: var(--ty-h2); letter-spacing: 0; color: var(--rd-ink-3); font-weight: 500; }
+/* Nothing on record yet, so there is no number to show. At the full 148px the
+   placeholder read as skeleton bars still loading, which is the one thing an
+   empty state must not look like, and at any display size a dash is a bar.
+   So the empty state drops to label scale: "-- /100" reads as "no value yet"
+   and the stamp underneath carries the state. */
+.rd-bignum--none { font-size: var(--ty-h2); line-height: 1.2; letter-spacing: 0; font-weight: 500; }
+.rd-bignum--none span { margin-left: 4px; font-size: inherit; }
 .rd-stamp { display: inline-block; margin-top: 18px; padding: 4px 10px; border: 1.5px solid currentColor; border-radius: 4px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; transform: rotate(-2deg); }
 .rd-acc { margin-top: 14px; font-size: var(--ty-note); line-height: 1.5; color: var(--rd-ink-3); }
 .rd-acc strong { color: var(--rd-ink); font-weight: 650; }
