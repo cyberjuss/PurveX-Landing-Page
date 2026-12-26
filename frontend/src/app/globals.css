@@ -3095,7 +3095,7 @@ body:has(.lp) {
   background: rgba(255, 255, 255, 0.16);
   color: #c5d0ff;
 }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-tree__kind--domain { background: #7e70e8; color: #000000; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-tree__kind--domain { background: #6a5cff; color: #000000; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-tree__kind--group { background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-tree__chips span {
   background: #000000;
@@ -3773,13 +3773,13 @@ html:has(.academy-bg[data-academy-theme="dark"]) .ad-hint-card__head,
 .ad-hint-card[data-academy-theme="dark"] .ad-hint-card__head { border-color: #0d0b12; }
 html[data-academy-theme="dark"] .ad-hint-card__head span,
 html:has(.academy-bg[data-academy-theme="dark"]) .ad-hint-card__head span,
-.ad-hint-card[data-academy-theme="dark"] .ad-hint-card__head span { color: #7e70e8; }
+.ad-hint-card[data-academy-theme="dark"] .ad-hint-card__head span { color: #6a5cff; }
 html[data-academy-theme="dark"] .ad-hint-card__close,
 html:has(.academy-bg[data-academy-theme="dark"]) .ad-hint-card__close,
 .ad-hint-card[data-academy-theme="dark"] .ad-hint-card__close { color: #8a8098; }
 html[data-academy-theme="dark"] .ad-hint-card__close:hover,
 html:has(.academy-bg[data-academy-theme="dark"]) .ad-hint-card__close:hover,
-.ad-hint-card[data-academy-theme="dark"] .ad-hint-card__close:hover { color: #7e70e8; }
+.ad-hint-card[data-academy-theme="dark"] .ad-hint-card__close:hover { color: #6a5cff; }
 html[data-academy-theme="dark"] .ad-hint-card__kicker,
 html:has(.academy-bg[data-academy-theme="dark"]) .ad-hint-card__kicker,
 .ad-hint-card[data-academy-theme="dark"] .ad-hint-card__kicker { color: #e8eef8; }
@@ -4174,8 +4174,8 @@ p.ad-cmd, li.ad-cmd { position: relative; }
   font-size: var(--ty-small); font-weight: 600; cursor: pointer;
 }
 .academy-prose .ad-flag__coach:hover { background: color-mix(in srgb, var(--rd-accent, #5546e0) 8%, transparent); }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-flag__coach { border-color: var(--rd-line-dark, #223047); color: #7e70e8; }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-flag__coach:hover { background: color-mix(in srgb, #7e70e8 10%, transparent); }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-flag__coach { border-color: var(--rd-line-dark, #223047); color: #6a5cff; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-flag__coach:hover { background: color-mix(in srgb, #6a5cff 10%, transparent); }
 
 /* One motion language for Academy. Soft Y for first paint, menus, drills.
    Directional X for next and previous. A short rise on routes lives on
@@ -4329,7 +4329,7 @@ html[data-academy-theme="dark"] .academy-bg {
 .academy-bg[data-academy-theme="dark"] .text-slate-400 { color: #8a8098; }
 .academy-bg[data-academy-theme="dark"] .text-slate-300 { color: #6b768a; }
 .academy-bg[data-academy-theme="dark"] .text-\[\#5546e0\],
-.academy-bg[data-academy-theme="dark"] .hover\:text-\[\#5546e0\]:hover { color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .hover\:text-\[\#5546e0\]:hover { color: #6a5cff; }
 
 /* quiz states */
 .academy-bg[data-academy-theme="dark"] .bg-emerald-50 { background-color: rgba(16,185,129,.12); }
@@ -4357,7 +4357,7 @@ html[data-academy-theme="dark"] .academy-bg {
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__input:focus {
   background: #050508 !important;
-  border-color: #7e70e8 !important;
+  border-color: #6a5cff !important;
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:hover { filter: brightness(1.08); }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:disabled {
@@ -4370,7 +4370,7 @@ html[data-academy-theme="dark"] .academy-bg {
   color: #c5d0ff;
   border-color: transparent;
 }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn:hover { background: none; color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn:hover { background: none; color: #6a5cff; }
 
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission { box-shadow: none; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission::before,
@@ -4381,10 +4381,10 @@ html[data-academy-theme="dark"] .academy-bg {
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-hint__btn,
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-flag__label,
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-break span,
-.academy-bg[data-academy-theme="dark"] .academy-prose .academy-question__tag { color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .academy-question__tag { color: #6a5cff; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-flag__code code { background: none; border: 0; color: #c5d0ff; }
 
-.academy-bg[data-academy-theme="dark"] .academy-prose a { color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .academy-prose a { color: #6a5cff; }
 .academy-bg[data-academy-theme="dark"] .academy-prose :not(pre) > code { background: #000000; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission p:not(.ad-cmd) code,
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission h4 code {
@@ -4517,7 +4517,7 @@ html[data-academy-theme="dark"] .academy-bg {
 .academy-prose .ad-score__reset { display: inline-flex; align-items: center; justify-content: center; min-width: 11.5rem; height: 40px; margin-top: 1rem; padding: 0 14px; border-radius: 0; border: 1px solid rgba(138, 148, 168, 0.55); background: none; font-size: 0.8125rem; font-weight: 650; color: #334155; cursor: pointer; }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-score__reset { border-color: rgba(255, 255, 255, 0.28); color: #c5d0ff; }
 .academy-prose .ad-score__reset:hover { border-color: #e5484d; color: #e5484d; }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-score__focuslabel { color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-score__focuslabel { color: #6a5cff; }
 
 /* Record Your Challenge: a local-only screen recording control that sits
    beside Reset challenge, under every challenge's content. */
@@ -4639,7 +4639,11 @@ html[data-academy-theme="dark"] .academy-bg, html[data-academy-theme="dark"] .ac
      than by being a lighter slab: the charcoal that used to sit here read as a
      grey box on black, which is the one thing this theme keeps chasing out. */
   --rd-surface: #000000;
-  --rd-accent: #7e70e8;
+  /* Sits on the balance point: 4.58:1 under white as a button fill and
+     4.59:1 as text on black, which is the best a single accent can do for
+     both jobs. The old #7e70e8 read well as text but only reached 3.91:1
+     behind a white label. */
+  --rd-accent: #6a5cff;
   --rd-good: #34d399;
   --rd-warn: #fbbf24;
   --rd-bad: #f87171;
@@ -4690,7 +4694,7 @@ html[data-academy-theme="dark"] .academy-bg, html[data-academy-theme="dark"] .ac
 @media (prefers-reduced-motion: reduce) { .rd-cta { transition: border-color var(--ax-dur-fast), color var(--ax-dur-fast); } .rd-cta:active:not(:disabled) { transform: none; } }
 .academy-bg[data-academy-theme="dark"] .rd-cta { background: none; border-color: rgba(255, 255, 255, 0.28); color: #c5d0ff; }
 .rd-cta:hover { border-color: var(--rd-accent, #5546e0); color: var(--rd-accent, #5546e0); opacity: 1; }
-.academy-bg[data-academy-theme="dark"] .rd-cta:hover { border-color: #7e70e8; color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .rd-cta:hover { border-color: #6a5cff; color: #6a5cff; }
 .rd-cta:hover svg { transform: translateX(2px); }
 .rd-cta svg { transition: transform var(--ax-dur-fast); }
 
@@ -5708,7 +5712,7 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-root {
   --pc-text: #e8eef8;
   --pc-text-2: #9aa8bc;
   --pc-text-3: #6b768a;
-  --pc-accent: #7e70e8;
+  --pc-accent: #6a5cff;
   --pc-accent-soft: rgba(158, 176, 255, 0.14);
   --pc-code-bg: rgba(158, 176, 255, 0.16);
   --pc-code-text: #c5d0ff;
@@ -6453,7 +6457,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 }
 .dr-verify__cmd button {
   flex-shrink: 0; border: 0; background: none; padding: 0; cursor: pointer;
-  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 700; color: #7e70e8;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small); font-weight: 700; color: #6a5cff;
 }
 .dr-verify__go {
   display: inline-flex; align-items: center; justify-content: center; min-width: 11.5rem; height: 40px;
@@ -6601,7 +6605,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 }
 .dr-jobsheet[data-academy-theme="dark"] {
   --rd-ink: #e8eef8; --rd-ink-2: #9aa8bc; --rd-ink-3: #7a8597;
-  --rd-line: #0d0b12; --rd-accent: #7e70e8; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-none: rgba(255, 255, 255, 0.1);
+  --rd-line: #0d0b12; --rd-accent: #6a5cff; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-none: rgba(255, 255, 255, 0.1);
 }
 .dr-jobsheet__scrim {
   position: absolute; top: var(--js-top); right: 0; bottom: 0; left: 0;
@@ -7328,12 +7332,12 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   border-left-color: color-mix(in srgb, #8a94a8 55%, transparent);
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission__task {
-  background: color-mix(in srgb, #7e70e8 14%, transparent);
-  border-color: color-mix(in srgb, #7e70e8 40%, var(--rd-line-dark, #223047));
-  border-left-color: #7e70e8;
+  background: color-mix(in srgb, #6a5cff 14%, transparent);
+  border-color: color-mix(in srgb, #6a5cff 40%, var(--rd-line-dark, #223047));
+  border-left-color: #6a5cff;
   color: #e8eef8;
 }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission__task > strong:first-child { color: #7e70e8; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-mission__task > strong:first-child { color: #6a5cff; }
 
 /* ==== Ask-AI chooser ====
    "Ask AI to explain" opens this instead of firing one fixed prompt: a short
@@ -7412,10 +7416,10 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:hover,
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt:focus-visible {
-  border-color: #7e70e8; background: color-mix(in srgb, #7e70e8 14%, transparent); color: #e8eef8; box-shadow: inset 2px 0 0 #7e70e8;
+  border-color: #6a5cff; background: color-mix(in srgb, #6a5cff 14%, transparent); color: #e8eef8; box-shadow: inset 2px 0 0 #6a5cff;
 }
-.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt::after { color: #7e70e8; }
-.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__send { color: #7e70e8; }
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__opt::after { color: #6a5cff; }
+.ad-coach-card[data-academy-theme="dark"] .ad-coach-card__send { color: #6a5cff; }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__ask { border-top-color: #223047; }
 .ad-coach-card[data-academy-theme="dark"] .ad-coach-card__input {
   border-color: #223047; background: #0d0b12; color: #e8eef8;
@@ -7442,7 +7446,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
 .ax-casebrief__badge { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; color: #fff; background: var(--rd-accent, #5546e0); box-shadow: 0 2px 10px color-mix(in srgb, var(--rd-accent, #5546e0) 35%, transparent); }
 .ax-casebrief__label { font-size: 12px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rd-ink-3, #64748b); }
 .ax-casebrief[data-academy-theme="dark"].ax-casebrief--card,
-[data-academy-theme="dark"] .ax-casebrief--card { border-color: #192234; background: radial-gradient(130% 150% at 100% -30%, color-mix(in srgb, var(--rd-accent, #7e70e8) 13%, transparent), transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #7e70e8) 7%, transparent), transparent 160px), #070810; }
+[data-academy-theme="dark"] .ax-casebrief--card { border-color: #192234; background: radial-gradient(130% 150% at 100% -30%, color-mix(in srgb, var(--rd-accent, #6a5cff) 13%, transparent), transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--rd-accent, #6a5cff) 7%, transparent), transparent 160px), #070810; }
 [data-academy-theme="dark"] .ax-casebrief--card::after { opacity: .7; }
 [data-academy-theme="dark"] .ax-casebrief__label { color: #8aa0bf; }
 [data-academy-theme="dark"] .ax-casebrief__status[data-live] { color: #b9b2f3; }

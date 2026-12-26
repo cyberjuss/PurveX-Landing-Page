@@ -14,7 +14,7 @@
      black as the page behind it rather than a slightly blue, slightly lifted
      one sitting on top. --rd-accent is copied in at runtime too, in
      useAcademySkin, so the purple is the portal's and not a second one. */
-  --tour-accent: #7e70e8;      /* = --rd-accent, dark */
+  --tour-accent: #6a5cff;      /* = --rd-accent, dark */
   --tour-bg: #000000;          /* = --pvrx-bg-light, dark */
   --tour-strip: #070709;
   --tour-ink: #f2f2f6;         /* = --rd-ink */
