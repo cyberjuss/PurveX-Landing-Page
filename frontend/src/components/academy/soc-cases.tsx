@@ -296,11 +296,11 @@ export const CASE_WEEK1: SocCaseDef = {
   person: { name: "Riley Grant", role: "Tier 2 lead", initial: "R" },
   brief: [
     <>Defender flagged a single account reading an unusual amount of the directory from one workstation this morning. Before the directory team&apos;s stand-up I need to know what it is. Someone with a legitimate reason, or someone mapping the domain to plan their next move.</>,
-    <>We will replay the enumeration in your lab first. Then here is what I need from you:</>,
+    <>You will run the enumeration in your own lab first, so that there is real telemetry to work from.</>,
   ],
   briefTasks: [
     <>Find who ran it, from where, and how much of the directory they read</>,
-    <>Pin down which privileged groups they went for</>,
+    <>Pin down which privileged groups they went after</>,
     <>Build a rule so we catch the next sweep ourselves</>,
     <>Send me a ticket I can file without a single follow-up question</>,
   ],
@@ -411,7 +411,7 @@ export const CASE_WEEK1: SocCaseDef = {
   triageIncident: "INC-1098",
   severity: "Medium",
   msgs: {
-    replay: <><p>All Defender gave us is a volume spike. No account, no workstation, no idea which objects were read. Run the session on DC01 so every read is in your own logs, then take it into Defender and work out who ran it and from where.</p><p>I&apos;ve kept the account and the host off this screen on purpose. Those are your findings, not your setup.</p></>,
+    replay: <><p>All Defender gave us is a volume spike. It tells us that a lot of the directory was read, but not who read it, not from which machine, and not which objects they touched. That detail lives only in the raw events, so we need those events somewhere you can query them.</p><p>Run the session on DC01 and every read will land in your own logs. From there, take it into Defender and work out who ran it and from where.</p><p>I have kept the account and the host off this screen on purpose. Those are your findings, not your setup.</p></>,
     hunt: <p>Everything is in Sentinel. Work the reads end to end and bring me ten answers, from who ran it and from where through to the privileged group they finished on. It all comes from your own telemetry.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong> from {v.answers.f3[0]}: {v.answers.f2[0]} directory objects read in minutes, down to the membership of {v.answers.f4[0]}. We only caught it because Defender flagged the volume. Build me a rule that catches mass enumeration on its own, without paging us every time the directory sync account does its rounds.</p>,
     triage: <><p>Your rule has its first catch: <strong>s.bauer</strong>, running the same enumeration from WS-ENG-02. Treat it as real from here on. Two accounts mapping the domain in one morning is someone working a foothold, not curiosity.</p><p>Work the incident and tell me whether the two are connected.</p></>,
@@ -489,9 +489,9 @@ export const CASE_WEEK1: SocCaseDef = {
     },
   },
   close: {
-    contain: "Thank you. I've disabled both accounts, isolated the two workstations and filed your ticket for the stand-up.",
-    escalate: "Thank you. I've taken the escalation, disabled both accounts and passed your note to incident response.",
-    close: "Thank you for the ticket. With two accounts mapping the domain down to the admin groups, I've reopened it as a true positive. Look at why in the Coach review.",
+    contain: "Thank you. I have disabled both accounts, isolated the two workstations and filed your ticket for the stand-up.",
+    escalate: "Thank you. I have taken the escalation, disabled both accounts and passed your note to incident response.",
+    close: "Thank you for the ticket. With two accounts mapping the domain down to the admin groups, I have reopened it as a true positive. Look at why in the Coach review.",
   },
   closeTail: "Your rule stays on, so the next enumeration pages us within ten minutes.",
 };
