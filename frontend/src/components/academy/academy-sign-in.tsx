@@ -145,7 +145,7 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
         <AuthHeading
           sub={
             <>
-              We sent a confirmation link to <strong className="text-[#10192e]">{sentTo}</strong>. Confirm your email and you will land back in Range, signed in.
+              We sent a confirmation link to <strong className="am-ink">{sentTo}</strong>. Confirm your email and you will land back in Range, signed in.
             </>
           }
         >
@@ -210,7 +210,7 @@ export function AcademySignIn({ configured }: { configured: boolean }) {
 
           {mode === "signup" && <AuthLegalNotice />}
 
-          <p className="mt-8 text-center text-sm text-slate-600">
+          <p className="am-sub mt-8 text-center text-sm">
             {mode === "signin" ? "New to Range? " : "Already have an account? "}
             <button type="button" onClick={switchMode} className="am-link">
               {mode === "signin" ? "Create an account" : "Sign in"}

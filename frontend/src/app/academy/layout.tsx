@@ -15,8 +15,21 @@ export default async function AcademyLayout({ children }: { children: React.Reac
   const unlocked = await isAcademyUnlocked();
 
   return (
-    <AcademyShell phases={phases} unlocked={unlocked}>
-      {children}
-    </AcademyShell>
+    <>
+      {/* The shell picks the theme up in an effect, which is after the first
+          paint, so a student on dark used to get a full white flash on every
+          load. A plain inline script runs while the HTML is still parsing,
+          which is early enough. next/script would not be: it defaults to
+          afterInteractive, and beforeInteractive only works in the root
+          layout. Same storage key and same fallback as the shell. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `try{var s=localStorage.getItem("academy-theme");var t=s==="dark"||s==="light"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.academyTheme=t;if(t==="dark"&&document.body)document.body.style.backgroundColor="#000000";}catch(e){}`,
+        }}
+      />
+      <AcademyShell phases={phases} unlocked={unlocked}>
+        {children}
+      </AcademyShell>
+    </>
   );
 }

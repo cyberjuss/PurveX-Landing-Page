@@ -4269,7 +4269,12 @@ html:active-view-transition .ax-page { animation: none }
    redefining them here re-themes most of it. The rules below catch the
    hardcoded Tailwind utilities and the few literal whites.
    --------------------------------------------------------------------------- */
-.academy-bg[data-academy-theme="dark"] {
+/* Two selectors on purpose. The first is React's, once the shell has settled.
+   The second is the <html> attribute the inline script in academy/layout.tsx
+   sets before the first paint: custom properties inherit, so the portal comes
+   up dark instead of flashing white and then turning. */
+.academy-bg[data-academy-theme="dark"],
+html[data-academy-theme="dark"] .academy-bg {
   color-scheme: dark;
   --sf-lift: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
   --sf-line: rgba(255, 255, 255, 0.10);
@@ -4631,7 +4636,11 @@ html:active-view-transition .ax-page { animation: none }
   --rd-none: rgba(15, 23, 42, 0.1);
 }
 .rd { color: var(--rd-ink); }
-.academy-bg[data-academy-theme="dark"], .academy-bg[data-academy-theme="dark"] .rd {
+/* The <html> selectors are the pre-paint pair, as above: without them the
+   ground came up black while the ink stayed at its light value, which is
+   black text on black for the first frame. */
+.academy-bg[data-academy-theme="dark"], .academy-bg[data-academy-theme="dark"] .rd,
+html[data-academy-theme="dark"] .academy-bg, html[data-academy-theme="dark"] .academy-bg .rd {
   --rd-ink: #f2f2f6;
   --rd-ink-2: #a5a5ae;
   --rd-ink-3: #74747e;
