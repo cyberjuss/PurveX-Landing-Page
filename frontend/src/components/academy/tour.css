@@ -19,7 +19,7 @@
   --tour-strip: #070709;
   --tour-ink: #f2f2f6;         /* = --rd-ink */
   --tour-ink-2: #a5a5ae;       /* = --rd-ink-2 */
-  --tour-ink-3: #74747e;       /* = --rd-ink-3 */
+  --tour-ink-3: #7c7c86;       /* = --rd-ink-3 */
   --tour-line: rgba(255, 255, 255, 0.10);
   --tour-line-2: rgba(255, 255, 255, 0.05);  /* = --rd-line-2 */
 }
@@ -180,7 +180,7 @@
 .tour .tour__go {
   border: 0;
   background: var(--tour-accent);
-  color: #0b0a14;
+  color: #000000;
 }
 .tour .tour__go:hover { filter: brightness(1.1); }
 .tour button:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; }

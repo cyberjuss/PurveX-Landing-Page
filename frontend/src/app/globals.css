@@ -3873,7 +3873,7 @@ p.ad-cmd, li.ad-cmd { position: relative; }
 }
 .academy-prose .ad-guess__submit:hover { filter: brightness(1.12); }
 .academy-prose .ad-guess .ad-hint__btn {
-  color: var(--rd-ink-3, #74747e);
+  color: var(--rd-ink-3, #7c7c86);
   background: none !important;
   border: 1px solid transparent;
   padding: 0 12px;
@@ -4285,7 +4285,7 @@ html[data-academy-theme="dark"] .academy-bg {
   --pvrx-border-light: #0d0b12;
   --pvrx-text-primary-light: #e8eef8;
   --pvrx-text-secondary-light: #9aa8bc;
-  --pvrx-text-muted-light: #6b768a;
+  --pvrx-text-muted-light: #737e93; /* 4.73:1 there (was #6b768a, 4.23:1) */
   color: var(--pvrx-text-primary-light);
 }
 .academy-bg[data-academy-theme="dark"]::before {
@@ -4327,7 +4327,7 @@ html[data-academy-theme="dark"] .academy-bg {
 .academy-bg[data-academy-theme="dark"] .text-slate-600,
 .academy-bg[data-academy-theme="dark"] .text-slate-500 { color: #9aa8bc; }
 .academy-bg[data-academy-theme="dark"] .text-slate-400 { color: #8a8098; }
-.academy-bg[data-academy-theme="dark"] .text-slate-300 { color: #6b768a; }
+.academy-bg[data-academy-theme="dark"] .text-slate-300 { color: #737e93; }
 .academy-bg[data-academy-theme="dark"] .text-\[\#5546e0\],
 .academy-bg[data-academy-theme="dark"] .hover\:text-\[\#5546e0\]:hover { color: #6a5cff; }
 
@@ -4403,7 +4403,7 @@ html[data-academy-theme="dark"] .academy-bg {
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose table th { background: #000000; }
 
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__input::placeholder { color: #6b768a; }
+.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__input::placeholder { color: #737e93; }
 
 .academy-prose .ad-mission p:not(.ad-cmd) code,
 .academy-prose .ad-mission h4 code {
@@ -4632,7 +4632,7 @@ html[data-academy-theme="dark"] .academy-bg {
 html[data-academy-theme="dark"] .academy-bg, html[data-academy-theme="dark"] .academy-bg .rd {
   --rd-ink: #f2f2f6;
   --rd-ink-2: #a5a5ae;
-  --rd-ink-3: #74747e;
+  --rd-ink-3: #7c7c86; /* 4.69:1 on the lightest dark panel (was #74747e, 4.19:1) */
   --rd-line: rgba(255, 255, 255, 0.09);
   --rd-line-2: rgba(255, 255, 255, 0.05);
   /* Black, the same as the page. A panel is drawn by its hairline edge rather
@@ -4851,7 +4851,7 @@ html[data-academy-theme="dark"] .ax-hello__logo { box-shadow: 0 0 0 1px rgba(255
 html[data-academy-theme="dark"] .ax-hello__kicker { color: #a99fff; }
 html[data-academy-theme="dark"] .ax-hello__lead { color: #9aa8bc; }
 html[data-academy-theme="dark"] .ax-hello__bar { background: rgba(255, 255, 255, 0.1); }
-html[data-academy-theme="dark"] .ax-hello__status { color: #6b768a; }
+html[data-academy-theme="dark"] .ax-hello__status { color: #737e93; }
 @keyframes ax-hello-pop {
   from { opacity: 0; transform: scale(0.85); }
   to { opacity: 1; transform: none; }
@@ -5347,7 +5347,7 @@ a.ax-path__row:active, a.ax-curriculum__row:active, a.dr-home:active { transform
 .ax-lesstab i svg { width: 13px; height: 13px; }
 .ax-lesstab--on { color: var(--rd-ink); font-weight: 600; }
 .ax-lesstab--on i { color: #fff; background: var(--rd-accent); box-shadow: none; }
-.academy-bg[data-academy-theme="dark"] .ax-lesstab--on i { color: #0b0a12; }
+.academy-bg[data-academy-theme="dark"] .ax-lesstab--on i { color: #000000; }
 .ax-lesstab.is-done:not(.ax-lesstab--on) { color: var(--rd-ink-2); }
 .ax-lesstab.is-done:not(.ax-lesstab--on) i {
   color: var(--rd-good);
@@ -5711,7 +5711,7 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-root {
   --pc-line: #0d0b12;
   --pc-text: #e8eef8;
   --pc-text-2: #9aa8bc;
-  --pc-text-3: #6b768a;
+  --pc-text-3: #737e93;
   --pc-accent: #6a5cff;
   --pc-accent-soft: rgba(158, 176, 255, 0.14);
   --pc-code-bg: rgba(158, 176, 255, 0.16);
@@ -7225,7 +7225,7 @@ a.dr-home:hover { background: color-mix(in srgb, var(--rd-accent) 13%, transpare
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--rd-ink-3, #74747e);
+  color: var(--rd-ink-3, #7c7c86);
   white-space: nowrap;
 }
 /* Only the badges that carry real triage signal get boxed: the task number,

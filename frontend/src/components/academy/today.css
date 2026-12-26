@@ -58,7 +58,7 @@
   color: #fff;
   background: var(--rd-accent);
 }
-.academy-bg[data-academy-theme="dark"] .td-go { color: #0b0a12; }
+.academy-bg[data-academy-theme="dark"] .td-go { color: #000000; }
 .td-go svg { width: 15px; height: 15px; transition: transform var(--ax-dur) var(--ax-ease); }
 .td-go--small { padding: 8px 12px; }
 

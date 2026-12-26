@@ -41,7 +41,7 @@
   /* academy dark ink, but pure-black surfaces defined by crisp borders — no gray fills */
   --rd-ink: #e8eef8;
   --rd-ink-2: #9aa8bc;
-  --rd-ink-3: #6b768a;
+  --rd-ink-3: #737e93;
   --rd-line: rgba(255, 255, 255, 0.09);
   --rd-line-2: rgba(255, 255, 255, 0.05);
   --rd-surface: #000000;
@@ -633,7 +633,7 @@
 }
 .sh-rail__head svg { color: var(--rd-accent); }
 .sh-rail__badge { margin-left: auto; min-width: 20px; padding: 2px 6px; font-size: 11px; letter-spacing: 0; text-align: center; color: #fff; background: var(--rd-accent); animation: sh-bump 420ms var(--ax-ease, ease); }
-.shift-app[data-academy-theme="dark"] .sh-rail__badge { color: #0b0a12; }
+.shift-app[data-academy-theme="dark"] .sh-rail__badge { color: #000000; }
 @keyframes sh-bump { 0% { transform: scale(1.4); } 100% { transform: none; } }
 .sh-rail__live { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--rd-good); box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd-good) 60%, transparent); animation: sh-live 1.8s ease-out infinite; }
 @keyframes sh-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd-good) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }

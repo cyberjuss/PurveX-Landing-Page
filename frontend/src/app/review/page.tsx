@@ -178,11 +178,11 @@ const RV_CSS = `
 .rv-form { display: flex; flex-direction: column; gap: 18px; }
 .rv-field { display: flex; flex-direction: column; gap: 7px; }
 .rv-field > span { font-size: 13.5px; font-weight: 600; color: #e8e8ee; }
-.rv-field em { font-style: normal; font-weight: 400; color: #74747e; }
+.rv-field em { font-style: normal; font-weight: 400; color: #7c7c86; }
 .rv-field input, .rv-field textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid rgba(255,255,255,0.14); background: #0b0b12; color: #f2f2f6; font: inherit; font-size: 15px; border-radius: 0; }
 .rv-field input:focus, .rv-field textarea:focus { outline: none; border-color: #6a5cff; }
 .rv-field textarea { resize: vertical; line-height: 1.5; }
-.rv-count { align-self: flex-end; font-size: 12px; color: #74747e; }
+.rv-count { align-self: flex-end; font-size: 12px; color: #7c7c86; }
 .rv-stars { display: flex; gap: 6px; }
 .rv-star { display: inline-flex; padding: 2px; border: 0; background: none; color: #3a3a46; cursor: pointer; transition: color 150ms ease, transform 120ms ease; }
 .rv-star:hover { transform: translateY(-1px); }

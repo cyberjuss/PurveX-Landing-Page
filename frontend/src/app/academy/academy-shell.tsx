@@ -150,9 +150,12 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
 
   useEffect(() => {
     // No client means no session to wait for. Settle on signed-out so the
-    // sign-in screen can say so, rather than spinning for ever.
+    // sign-in screen can say so, rather than spinning for ever. Except in
+    // local preview, where no client is the whole point: the state above
+    // already seeded the stand-in student, and clearing it here put the
+    // sign-in screen in front of a portal nobody can sign in to.
     if (!supabase) {
-      setStudent(null);
+      if (!DEV_PREVIEW) setStudent(null);
       return;
     }
     const toStudent = (

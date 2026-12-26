@@ -115,7 +115,7 @@ export function AuthMinimal({ children, product = "", maxWidth = 400 }: { childr
         html[data-academy-theme="dark"] .am-page--academy .am-input {
           background: rgba(255,255,255,.05); color: #f2f2f6; border-color: rgba(255,255,255,.12);
         }
-        html[data-academy-theme="dark"] .am-page--academy .am-input::placeholder { color: #74747e }
+        html[data-academy-theme="dark"] .am-page--academy .am-input::placeholder { color: #7c7c86 }
         html[data-academy-theme="dark"] .am-page--academy .am-input:focus {
           background: rgba(255,255,255,.05); border-color: #6a5cff; box-shadow: 0 0 0 3px rgba(106,92,255,.2);
         }

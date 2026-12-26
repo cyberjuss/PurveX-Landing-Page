@@ -11,7 +11,7 @@
 
 .sp-root[hidden] { display: none; }
 .sp-root[data-academy-theme="dark"] {
-  --rd-ink: #f2f2f6; --rd-ink-2: #a5a5ae; --rd-ink-3: #74747e;
+  --rd-ink: #f2f2f6; --rd-ink-2: #a5a5ae; --rd-ink-3: #7c7c86;
   --rd-line: rgba(255, 255, 255, 0.12); --rd-line-2: rgba(255, 255, 255, 0.06);
   --rd-accent: #6a5cff; --rd-good: #34d399; --rd-warn: #fbbf24; --rd-bad: #f87171; --rd-none: rgba(255, 255, 255, 0.1);
 }
