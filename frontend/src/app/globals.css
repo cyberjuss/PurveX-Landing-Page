@@ -3865,10 +3865,10 @@ p.ad-cmd, li.ad-cmd { position: relative; }
   padding: 0 16px; cursor: pointer; white-space: nowrap;
   transition: filter 0.2s, opacity 0.2s, color 0.2s;
 }
-/* The portal's main-action style: square, the purple gradient, white text. */
+/* The portal's main-action style: square, the flat accent, white text. */
 .academy-prose .ad-guess__submit {
   color: #fff; font-weight: 700;
-  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
+  background: var(--rd-accent, #5546e0) !important;
   border: 1px solid transparent;
 }
 .academy-prose .ad-guess__submit:hover { filter: brightness(1.12); }
@@ -3895,7 +3895,7 @@ p.ad-cmd, li.ad-cmd { position: relative; }
    which. --busy wins over :disabled, since it is disabled the whole time. */
 .academy-prose .ad-guess__submit--busy,
 .academy-prose .ad-guess__submit--busy:disabled {
-  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
+  background: var(--rd-accent, #5546e0) !important;
   color: #fff;
   border-color: transparent;
   cursor: progress; gap: 7px;
@@ -4359,22 +4359,11 @@ html[data-academy-theme="dark"] .academy-bg {
   background: #050508 !important;
   border-color: #7e70e8 !important;
 }
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit {
-  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
-  color: #fff;
-  border-color: transparent;
-}
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:hover { filter: brightness(1.08); }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit:disabled {
   background: rgba(255, 255, 255, 0.14) !important;
   color: rgba(255, 255, 255, 0.4);
   border-color: rgba(255, 255, 255, 0.14);
-}
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit--busy,
-.academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess__submit--busy:disabled {
-  background: linear-gradient(135deg, #7c6cff, #5546e0) !important;
-  color: #fff;
-  border-color: transparent;
 }
 .academy-bg[data-academy-theme="dark"] .academy-prose .ad-guess .ad-hint__btn {
   background: none;
@@ -4606,7 +4595,7 @@ html[data-academy-theme="dark"] .academy-bg {
 .ad-record__clip { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.8125rem; color: #475569; }
 .ad-record__add {
   display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
-  border: 1px solid transparent; background: linear-gradient(135deg, #7c6cff, #5546e0); color: #fff; font-size: 0.8125rem; font-weight: 650; cursor: pointer;
+  border: 1px solid transparent; background: var(--rd-accent, #5546e0); color: #fff; font-size: 0.8125rem; font-weight: 650; cursor: pointer;
 }
 .ad-record__add:hover { filter: brightness(1.12); }
 .ad-record__add:disabled { opacity: 0.7; cursor: progress; }
@@ -4838,7 +4827,7 @@ html[data-academy-theme="dark"] .academy-bg, html[data-academy-theme="dark"] .ac
 }
 .ax-hello__bar i {
   display: block; width: 100%; height: 100%;
-  background: linear-gradient(90deg, #7c6cff, #5546e0);
+  background: var(--rd-accent, #5546e0);
   transform: scaleX(0); transform-origin: left;
   animation: ax-hello-fill 1.9s cubic-bezier(.4,0,.2,1) 0.55s forwards;
 }
@@ -4858,7 +4847,6 @@ html[data-academy-theme="dark"] .ax-hello__logo { box-shadow: 0 0 0 1px rgba(255
 html[data-academy-theme="dark"] .ax-hello__kicker { color: #a99fff; }
 html[data-academy-theme="dark"] .ax-hello__lead { color: #9aa8bc; }
 html[data-academy-theme="dark"] .ax-hello__bar { background: rgba(255, 255, 255, 0.1); }
-html[data-academy-theme="dark"] .ax-hello__bar i { background: linear-gradient(90deg, #7c6cff, #c7bfff); }
 html[data-academy-theme="dark"] .ax-hello__status { color: #6b768a; }
 @keyframes ax-hello-pop {
   from { opacity: 0; transform: scale(0.85); }
@@ -5604,7 +5592,7 @@ a.ax-path__row:active, a.ax-curriculum__row:active, a.dr-home:active { transform
 .ax-quiz__go {
   margin-top: 8px; padding: 10px 16px;
   border: 0;
-  background: linear-gradient(135deg, #7c6cff, #5546e0);
+  background: var(--rd-accent, #5546e0);
   color: #fff;
   font: inherit; font-size: var(--ty-note); font-weight: 650; cursor: pointer;
   transition: filter var(--ax-dur-fast) var(--ax-ease);

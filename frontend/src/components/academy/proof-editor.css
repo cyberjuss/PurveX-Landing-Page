@@ -53,8 +53,8 @@
 .pf-btn:hover:not(:disabled) { border-color: var(--rd-ink-3); }
 .pf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Primary actions: the Academy purple with white text, in both themes. */
-.pf-btn--primary { border-color: transparent; background: linear-gradient(135deg, #7c6cff, #5546e0); color: #fff; }
-.pf-btn--primary:hover:not(:disabled) { border-color: transparent; background: linear-gradient(135deg, #7c6cff, #5546e0); filter: brightness(1.12); }
+.pf-btn--primary { border-color: transparent; background: var(--rd-accent, #5546e0); color: #fff; }
+.pf-btn--primary:hover:not(:disabled) { border-color: transparent; filter: brightness(1.12); }
 .pf-btn--danger { color: var(--rd-bad); border-color: color-mix(in srgb, var(--rd-bad) 40%, transparent); }
 .pf-seg { display: inline-flex; flex-wrap: wrap; width: fit-content; margin: 8px 0 4px; border: 1px solid var(--rd-line); }
 .pf-seg button { padding: 6px 12px; border: 0; background: none; font-size: var(--ty-note); font-weight: 600; color: var(--rd-ink-3); cursor: pointer; }

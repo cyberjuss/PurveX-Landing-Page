@@ -329,7 +329,7 @@
   color: var(--dr-ink);
   cursor: pointer;
 }
-.ad-drawer .gp-btn--primary { border-color: transparent; background: linear-gradient(135deg, #7c6cff, #5546e0); color: #fff; }
+.ad-drawer .gp-btn--primary { border-color: transparent; background: var(--rd-accent, #5546e0); color: #fff; }
 .ad-drawer .gp-btn--primary:hover:not(:disabled) { filter: brightness(1.12); }
 .ad-drawer .gp-btn:disabled { opacity: 0.4; cursor: default; }
 

@@ -17,7 +17,7 @@
 /* The main action: the filled gradient, the same as the side panels */
 .academy-bg .dr .dr-actions > .rd-cta,
 .academy-bg[data-academy-theme="dark"] .dr--ws .dr-actions > .rd-cta,
-.academy-bg[data-academy-theme="dark"] .dr--ws .dr-actions > .rd-cta:hover:not(:disabled) { border: 0; color: #fff; background: linear-gradient(135deg, #7c6cff, #5546e0); box-shadow: 0 8px 24px -10px #5546e0; }
+.academy-bg[data-academy-theme="dark"] .dr--ws .dr-actions > .rd-cta:hover:not(:disabled) { border: 0; color: #fff; background: var(--rd-accent, #5546e0); box-shadow: 0 8px 24px -10px #5546e0; }
 .academy-bg .dr .dr-actions > .rd-cta:hover:not(:disabled) { color: #fff; filter: brightness(1.12); }
 .academy-bg .dr .dr-actions > .rd-cta:disabled { opacity: 0.45; box-shadow: none; }
 .dr .dr-actions--result > .rd-cta { height: 42px; font-size: 14px; }

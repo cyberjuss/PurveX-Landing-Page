@@ -11,7 +11,8 @@
   --hl-ink-2: #475569;
   --hl-ink-3: #8a94a8;
   --hl-line: rgba(15, 23, 42, 0.09);
-  --hl-grad: linear-gradient(135deg, #7c6cff, #5546e0);
+  /* Follows --hl-accent, which the dark block below overrides. */
+  --hl-grad: var(--hl-accent);
   --hl-glow: 0 8px 22px -14px rgba(85, 70, 224, 0.5);
   --hl-accent: #5546e0;
   --hl-accent-hi: #4636c9;
@@ -152,16 +153,20 @@ html[data-academy-theme="dark"] .hl-note,
 /* Start tracker */
 .hl__track { display: grid; gap: 10px; }
 /* The track is drawn, not just the fill: an unlit 4px rule on a dark panel was
-   invisible, so a 5% fill looked like a stray dash rather than early progress. */
-.hl__bar { height: 6px; background: var(--hl-line); overflow: hidden; }
-.hl__bar span { display: block; height: 100%; background: var(--hl-grad); transition: width 1s linear; }
-.hl .hl__steps { display: grid; grid-template-columns: 1fr; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.hl .hl__steps li { display: flex; align-items: center; gap: 9px; margin: 0; font-size: var(--ty-note); color: var(--hl-ink-3); }
-.hl .hl__steps i { flex: none; width: 13px; height: 13px; border: 1.5px solid var(--hl-line); }
-.hl .hl__steps li.is-done { color: var(--hl-ink-2); }
-.hl .hl__steps li.is-done i { border-color: var(--rd-good, #0f9f6e); background: var(--rd-good, #0f9f6e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
-.hl .hl__steps li.is-now { color: var(--hl-ink-2); font-weight: 600; }
-.hl .hl__steps li.is-now i { border-color: var(--hl-wait); border-radius: 50%; border-top-color: transparent; animation: hl-spin 0.9s linear infinite; }
+   invisible, so a 5% fill looked like a stray dash rather than early progress.
+   Same bar the full-screen lab takeover uses (lab-loading.tsx): a
+   travelling sheen over the fill, so the two read as one design. */
+.hl__bar { position: relative; height: 6px; background: var(--hl-line); overflow: hidden; }
+.hl__bar span { position: relative; display: block; height: 100%; overflow: hidden; background: var(--hl-grad); transition: width 1s linear; }
+.hl__bar span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translateX(-100%);
+  animation: hl-sheen 1.8s ease-in-out infinite;
+}
+@keyframes hl-sheen { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
 @keyframes hl-spin { to { transform: rotate(360deg); } }
 /* What it is doing and how long is left, read as one line above the bar. */
 .hl .hl__eta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: var(--ty-note); color: var(--hl-ink-3); font-variant-numeric: tabular-nums; }
@@ -260,6 +265,7 @@ html[data-academy-theme="dark"] .hl-note,
 .ad-guess__feedback .ad-labstart:disabled { opacity: 0.7; cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hl-pop, .hl-lab--wait svg, .hl .hl__steps li.is-now i { animation: none; }
+  .hl-pop, .hl-lab--wait svg { animation: none; }
+  .hl__bar span::after { display: none; }
 }
 
