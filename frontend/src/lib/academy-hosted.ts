@@ -116,15 +116,29 @@ function cfg() {
   };
 }
 
+/** A span of hours as a student would say it: minutes below an hour, and at
+ *  most one decimal above. Printing the raw number put "0.3999999999999986
+ *  of your 20" on the screen, because the hours left are one float minus
+ *  another, and asked for a session of "0.5 hours" rather than 30 minutes. */
+function spanText(hours: number): string {
+  const mins = Math.round(hours * 60);
+  if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"}`;
+  const hrs = Math.round(hours * 10) / 10;
+  return `${hrs} ${hrs === 1 ? "hour" : "hours"}`;
+}
+
 /** Thrown when a student has spent their month, or has so little left that a
  *  session could not finish booting on it. The route turns it into a 429 with
  *  this message, which is written for the student rather than the log. */
 export class LabHoursSpentError extends Error {
   constructor(public readonly used: number, public readonly limit: number, session = 0) {
     const left = Math.max(0, limit - used);
+    // Under a minute is no time at all. Naming it would offer the student a
+    // number they cannot start anything with, so it reads as spent instead.
+    const usable = session > 0 && Math.round(left * 60) >= 1;
     super(
-      left > 0 && session > 0
-        ? `A session needs ${session} hours and only ${left} of your ${limit} are left this week. Hours reset Monday. Email support@purvex.io if you need more.`
+      usable
+        ? `A session needs ${spanText(session)} and you have ${spanText(left)} left of your ${limit} hours this week. Hours reset Monday. Email support@purvex.io if you need more.`
         : `All ${limit} lab hours on your plan are used for this week. Hours reset Monday. Email support@purvex.io if you need more.`
     );
     this.name = "LabHoursSpentError";
