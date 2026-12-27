@@ -23,7 +23,8 @@ import type { CaseRunRecord } from "@/lib/soc-case-record";
 // live case script are here; the rest take the preview path.
 // To add a signed, pod-tested week: import its def from "./soc-cases-weeks" and
 // add it to both maps here, LIVE_WEEKS in the case route, and LIVE_CASE_WEEK_SLUGS
-// in soc-case-record.ts. Weeks 0, 2 and 5 are built and ready for that flip.
+// in soc-case-record.ts. Weeks 0, 2, 3 and 5 are built and ready for that flip
+// (Week 3 drives a real headless Edge download, so its first pod run matters most).
 const LIVE_WEEK: Record<string, number> = { "week-1": 1 };
 const WEEK_DEF: Record<number, SocCaseDef> = { 1: CASE_WEEK1 };
 
