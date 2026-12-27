@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Eye, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { useMounted } from "@/lib/use-mounted";
 import { useAcademyTheme } from "@/lib/use-academy-theme";
 import { supabase } from "@/lib/supabase";
@@ -26,7 +26,7 @@ const WEEK_DEF: Record<number, SocCaseDef> = { 1: CASE_WEEK1 };
 
 // How long to wait for a lab we started to come online before giving up. A
 // hibernated pod resumes in about a minute, but a cold first build can run to
-// twenty, so this is generous; the error still offers Try again and sample.
+// twenty, so this is generous, and the error still offers Try again.
 const MAX_LAB_WAIT_MS = 20 * 60_000;
 // The run needs the SSM agent online, which lags "running" by a few seconds
 // after a resume. Retry a handful of times before calling it a failure.
@@ -247,7 +247,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     if (phase !== "starting") return;
     const t = setTimeout(() => {
       setChecked(false);
-      setErr("Your lab is taking longer than usual to come online. You can try again, or work on sample data.");
+      setErr("Your lab is taking longer than usual to come online.");
       setPhase("error");
     }, MAX_LAB_WAIT_MS);
     return () => clearTimeout(t);
@@ -327,21 +327,19 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
           <span style={glowDisc("var(--rd-warn)")} />
           <AlertTriangle size={32} style={{ position: "relative", color: "var(--rd-warn)" }} />
         </span>
-        {/* These messages are written for the student, so they run to two or
-            three sentences: what happened, then what to do about it. Set
-            whole as one semibold heading, a quota message filled four lines
-            and shouted the support address. The first sentence is the
-            heading; the rest joins the quiet line below. */}
+        {/* These messages are written for the student, so they run to two
+            sentences: what happened, then what to do about it. Set whole as
+            one semibold heading, the quota message filled four lines and
+            shouted the support address. The first sentence is the heading;
+            the second, where there is one, is the quiet line below. Nothing
+            here narrates the buttons: a line saying the student can try
+            again, above a button that says Try again, was a third line of
+            text earning nothing. */}
         <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{errHead}</p>
-        <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--rd-ink-2)" }}>
-          {errRest ? `${errRest} ` : ""}You can try again, or work through the case on sample data.
-        </p>
+        {errRest && <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--rd-ink-2)" }}>{errRest}</p>}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
           <button type="button" style={btnPrim} onClick={retry}>
             <RefreshCw size={15} aria-hidden /> Try again
-          </button>
-          <button type="button" style={btn} onClick={() => setSample(true)}>
-            <Eye size={15} aria-hidden /> Use sample data
           </button>
           <button type="button" style={btn} onClick={back}>
             <ArrowLeft size={15} aria-hidden /> Back to the week
