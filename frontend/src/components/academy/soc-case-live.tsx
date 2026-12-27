@@ -315,15 +315,26 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       />
     );
   } else {
+    // One split, at the first sentence end that a space follows, so the dot
+    // in an address like support@purvex.io is never taken for a boundary.
+    // [^] rather than . with the s flag, which this build target rejects.
+    const cut = /^([^]*?[.!?])\s+([^]+)$/.exec(err);
+    const errHead = cut ? cut[1] : err;
+    const errRest = cut ? cut[2] : "";
     body = (
       <LabShell theme={theme}>
         <span style={glowWrap} aria-hidden>
           <span style={glowDisc("var(--rd-warn)")} />
           <AlertTriangle size={32} style={{ position: "relative", color: "var(--rd-warn)" }} />
         </span>
-        <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{err}</p>
+        {/* These messages are written for the student, so they run to two or
+            three sentences: what happened, then what to do about it. Set
+            whole as one semibold heading, a quota message filled four lines
+            and shouted the support address. The first sentence is the
+            heading; the rest joins the quiet line below. */}
+        <p style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--rd-ink)" }}>{errHead}</p>
         <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--rd-ink-2)" }}>
-          You can try again, or work through the case on sample data.
+          {errRest ? `${errRest} ` : ""}You can try again, or work through the case on sample data.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
           <button type="button" style={btnPrim} onClick={retry}>
