@@ -57,8 +57,11 @@ async function post(body: Record<string, unknown>): Promise<Response> {
 // panel. The wait screen itself is the portal-wide LabLoading; only the error
 // state's own bits live here. Colours come from the console's --rd-* tokens.
 // A soft glowing disc behind the icon, in the console's accent or warn colour.
-const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 76, height: 76 };
-const glowDisc = (token: string): CSSProperties => ({ position: "absolute", width: 76, height: 76, borderRadius: "50%", background: `radial-gradient(circle, color-mix(in srgb, ${token} 45%, transparent), transparent 70%)`, filter: "blur(6px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
+// Small. At 76px with a 32px triangle this was the loudest thing on a screen
+// whose job is to say one sentence and offer two buttons, and it read as a
+// bigger failure than running low on lab hours is.
+const glowWrap: CSSProperties = { position: "relative", display: "grid", placeItems: "center", width: 48, height: 48 };
+const glowDisc = (token: string): CSSProperties => ({ position: "absolute", width: 48, height: 48, borderRadius: "50%", background: `radial-gradient(circle, color-mix(in srgb, ${token} 45%, transparent), transparent 70%)`, filter: "blur(4px)", animation: "pvx-pulse 2.6s ease-in-out infinite" });
 // Square, hairline-outlined buttons and the portal's purple gradient primary,
 // matching the console's button language.
 const btn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "9px 16px", borderRadius: 2, border: "1px solid var(--rd-line)", background: "transparent", color: "var(--rd-ink)", fontSize: 14, fontWeight: 600, cursor: "pointer" };
@@ -325,7 +328,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       <LabShell theme={theme}>
         <span style={glowWrap} aria-hidden>
           <span style={glowDisc("var(--rd-warn)")} />
-          <AlertTriangle size={32} style={{ position: "relative", color: "var(--rd-warn)" }} />
+          <AlertTriangle size={22} style={{ position: "relative", color: "var(--rd-warn)" }} />
         </span>
         {/* These messages are written for the student, so they run to two
             sentences: what happened, then what to do about it. Set whole as
