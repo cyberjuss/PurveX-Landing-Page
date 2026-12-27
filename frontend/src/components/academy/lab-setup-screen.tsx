@@ -73,21 +73,10 @@ export function LabSetupScreen() {
 
   const firstBoot = status.firstBoot;
   const steps = firstBoot ? FIRST_BOOT : RESUME;
-  const total = steps[steps.length - 1].until;
   const from = status.startedAt ? Math.min(Date.parse(status.startedAt), seenAt) : seenAt;
   const elapsed = Math.max(0, (now - from) / 1000);
   const next = steps.findIndex((s) => s.until > elapsed);
   const current = next === -1 ? steps.length - 1 : next;
-  // Never shows finished before the lab itself says it is ready.
-  const pct = Math.min(94, (elapsed / total) * 100);
-  const left = Math.max(1, Math.ceil((total - elapsed) / 60));
-  const eta =
-    elapsed <= total
-      ? `About ${left} min left`
-      : firstBoot
-        ? "Taking longer than usual · The first time can take 20 minutes"
-        : "Taking longer than usual · Still waking up";
-
   // Portaled to <body>. The lesson wrapper animates with a transform, and a
   // transformed ancestor makes position: fixed resolve against it rather than
   // the viewport, which is why this covered part of the page instead of all
@@ -101,7 +90,6 @@ export function LabSetupScreen() {
       title={firstBoot ? "Building your lab" : "Starting your lab"}
       line={`${steps[current].label}.`}
       onHide={() => setHidden(true)}
-      progress={{ kind: "determinate", pct, leftLabel: firstBoot ? "Building your lab" : "Waking your lab", eta }}
     />,
     document.body
   );

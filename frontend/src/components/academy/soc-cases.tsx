@@ -412,7 +412,7 @@ export const CASE_WEEK1: SocCaseDef = {
   severity: "Medium",
   msgs: {
     replay: <><p>All Defender gave us is a volume spike. It tells us that a lot of the directory was read, but not who read it, not from which machine, and not which objects they touched. That detail lives only in the raw events, so we need those events somewhere you can query them.</p><p>Run the session on DC01 and every read will land in your own logs. From there, take it into Defender and work out who ran it and from where.</p><p>I have kept the account and the host off this screen on purpose. Those are your findings, not your setup.</p></>,
-    hunt: <p>Everything is in Sentinel. Work the reads end to end and bring me ten answers, from who ran it and from where through to the privileged group they finished on. It all comes from your own telemetry.</p>,
+    hunt: <p>Everything is in Sentinel. Work the reads end to end and bring me ten answers, from who ran it and from where through to the privileged group they finished on. Start broad and then narrow: pull every directory read from the last hour, then group them by account until one stands out. It all comes from your own telemetry.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong> from {v.answers.f3[0]}: {v.answers.f2[0]} directory objects read in minutes, down to the membership of {v.answers.f4[0]}. We only caught it because Defender flagged the volume. Build me a rule that catches mass enumeration on its own, without paging us every time the directory sync account does its rounds.</p>,
     triage: <><p>Your rule has its first catch: <strong>s.bauer</strong>, running the same enumeration from WS-ENG-02. Treat it as real from here on. Two accounts mapping the domain in one morning is someone working a foothold, not curiosity.</p><p>Work the incident and tell me whether the two are connected.</p></>,
     report: <p>Good triage. This goes to the AD team, so the ticket has to stand on its own. Give me both accounts, the workstations, what they read, your decision and what you checked to rule out a legitimate directory sync.</p>,
@@ -454,7 +454,7 @@ export const CASE_WEEK1: SocCaseDef = {
       ],
     },
     3: {
-      nudge: "Start broad, then narrow. Retrieve every directory read from the last hour, then group by account to find the one that stands out.",
+      nudge: "Riley has given you the shape of the query. If a field or a function is in your way, Coach will take it one step at a time with you.",
       prompts: ["Which event ID is a directory read?", "How do I count objects, not rows?", "I'm stuck on a flag"],
       replies: [
         "Directory-service access is event 4662 in the Security log. Query the last hour, look at the columns, and tell me which one holds the account and which one holds the object that was read.",

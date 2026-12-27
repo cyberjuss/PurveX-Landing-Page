@@ -5,12 +5,12 @@ import { ArrowLeft, ShieldCheck, X } from "lucide-react";
 import "./soc-mission.css";
 
 // The one loading screen the portal uses whenever a lab is coming up: a radar
-// sweep over a shield, a one-line status, and a bounded progress bar, all on the
+// sweep over a shield, a one-line status, and a loading bar, all on the
 // SOC console's own shell (.sm-app) and --rd-* tokens so it reads as part of the
 // console rather than a foreign card. The copy is tuned per context by the
 // caller (case gate, generic lab start); the design stays the same everywhere.
 
-export const RADAR_CSS = `@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-fade{from{opacity:0}to{opacity:1}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@keyframes pvx-core{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.06);opacity:1}}@keyframes pvx-ripple{0%{transform:scale(.34);opacity:.85}100%{transform:scale(1);opacity:0}}@keyframes pvx-indet{0%{transform:translateX(-120%)}100%{transform:translateX(430%)}}@keyframes pvx-head{0%,100%{opacity:.4}50%{opacity:1}}
+export const RADAR_CSS = `@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyframes pvx-pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}@keyframes pvx-fade{from{opacity:0}to{opacity:1}}@keyframes pvx-drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(42px,32px) scale(1.12)}}@keyframes pvx-drift-b{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-38px,-28px) scale(1.1)}}@keyframes pvx-core{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.06);opacity:1}}@keyframes pvx-ripple{0%{transform:scale(.34);opacity:.85}100%{transform:scale(1);opacity:0}}@keyframes pvx-indet{0%{transform:translateX(-120%)}100%{transform:translateX(430%)}}
 .pvx-radar{position:relative;width:118px;height:118px;display:grid;place-items:center}
 .pvx-radar-glow{position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rd-accent) 36%,transparent),transparent 70%);filter:blur(10px)}
 .pvx-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rd-accent) 60%,transparent);animation:pvx-ripple 2.8s ease-out infinite}
@@ -18,10 +18,9 @@ export const RADAR_CSS = `@keyframes pvx-spin{to{transform:rotate(360deg)}}@keyf
 .pvx-sweep{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--rd-accent) 55%,transparent) 70deg,transparent 125deg);-webkit-mask:radial-gradient(circle,transparent 33%,#000 35%);mask:radial-gradient(circle,transparent 33%,#000 35%);animation:pvx-spin 2.4s linear infinite}
 .pvx-core{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--grad);box-shadow:var(--glow);animation:pvx-core 2s ease-in-out infinite}
 .pvx-track{position:relative;height:8px;background:color-mix(in srgb,var(--rd-ink) 9%,transparent);box-shadow:inset 0 0 0 1px var(--rd-line);overflow:hidden}
-.pvx-fill{position:relative;height:100%;background:var(--rd-accent);transition:width 1s linear}
-.pvx-fill::after{content:"";position:absolute;top:0;right:0;bottom:0;width:2px;background:color-mix(in srgb,#fff 85%,var(--rd-accent));animation:pvx-head 1.5s ease-in-out infinite}
 .pvx-indet{position:absolute;top:0;left:0;height:100%;width:32%;background:var(--rd-accent);animation:pvx-indet 1.3s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.pvx-anim,.pvx-ring,.pvx-sweep,.pvx-core,.pvx-indet,.pvx-fill::after{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.pvx-anim,.pvx-ring,.pvx-sweep,.pvx-core,.pvx-indet{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.pvx-indet{width:100%;opacity:.6}}`;
 
 // Base wrapper fills the .sm-app surface (itself position: fixed, z-index 60).
 // Its own opaque --bg is set here too so the full-screen takeover variant covers
@@ -56,21 +55,6 @@ const backTop: CSSProperties = { position: "absolute", top: 20, left: 22, zIndex
 const titleStyle: CSSProperties = { margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: "-0.01em", color: "var(--rd-ink)" };
 const lineStyle: CSSProperties = { margin: 0, fontSize: 14, color: "var(--rd-ink-2)" };
 const progWrap: CSSProperties = { width: 340, maxWidth: "80vw", display: "grid", gap: 10, marginTop: 8 };
-// The console's own micro-label: mono, uppercase, letter-spaced, the same type
-// the case file fields are set in, so the wait is part of the console rather
-// than a browser progress bar that wandered in.
-const progLabels: CSSProperties = {
-  display: "flex",
-  justifyContent: "space-between",
-  gap: 12,
-  fontFamily: "var(--font-mono, ui-monospace, monospace)",
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: "0.12em",
-  textTransform: "uppercase",
-  color: "var(--rd-ink-3)",
-  fontVariantNumeric: "tabular-nums",
-};
 const hideBtn: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, marginTop: 14, border: 0, background: "none", font: "inherit", fontSize: 13, fontWeight: 600, color: "var(--rd-ink-3)", cursor: "pointer" };
 
 /** The console-styled shell every lab wait and lab error is drawn on: the
@@ -104,16 +88,11 @@ export function LabShell({
   );
 }
 
-export type LabProgress =
-  | { kind: "determinate"; pct: number; leftLabel: string; eta: string }
-  | { kind: "indeterminate" };
-
 /** The portal's one lab-coming-up screen. */
 export function LabLoading({
   theme,
   title,
   line,
-  progress,
   onBack,
   onHide,
   top,
@@ -121,7 +100,6 @@ export function LabLoading({
   theme: "light" | "dark";
   title: string;
   line: string;
-  progress: LabProgress;
   onBack?: () => void;
   onHide?: () => void;
   top?: boolean;
@@ -140,26 +118,15 @@ export function LabLoading({
       </span>
       <p style={titleStyle}>{title}</p>
       <p style={lineStyle}>{line}</p>
+      {/* Square, like every other surface in the console. It carries that the
+          wait is still on and nothing else: a lab start has no honest percentage
+          to report, so a filling bar and a countdown both ended up promising a
+          finish that kept moving. The title and the line above say what is
+          happening, which is the part a student can act on. */}
       <div style={progWrap}>
-        {progress.kind === "determinate" ? (
-          <>
-            <div style={progLabels}>
-              <span>{progress.leftLabel}</span>
-              <span>{progress.eta}</span>
-            </div>
-            {/* Square, like every other surface in the console, and wide
-                enough at zero to read as a bar rather than a dot. A pulsing
-                edge at the head of the fill carries the liveness, so nothing
-                has to sweep across the track to prove the wait is still on. */}
-            <div className="pvx-track">
-              <div className="pvx-fill" style={{ width: `max(10px, ${progress.pct}%)` }} />
-            </div>
-          </>
-        ) : (
-          <div className="pvx-track">
-            <span className="pvx-indet" />
-          </div>
-        )}
+        <div className="pvx-track">
+          <span className="pvx-indet" />
+        </div>
       </div>
       {onHide && (
         <button type="button" style={hideBtn} onClick={onHide}>

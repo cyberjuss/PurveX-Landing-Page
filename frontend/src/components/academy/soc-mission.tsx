@@ -786,7 +786,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                           <div className="sm-note__asks">
                             <p className="sm-note__k">What {P.name.split(" ")[0]} needs from you</p>
                             <ul className="sm-msg__asks">
-                              {DEMO.briefTasks.map((t, i) => <li key={i}><Check size={14} aria-hidden />{t}</li>)}
+                              {DEMO.briefTasks.map((t, i) => <li key={i}>{t}</li>)}
                             </ul>
                           </div>
                         )}
