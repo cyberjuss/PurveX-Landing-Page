@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { isCaseRunRecord, type CaseRunRecord } from "@/lib/soc-case-record";
+import { FLAG_IDS, flagList, isCaseRunRecord, isFlagMap, type CaseRunRecord } from "@/lib/soc-case-record";
 
 // Phase 2 SOC Center run records and hunt grading. When a student opens a week's
 // case, the Case-Week<n>.ps1 plant runs on their pod and writes a run record
@@ -149,6 +149,20 @@ const numAnswers = (n: number) => (Number.isFinite(n) ? ([String(n), WORDS[n]].f
  *  the server-side source of truth; the console shows the same from the live
  *  variant it is handed. Matching is case- and punctuation-insensitive. */
 export function acceptedFlagAnswers(r: CaseRunRecord): Record<string, string[]> {
+  // Every week after the first says what it planted in the record's own flag
+  // map, because no two weeks ask about the same ten things. Host answers get
+  // "dc01" added wherever the plant named the pod, so a student who writes the
+  // name the brief uses is not marked wrong for it.
+  if (isFlagMap(r.flags)) {
+    const flags = r.flags;
+    const out: Record<string, string[]> = {};
+    for (const id of FLAG_IDS) {
+      const given = flagList(flags[id]);
+      out[id] = given.some((a) => norm(a) === norm(r.host)) ? [...given, "dc01"] : given;
+    }
+    return out;
+  }
+  // Week 1, and anything else written before flags existed.
   // The real pod host (its Computer field in the student's telemetry), and
   // "DC01" too, the name the brief uses for it until the two are unified. On a
   // single-DC pod the reads happen on the DC itself, so the source workstation
@@ -156,13 +170,13 @@ export function acceptedFlagAnswers(r: CaseRunRecord): Record<string, string[]> 
   const host = [r.host, "dc01"];
   return {
     f1: [r.actor, `purvex${r.actor}`],
-    f2: numAnswers(r.objectCount),
+    f2: numAnswers(r.objectCount ?? NaN),
     f3: host,
-    f4: [r.targetGroup],
-    f5: [r.firstObjectClass],
+    f4: r.targetGroup ? [r.targetGroup] : [],
+    f5: r.firstObjectClass ? [r.firstObjectClass] : [],
     f6: host,
-    f7: [String(r.auditEventId)],
-    f8: [String(r.signInEventId)],
+    f7: numAnswers(r.auditEventId ?? NaN),
+    f8: numAnswers(r.signInEventId ?? NaN),
     f9: [r.burstStart],
     f10: [r.tactic, r.tacticId],
   };

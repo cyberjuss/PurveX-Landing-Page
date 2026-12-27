@@ -21,6 +21,9 @@ import type { CaseRunRecord } from "@/lib/soc-case-record";
 // Running it here, at case open, meant the attack was already over before the
 // student saw the button, so the button only re-enacted it. Only weeks with a
 // live case script are here; the rest take the preview path.
+// To add a signed, pod-tested week: import its def from "./soc-cases-weeks" and
+// add it to both maps here, LIVE_WEEKS in the case route, and LIVE_CASE_WEEK_SLUGS
+// in soc-case-record.ts. Weeks 0, 2 and 5 are built and ready for that flip.
 const LIVE_WEEK: Record<string, number> = { "week-1": 1 };
 const WEEK_DEF: Record<number, SocCaseDef> = { 1: CASE_WEEK1 };
 
