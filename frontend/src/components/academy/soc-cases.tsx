@@ -80,7 +80,10 @@ export type SocCaseDef = {
   iocPlaceholder: (v: CaseVariant) => string;
   containHelp: string;
   gradeFacts: string;
-  coach: Record<CaseStepId, { nudge: string; prompts: string[]; replies: string[] }>;
+  /** Per step: an optional line above the panel, and the Ask Coach prompts.
+   *  A step with no nudge draws no bar. Coach is still a click away in the
+   *  top bar, and a bar that only says to ask Coach is not worth the room. */
+  coach: Record<CaseStepId, { nudge?: string; prompts: string[]; replies: string[] }>;
   close: { contain: string; escalate: string; close: string };
   closeTail: string;
 };
@@ -237,7 +240,6 @@ export const CASE_DEMO: SocCaseDef = {
       ],
     },
     3: {
-      nudge: "Noor has given you the shape of the query. If a field or a function is in your way, Coach will take it one step at a time with you.",
       prompts: ["Which table should I query?", "How do I count distinct commands?", "I'm stuck on a flag"],
       replies: [
         "Sysmon process creation is Event ID 1. Which table does your workspace send Windows events to? Run a query for the last hour, look at the columns you get back, and tell me which one holds the user.",
@@ -454,7 +456,6 @@ export const CASE_WEEK1: SocCaseDef = {
       ],
     },
     3: {
-      nudge: "Riley has given you the shape of the query. If a field or a function is in your way, Coach will take it one step at a time with you.",
       prompts: ["Which event ID is a directory read?", "How do I count objects, not rows?", "I'm stuck on a flag"],
       replies: [
         "Directory-service access is event 4662 in the Security log. Query the last hour, look at the columns, and tell me which one holds the account and which one holds the object that was read.",
