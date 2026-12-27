@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CaseRunRecord } from "@/lib/soc-case-record";
+import { FLAG_IDS, flagList, isFlagMap, type CaseRunRecord } from "@/lib/soc-case-record";
 import { CASE_WEEK0, CASE_WEEK2, CASE_WEEK3, CASE_WEEK4, CASE_WEEK5, CASE_WEEK6, CASE_WEEK7 } from "./soc-cases-weeks";
 
 // The cases the SOC console plays. Everything the console says or shows about a
@@ -510,6 +510,30 @@ const numAnswers = (n: number) => (Number.isFinite(n) ? [String(n), COUNT_WORDS[
  *  against what Range actually planted. Must stay in step with the server-side
  *  acceptedFlagAnswers in academy-case-runs.ts. */
 export function buildLiveVariant(record: CaseRunRecord, template: CaseVariant): CaseVariant {
+  // Every week after the first carries its own answers, because no two weeks
+  // ask about the same ten things. The template still supplies the prose: the
+  // summary and the technique list describe the case, not the run.
+  if (isFlagMap(record.flags)) {
+    const flags = record.flags;
+    const answers: Record<string, string[]> = {};
+    for (const id of FLAG_IDS) {
+      const given = flagList(flags[id]);
+      answers[id] = given.some((a) => a.toLowerCase() === record.host.toLowerCase())
+        ? [...given, "dc01"]
+        : given;
+    }
+    return {
+      code: record.variant || template.code,
+      account: record.actor,
+      summary: template.summary,
+      techniques: template.techniques,
+      commands: record.commands,
+      answers,
+      // The plant's own hint line where it wrote one, otherwise the first
+      // accepted answer per flag, which is the value it observed.
+      answerHint: (record.hint?.length ? record.hint : FLAG_IDS.map((id) => answers[id][0])).join(" \u00b7 "),
+    };
+  }
   // The real pod host (its Computer field in the student's own telemetry), and
   // "DC01" too, the name the brief uses for it until the two are unified. On a
   // single-DC pod the reads happen on the DC itself, so the source workstation
@@ -523,13 +547,13 @@ export function buildLiveVariant(record: CaseRunRecord, template: CaseVariant): 
     commands: record.commands,
     answers: {
       f1: [record.actor, `purvex${record.actor}`],
-      f2: numAnswers(record.objectCount),
+      f2: numAnswers(record.objectCount ?? NaN),
       f3: host,
-      f4: [record.targetGroup],
-      f5: [record.firstObjectClass],
+      f4: record.targetGroup ? [record.targetGroup] : [],
+      f5: record.firstObjectClass ? [record.firstObjectClass] : [],
       f6: host,
-      f7: [String(record.auditEventId)],
-      f8: [String(record.signInEventId)],
+      f7: numAnswers(record.auditEventId ?? NaN),
+      f8: numAnswers(record.signInEventId ?? NaN),
       f9: [record.burstStart],
       f10: [record.tactic, record.tacticId],
     },
