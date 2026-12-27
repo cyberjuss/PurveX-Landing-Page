@@ -1,4 +1,4 @@
-import type { CaseFlag, CaseStepId, CaseVariant, SocCaseDef } from "./soc-cases";
+import type { CaseFlag, CaseVariant, SocCaseDef } from "./soc-cases";
 
 // Phase 2's week cases, one per week, each the console version of the week's
 // briefing: the same story, people and incident numbers, with the hunt done in
@@ -8,7 +8,9 @@ const KILL_CHAIN = ["Reconnaissance", "Weaponization", "Delivery", "Exploitation
 const RILEY = { name: "Riley Grant", role: "Tier 2 lead", initial: "R" };
 const MARCUS = { name: "Marcus Lee", role: "Threat Intel", initial: "M" };
 
-type Coach = Record<CaseStepId, { nudge: string; prompts: string[]; replies: string[] }>;
+// Taken from the case type rather than restated, so a change there cannot
+// leave this copy behind: it is how the optional nudge first failed to build.
+type Coach = SocCaseDef["coach"];
 
 /** Coach for one case: the lead's question runs through every step; steps 3 and 4 are the case's own. */
 function coachFor(o: {
@@ -18,7 +20,7 @@ function coachFor(o: {
   why: string;
   whyReply: string;
   where: string;
-  huntNudge: string;
+  huntNudge?: string;
   table: string;
   tableReply: string;
   countReply: string;
@@ -179,7 +181,6 @@ export const CASE_WEEK0: SocCaseDef = {
     why: "Why check the AI summary at all?",
     whyReply: "Because a summary is a claim, not evidence. Pick one fact it states, say the time or the account, and ask where in your logs you would prove it. What do you find?",
     where: "Sysmon on DC01",
-    huntNudge: "Riley has given you the shape of the query. If a field or a function is in your way, Coach will take it one step at a time with you.",
     table: "Which event is a file being written?",
     tableReply: "Sysmon records a new file as Event ID 11. Query the last twelve hours, look at the columns, and tell me which one holds the file path and which one holds the user.",
     countReply: "The question is about one account in one minute. Filter to that account, then look at the time column. How many rows fall in the same minute?",
@@ -308,7 +309,6 @@ export const CASE_WEEK2: SocCaseDef = {
     why: "Why not just open the file?",
     whyReply: "Because opening it is exactly what the sender wants. Everything you need is already recorded: what it is, what its shortcut points at, and the hash of what it hides. Which of those can't be changed by renaming?",
     where: "Sysmon on DC01",
-    huntNudge: "Marcus has given you the shape of the query. If a field or a function is in your way, Coach will take it one step at a time with you.",
     table: "Which event records the extracted files?",
     tableReply: "Sysmon records each new file as Event ID 11, with its hashes when hashing is on, and a shortcut's target in its command line. Query the morning and tell me which fields hold the path, the target and the hashes.",
     countReply: "Count what came out of the mounted image, not every file on the share. The shortcut, the payload and the decoy: how many rows is that?",

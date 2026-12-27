@@ -642,13 +642,16 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
     </article>
   );
 
-  const nudge = (
+  // Only where the step has something of its own to say. The bar costs a
+  // paragraph of vertical space above the panel, and one that amounts to
+  // "ask Coach" is a button pretending to be advice.
+  const nudge = coach.nudge ? (
     <button type="button" className="sm-nudge" onClick={() => setCoachOpen(true)}>
       <CoachFace size={28} />
       <span className="sm-nudge__t">{coach.nudge}</span>
       <span className="sm-nudge__go">Ask Coach <ArrowRight size={14} /></span>
     </button>
-  );
+  ) : null;
   const upNext = (id: StepId) => <span className="sm-actions__note">Up next: {STEPS[id].title}</span>;
   const openDefender = (
     <a className="sm-btn" href={DEFENDER_HUNT_URL} target="_blank" rel="noreferrer">Open Defender <ExternalLink size={14} /></a>
