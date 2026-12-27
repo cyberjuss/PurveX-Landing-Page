@@ -475,30 +475,24 @@ function StartTracker({ status }: { status: Status }) {
   const first = status.firstBoot;
   const steps = first ? FIRST_BOOT : RESUME;
   const elapsed = useElapsed(status.startedAt, true);
-  const total = steps[steps.length - 1].until;
   const next = steps.findIndex((s) => s.until > elapsed);
   const current = next === -1 ? steps.length - 1 : next;
-  // Never shows done before the lab says so.
-  const pct = Math.min(94, (elapsed / total) * 100);
-  const left = Math.max(0, Math.ceil((total - elapsed) / 60));
   return (
     <div className="hl__track" aria-live="polite">
       <p className="hl__eta">
         <span>{steps[current].label}</span>
-        {/* Past the estimate, say so. A first build is usually about five
-            minutes, but Active Directory can take its time coming up and the
-            whole thing can run to twenty. "Almost there" for a quarter of an
-            hour reads as broken, and the student has no way to tell whether
-            it is. */}
-        <em>{elapsed <= total ? `About ${left} min left` : first ? "Taking longer than usual · A first build can take 20 minutes" : "Taking longer than usual · Still waking up"}</em>
       </p>
-      {/* A 4px rule with a 5% fill read as a stray dash, so the empty part of
-          the track is drawn and the fill never shrinks below a visible stub.
-          Same bar the full-screen lab takeover uses (lab-loading.tsx):
-          a gradient fill with a travelling sheen, not a step list -- this is
-          the compact version of the same "one bar, two end-labels" design. */}
-      <div className="hl__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Lab start progress">
-        <span style={{ width: `max(6px, ${pct}%)` }} />
+      {/* A loading bar, not a measured one. The old fill ran off a guessed
+          total, five minutes for a first build and ninety seconds for a
+          resume, and capped itself at 94%, so it crept toward a line it could
+          never cross while the label beside it counted down to a minute that
+          kept arriving. Active Directory decides how long this takes, and it
+          does not tell us in advance. The step label above says what is
+          happening, which is the part the student can act on. Same bar the
+          full-screen lab takeover uses (lab-loading.tsx), so the two read as
+          one design. */}
+      <div className="hl__bar" role="progressbar" aria-label="Lab start progress">
+        <i />
       </div>
     </div>
   );
