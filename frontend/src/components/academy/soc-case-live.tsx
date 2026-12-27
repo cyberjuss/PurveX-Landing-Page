@@ -266,19 +266,6 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     return () => clearTimeout(t);
   }, [phase, lab.error]);
 
-  // A ticking clock while the lab starts, so the wait shows bounded progress
-  // instead of an open-ended spinner. startAtRef is a ref assignment (not
-  // setState), and the tick lands in an interval callback, so neither trips the
-  // set-state-in-effect rule.
-  const [, setTick] = useState(0);
-  const startAtRef = useRef(0);
-  useEffect(() => {
-    if (phase !== "starting") return;
-    startAtRef.current = Date.now();
-    const t = setInterval(() => setTick((n) => n + 1), 1000);
-    return () => clearInterval(t);
-  }, [phase]);
-
   const grade = useCallback(
     (answers: Record<string, string>) => {
       void post({ week: weekNum, action: "grade", answers });
@@ -311,33 +298,20 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
       />
     );
   } else if (phase === "checking" || phase === "starting") {
-    // A rough ETA for the start, so the wait is bounded. "Ready" here means
-    // the lab has linked (posted a fresh snapshot), which needs Active
-    // Directory and the sync task up, not just the network stack answering.
-    // The "several minutes" this used to budget came from a missing
-    // ssm:DescribeInstanceInformation permission that made every readiness
-    // check fail and look stuck, not from the pod itself being slow.
-    // Caps the bar at 94% so it never claims done before the lab says so.
+    // "Ready" here means the lab has linked (posted a fresh snapshot), which
+    // needs Active Directory and the sync task up, not just the network stack
+    // answering. How long that takes is not something this screen can know, so
+    // it no longer guesses: the bar loads and the line says what is happening.
     const firstBoot = Boolean(lab.status?.firstBoot);
     const title = phase === "starting" ? (firstBoot ? "Building your lab" : "Starting your lab") : "Opening your case";
     const line =
       phase === "starting" ? (firstBoot ? "Booting your machines." : "Waking your lab.") : "Checking for a case in progress.";
-    const totalS = firstBoot ? 300 : 90;
-    const elapsedS = startAtRef.current ? (Date.now() - startAtRef.current) / 1000 : 0;
-    const pct = Math.min(94, (elapsedS / totalS) * 100);
-    const leftMin = Math.max(1, Math.ceil((totalS - elapsedS) / 60));
-    const eta = elapsedS <= totalS ? `About ${leftMin} min left` : firstBoot ? "A first build can take a while" : "Taking longer than usual \u00b7 Still waking up";
     body = (
       <LabLoading
         theme={theme}
         title={title}
         line={line}
         onBack={back}
-        progress={
-          phase === "starting"
-            ? { kind: "determinate", pct, leftLabel: firstBoot ? "Building your lab" : "Waking your lab", eta }
-            : { kind: "indeterminate" }
-        }
       />
     );
   } else {
