@@ -137,9 +137,11 @@ export class LabHoursSpentError extends Error {
     // number they cannot start anything with, so it reads as spent instead.
     const usable = session > 0 && Math.round(left * 60) >= 1;
     super(
+      // Short, because it also shows in a one-paragraph red strip in the lab
+      // panel. What is left comes first: it is the number they act on.
       usable
-        ? `A session needs ${spanText(session)} and you have ${spanText(left)} left of your ${limit} hours this week. Hours reset Monday. Email support@purvex.io if you need more.`
-        : `All ${limit} lab hours on your plan are used for this week. Hours reset Monday. Email support@purvex.io if you need more.`
+        ? `Only ${spanText(left)} of lab time left this week, and a session needs ${spanText(session)}. Hours reset Monday, or email support@purvex.io.`
+        : `Your ${limit} lab hours are used for this week. Hours reset Monday, or email support@purvex.io.`
     );
     this.name = "LabHoursSpentError";
   }
