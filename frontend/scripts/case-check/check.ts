@@ -62,6 +62,17 @@ const WEEK5: CaseRunRecord = {
   ...stamp,
 };
 
+const WEEK3: CaseRunRecord = {
+  week: 3, variant: "R-1074-D1", actor: "sam.whitfield", host: "DC01",
+  commands: ["msedge.exe -> secure-purvex-docs.com", "Blob write: Downloads\\Q3_Rebalance_Summary.iso", "Zone.Identifier ZoneId=3 - secure-purvex-docs.com", "Mounted: Q3_Rebalance_Summary.iso"],
+  tactic: "Initial Access", tacticId: "TA0001", burstStart: "09:04",
+  flags: {
+    f1: ["msedge.exe", "msedge"], f2: ["secure-purvex-docs.com", "securepurvexdocscom"], f3: ["2026-11-03", "20261103"], f4: ["1", "one"], f5: ["iso"],
+    f6: ["3", "zoneid3"], f7: ["html smuggling", "htmlsmuggling", "smuggling"], f8: ["15"], f9: ["Downloads"], f10: ["initial access", "ta0001"],
+  },
+  ...stamp,
+};
+
 // Week 1 still writes the pre-flags shape. It must keep validating and grading.
 const WEEK1_LEGACY: CaseRunRecord = {
   week: 1, variant: "R-1073-C", actor: "a.lindqvist", host: "DC01",
@@ -71,7 +82,7 @@ const WEEK1_LEGACY: CaseRunRecord = {
   ...stamp,
 };
 
-const flagMapWeeks: Array<[string, CaseRunRecord]> = [["week 0", WEEK0], ["week 2", WEEK2], ["week 5", WEEK5]];
+const flagMapWeeks: Array<[string, CaseRunRecord]> = [["week 0", WEEK0], ["week 2", WEEK2], ["week 3", WEEK3], ["week 5", WEEK5]];
 
 console.log("--- the record each plant emits is readable ---");
 for (const [name, rec] of flagMapWeeks) {
