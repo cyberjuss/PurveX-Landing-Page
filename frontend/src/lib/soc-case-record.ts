@@ -79,7 +79,7 @@ export function isFlagMap(v: unknown): v is Record<FlagId, string[] | string> {
  *  against it, rather than running as a preview on sample data. The one source
  *  of truth the server page, the live console wrapper and the week's briefing
  *  card all read, so "which weeks are live" is written down once. */
-export const LIVE_CASE_WEEK_SLUGS: ReadonlySet<string> = new Set(["week-1"]);
+export const LIVE_CASE_WEEK_SLUGS: ReadonlySet<string> = new Set(["week-0", "week-1", "week-2", "week-3", "week-5"]);
 
 /** Whether a week's case runs live on the student's lab (vs preview sample data). */
 export function isLiveCaseWeek(slug: string): boolean {

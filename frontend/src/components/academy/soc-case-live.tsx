@@ -12,6 +12,7 @@ import { LabLoading, LabShell } from "./lab-loading";
 import { startHostedLabNow, suppressLabSetupScreen, useHostedLab } from "./hosted-lab-button";
 import { SocMission } from "./soc-mission";
 import { CASE_WEEK1, buildLiveVariant, type CaseVariant, type SocCaseDef } from "./soc-cases";
+import { CASE_WEEK0, CASE_WEEK2, CASE_WEEK3, CASE_WEEK5 } from "./soc-cases-weeks";
 import type { CaseRunRecord } from "@/lib/soc-case-record";
 
 // A week's case on the student's real lab: get the lab up, open the console,
@@ -21,12 +22,13 @@ import type { CaseRunRecord } from "@/lib/soc-case-record";
 // Running it here, at case open, meant the attack was already over before the
 // student saw the button, so the button only re-enacted it. Only weeks with a
 // live case script are here; the rest take the preview path.
-// To add a signed, pod-tested week: import its def from "./soc-cases-weeks" and
-// add it to both maps here, LIVE_WEEKS in the case route, and LIVE_CASE_WEEK_SLUGS
-// in soc-case-record.ts. Weeks 0, 2, 3 and 5 are built and ready for that flip
-// (Week 3 drives a real headless Edge download, so its first pod run matters most).
-const LIVE_WEEK: Record<string, number> = { "week-1": 1 };
-const WEEK_DEF: Record<number, SocCaseDef> = { 1: CASE_WEEK1 };
+// To add a week: import its def from "./soc-cases-weeks" and add it to both maps
+// here, LIVE_WEEKS in the case route, and LIVE_CASE_WEEK_SLUGS in
+// soc-case-record.ts. Weeks 0, 2, 3 and 5 join week 1 as live: their plant
+// scripts are hashed into the trust manifest and pass the offline contract
+// check. Week 3 drives a real headless Edge download, so watch its first pod run.
+const LIVE_WEEK: Record<string, number> = { "week-0": 0, "week-1": 1, "week-2": 2, "week-3": 3, "week-5": 5 };
+const WEEK_DEF: Record<number, SocCaseDef> = { 0: CASE_WEEK0, 1: CASE_WEEK1, 2: CASE_WEEK2, 3: CASE_WEEK3, 5: CASE_WEEK5 };
 
 // How long to wait for a lab we started to come online before giving up. A
 // hibernated pod resumes in about a minute, but a cold first build can run to
