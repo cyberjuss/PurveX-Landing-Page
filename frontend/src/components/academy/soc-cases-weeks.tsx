@@ -551,16 +551,16 @@ export const CASE_WEEK4: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does running the payload map to?", "Getting code to actually run on the host is one named tactic.", "The weapon was built and delivered in earlier cases. Here it finally runs. Code running on the host sits under one tactic. Which one?", () => <>Maps to Execution</>),
   ],
   queries: [
-    { t: "11:02", q: "Event | where EventID == 1 | where TimeGenerated > ago(1h)" },
-    { t: "11:05", q: 'Event | where EventID == 1 and RenderedDescription has "rundll32.exe"' },
-    { t: "11:08", q: 'Event | where EventID == 1 and RenderedDescription has "powershell" and RenderedDescription has "-enc"' },
+    { t: "11:02", q: "SecurityEvent | where EventID == 1 | where TimeGenerated > ago(1h)" },
+    { t: "11:05", q: 'SecurityEvent | where EventID == 1 and EventData has "rundll32.exe"' },
+    { t: "11:08", q: 'SecurityEvent | where EventID == 1 and EventData has "powershell" and EventData has "-enc"' },
   ],
   rule: {
     name: "Trusted binary launching encoded PowerShell",
-    kql: `Event
-| where Source == "Microsoft-Windows-Sysmon" and EventID == 1
-| extend Parent = extract(@"ParentImage: (.*)", 1, RenderedDescription)
-| extend Cmd = extract(@"CommandLine: (.*)", 1, RenderedDescription)
+    kql: `SecurityEvent
+| where EventID == 1
+| extend Parent = extract(@'ParentImage">([^<]+)', 1, EventData)
+| extend Cmd = extract(@'CommandLine">([^<]+)', 1, EventData)
 | where Parent has_any ("rundll32.exe", "regsvr32.exe", "mshta.exe")
 | where Cmd has "powershell" and Cmd has_any ("-enc", "-EncodedCommand")`,
   },
@@ -840,18 +840,21 @@ export const CASE_WEEK6: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does calling home for orders map to?", "A foothold talking to its operator is one named tactic.", "Both channels exist so the operator can send orders and receive data. A payload talking to its controller sits under one tactic. Which one?", () => <>Maps to Command and Control</>),
   ],
   queries: [
-    { t: "11:04", q: "Event | where EventID == 3 | where TimeGenerated > ago(24h)" },
-    { t: "11:07", q: "Event | where EventID == 3 | summarize count() by DestinationIp, DestinationPort" },
-    { t: "11:10", q: 'Event | where EventID == 22 | summarize count() by QueryName | where count_ > 200' },
+    { t: "11:04", q: "SecurityEvent | where EventID == 3 | where TimeGenerated > ago(24h)" },
+    { t: "11:07", q: 'SecurityEvent | where EventID == 3 | extend Dst = extract(@\'DestinationIp">([^<]+)\', 1, EventData), Port = extract(@\'DestinationPort">([^<]+)\', 1, EventData) | summarize count() by Dst, Port' },
+    { t: "11:10", q: 'SecurityEvent | where EventID == 22 | extend QueryName = extract(@\'QueryName">([^<]+)\', 1, EventData) | summarize count() by QueryName | where count_ > 200' },
   ],
   rule: {
     name: "Beacon with jitter or DNS fallback",
-    kql: `let web = Event
-| where EventID == 3 and not(ipv4_is_private(DestinationIp))
-| summarize Calls = count(), Spread = stdev(datetime_diff("minute", TimeGenerated, prev(TimeGenerated))) by DestinationIp, bin(TimeGenerated, 6h)
+    kql: `let web = SecurityEvent
+| where EventID == 3
+| extend Dst = extract(@'DestinationIp">([^<]+)', 1, EventData)
+| where isnotempty(Dst) and not(ipv4_is_private(Dst))
+| summarize Calls = count(), Spread = stdev(datetime_diff("minute", TimeGenerated, prev(TimeGenerated))) by Dst, bin(TimeGenerated, 6h)
 | where Calls >= 20;
-let dns = Event
+let dns = SecurityEvent
 | where EventID == 22
+| extend QueryName = extract(@'QueryName">([^<]+)', 1, EventData)
 | summarize Q = count() by QueryName, bin(TimeGenerated, 6h)
 | where Q >= 200;
 union web, dns`,
@@ -988,9 +991,9 @@ export const CASE_WEEK7: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does sending the data out map to?", "Getting stolen data off the network is one named tactic.", "This is the whole point of the intrusion: the data leaving for an outside host. Moving it off the network sits under one tactic. Which one?", () => <>Maps to Exfiltration</>),
   ],
   queries: [
-    { t: "13:04", q: 'Event | where EventID == 10 and RenderedDescription has "lsass.exe"' },
+    { t: "13:04", q: 'SecurityEvent | where EventID == 10 and EventData has "lsass.exe"' },
     { t: "13:08", q: 'SecurityEvent | where EventID == 4662 and Properties has "1131f6ad"' },
-    { t: "13:12", q: 'Event | where EventID == 11 and RenderedDescription has_any (".7z", ".zip", ".rar")' },
+    { t: "13:12", q: 'SecurityEvent | where EventID == 11 and EventData has_any (".7z", ".zip", ".rar")' },
   ],
   rule: {
     name: "Replication request from a non-DC account",
