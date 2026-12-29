@@ -35,11 +35,11 @@ function coachFor(o: {
       replies: [o.first, o.whyReply],
     },
     2: {
-      nudge: "You won't see the details here, just as you wouldn't see the attacker's screen. Your logs are the only witness, and you'll question them in step 3.",
+      nudge: "You won't watch the attack happen here, any more than you'd see the attacker's screen. The logs are your only witness, and you put them on the stand in step 3.",
       prompts: ["My events aren't appearing", "Why are the details hidden?"],
       replies: [
-        `Each event follows a path: ${o.where}, the monitoring agent, then your workspace. Which can you check first?`,
-        "You only have what the logs recorded, and the details are sealed. Which field do you read first?",
+        `An event travels before you ever see it: ${o.where}, then the agent, then your workspace. Which end of that can you check first?`,
+        "The details are sealed, so work from what the log recorded, not from what anyone told you. Which field do you read first?",
       ],
     },
     3: {
@@ -53,19 +53,19 @@ function coachFor(o: {
       replies: [o.ruleReply, o.quietReply],
     },
     5: {
-      nudge: "Classify on the evidence. Your comment should give Tier 2 everything they need to act.",
+      nudge: "Classify on evidence, not instinct. Your comment is what Tier 2 acts on, so it has to carry the why, not just the verdict.",
       prompts: ["True positive or benign?", "Are the two connected?", "What goes in my comment?"],
       replies: [
-        "What caused this incident? If the activity really happened and matches what your rule looks for, which classification fits? What evidence backs that up?",
+        "Start from cause. If the activity genuinely happened and matches what your rule hunts, which classification can you defend, and what evidence sits under it?",
         `Compare the two: ${o.actors}. The same pattern, the same host, a similar time? What would two unrelated events look like, and does this match it?`,
-        "Tier 2 reads this with no context. Who, what, where and when? What did you already rule out?",
+        "Tier 2 opens this cold. Who, what, where, when, and the one honest explanation you ruled out. Is all of that in the comment?",
       ],
     },
     6: {
-      nudge: "Write for the analyst who picks this up next: what happened, the timeline, how confident you are and what you decided.",
+      nudge: "Write for whoever picks this up next, not for yourself: what happened, the timeline, how sure you are and the call you made.",
       prompts: ["Is my summary clear enough?", "Which decision fits?"],
       replies: [
-        "Read your summary as if you'd just come on shift. In two lines, can you tell who did what, where, and when? What would you still need to ask?",
+        "Read it back as though you came on shift to it. In two lines, can a stranger see who did what, where, and when? What would they still have to ask you?",
         `Go back to ${o.lead}'s question: ${o.question}. Which decision follows from what you found, and what did you check to rule out an honest explanation?`,
       ],
     },
@@ -1050,7 +1050,7 @@ export const CASE_WEEK7: SocCaseDef = {
   close: {
     contain: "Thank you. Both accounts are disabled, the upload host is blocked and the krbtgt resets are scheduled. Leadership has your report.",
     escalate: "Thank you. I've taken the escalation, disabled both accounts and passed your note to incident response.",
-    close: "Thank you for the report. A service account dumping LSASS and asking for replication is never benign, so I've reopened it as a true positive. Look at why in the Coach review.",
+    close: "Thank you for the report. A service account dumping LSASS and asking the domain to replicate is never benign, so I've reopened it as a true positive. This is where the chain you have tracked since the week-one recon finally ends, and your report holds it together. Look at why in the Coach review.",
   },
-  closeTail: "Your rule stays on, so the next DCSync pages us within minutes.",
+  closeTail: "Your rule stays on, so the next DCSync pages us within minutes, early enough to stop it at the first account next time.",
 };
