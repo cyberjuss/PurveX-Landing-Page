@@ -5873,7 +5873,9 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-turn:has(.pc-text) .pc-reply__who { color: var(--pc-accent); }
 .pc-text { font-size: var(--ty-body); line-height: 1.65; color: var(--pc-text); }
 .pc-text > * + * { margin-top: 10px; }
-.pc-text strong { font-weight: 650; color: var(--pc-text); }
+/* Bold is the single loudest mark: the finding or the decision. In the coach
+   accent colour as well as weight, so it carries the one thing to read first. */
+.pc-text strong { font-weight: 680; color: var(--pc-accent); }
 .pc-text em { font-style: italic; color: var(--pc-text); }
 /* Underline for the one thing a student must not miss: offset off the baseline
    and in the coach accent, so it reads as deliberate emphasis, not a link. */
