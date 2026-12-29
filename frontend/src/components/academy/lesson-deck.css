@@ -999,9 +999,9 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 .lk__prose blockquote,
 .lk__prose .lk-note {
   display: grid;
-  gap: 7px;
-  margin: 4px 0;
-  padding: 14px 16px 15px 17px;
+  gap: 9px;
+  margin: 10px 0;
+  padding: 17px 20px 18px 20px;
   border: 1px solid var(--rd-line);
   border-left: 3px solid var(--rd-accent);
   background:
