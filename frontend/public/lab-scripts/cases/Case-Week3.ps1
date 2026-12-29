@@ -46,7 +46,11 @@ $isoPath   = Join-Path $dlDir $isoName
 $sourceUrl = "https://secure-purvex-docs.com/q3/rebalance"   # fictional lookalike, never contacted
 $sourceHost = "secure-purvex-docs.com"
 
-if ($Undo) {
+# Everything this plant leaves behind, reversed in one place: the downloaded
+# ISO, the folders the plant had to create (removed only if still empty), any
+# throwaway Edge profile a prior run left in TEMP, and the marker. Used by -Undo
+# and, as a self-clean, at the head of every plant so a re-open starts clean.
+function Invoke-CaseCleanup {
     Remove-Item -LiteralPath $isoPath -Force -ErrorAction SilentlyContinue
     # Remove the Downloads folder and the profile root only if the plant left
     # them empty (it created them for a profile that was not logged in).
@@ -56,12 +60,23 @@ if ($Undo) {
             if ($kids.Count -eq 0) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
         }
     }
+    # Throwaway Edge profiles from any run that was interrupted before its finally
+    # block could delete them.
+    Get-ChildItem -LiteralPath $env:TEMP -Filter "pvx-edge-*" -Directory -ErrorAction SilentlyContinue |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+}
+
+if ($Undo) {
+    Invoke-CaseCleanup
     return
 }
 
 # --- plant -----------------------------------------------------------------
+# Self-clean first: reverse any prior plant so a re-open never stacks a stale
+# download or a stale mark-of-the-web stream, and no orphan profile is left behind.
 if (-not (Test-Path $stateDir)) { New-Item -ItemType Directory -Path $stateDir -Force | Out-Null }
+Invoke-CaseCleanup
 if (-not (Test-Path $dlDir))    { New-Item -ItemType Directory -Path $dlDir -Force | Out-Null }
 
 $startedAt = (Get-Date).ToUniversalTime()

@@ -39,15 +39,25 @@ $sourceUrl = "https://secure-purvex-docs.com/q3/rebalance"
 
 $files = @($iso, $lnk, $dll, $pdf)
 
-if ($Undo) {
+# Everything this plant leaves behind, reversed in one place: the four files
+# (each ADS stream goes with its file) and the marker. Used by -Undo and, as a
+# self-clean, at the head of every plant so a re-open starts from a clean share.
+function Invoke-CaseCleanup {
     foreach ($f in $files) { Remove-Item -LiteralPath (Join-Path $share $f) -Force -ErrorAction SilentlyContinue }
     Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+}
+
+if ($Undo) {
+    Invoke-CaseCleanup
     return
 }
 
 # --- plant -----------------------------------------------------------------
+# Self-clean first: reverse any prior plant so a re-open never stacks files or
+# leaves a stale mark-of-the-web stream behind.
 if (-not (Test-Path $stateDir)) { New-Item -ItemType Directory -Path $stateDir -Force | Out-Null }
 if (-not (Test-Path $share))    { New-Item -ItemType Directory -Path $share -Force | Out-Null }
+Invoke-CaseCleanup
 
 $startedAt = (Get-Date).ToUniversalTime()
 $inert = "PurveX training artifact. Benign. No code, never executed. Planted for a Phase 2 SOC case."
