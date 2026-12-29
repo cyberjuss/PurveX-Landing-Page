@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAcademyStudent } from "@/lib/academy-student";
-import { plantCaseAndRead, type PlantFailReason } from "@/lib/academy-hosted";
-import { gradeCase, loadCaseRun, saveCaseRun, saveCaseScore } from "@/lib/academy-case-runs";
+import { cleanupCaseLab, plantCaseAndRead, type PlantFailReason } from "@/lib/academy-hosted";
+import { deleteCaseRun, gradeCase, loadCaseRun, saveCaseRun, saveCaseScore } from "@/lib/academy-case-runs";
 
 // What to tell the student for each way a plant can fail. Transient ones read as
 // "wait a moment"; the rest name the real problem so it is not a mystery.
@@ -32,6 +32,9 @@ export const maxDuration = 120;
 //                      console can build this week's live case.
 //   action "grade"  -> score the ten hunt flags against the stored run record.
 //   action "status" -> the student's stored run for the week, if any.
+//   action "undo"   -> run Case-Week<n>.ps1 -Undo on the pod to remove what the
+//                      case planted, and forget the stored run, so the case and
+//                      the lab both return to baseline without a full pod rebuild.
 //
 // Only weeks with a live plant are accepted; the rest stay in preview.
 
@@ -69,6 +72,22 @@ export async function POST(request: Request) {
     }
     await saveCaseRun(student.id, week, result.record);
     return NextResponse.json({ ok: true, record: result.record });
+  }
+
+  if (action === "undo") {
+    const run = await loadCaseRun(student.id, week);
+    // Tear the plant down on the pod first. False means the lab is not reachable
+    // (off, or SSM still warming), so the artifacts are still out there: leave
+    // the stored run in place and say so, rather than claiming a clean teardown.
+    const sent = await cleanupCaseLab(student.id, script);
+    if (!sent) {
+      return NextResponse.json(
+        { error: "Your lab is not reachable, so the case could not be cleaned up. Start your lab, then try again.", retryable: true },
+        { status: 409 },
+      );
+    }
+    await deleteCaseRun(student.id, week);
+    return NextResponse.json({ ok: true, hadRun: Boolean(run) });
   }
 
   if (action === "grade") {
