@@ -199,7 +199,7 @@ export const CASE_DEMO: SocCaseDef = {
   triageIncident: "INC-1207",
   severity: "Medium",
   msgs: {
-    replay: <p>Range has the session from the alert. Replay it on DC01 and confirm every event lands in Sentinel. I&apos;ve kept the account and the commands out of this view: finding them is your job.</p>,
+    replay: <p>Range has the session from the alert. Replay it on DC01 so every event lands in Sentinel. The account and the commands are off this screen, because finding them is the work, not the setup.</p>,
     hunt: <p>Everything is in Sentinel. Work the burst end to end and bring me ten answers, from who ran it through to the command they used to map the domain&apos;s trusts. Start broad and then narrow: pull every process event from the last hour, then filter by account. It all comes from your own telemetry.</p>,
     detect: (v) => <p>So it was <strong>{v.account}</strong>: {v.commands.length} commands in under two minutes, starting with <span className="sm-mono">{v.commands[0]}</span>. We only caught it because Defender happened to flag it. Build me a rule that catches the next one on its own, without paging us every time IT runs net user.</p>,
     triage: <><p>Your rule has its first catch: <strong>r.alvarez</strong>, running the same pattern on DC01. Treat it as real from here on. Two finance accounts mapping the domain on the same day is no longer one curious user.</p><p>Work the incident and tell me whether the two are connected.</p></>,

@@ -285,7 +285,7 @@ export const CASE_WEEK2: SocCaseDef = {
   triageIncident: "INC-1081",
   severity: "High",
   msgs: {
-    replay: <p>Range has the container the gateway held. Replay it on DC01 so every file it unpacks lands in Sentinel, where you can read it without running it. The contents are sealed on this screen on purpose. What it is and what it would launch are yours to prove.</p>,
+    replay: <p>Range has the container the gateway held. Replay it on DC01 so every file it unpacks lands in Sentinel, where you can read it without running it. The contents are sealed here on purpose. What the file is and what it would launch are the findings, so you prove them from the events.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from what the attachment really is through to the tactic behind it. Take the container apart one file at a time: pull every file extracted from the image, then read the shortcut&apos;s target and the hidden file&apos;s hash.</p>,
     detect: () => <p>So it is an ISO whose shortcut runs <span className="sm-mono">rundll32.exe update.dll,Start</span>, with a decoy PDF over the top. We only caught it because the gateway held it. Build me a rule that flags the next container-plus-shortcut the moment it lands, without paging us when IT saves a real software image.</p>,
     triage: <><p>Your rule earned its place overnight: a second container, new name, the same shortcut and the same DLL inside, saved again by <strong>MailGateway.exe</strong>. One was a sample. Two, still arriving, is a campaign.</p><p>Work the incident and tell me whether it is the same build.</p></>,
@@ -429,7 +429,7 @@ export const CASE_WEEK3: SocCaseDef = {
   triageIncident: "INC-1082",
   severity: "High",
   msgs: {
-    replay: <p>Range has the delivery as Sam&apos;s machine saw it. Replay it on DC01 so every step lands in Sentinel. The source and the recipient are sealed. A delivery finding lives or dies on those two, so you find them rather than read them off me.</p>,
+    replay: <p>Range has the delivery as Sam&apos;s machine saw it. Replay it on DC01 so every step lands in Sentinel. The source and the recipient are sealed. A delivery finding lives or dies on those two, so you prove them from the telemetry, not from me.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from what wrote the file through to the tactic it opens. Trace the delivery from the disk back to the page.</p>,
     detect: (v) => <p>So the browser built it from a page on <strong>{v.answers.f2[0]}</strong>, one dressed to look like ours, with no attachment for the filter to catch. Build me a rule that flags a disk image written straight by a browser, without paging us when someone downloads a real PDF from the intranet.</p>,
     triage: <><p>Your rule already caught the next one: the same smuggled container, this time dropped on <strong>k.obrien</strong>. One link was a test. Two is the team being worked through an inbox at a time.</p><p>Work the incident and tell me whether the same page served both.</p></>,
@@ -575,7 +575,7 @@ export const CASE_WEEK4: SocCaseDef = {
   triageIncident: "INC-1083",
   severity: "High",
   msgs: {
-    replay: <p>Range has the chain exactly as it ran when the shortcut was opened. Replay it on DC01 so every process in it lands in Sentinel. The account and the steps are off this screen. Reading a chain back from the telemetry is the whole skill here, so it is yours to do.</p>,
+    replay: <p>Range has the chain exactly as it ran when the shortcut was opened. Replay it on DC01 so every process in it lands in Sentinel. The account and the steps are sealed, because reading the chain back from the telemetry is the whole skill here.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from who ran it through to the tactic it lands on. Walk the chain from the double-click to the download.</p>,
     detect: (v) => <p>So the shortcut ran rundll32, which started an encoded PowerShell that pulled <span className="sm-mono">{v.answers.f4[0]}</span> from {v.answers.f3[0]}. A trusted binary launching encoded PowerShell is the tell. Build me a rule for that, without paging us when an admin runs a signed, named script.</p>,
     triage: <><p>Your rule caught the same chain on a second machine, run by <strong>k.obrien</strong>. The download is on two hosts now, both reaching out or about to. Treat every hit as live from here.</p><p>Work the incident and tell me whether it is one operator on both.</p></>,
@@ -719,7 +719,7 @@ export const CASE_WEEK5: SocCaseDef = {
   triageIncident: "INC-1085",
   severity: "Critical",
   msgs: {
-    replay: <p>Range has every change the stage made to survive a restart. Replay it on DC01 so all of them land in Sentinel. The names are sealed. Finding all of them, not just the first that surfaces, is the point of this one, so I am leaving them to you.</p>,
+    replay: <p>Range has every change the stage made to survive a restart. Replay it on DC01 so every one lands in Sentinel. The names are sealed. Finding all of them, not just the first that surfaces, is the point of this one.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from the Run key name through to the tactic behind it. Find every way back, not just the first.</p>,
     detect: (v) => <p>So it set itself to restart three ways: a Run key, the service <strong>{v.answers.f3[0]}</strong> and a task, all starting <span className="sm-mono">{v.answers.f4[0]}</span> from a user profile. Build me a rule for autostarts that point into a profile, without paging us when a real updater registers in Program Files.</p>,
     triage: <><p>Your rule caught the same three-way persistence under <strong>k.obrien</strong>&apos;s profile. This is not one machine getting unlucky. The same stage is dug in on two the same deliberate way.</p><p>Work the incident and tell me whether one hand set up both.</p></>,
@@ -874,7 +874,7 @@ union web, dns`,
   triageIncident: "INC-1084",
   severity: "High",
   msgs: {
-    replay: <p>Range has a full day of the payload&apos;s traffic. Replay it on DC01 so every call it makes lands in Sentinel. The destination is sealed. A beacon hides in how ordinary it looks, so picking it out of a day of noise is yours to do.</p>,
+    replay: <p>Range has a full day of the payload&apos;s traffic. Replay it on DC01 so every call it makes lands in Sentinel. The destination is sealed. A beacon hides in how ordinary it looks, so the work is picking it out of a day of noise.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from where it calls through to the tactic it serves. Measure the beacon through the jitter and find the fallback.</p>,
     detect: (v) => <p>So it beacons to <strong>{v.answers.f1[0]}</strong> on {v.answers.f2[0]}, about every {v.answers.f3[0]} minutes with jitter, and tunnels over DNS to {v.answers.f4[0]} when blocked. Build me a rule that catches a beacon through the jitter and the DNS fallback, without paging us when Windows Update checks in.</p>,
     triage: <><p>Your rule caught a second beacon, from <strong>svchost-helper.exe</strong>, on the same channel. They built in a spare. Kill the first process and this one keeps the line open.</p><p>Work the incident and tell me whether both answer to the same server.</p></>,
@@ -1019,7 +1019,7 @@ export const CASE_WEEK7: SocCaseDef = {
   triageIncident: "INC-1080",
   severity: "Critical",
   msgs: {
-    replay: <p>Range has the last thing they did with the access they built, the payoff the whole chain was leading to. Replay it on DC01 so every event lands in Sentinel. The accounts and the destination are sealed. Pulling the credential theft, the replication and the exfiltration into one account of what happened is the job here, so it is yours.</p>,
+    replay: <p>Range has the last thing they did with the access they built, the payoff the whole chain was leading to. Replay it on DC01 so every event lands in Sentinel. The accounts and the destination are sealed. Pulling the credential theft, the replication and the exfiltration into one account of what happened is the job here.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from what dumped LSASS through to the tactic it completes. Tie the credential theft, the replication and the exfil into one objective.</p>,
     detect: (v) => <p>So <strong>{v.answers.f1[0]}</strong> read LSASS, <strong>{v.account}</strong> ran a DCSync for the domain&apos;s hashes, and the client data left as <span className="sm-mono">{v.answers.f3[0]}</span> to {v.answers.f4[0]}. Build me a rule that catches a DCSync from anything that is not a domain controller, without paging us when DC02 replicates.</p>,
     triage: <><p>Your rule caught a second replication request, from <strong>svc-sql</strong>. That is another service account in their hands, so disabling the first would not have stopped them. This runs deeper than one login.</p><p>Work the incident and tell me whether both pulled the same data.</p></>,
