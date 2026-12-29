@@ -102,9 +102,8 @@ export const CASE_WEEK0: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>This is your first shift on the desk, so I will walk you in gently. Defender raised a single alert overnight. A file was written to the Finance share at an hour when no one in Accounts Payable is working, and the name on it reads like a remittance notice from a vendor. A name that familiar is exactly why it is worth a proper look rather than a glance.</>,
-    <>The SOC Assistant has already written up what it thinks happened, and that is where most of the risk sits. An AI summary is a starting point, not a verdict. Your job is to open the raw logs and check its claims against the evidence, one fact at a time, so that what we file is what the telemetry actually shows and not what a model guessed.</>,
-    <>If this turns out to be someone planting a file on the finance server, the people upstairs will want it in plain language. What the file is, who put it there, and whether it has any business being there. Accounts Payable starts the day soon, so I want it worked and filed before they do.</>,
+    <>Your first shift, and you already have one. Defender caught a file dropped on the Finance share overnight, named like a vendor remittance, written at an hour nobody in Accounts Payable is awake.</>,
+    <>The SOC Assistant has already called it. Do not take its word. Open the raw logs and check its story one fact at a time, because Accounts Payable opens soon and whatever we file has to hold up.</>,
     <>Replay the overnight activity in your lab first. Then here is what I need from you:</>,
   ],
   briefTasks: [
@@ -233,9 +232,8 @@ export const CASE_WEEK2: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: MARCUS,
   brief: [
-    <>Riley&apos;s sweep last week was the reconnaissance, the attacker quietly learning the shape of our domain. This is the next thing they do with that map. They build the weapon to move on it. The mail gateway stopped an attachment bound for Wealth Management and kept a copy before anyone opened it, dressed up as a quarterly rebalance summary.</>,
-    <>On the surface it is a document a client adviser would expect to receive. Underneath, it is a disk image a victim double-clicks to mount, and inside that image is a shortcut that quietly launches a signed Windows tool against a hidden file. Nothing about it looks like a program, which is the whole design. I want it taken apart in a lab, never on someone&apos;s desk, so we learn what it would do without giving it the chance to do it.</>,
-    <>If one copy reached the gateway, more are on the way, and the endpoint and mail teams can only block what we can describe to them. So I need this in terms they can act on today. What the file really is, what the shortcut inside it runs, and the fingerprint of the thing it hides.</>,
+    <>Riley&apos;s sweep last week was the attacker learning our ground. This is the weapon they built to move on it. The gateway caught it bound for Wealth Management, dressed as a rebalance summary, and kept a copy.</>,
+    <>It looks like a document. It is a disk image hiding a shortcut that fires a signed Windows tool at a concealed file. I want it torn apart in a lab, never on a desk, before the next copy gets through to someone who opens it.</>,
     <>Replay the saved container in your lab first. Then here is what I need from you:</>,
   ],
   briefTasks: [
@@ -374,9 +372,8 @@ export const CASE_WEEK3: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Marcus took the weapon apart last week, so we already know what the file is. What that leaves open is how it reached anyone, and this morning we got the answer. Sam Whitfield reported a rebalance link that felt off, and the same container Marcus analysed is now sitting in his Downloads.</>,
-    <>Here is the part that should bother us. It did not arrive as an email attachment, so the mail filter never saw it. Sam opened a web page, and the page&apos;s own code assembled the file directly in his browser and wrote it to disk. That is how a file we would have blocked on sight walks straight past the one control we trust most.</>,
-    <>I cannot tell the web and mail teams what to change until the delivery is nailed down. Where it came from, what wrote it, when it landed, and whether Sam is the only one who got the link or just the first.</>,
+    <>Marcus told us what the file is. This morning we found out how it got in. Sam flagged an off-looking rebalance link, and the same container is now sitting in his Downloads.</>,
+    <>No attachment, no mail alert. The web page built the file right in his browser and wrote it to disk, straight past the filter we trust most. I need the delivery pinned down before the web and mail teams can block the next one.</>,
     <>Replay the delivery in your lab and find it in Sentinel. Then here is what I need from you:</>,
   ],
   briefTasks: [
@@ -521,9 +518,8 @@ export const CASE_WEEK4: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Remember the disk image that landed in Sam Whitfield&apos;s Downloads last week, the one dressed up as a portfolio rebalance summary and written straight to disk by the web page so the mail filter never saw it. This morning Sam double-clicked it. The image mounted like a CD, and a shortcut tucked inside it ran the moment it opened. That is the whole trick of hiding malware in a disk image. The real thing sits behind a file the user believes is a document.</>,
-    <>The shortcut did not run anything that looks hostile at a glance. It called rundll32, a signed Windows tool that ships on every machine, and fed it a small DLL that quietly started an encoded PowerShell command. That command reached out to the internet and pulled a second file down onto DC01. So one finance user opening one attachment has turned into unknown code running on a domain controller, with a fresh payload already sitting on disk, and I do not yet know what that payload is built to do.</>,
-    <>That downloaded file is the next stage, and it has not woken up yet. I would rather we read the whole chain now than explain to the CISO later why we watched it arrive and stayed quiet. I am briefing upstairs this afternoon, so I need the plain-terms version of all of it, meaning what Sam actually opened, what ran when he opened it, where it called out, and what it left behind.</>,
+    <>The disk image we flagged in Sam&apos;s Downloads last week just got double-clicked. It mounted, a hidden shortcut fired, and something is running on DC01 now that nobody approved.</>,
+    <>A signed Windows tool ran an encoded command, called out, and pulled down a second file that has not moved yet. One finance user, one attachment, and we are a step from losing the domain controller. I brief the CISO this afternoon, so I need the whole chain before that payload wakes up.</>,
     <>Replay the execution in your lab and read it back in Sentinel. Then here is what I need from you:</>,
   ],
   briefTasks: [
@@ -667,9 +663,8 @@ export const CASE_WEEK5: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>The file Sam&apos;s shortcut pulled down last week did not run once and disappear. It settled in. Before it did anything noisy it made sure it would survive a reboot, because an intruder who has to break in again every morning is an intruder who gets caught.</>,
-    <>It has wired itself to restart in more than one place, and that is deliberate. A startup entry under the user, a service, a scheduled task, each one pointing back at the same downloaded file. The reason it matters is plain. If we find two of the three, wipe the machine and call it clean, the third quietly brings the whole thing back by morning, and all we have taught them is to hide the next one better.</>,
-    <>So I do not want most of the ways back in. I want every one of them, listed together, so that when the machine is cleaned there is nothing left behind to reopen the door.</>,
+    <>The file Sam pulled down last week did not run once and leave. It dug in, wiring itself to survive a reboot in more than one place at once.</>,
+    <>That is deliberate. Clean two ways back in, miss the third, and it is running again by morning. I do not want most of them. I want every last one, so clean-up leaves nothing behind to reopen the door.</>,
     <>Replay what it did in your lab and work it in Sentinel. Then here is what I need from you:</>,
   ],
   briefTasks: [
@@ -814,9 +809,8 @@ export const CASE_WEEK6: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Now we know what all that persistence was protecting. The payload that dug in last week has started calling out, quietly and on a clock, waiting to be told what to do next. This is the operator reaching back in to steer it.</>,
-    <>It is built not to be noticed. The calls go out on a schedule, but the gaps between them are deliberately uneven, so a simple fixed-interval rule never sees the rhythm. And if we block the obvious channel, it does not give up. It hides its traffic inside ordinary DNS lookups and keeps talking. Pull the plug too early and we close one door, learn nothing, and hand them the quiet way out.</>,
-    <>So I want the channel measured before we touch it. Where it calls, on what port, how often underneath the jitter, and the fallback it runs to when the main line goes down. Then we cut both at once.</>,
+    <>Now we know what all that persistence was guarding. The payload is calling out, quietly, on a clock, waiting for orders.</>,
+    <>It is built to be missed. The beacons jitter so a fixed-interval rule never catches the rhythm, and block the obvious channel and it tunnels out over DNS instead. Measure both before we cut, or we close one door and learn nothing while they slip to the other.</>,
     <>Replay a day of its traffic in your lab and work it in Sentinel. Then here is what I need from you:</>,
   ],
   briefTasks: [
@@ -969,9 +963,8 @@ export const CASE_WEEK7: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Everything since the first week&apos;s recon was leading here. The map, the weapon, the delivery, the foothold, the quiet channel back to the operator, all of it was setup for this one move. Last night they used the access they had spent weeks building to go after the thing they actually came for.</>,
-    <>They read the credentials straight out of the domain controller&apos;s memory, then used them to ask the controller to hand over its password database the way one domain controller asks another. With that in hand they packed the finance data into a single archive and shipped it to an outside host. In plain terms, the firm&apos;s credentials and its client data left the building, and the account that carried it out had no business doing any of it.</>,
-    <>This is the report leadership will read, so it has to stand on the whole kill chain and not just the last step. I need it end to end. How they took the credentials, what they gathered, and exactly where it went.</>,
+    <>Every week since the recon was building to last night. They used the access they spent a month earning and went for what they came for.</>,
+    <>They tore the credentials out of the domain controller&apos;s memory, made it hand over its password database, packed the finance data into one archive, and shipped it out. Credentials and client data, gone. This is the report leadership reads, so I need the whole chain, end to end.</>,
     <>Replay the activity in your lab and work it in Sentinel. Then here is what I need from you:</>,
   ],
   briefTasks: [
