@@ -405,16 +405,16 @@ export const CASE_WEEK3: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does getting a file onto a victim's machine map to?", "The first foothold on a target is one named tactic.", "This is the attacker's way in, the first file to land on a real victim. Getting that foothold sits under one tactic. Which one?", () => <>Maps to Initial Access</>),
   ],
   queries: [
-    { t: "09:22", q: 'Event | where EventID in (11, 15) | where RenderedDescription has ".iso"' },
-    { t: "09:25", q: 'Event | where EventID == 15 | extend Url = extract(@"HostUrl=(\\S+)", 1, RenderedDescription)' },
-    { t: "09:28", q: 'Event | where EventID == 11 and RenderedDescription has ".iso" | summarize dcount(Computer)' },
+    { t: "09:22", q: 'SecurityEvent | where EventID in (11, 15) | where EventData has ".iso"' },
+    { t: "09:25", q: 'SecurityEvent | where EventID == 15 | extend Url = extract(@"HostUrl=(\\S+)", 1, EventData)' },
+    { t: "09:28", q: 'SecurityEvent | where EventID == 11 and EventData has ".iso" | summarize dcount(Computer)' },
   ],
   rule: {
     name: "Disk image written by a browser",
-    kql: `Event
-| where Source == "Microsoft-Windows-Sysmon" and EventID == 11
-| extend File = extract(@"TargetFilename: (.*)", 1, RenderedDescription)
-| extend Writer = extract(@"Image: (.*)", 1, RenderedDescription)
+    kql: `SecurityEvent
+| where EventID == 11
+| extend File = extract(@'TargetFilename">([^<]+)', 1, EventData)
+| extend Writer = extract(@'Image">([^<]+)', 1, EventData)
 | where File matches regex @"\\.(iso|img|vhd)$"
 | where Writer has_any ("msedge.exe", "chrome.exe", "firefox.exe")`,
   },

@@ -83,8 +83,6 @@ if (-not $edge) {
 
 # A loopback page that smuggles the inert ISO: the script rebuilds the bytes in
 # the browser and saves them as a download, with no attachment anywhere.
-$port = 49732
-$prefix = "http://127.0.0.1:$port/"
 $html = @"
 <!doctype html><html><body><script>
 var b="$inertB64";
@@ -100,19 +98,38 @@ document.body.appendChild(el); el.click();
 $htmlBytes = [Text.Encoding]::UTF8.GetBytes($html)
 
 $listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add($prefix)
 $udd = Join-Path $env:TEMP ("pvx-edge-" + [Guid]::NewGuid().ToString("N"))
 $dbg = 49733
 $proc = $null
 $downloaded = $false
+$navUrl = $null
 
 try {
-    $listener.Start()
+    # Serve on a wildcard binding so the browser can reach the page by the
+    # lookalike name (resolved to loopback for this one launch, below). That is
+    # what lets the browser's own download record the lookalike as the source, so
+    # Sysmon event 15 carries one honest origin and never leaks 127.0.0.1. Port 80
+    # keeps the recorded URL clean; fall back to a high port if 80 is taken.
+    $port = 0
+    foreach ($try in @(80, 49732)) {
+        try {
+            $l2 = New-Object System.Net.HttpListener
+            $l2.Prefixes.Add("http://+:$try/")
+            $l2.Start()
+            $listener = $l2; $port = $try; break
+        } catch { try { $l2.Close() } catch { } }
+    }
+    if ($port -eq 0) { throw "Could not bind an HTTP listener on port 80 or 49732." }
+    $portPart = if ($port -eq 80) { "" } else { ":$port" }
+    $navUrl = "http://$sourceHost$portPart/q3/rebalance"
 
     # Launch the real Edge, headless, with a throwaway profile and DevTools open.
+    # --host-resolver-rules maps the lookalike to loopback for this launch only,
+    # so nothing external is contacted and no hosts file is touched.
     $edgeArgs = @(
         "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
         "--disable-features=DownloadBubble,DownloadBubbleV2",
+        "--host-resolver-rules=MAP $sourceHost 127.0.0.1",
         "--user-data-dir=$udd", "--remote-debugging-port=$dbg", "about:blank")
     $proc = Start-Process -FilePath $edge -ArgumentList $edgeArgs -PassThru -WindowStyle Hidden
 
@@ -141,7 +158,7 @@ try {
     $dlEsc = $dlDir.Replace('\', '\\')
     Send-Cdp $ws 1 "Page.enable" $null
     Send-Cdp $ws 2 "Page.setDownloadBehavior" ('{"behavior":"allow","downloadPath":"' + $dlEsc + '"}')
-    Send-Cdp $ws 3 "Page.navigate" ('{"url":"' + $prefix + '"}')
+    Send-Cdp $ws 3 "Page.navigate" ('{"url":"' + $navUrl + '"}')
 
     # Serve requests and watch for the file, up to ~30s.
     $deadline = (Get-Date).AddSeconds(30)
@@ -183,14 +200,20 @@ if (-not $downloaded) {
     return
 }
 
-# The mark of the web a real smuggled download carries: internet zone, named with
-# the lookalike source. Written here because the real fetch was loopback and the
-# lookalike must never be contacted; the file itself is a genuine browser download.
-try {
-    $zone = "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=$sourceUrl`r`nHostUrl=$sourceUrl"
-    Set-Content -LiteralPath $isoPath -Stream "Zone.Identifier" -Value $zone -ErrorAction SilentlyContinue
+# The mark of the web. The browser writes its own when it downloads, naming the
+# lookalike (resolved to loopback) with the internet zone -- which is exactly the
+# telemetry the case wants, so it is kept as is. Only if that stream is missing or
+# does not read as ZoneId=3 from the lookalike does the plant normalise it, so a
+# host that classifies the download differently still grades.
+$have = ""
+try { $have = (Get-Content -LiteralPath $isoPath -Stream "Zone.Identifier" -ErrorAction SilentlyContinue) -join "`n" } catch { }
+if (-not ($have -match "ZoneId=3" -and $have -match [Regex]::Escape($sourceHost))) {
+    try {
+        $zone = "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=$sourceUrl`r`nHostUrl=$sourceUrl"
+        Set-Content -LiteralPath $isoPath -Stream "Zone.Identifier" -Value $zone -ErrorAction SilentlyContinue
+    }
+    catch { Write-Host "  Could not write the mark-of-the-web stream: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
-catch { Write-Host "  Could not write the mark-of-the-web stream: $($_.Exception.Message)" -ForegroundColor Yellow }
 
 # Let Sysmon flush file-create and stream-create events, then read the delivery
 # back so the answer key is the telemetry, not a guess.
