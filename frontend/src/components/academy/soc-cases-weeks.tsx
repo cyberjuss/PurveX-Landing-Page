@@ -515,11 +515,13 @@ export const CASE_WEEK4: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Sam opened it. The container from your delivery case ran, and whatever it pulled down is sitting on that machine now. I need the whole chain before the next stage wakes up and does something I have to explain upstairs.</>,
-    <>Replay the execution in your lab and read it in Sentinel. Then here is what I need from you:</>,
+    <>Remember the disk image that landed in Sam Whitfield&apos;s Downloads last week, the one dressed up as a portfolio rebalance summary and written straight to disk by the web page so the mail filter never saw it. This morning Sam double-clicked it. The image mounted like a CD, and a shortcut tucked inside it ran the moment it opened. That is the whole trick of hiding malware in a disk image. The real thing sits behind a file the user believes is a document.</>,
+    <>The shortcut did not run anything that looks hostile at a glance. It called rundll32, a signed Windows tool that ships on every machine, and fed it a small DLL that quietly started an encoded PowerShell command. That command reached out to the internet and pulled a second file down onto DC01. So one finance user opening one attachment has turned into unknown code running on a domain controller, with a fresh payload already sitting on disk, and I do not yet know what that payload is built to do.</>,
+    <>That downloaded file is the next stage, and it has not woken up yet. I would rather we read the whole chain now than explain to the CISO later why we watched it arrive and stayed quiet. I am briefing upstairs this afternoon, so I need the plain-terms version of all of it, meaning what Sam actually opened, what ran when he opened it, where it called out, and what it left behind.</>,
+    <>Replay the execution in your lab and read it back in Sentinel. Then here is what I need from you:</>,
   ],
   briefTasks: [
-    <>Tell me what the shortcut actually ran, where it reached out to, and what it pulled down</>,
+    <>Walk me through the chain in order, from the double-click to the file it pulled down, in terms I can put in front of the CISO</>,
     <>Build a rule that catches a trusted binary launching an encoded PowerShell</>,
     <>Send me an exploitation finding with the host to block and the download to hunt for everywhere else</>,
   ],
