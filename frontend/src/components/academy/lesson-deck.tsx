@@ -423,9 +423,7 @@ export function LessonDeck({
                           </span>
                         ) : null}
                       </span>
-                    ) : (
-                      s.title !== label && <span className="rd-kicker">{label}</span>
-                    )}
+                    ) : null}
                     {/* On the long page the banner above already names the section. */}
                     {!(scroll && s.activity) && (
                       <h2 className="lk__title">
