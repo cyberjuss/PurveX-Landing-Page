@@ -73,6 +73,12 @@
 .pp-certs span.is-done { font-weight: 600; color: var(--pp-good); }
 
 /* Hands-on experience: the work on the left, its screenshots on the right. */
+/* The role toggle above the work list, shown when the student targets two tracks. */
+.pp-tracks { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-top: 20px; padding: 3px; border: 1px solid var(--pp-line); background: var(--pp-bg-2); border-radius: 3px; }
+.pp-tracks button { height: 32px; padding: 0 16px; border: 0; border-radius: 2px; background: none; font: inherit; font-size: var(--ty-note); font-weight: 600; color: var(--pp-ink-3); cursor: pointer; }
+.pp-tracks button:hover { color: var(--pp-ink); }
+.pp-tracks button[aria-pressed="true"] { background: var(--pp-accent); color: #fff; }
+.pp-tracks + .pp-jobs { margin-top: 8px; }
 .pp-jobs { list-style: none; margin: 20px 0 0; padding: 0; }
 .pp-jobs > li { padding: 22px 0; border-top: 1px solid var(--pp-line); }
 .pp-jobs > li.has-shots { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: start; gap: 24px; }

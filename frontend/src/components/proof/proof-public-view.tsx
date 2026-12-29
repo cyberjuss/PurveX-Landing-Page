@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { ClipScroller } from "@/components/proof/clip-scroller";
-import { ProofGallery } from "@/components/proof/proof-gallery";
+import { ProofWork, type WorkCard } from "@/components/proof/proof-work";
 import { ProofPrintButton } from "@/components/proof/proof-print-button";
 import { certStatusText, SHOTS_PER_ITEM } from "@/lib/academy-proof";
+import { trackChoicesFor } from "@/lib/academy-track";
 import { groupIcon } from "@/lib/academy-proof-icons";
 import { badgeInitials, TIER_LABEL } from "@/lib/academy-competencies";
 import { RankEmblem } from "@/components/academy/rank-emblem";
@@ -76,7 +77,7 @@ export function ProofPublicView({
   printable = true,
 }: {
   settings: ProofSettings;
-  data: Pick<ProofData, "items" | "skills" | "roleName" | "lastLabCheck"> & Partial<Pick<ProofData, "roleNames" | "certs" | "clips" | "competencies" | "rank" | "ready">> & { shots: Shot[] };
+  data: Pick<ProofData, "items" | "skills" | "roleName" | "lastLabCheck"> & Partial<Pick<ProofData, "roleNames" | "roles" | "track" | "certs" | "clips" | "competencies" | "rank" | "ready">> & { shots: Shot[] };
   /** Where each screenshot loads from. The student's own preview uses blob URLs. */
   shotSrc?: (id: string) => string;
   /** Where each challenge clip streams from. Null shows the card without a player. */
@@ -130,6 +131,20 @@ export function ProofPublicView({
   const sortedItems = featured.length
     ? [...data.items].sort((a, b) => Number(featured.includes(b.job)) - Number(featured.includes(a.job)))
     : data.items;
+  // The work list, with shots resolved to plain URLs so the interactive toggle
+  // (a client island) needs no functions passed across the boundary.
+  const workCards: WorkCard[] = sortedItems.map((it) => ({
+    job: it.job,
+    title: it.title,
+    actions: it.actions,
+    verified: it.verified,
+    group: it.group,
+    from: it.from,
+    featured: featured.includes(it.job),
+    shots: shotsFor(it.job).map((s) => ({ src: shotSrc(s.id), caption: s.caption })),
+  }));
+  const trackChoices = trackChoicesFor(data.roles ?? []);
+  const defaultTrack = data.track ?? "soc";
 
   const actions = (
     <>
@@ -235,44 +250,7 @@ export function ProofPublicView({
             {data.items.some((it) => it.verified) && " Tasks marked Verified by PurveX were confirmed in a lab PurveX built, not self-reported."}
             {data.lastLabCheck && ` Last checked ${day(data.lastLabCheck)}.`}
           </p>
-          <ul className="pp-jobs">
-            {sortedItems.map((it) => {
-              const shots = shotsFor(it.job);
-              const isFeatured = featured.includes(it.job);
-              return (
-                <li key={it.job} className={shots.length ? "has-shots" : ""}>
-                  <div className="pp-job">
-                    <h3>
-                      {it.title}
-                      {isFeatured && (
-                        <span className="pp-featured" title="One of the student's top picks">
-                          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none">
-                            <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-                          </svg>
-                          Top pick
-                        </span>
-                      )}
-                      {it.verified && (
-                        <span className="pp-verified" title="From a lab PurveX built, not a self-report">
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
-                            <path d="M8.5 12l2.5 2.5 4.5-5" />
-                          </svg>
-                          Verified by PurveX
-                        </span>
-                      )}
-                    </h3>
-                    <ul className="pp-act">
-                      {it.actions.map((a) => (
-                        <li key={a}>{a}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <ProofGallery title={it.title} shots={shots.map((s) => ({ src: shotSrc(s.id), caption: s.caption }))} />
-                </li>
-              );
-            })}
-          </ul>
+          <ProofWork items={workCards} trackChoices={trackChoices} defaultTrack={defaultTrack} />
         </section>
 
         {clips.length > 0 && (

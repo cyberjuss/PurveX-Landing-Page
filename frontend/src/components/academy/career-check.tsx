@@ -8,6 +8,7 @@ import { ROLES, type RoleId } from "@/lib/academy-certs";
 import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, LETTER_LINE, letterGrade, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type CareerMarket, type CareerMode, type JobWindow, type Letter, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import { aliasesOf, docText, hasSkill, isCert, isJobTitle, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
 import { useAcademyGoals } from "@/components/academy/academy-account";
+import { TRACK_OF_ROLE, trackChoicesFor } from "@/lib/academy-track";
 import "./career-check.css";
 
 // Resume check, two tools on one resume:
@@ -29,11 +30,6 @@ const SOURCES: { id: ResumeSource; label: string }[] = [
   { id: "portfolio", label: "From portfolio" },
 ];
 
-// Which track's phrasing each role's resume uses. Mirrors TRACK_FOR_ROLE in
-// academy-proof, kept local so the large proof catalog stays out of this bundle.
-type Track = "soc" | "help" | "sys";
-const TRACK_OF: Record<RoleId, Track> = { "help-desk": "help", sysadmin: "sys", "soc-analyst": "soc", "cyber-analyst": "soc", "ir-analyst": "soc" };
-const TRACK_NAME: Record<Track, string> = { soc: "SOC Analyst", help: "Help Desk", sys: "Sysadmin" };
 
 const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
 const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading your bullets, format and proof"];
@@ -657,14 +653,7 @@ export function CareerCheck({
   // The distinct tracks the student targets, each with a role to render as. A
   // help-desk and a SOC goal read as two different resumes, so the student picks
   // which the portfolio renders rather than having both voices mixed into one.
-  const trackChoices = useMemo(() => {
-    const seen = new Map<Track, RoleId>();
-    for (const r of goalRoles) {
-      const t = TRACK_OF[r];
-      if (t && !seen.has(t)) seen.set(t, r);
-    }
-    return [...seen.entries()].map(([track, roleId]) => ({ track, roleId, label: TRACK_NAME[track] }));
-  }, [goalRoles]);
+  const trackChoices = useMemo(() => trackChoicesFor(goalRoles), [goalRoles]);
   const [mode, setMode] = useState<CareerMode>("grade");
   // The grade's live postings and the skills they ask for; null until they land, or when none could be read.
   const [market, setMarket] = useState<CareerMarket | null>(null);
@@ -1208,7 +1197,7 @@ export function CareerCheck({
               <span className="cc-label" id={`${ids}-render`}>Render as</span>
               <div className="cc-srcs" role="group" aria-labelledby={`${ids}-render`}>
                 {trackChoices.map((c) => (
-                  <button key={c.track} type="button" aria-pressed={TRACK_OF[role] === c.track} onClick={() => setRole(c.roleId)}>
+                  <button key={c.track} type="button" aria-pressed={TRACK_OF_ROLE[role] === c.track} onClick={() => setRole(c.roleId)}>
                     {c.label}
                   </button>
                 ))}

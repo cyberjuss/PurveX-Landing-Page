@@ -530,7 +530,7 @@ export function ProofEditor() {
               clearance: contact.clearance || null,
               updatedAt: "",
             }}
-            data={{ items, skills: data.skills, roleName: data.roleName, roleNames: data.roleNames, certs: data.certs, lastLabCheck: data.lastLabCheck, shots: data.shots, clips: data.clips ?? [], competencies: data.competencies ?? [], rank: data.rank ?? null, ready: data.ready ?? false }}
+            data={{ items, skills: data.skills, roleName: data.roleName, roleNames: data.roleNames, roles: data.roles, track: data.track, certs: data.certs, lastLabCheck: data.lastLabCheck, shots: data.shots, clips: data.clips ?? [], competencies: data.competencies ?? [], rank: data.rank ?? null, ready: data.ready ?? false }}
             shotSrc={(id) => urls[id] ?? ""}
             clipSrc={(id) => clipUrls[id] ?? null}
             posterSrc={(id) => clipUrls[`${id}:poster`] ?? null}

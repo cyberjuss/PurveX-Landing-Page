@@ -3,7 +3,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { roleLabel, ROLES, type RoleId } from "@/lib/academy-certs";
-import { PROOF_GROUP_ORDER, TRACK_FOR_ROLE, type ProofGroup, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
+import { PROOF_GROUP_ORDER, TRACK_FOR_ROLE, type StarPart } from "@/lib/academy-proof";
+import { itemInTrack } from "@/lib/academy-track";
 import { loadProofData, type ProofData } from "@/lib/academy-proof-data";
 import { readFile } from "@/lib/academy-proof-store";
 import { loadRoleBrief } from "@/lib/academy-store";
@@ -61,27 +62,6 @@ const text = (parts: StarPart[]) => parts.map(([, t]) => t).join(" ").replace(/\
 /** The verified lab work, as plain facts the grader may use in rewrites. */
 function verifiedFacts(data: ProofData): string[] {
   return data.items.slice(0, 14).map((i) => `${i.title}: ${i.actions.join("; ")}`);
-}
-
-// Which skill areas belong to which track, so a portfolio shows the work that
-// fits the role, not every item re-voiced. A foundational task can fit more than
-// one track, which is how shared work lands in both portfolios.
-const GROUP_TRACKS: Record<ProofGroup, Track[]> = {
-  "Identity and Access Management (IAM)": ["help", "sys"],
-  "Systems Administration": ["help", "sys"],
-  "Security Monitoring": ["soc"],
-  "Incident Response": ["soc"],
-  "Networking and Infrastructure": ["soc", "sys"],
-  "Data Integrity and Cryptography": ["soc", "help", "sys"],
-};
-
-// An item belongs to a track if it was earned there (SOC Center work is SOC,
-// home-lab work is the help-desk/sysadmin foundation) or if its skill area fits
-// that track. So SOC Center cases stay in the SOC portfolio, lab hardening shows
-// in Help Desk, and a security-monitoring lab task appears in both.
-function itemInTrack(item: WorkItem, track: Track): boolean {
-  const earned: Track = item.from === "Live shift" ? "soc" : "help";
-  return earned === track || (GROUP_TRACKS[item.group]?.includes(track) ?? true);
 }
 
 /** The resume built straight from the portfolio, for students with no file yet. No model needed. */
