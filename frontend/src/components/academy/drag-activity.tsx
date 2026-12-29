@@ -628,7 +628,16 @@ function ChoiceActivity({ activity }: { activity: Extract<DeckActivity, { kind: 
                 <span className="lkc__mark" aria-hidden>
                   {state === " is-right" ? <Check className="h-4 w-4" /> : state === " is-wrong" ? "✗" : String.fromCharCode(65 + k)}
                 </span>
-                <span>{curlyQuotes(o.text)}</span>
+                <span className="lkc__label">
+                  <span>{curlyQuotes(o.text)}</span>
+                  {done && state === " is-right" ? (
+                    <span className="lkc__tag">Correct</span>
+                  ) : done && state === " is-chosen" ? (
+                    <span className="lkc__tag">Your guess</span>
+                  ) : state === " is-wrong" ? (
+                    <span className="lkc__tag">Not it</span>
+                  ) : null}
+                </span>
               </button>
               {/* In predict mode the activity-level explanation below covers it,
                   so the per-option why is dropped to avoid saying it twice; in

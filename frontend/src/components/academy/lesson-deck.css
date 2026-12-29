@@ -625,7 +625,17 @@ button.lkd__card:hover { border-color: var(--rd-accent); }
 .lkc__opt.is-right .lkc__mark { color: var(--rd-good); }
 .lkc__opt.is-wrong .lkc__mark { color: var(--rd-bad); }
 .lkc__why { margin: 6px 0 2px 32px; font-size: var(--ty-note, 13px); line-height: 1.5; color: var(--rd-ink-2); animation: lka-in 0.3s ease both; }
-.lkc__explain { margin: 0; padding: 10px 14px; border-left: 3px solid var(--rd-good); background: color-mix(in srgb, var(--rd-good) 6%, transparent); font-size: 14px; line-height: 1.5; color: var(--rd-ink); animation: lka-in 0.3s ease both; }
+.lkc__explain { margin: 0; padding: 12px 15px; border-left: 3px solid var(--rd-good); background: color-mix(in srgb, var(--rd-good) 7%, transparent); font-size: 14px; line-height: 1.55; color: var(--rd-ink); animation: lka-in 0.3s ease both; }
+/* The answer text, with a state tag pushed to the end once the pick is in. */
+.lkc__label { display: flex; align-items: center; gap: 12px; width: 100%; }
+.lkc__label > span:first-child { min-width: 0; }
+.lkc__tag { margin-left: auto; flex: none; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--rd-ink-3); animation: lka-in 0.3s ease both; }
+.lkc__opt.is-right .lkc__tag { color: var(--rd-good); }
+.lkc__opt.is-chosen .lkc__tag { color: var(--rd-accent); }
+.lkc__opt.is-wrong .lkc__tag { color: var(--rd-bad); }
+/* Once a pick is locked in, the answers that are neither the correct one nor
+   the student's guess step back so the eye lands on the two that matter. */
+.lkc__opts:has(.is-right) .lkc__opt:not(.is-right):not(.is-chosen):not(.is-wrong) { opacity: 0.55; }
 .lkd__num { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; font-weight: 700; color: var(--rd-ink-3); text-align: center; }
 .lkd__step.is-right .lkd__num { color: var(--rd-good); }
 .lkd__step.is-wrong .lkd__num { color: var(--rd-bad); }
