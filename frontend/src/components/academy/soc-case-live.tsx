@@ -12,7 +12,7 @@ import { LabLoading, LabShell } from "./lab-loading";
 import { startHostedLabNow, suppressLabSetupScreen, useHostedLab } from "./hosted-lab-button";
 import { SocMission } from "./soc-mission";
 import { CASE_WEEK1, buildLiveVariant, type CaseVariant, type SocCaseDef } from "./soc-cases";
-import { CASE_WEEK0, CASE_WEEK2, CASE_WEEK3, CASE_WEEK5 } from "./soc-cases-weeks";
+import { CASE_WEEK0, CASE_WEEK2, CASE_WEEK3, CASE_WEEK4, CASE_WEEK5, CASE_WEEK7 } from "./soc-cases-weeks";
 import type { CaseRunRecord } from "@/lib/soc-case-record";
 
 // A week's case on the student's real lab: get the lab up, open the console,
@@ -24,11 +24,13 @@ import type { CaseRunRecord } from "@/lib/soc-case-record";
 // live case script are here; the rest take the preview path.
 // To add a week: import its def from "./soc-cases-weeks" and add it to both maps
 // here, LIVE_WEEKS in the case route, and LIVE_CASE_WEEK_SLUGS in
-// soc-case-record.ts. Weeks 0, 2, 3 and 5 join week 1 as live: their plant
-// scripts are hashed into the trust manifest and pass the offline contract
-// check. Week 3 drives a real headless Edge download, so watch its first pod run.
-const LIVE_WEEK: Record<string, number> = { "week-0": 0, "week-1": 1, "week-2": 2, "week-3": 3, "week-5": 5 };
-const WEEK_DEF: Record<number, SocCaseDef> = { 0: CASE_WEEK0, 1: CASE_WEEK1, 2: CASE_WEEK2, 3: CASE_WEEK3, 5: CASE_WEEK5 };
+// soc-case-record.ts. Weeks 0, 2, 3, 4, 5 and 7 join week 1 as live: their plant
+// scripts are hashed into the trust manifest and pass the offline contract check.
+// Week 6 has no plant script, so it stays on the preview path. Week 3 drives a
+// real headless Edge download and Week 7 a benign LSASS handle + replication read,
+// so those two first pod runs are the ones to watch.
+const LIVE_WEEK: Record<string, number> = { "week-0": 0, "week-1": 1, "week-2": 2, "week-3": 3, "week-4": 4, "week-5": 5, "week-7": 7 };
+const WEEK_DEF: Record<number, SocCaseDef> = { 0: CASE_WEEK0, 1: CASE_WEEK1, 2: CASE_WEEK2, 3: CASE_WEEK3, 4: CASE_WEEK4, 5: CASE_WEEK5, 7: CASE_WEEK7 };
 
 // How long to wait for a lab we started to come online before giving up. A
 // hibernated pod resumes in about a minute, but a cold first build can run to
