@@ -208,9 +208,9 @@ const W2: CaseVariant = {
   account: "MailGateway.exe",
   summary: "The gateway saves a container named like a document. Mounted, it holds a shortcut that runs rundll32 against a hidden DLL, plus a decoy PDF.",
   techniques: [
-    { id: "T1553.005", name: "Mark-of-the-Web bypass (container)" },
-    { id: "T1204.002", name: "User execution: malicious file" },
-    { id: "T1218.011", name: "Rundll32" },
+    { id: "T1587.001", name: "Develop capabilities: malware" },
+    { id: "T1608.001", name: "Stage capabilities: upload malware" },
+    { id: "T1608.005", name: "Stage capabilities: link target" },
   ],
   commands: [
     "WealthManagement\\Q3_Rebalance_Summary.iso",
@@ -253,7 +253,7 @@ export const CASE_WEEK2: SocCaseDef = {
   flags: [
     flag("f1", "The container", "The attachment is named like a document. What kind of file is it really?", "Read the real extension on the saved file's Event ID 11, and remember what a disk image is.", "A document does not need to be mounted. This one is a disk image a victim double-clicks to open, which is how it slips past the mark of the web. What is that file type?", () => <>Container identified: an <b>ISO</b> image, not a document</>),
     flag("f2", "The launcher", "Inside, the shortcut's target runs which Windows program?", "Read the LNK's target command line in the file event. It names a built-in Windows binary.", "The shortcut looks like the PDF, but its target is a command. Which trusted, signed Windows program is it quietly calling to run the DLL?", () => <>Shortcut launches <b>rundll32.exe</b>, a trusted Windows binary</>),
-    flag("f3", "Fingerprint", "What are the first eight characters of the hidden DLL's SHA256 hash?", "Read the Hashes field on the DLL's Event ID 11 and take the SHA256 value.", "The decoy PDF is harmless. The payload is the hidden DLL. Which of the extracted files carries the hash worth blocking, and what does it start with?", (v) => <>Payload SHA256 begins <b>{v.answers.f3[0]}</b>, ready to block</>),
+    flag("f3", "Fingerprint", "What are the first eight characters of the hidden DLL's SHA256 hash?", "Hash the extracted update.dll yourself with Get-FileHash -Algorithm SHA256, then take the first eight characters.", "The decoy PDF is harmless; the payload is the hidden DLL. File-creation events do not carry a hash, so hash the extracted DLL yourself and read the first eight characters of its SHA256. That is the fingerprint mail and endpoints block.", (v) => <>Payload SHA256 begins <b>{v.answers.f3[0]}</b>, ready to block</>),
     flag("f4", "Contents", "How many files does the container hold?", "Count the Event ID 11 rows extracted from the mounted image.", "Count what came out of the image: the shortcut, the hidden payload and what the victim is meant to see. How many is that?", (v) => <>{v.commands.length - 1} files inside: the shortcut, the hidden DLL and the decoy</>),
     flag("f5", "The decoy", "What harmless file is included to open in front of the victim?", "Read the file types extracted from the image. One is meant to be seen.", "Three files come out of the image. Two are the attack. One exists only so the victim sees something expected when they double-click. What type is that decoy?", () => <>A decoy <b>PDF</b> to open in front of the victim</>),
     flag("f6", "The DLL", "What is the name of the hidden DLL the shortcut runs?", "Read the shortcut's target command line, or the hidden file's own event.", "The shortcut's target names the file it runs. Set the decoy aside. Which hidden file does rundll32 actually load?", () => <>Loads the hidden <b>update.dll</b></>),
@@ -265,7 +265,7 @@ export const CASE_WEEK2: SocCaseDef = {
   queries: [
     { t: "08:42", q: "SecurityEvent | where EventID == 11 | where TimeGenerated > ago(4h)" },
     { t: "08:44", q: 'SecurityEvent | where EventID == 11 and EventData has "WealthManagement"' },
-    { t: "08:47", q: 'SecurityEvent | where EventID == 11 | extend Hash = extract(@"SHA256=(\\w+)", 1, EventData) | project TimeGenerated, Hash' },
+    { t: "08:47", q: 'SecurityEvent | where EventID == 11 and EventData has ".lnk" | extend Target = extract(@\'CommandLine">([^<]+)\', 1, EventData) | project TimeGenerated, Target' },
   ],
   rule: {
     name: "Shortcut in a mounted image launching a LOLBin",
@@ -308,10 +308,10 @@ export const CASE_WEEK2: SocCaseDef = {
     question: "what this attachment really is and what it would run, whatever its name says",
     first: "Before you look at any logs, ask what a name can and cannot prove. A document does not need to be mounted. What does it tell you that this one is an image a victim has to open first?",
     why: "Why not just open the file?",
-    whyReply: "Because opening it is exactly what the sender wants. Everything you need is already recorded: what it is, what its shortcut points at, and the hash of what it hides. Which of those can't be changed by renaming?",
+    whyReply: "Because opening it is exactly what the sender wants. Everything you need is in the caught files: what it is, what its shortcut points at, and the payload you fingerprint by hashing it. Which of those can't be changed by renaming?",
     where: "Sysmon on DC01",
     table: "Which event records the extracted files?",
-    tableReply: "Sysmon records each new file as Event ID 11, with its hashes when hashing is on, and a shortcut's target in its command line. Query the morning and tell me which fields hold the path, the target and the hashes.",
+    tableReply: "Sysmon records each new file as Event ID 11, with its path and, for a shortcut, its target in the command line. Query the morning and tell me which fields hold the path and the LNK's target. Event 11 carries no hash, so hash the extracted DLL yourself.",
     countReply: "Count what came out of the mounted image, not every file on the share. The shortcut, the payload and the decoy: how many rows is that?",
     ruleReply: "What is only ever true of this weapon: a shortcut, inside a disk image, whose target is a trusted binary like rundll32? A real software image has none of that.",
     quietReply: "Range will replay a signed software ISO with no shortcut inside. It is a disk image too. Does your rule fire on the image, or only on the shortcut-and-LOLBin combination?",
@@ -850,7 +850,9 @@ export const CASE_WEEK6: SocCaseDef = {
 | where EventID == 3
 | extend Dst = extract(@'DestinationIp">([^<]+)', 1, EventData)
 | where isnotempty(Dst) and not(ipv4_is_private(Dst))
-| summarize Calls = count(), Spread = stdev(datetime_diff("minute", TimeGenerated, prev(TimeGenerated))) by Dst, bin(TimeGenerated, 6h)
+| sort by Dst asc, TimeGenerated asc
+| extend GapSec = iff(prev(Dst) == Dst, datetime_diff("second", TimeGenerated, prev(TimeGenerated)), long(null))
+| summarize Calls = count(), GapSpreadSec = stdev(GapSec) by Dst, bin(TimeGenerated, 6h)
 | where Calls >= 20;
 let dns = SecurityEvent
 | where EventID == 22
