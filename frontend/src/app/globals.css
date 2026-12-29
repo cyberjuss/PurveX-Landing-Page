@@ -5874,6 +5874,10 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-text { font-size: var(--ty-body); line-height: 1.65; color: var(--pc-text); }
 .pc-text > * + * { margin-top: 10px; }
 .pc-text strong { font-weight: 650; color: var(--pc-text); }
+.pc-text em { font-style: italic; color: var(--pc-text); }
+/* Underline for the one thing a student must not miss: offset off the baseline
+   and in the coach accent, so it reads as deliberate emphasis, not a link. */
+.pc-u { text-decoration: underline; text-decoration-color: var(--pc-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .pc-code {
   display: inline; padding: 2px 6px; border: 1px solid var(--pc-line); background: var(--pc-bg-2);
   color: var(--pc-code-text); font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small);
