@@ -156,6 +156,11 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const [liveVariant, setLiveVariant] = useState<CaseVariant | null>(initialVariant ?? null);
   const [running, setRunning] = useState(false);
   const [runErr, setRunErr] = useState("");
+  // When a genuine run came back, so the recorded session can show its own
+  // wall-clock provenance rather than reading like the written sample. Only set
+  // on an onReplay run we watched finish; null for preview, demo and a restored
+  // prior run, where we have no real moment to stand behind.
+  const [ranAt, setRanAt] = useState<number | null>(null);
   const pending = Boolean(onReplay) && !liveVariant;
   // Step 2 has nothing of its own to show while it waits for a run, whether
   // that is the first one or a replacement for a run already on screen.
@@ -469,6 +474,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
       // Only on success, so a failed second run leaves the first one's
       // record on screen rather than emptying the terminal and saying why.
       setLiveVariant(result);
+      setRanAt(Date.now());
       setTimeline([caseDef.timelineSeed(result), { t: "", e: "" }]);
       setRevealed(false);
       setSeen(0);
@@ -910,6 +916,13 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       </button>
                     )}
                   </div>
+                  {Boolean(onReplay) && !pending && !running && seen >= V.commands.length && (
+                    <div className="sm-term__prov">
+                      <span className="sm-prov sm-prov--veri"><ShieldCheck size={12} strokeWidth={2.5} /> Verified by Range</span>
+                      <span className="sm-prov"><Server size={12} /> Read back from {DEMO.host}</span>
+                      {ranAt && <span className="sm-prov"><Clock size={12} /> Ran {new Date(ranAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</span>}
+                    </div>
+                  )}
                   <div className="sm-term__lines">
                     {showEmpty ? (
                       running ? (

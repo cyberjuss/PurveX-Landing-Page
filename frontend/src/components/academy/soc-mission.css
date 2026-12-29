@@ -667,6 +667,13 @@ button.sm-frow:hover { transform: translateX(2px); }
 /* Let the student choose to read what actually ran, instead of the sealed bars. */
 .sm-seal-toggle { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: transparent; color: #94a3b8; font: inherit; font-size: var(--ty-micro); font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color var(--ax-dur-fast), color var(--ax-dur-fast); }
 .sm-seal-toggle:hover { border-color: var(--rd-accent-2); color: var(--rd-accent-2); }
+/* Provenance of a real run: this session came off the student's own host, not
+   the written sample. Shown only on an onReplay run, never in preview or demo. */
+.sm-term__prov { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-size: var(--ty-micro); color: #94a3b8; }
+.sm-prov { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sm-prov svg { color: #64748b; }
+.sm-prov--veri { font-weight: 700; color: #34d399; }
+.sm-prov--veri svg { color: #34d399; }
 .sm-term__lines { padding: 12px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--ty-small); }
 .sm-cmd { display: flex; align-items: center; gap: 12px; padding: 4px 18px; line-height: 1.7; transition: background var(--ax-dur), opacity var(--ax-dur); }
 .sm-cmd__code { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
