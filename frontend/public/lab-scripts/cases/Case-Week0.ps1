@@ -51,6 +51,7 @@ function New-BurstPassword {
 }
 
 if ($Undo) {
+    Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
     schtasks.exe /Delete /TN $taskName /F 2>$null | Out-Null
     if (Test-Path $marker) {
         $state = $null
@@ -116,18 +117,24 @@ foreach (`$n in @($fileList)) {
 "@
 Set-Content -LiteralPath $writeScript -Value $writeBody -Encoding UTF8
 
-# Run the writes as the actor via a one-shot scheduled task. /ru + /rp attributes
-# the file creates to the account, so Sysmon's User field on each Event 11 is the
-# actor the student is hunting. The task is deleted straight after.
+# Run the writes as the actor via a one-shot scheduled task, so Sysmon's User
+# field on each Event 11 is the actor the student is hunting. The task is
+# registered through the Task Scheduler API (Register-ScheduledTask), not
+# schtasks /RP: the account's password is passed in-process to the scheduler and
+# never lands on a child process command line, where Sysmon's own Event 1 (and
+# the forwarded Sentinel copy) would record it in cleartext. Removed straight after.
 $startedAt = (Get-Date).ToUniversalTime()
-$cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $writeScript + '"'
-schtasks.exe /Create /TN $taskName /TR $cmd /SC ONCE /ST 00:00 /RU "$nb\$actor" /RP $pw /RL LIMITED /F 2>$null | Out-Null
-schtasks.exe /Run /TN $taskName 2>$null | Out-Null
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ('-NoProfile -ExecutionPolicy Bypass -File "' + $writeScript + '"')
+try {
+    Register-ScheduledTask -TaskName $taskName -Action $action -User "$nb\$actor" -Password $pw -RunLevel Limited -Force -ErrorAction Stop | Out-Null
+    Start-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+}
+catch { Write-Host "  Could not register the attribution task: $($_.Exception.Message)" -ForegroundColor Yellow }
 
 # Let the task run and Sysmon flush its file-create events before reading back.
 Start-Sleep -Seconds 12
 $finishedAt = (Get-Date).ToUniversalTime()
-schtasks.exe /Delete /TN $taskName /F 2>$null | Out-Null
+Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $writeScript -Force -ErrorAction SilentlyContinue
 
 # Read the ground truth back out of the Sysmon operational log: the actor's
