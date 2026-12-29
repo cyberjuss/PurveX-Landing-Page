@@ -1213,7 +1213,7 @@ export function CareerCheck({
                   </button>
                 ))}
               </div>
-              <small className="cc-help">Your labs read as one role, not a mix. Switch to re-voice every bullet.</small>
+              <small className="cc-help">Each shows the work that fits the role, in that role&apos;s voice. SOC Center cases go to the SOC portfolio, your lab work to Help Desk, and shared work to both.</small>
             </div>
           )}
 
