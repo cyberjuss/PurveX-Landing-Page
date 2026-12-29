@@ -1418,14 +1418,16 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                   </div>
                 </div>
                 <div className="sm-actions">
-                  {preview ? (
-                    <button type="button" className="sm-btn sm-btn--prim" onClick={onNext ?? onExit}>Back to the week <ArrowRight size={16} /></button>
-                  ) : (
-                    <>
-                      <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Next case: Credential access <ArrowRight size={16} /></button>
-                      <button type="button" className="sm-btn">View my portfolio</button>
-                    </>
+                  {/* Each later week opens from its own page, so no caller
+                      wires a next-case jump yet. The finish screen therefore
+                      always offers a working way back. A generic "Next case"
+                      appears only once onNext is passed, and it never names a
+                      fixed tactic (that string was wrong for every week but
+                      one, and its button did nothing without onNext). */}
+                  {onNext && (
+                    <button type="button" className="sm-btn sm-btn--prim" onClick={onNext}>Next case <ArrowRight size={16} /></button>
                   )}
+                  <button type="button" className={onNext ? "sm-btn" : "sm-btn sm-btn--prim"} onClick={onExit}>Back to the week <ArrowRight size={16} /></button>
                 </div>
               </section>
             )}
