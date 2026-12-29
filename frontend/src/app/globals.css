@@ -5886,7 +5886,7 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
   white-space: break-spaces;
 }
 .pc-label { margin-top: 16px !important; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-kicker); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pc-text-3); }
-.pc-steps { list-style: none; margin-left: 0; padding: 0; border-top: 1px solid var(--pc-text); background: transparent; }
+.pc-steps { list-style: none; margin-left: 0; padding: 0; border-top: 1px solid var(--pc-line); background: transparent; }
 .pc-steps li { display: flex; gap: 12px; padding: 10px 0; }
 .pc-steps li + li { border-top: 1px solid var(--pc-line); }
 .pc-steps__n { flex-shrink: 0; padding-top: 2px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-micro); font-weight: 700; color: var(--pc-accent); }
