@@ -495,6 +495,10 @@
   .lka-scanbar, .lka-cardscan, .lka-bit, .lka-cipher, .lka-packet, .lka-tlspkt, .lka-drop { opacity: 0; }
 }
 
+/* ---- Kill-chain opener (lead the section with the map, intro above it) ---- */
+.lk__killchain { display: flex; flex-direction: column; gap: clamp(16px, 2.4vw, 26px); }
+.lk__killchain > .lk__flow { margin: 0; }
+
 /* ---- Drag-and-drop activities (drag-activity.tsx) ---- */
 .lk__slide--activity .lk__body { grid-template-columns: minmax(0, 1fr); align-items: start; }
 .lkd { display: flex; flex-direction: column; gap: 14px; }

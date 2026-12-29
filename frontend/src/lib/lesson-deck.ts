@@ -255,10 +255,21 @@ export function splitLessonIntoDeck(markdown: string, label: string): DeckSlide[
       }
     }
     // An interactive kill-chain diagram: ```killchain with `at: N` (the stage,
-    // 0-6, this week sits on). It becomes a slide of its own, like an activity.
+    // 0-6, this week sits on). It leads its section's opener slide, or stands
+    // on a slide of its own when no intro precedes it.
     if (depth === 0 && token.type === "code" && token.lang === "killchain") {
       const m = /^\s*at:\s*([0-6])\s*$/im.exec(token.text);
-      slides.push({ title, cont: Boolean(current()), raw: [], words: 0, killchain: m ? Number(m[1]) : 0 });
+      const at = m ? Number(m[1]) : 0;
+      const cur = current();
+      // Lead the section with the map. If the heading above it left a short
+      // intro on the current slide, carry the map on that same slide, so the
+      // intro and the map read as one opener instead of stranding the intro
+      // beside a generic drawing on a slide of its own.
+      if (cur && !cur.activity && cur.killchain === undefined && cur.raw.join("").trim().length > 0) {
+        cur.killchain = at;
+      } else {
+        slides.push({ title, cont: Boolean(cur), raw: [], words: 0, killchain: at });
+      }
       open(true);
       continue;
     }
