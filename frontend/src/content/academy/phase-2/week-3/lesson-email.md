@@ -8,7 +8,7 @@ why: Everything a reader sees first, the name, the subject and the signature, is
 ### Reading a Phishing Email
 <!-- art: ticket -->
 
-Every email carries a block of headers that most mail programs hide. They record the message's journey, which servers handled it, which domain it claims to be from, and whether that claim survived checking. In Outlook you can see them under File, then Properties, in the Internet headers box. Reading them is the core skill of email triage.
+Every email carries a block of **headers** that most mail programs hide. They record the message's journey, which servers handled it, which domain it claims to be from, and whether that claim survived checking. In Outlook you can see them under File, then Properties, in the Internet headers box. Reading them is the core skill of email triage.
 
 These are the headers worth reading first:
 
@@ -59,7 +59,7 @@ The easiest way to pass every check is to own the domain you send from, so attac
 - **Different endings**, such as purvexfinancial.co instead of .com
 - **Letter pairs that look like one letter**, such as rn for m
 
-A look-alike domain can pass SPF, DKIM and even DMARC, because the checks are run against the look-alike, which the attacker controls. So passing authentication proves the message came from the domain it names. It does not prove that domain is the one you think it is.
+A look-alike domain can pass SPF, DKIM and even DMARC, because the checks are run against the look-alike, which the attacker controls. So passing authentication proves the message came from the domain it names. **It does not prove that domain is the one you think it is.**
 
 ```check
 prompt: A message from billing@purvex-financial.co passes SPF, DKIM and DMARC. What does that prove?

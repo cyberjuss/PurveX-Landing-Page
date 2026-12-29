@@ -8,7 +8,7 @@ why: Weaponization pairs a way to run code with the code to run. Keeping those p
 ### What Gets Built
 <!-- art: bug -->
 
-A weapon, in kill chain terms, is usually two things fastened together. The first is a way to get code running on the target, either by exploiting a flaw in software or by persuading a person to run it. The second is the payload, the code that actually does the attacker's work once it is running.
+A weapon, in kill chain terms, is usually two things fastened together. The first is a way to get code running on the target, either by exploiting a flaw in software or by persuading a person to run it. The second is the **payload**, the code that actually does the attacker's work once it is running.
 
 Here are the parts you will hear analysts name:
 
@@ -32,7 +32,7 @@ Loader = Fetches or unpacks the real payload after it runs
 
 ### Building or Buying
 
-Attackers do not always write their own tools. ATT&CK files this preparation under Resource Development, a tactic that sits before the attack starts, and it splits the work into building and buying:
+Attackers do not always write their own tools. ATT&CK files this preparation under **Resource Development**, a tactic that sits before the attack starts, and it splits the work into building and buying:
 
 - **Develop Capabilities (T1587)** is writing your own malware or exploits.
 - **Obtain Capabilities (T1588)** is buying, stealing or downloading them. Its sub-techniques include malware (T1588.001), tools (T1588.002) and exploits (T1588.005).
@@ -49,7 +49,7 @@ Weaponization follows the defenses. For years the favorite lure was an Office do
 - **Archives** (.zip) holding a script or program with a harmless-looking name
 - **OneNote files** with an embedded script behind a fake "click to view" button
 
-For a defender the lesson is that the file type in an email is itself evidence. An invoice that arrives as a shortcut or a disk image has no business reason to be one.
+For a defender the lesson is that **the file type in an email is itself evidence**. An invoice that arrives as a shortcut or a disk image has no business reason to be one.
 
 ```check
 prompt: An email to Finance carries invoice_0923.iso. Why is the file type itself a warning sign?

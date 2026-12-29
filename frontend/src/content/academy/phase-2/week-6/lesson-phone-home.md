@@ -10,7 +10,7 @@ why: Attackers choose channels that blend in with traffic the firm cannot block.
 
 An implant needs a way to receive orders and send results. It almost always starts the conversation itself, from inside the network, because a firewall that blocks connections coming in usually allows connections going out. Once the connection is open, data can flow both ways through it.
 
-Attackers then choose how that conversation looks on the wire. ATT&CK groups the choices under the Command and Control tactic (TA0011):
+Attackers then choose how that conversation looks on the wire. ATT&CK groups the choices under the **Command and Control** tactic (TA0011):
 
 | Choice | What it looks like | ATT&CK |
 | :---- | :---- | :---- |
@@ -19,7 +19,7 @@ Attackers then choose how that conversation looks on the wire. ATT&CK groups the
 | A non-standard port | A protocol on a port it does not normally use, such as HTTPS on 9443 | Non-Standard Port (T1571) |
 | Encryption | Traffic wrapped so its contents cannot be read | Encrypted Channel (T1573) |
 
-None of these is unusual in itself. Web traffic and DNS are what networks are made of, which is exactly why attackers choose them. What gives C2 away is the destination and the pattern, not the protocol.
+None of these is unusual in itself. Web traffic and DNS are what networks are made of, which is exactly why attackers choose them. What gives C2 away is **the destination and the pattern, not the protocol**.
 
 ```check
 prompt: An implant uses HTTPS to a server on port 9443. Which ATT&CK technique describes the port choice?

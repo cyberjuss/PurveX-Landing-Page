@@ -8,11 +8,11 @@ why: Kerberoasting abuses a normal Kerberos request. The danger is not the reque
 ### Kerberoasting
 <!-- art: lock -->
 
-Active Directory uses Kerberos for sign-ins, and you met the basics in Phase 1. When a user wants to use a service, such as a reporting server, they ask the domain controller for a service ticket. That service is identified by a Service Principal Name (SPN), which is registered on the service account that runs it.
+Active Directory uses Kerberos for sign-ins, and you met the basics in Phase 1. When a user wants to use a service, such as a reporting server, they ask the domain controller for a service ticket. That service is identified by a **Service Principal Name (SPN)**, which is registered on the service account that runs it.
 
 Here is the weakness. Part of every service ticket is encrypted with a key made from the service account's password, and any signed-in user can ask for one. An attacker with any ordinary account requests tickets for every SPN in the domain, takes them away, and tries passwords against them on their own hardware. Nothing on the network sees the guessing, so there are no failed sign-ins and no lockouts.
 
-That is why Kerberoasting (T1558.003) is so common after an attacker gets their first account:
+That is why **Kerberoasting** (T1558.003) is so common after an attacker gets their first account:
 
 - **It needs only one ordinary account**, the kind a sprayed password gives them
 - **The request looks like normal use**, so it rarely raises an alert
@@ -20,9 +20,9 @@ That is why Kerberoasting (T1558.003) is so common after an attacker gets their 
 
 ### RC4 and Why It Matters
 
-The ticket's encryption type decides how fast it can be cracked. Older Kerberos encryption, RC4, is far quicker to guess against than AES, so attackers ask for RC4 tickets wherever the account allows it. Accounts set up years ago, or set to RC4 for compatibility, hand those tickets over.
+The ticket's encryption type decides how fast it can be cracked. Older Kerberos encryption, **RC4**, is far quicker to guess against than AES, so attackers ask for RC4 tickets wherever the account allows it. Accounts set up years ago, or set to RC4 for compatibility, hand those tickets over.
 
-Each service ticket the domain controller issues is recorded as event 4769, "A Kerberos service ticket was requested", and the event shows the encryption type as a code:
+Each service ticket the domain controller issues is recorded as **event 4769**, "A Kerberos service ticket was requested", and the event shows the encryption type as a code:
 
 | Ticket Encryption Type | Meaning |
 | :---- | :---- |

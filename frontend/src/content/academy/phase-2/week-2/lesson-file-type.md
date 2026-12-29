@@ -8,7 +8,7 @@ why: The extension decides what opens a file, and the name is entirely in the at
 ### A File's Real Type
 <!-- art: transform -->
 
-A file's name is a label anyone can write. Its contents, though, nearly always start with a few fixed bytes that announce the format, because the programs that read each format expect them there. Analysts call these the file's signature, or its magic bytes, and reading them is the quickest way to find out what a file really is.
+A file's name is a label anyone can write. Its contents, though, nearly always start with a few fixed bytes that announce the format, because the programs that read each format expect them there. Analysts call these the file's **signature**, or its **magic bytes**, and reading them is the quickest way to find out what a file really is.
 
 These are the signatures you will meet most often:
 
@@ -33,7 +33,7 @@ D0 CF 11 E0 = An older Office document
 
 ### Hashes: A File's Fingerprint
 
-Once you know what a file is, you want a way to recognize it again. A hash does that. You met hashing in Phase 1, Week 2. A hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
+Once you know what a file is, you want a way to recognize it again. A **hash** does that. You met hashing in Phase 1, Week 2. A hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
 
 That makes a hash the standard way to share a sample without sharing the file. You can paste a SHA-256 hash into a threat intelligence service and see whether anyone else has met it, add it to a block list so every copy is stopped, or search the firm's machines for it.
 
@@ -63,7 +63,7 @@ why: Hashes are exact. They are excellent for finding copies of a known file and
 
 ### Why Never Run It
 
-It is tempting to open a suspicious file just to see what it does. On a work machine that is how an investigation becomes an incident. Analysts examine samples statically, reading their contents, hash and metadata without executing them, and leave running them to a sandbox built for the purpose.
+It is tempting to open a suspicious file just to see what it does. On a work machine that is how an investigation becomes an incident. Analysts examine samples **statically**, reading their contents, hash and metadata without executing them, and leave running them to a sandbox built for the purpose.
 
 In this phase, every sample planted in your lab is harmless by design, but the habits you practice on it are the ones you will use on real malware. So treat it exactly as you would treat the real thing.
 

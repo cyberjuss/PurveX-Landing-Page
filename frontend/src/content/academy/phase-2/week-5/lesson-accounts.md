@@ -8,7 +8,7 @@ why: A group membership is persistence with nothing on disk. It survives reboots
 ### Persistence Through Accounts
 <!-- art: keys -->
 
-The quietest persistence is not a program at all. If an attacker can create an account, or give an existing one more rights, they can come back any time as a normal user. No malware scanner will find it, because there is nothing to scan.
+The quietest persistence is **not a program at all**. If an attacker can create an account, or give an existing one more rights, they can come back any time as a normal user. No malware scanner will find it, because there is nothing to scan.
 
 ATT&CK splits it into two techniques:
 
@@ -30,7 +30,7 @@ Active Directory changes are recorded on the domain controller when Account Mana
 | 4756 | A member was added to a security-enabled universal group |
 | 4738 | A user account was changed |
 
-Each event names who made the change as well as what changed, which is exactly what you want. If the account that made the change is the one the attacker signed in as, you have tied the persistence back to the initial access.
+Each event names **who made the change** as well as what changed, which is exactly what you want. If the account that made the change is the one the attacker signed in as, you have tied the persistence back to the initial access.
 
 ```check
 prompt: Server Admins is a global security group. Which event records a member being added to it?

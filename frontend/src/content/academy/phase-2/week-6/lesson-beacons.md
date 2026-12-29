@@ -8,7 +8,7 @@ why: Beaconing is the steady rhythm of check-ins. Measuring the gaps between con
 ### Beacons
 <!-- art: radar -->
 
-Most implants do not hold a connection open all day, because a long-lived connection is easy to notice. Instead they beacon. They wake up on a timer, check in with the C2 server, ask for orders, and go back to sleep. Each check-in is a short connection to the same place.
+Most implants do not hold a connection open all day, because a long-lived connection is easy to notice. Instead they **beacon**. They wake up on a timer, check in with the C2 server, ask for orders, and go back to sleep. Each check-in is a short connection to the same place.
 
 That rhythm is the beacon's weakness. Line up a host's connections to one destination by time, measure the gaps between them, and a beacon shows the same gap again and again:
 
@@ -29,7 +29,7 @@ why: Knowing the count lets you check a log quickly. If a destination appears 96
 
 ### Seeing It in Sysmon
 
-On a Windows host, Sysmon records network connections as event ID 3. Each one names the program that made the connection, the destination address and the destination port. That ties the network evidence back to a process, which is what the network alone cannot do.
+On a Windows host, Sysmon records network connections as **event ID 3**. Each one names the program that made the connection, the destination address and the destination port. That ties the network evidence back to a process, which is what the network alone cannot do.
 
 So the same beacon shows up three ways in your lab:
 

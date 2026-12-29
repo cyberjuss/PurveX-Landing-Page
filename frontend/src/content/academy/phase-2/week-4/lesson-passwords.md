@@ -8,7 +8,7 @@ why: Lockout counts failures per account. Spraying spreads the guesses across ac
 ### Password Attacks
 <!-- art: keys -->
 
-Password attacks against Active Directory come in a few shapes, and the shape is what you read in the log. ATT&CK files all of them under Brute Force (T1110), with a sub-technique for each:
+Password attacks against Active Directory come in a few shapes, and the shape is what you read in the log. ATT&CK files all of them under **Brute Force** (T1110), with a sub-technique for each:
 
 | Attack | What the attacker does | In the log |
 | :---- | :---- | :---- |
@@ -16,7 +16,7 @@ Password attacks against Active Directory come in a few shapes, and the shape is
 | Spraying (T1110.003) | One or two common passwords against many accounts | One or two 4625s for each of many names, from one source |
 | Credential stuffing (T1110.004) | Username and password pairs leaked from other sites | Scattered failures, with successes for people who reused a password |
 
-Guessing is the loud one, because lockout policies exist to stop it. Spraying is the one to worry about, because it is designed to stay under the lockout limit, and it only needs one person in the firm to have chosen the password being sprayed.
+Guessing is the loud one, because lockout policies exist to stop it. **Spraying** is the one to worry about, because it is designed to stay under the lockout limit, and it only needs one person in the firm to have chosen the password being sprayed.
 
 ```match
 prompt: Match each pattern in the log to the attack.
@@ -28,7 +28,7 @@ Failures and a few successes, each for a different account, from many sources = 
 
 ### Lockouts in the Log
 
-When an account reaches the lockout threshold, the domain controller writes event 4740, "A user account was locked out". The event names the account and the computer the attempts came from, so it is often the first alert a help desk sees. It shows up in a ticket as "I'm locked out", which is why help desk and SOC work meet here.
+When an account reaches the lockout threshold, the domain controller writes **event 4740**, "A user account was locked out". The event names the account and the computer the attempts came from, so it is often the first alert a help desk sees. It shows up in a ticket as "I'm locked out", which is why help desk and SOC work meet here.
 
 After a lockout, later attempts still fail, but with a different reason. Instead of a Sub Status of 0xC000006A, wrong password, the Status field reads 0xC0000234, account locked, which tells you the attempts carried on after the lock. A real person usually stops and calls the help desk. An automated tool keeps going.
 
@@ -54,7 +54,7 @@ why: What happens after the lockout separates a frustrated user from a tool. Con
 
 ### The Success That Matters
 
-Failures tell you someone is trying. The question a case turns on is whether any attempt worked, so once you have the shape of an attack, you look for a 4624, "An account was successfully logged on", that fits it:
+Failures tell you someone is trying. The question a case turns on is whether any attempt worked, so once you have the shape of an attack, you look for a **4624**, "An account was successfully logged on", that fits it:
 
 - **Same source** as the failures
 - **An account from the targeted list**, or a service account nobody watches

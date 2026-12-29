@@ -12,7 +12,7 @@ why: Delivery is the first stage that has to cross the firm's own boundary, so i
 
 ### Overview
 
-Last week you took apart a weapon the mail gateway caught. Delivery is the stage where that weapon is sent, and it is the first stage that has to cross into the firm's own systems. That makes it the most heavily defended stage of all, because stopping an attack here means nothing ever runs.
+Last week you took apart a weapon the mail gateway caught. **Delivery** is the stage where that weapon is sent, and it is the first stage that has to cross into the firm's own systems. That makes it the most heavily defended stage of all, because stopping an attack here means nothing ever runs.
 
 Delivery is also where the attacker's research pays off. The names they collected become a convincing sender, a plausible subject and a file named like real work. So a large part of this week is learning to read past the parts the attacker controls, such as the display name, the file name and the icon, to the parts they find hard to fake.
 

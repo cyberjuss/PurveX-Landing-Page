@@ -61,7 +61,7 @@ why: Exposure plus active exploitation beats a high score on software you do not
 
 ### From Intelligence to Something You Can Block
 
-Weaponization ends with a finished weapon, and the most useful thing a defender can do at this stage is make sure that weapon is recognized on arrival. Every fact you collect becomes an indicator, something specific another tool can look for:
+Weaponization ends with a finished weapon, and the most useful thing a defender can do at this stage is make sure that weapon is recognized on arrival. Every fact you collect becomes an **indicator**, something specific another tool can look for:
 
 - **The file hash**, for the mail gateway and endpoint block lists
 - **The real file type and the name pattern**, for an email rule that catches the next variant

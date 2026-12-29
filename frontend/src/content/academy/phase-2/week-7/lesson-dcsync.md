@@ -15,7 +15,7 @@ Domain controllers keep each other up to date through replication. When a passwo
 | DS-Replication-Get-Changes | 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2 | Ask for changes to directory objects |
 | DS-Replication-Get-Changes-All | 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2 | Ask for changes including secret data such as password hashes |
 
-DCSync is an attacker using those rights from an ordinary computer. Tools such as Mimikatz send the same request a domain controller would, and the real domain controller answers with the hashes, including the krbtgt account's, which lets an attacker forge tickets for anyone. ATT&CK files it as OS Credential Dumping: DCSync (T1003.006).
+**DCSync** is an attacker using those rights from an ordinary computer. Tools such as **Mimikatz** send the same request a domain controller would, and the real domain controller answers with the hashes, including the **krbtgt** account's, which lets an attacker forge tickets for anyone. ATT&CK files it as **OS Credential Dumping: DCSync** (T1003.006).
 
 By default only Domain Admins, Enterprise Admins, Administrators and the domain controllers themselves hold these rights. So the attacker either already has one of those accounts, or has given the rights to an account they control, which is a persistence trick in itself.
 
@@ -30,14 +30,14 @@ why: The "All" right is the dangerous one. Any account holding it that is not a 
 
 ### Seeing It in the Log
 
-DCSync leaves no files and no sign-in to the domain controller's desktop, so it is invisible unless the right auditing is on. When the Directory Service Access audit subcategory is enabled, and the domain object's audit settings cover it, each replication request is recorded as event 4662, "An operation was performed on an object".
+DCSync leaves no files and no sign-in to the domain controller's desktop, so it is invisible unless the right auditing is on. When the Directory Service Access audit subcategory is enabled, and the domain object's audit settings cover it, each replication request is recorded as **event 4662**, "An operation was performed on an object".
 
 The event is noisy, so you read two fields to find the signal:
 
 - **Properties** contains the GUID of the right that was used, such as 1131f6ad-…, Get-Changes-All
 - **Subject** names the account that made the request
 
-A 4662 with a replication GUID is normal when the Subject is a domain controller's computer account, which ends in $. When the Subject is a person or a service account, it is a DCSync, and one of the most serious findings an analyst can make.
+A 4662 with a replication GUID is normal when the Subject is a domain controller's computer account, which ends in $. When the Subject is a person or a service account, it is a **DCSync**, and one of the most serious findings an analyst can make.
 
 <div class="pv-ref">
 <p class="pv-ref__term">Event 4662 · An operation was performed on an object</p>

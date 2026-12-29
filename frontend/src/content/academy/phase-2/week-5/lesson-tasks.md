@@ -16,7 +16,7 @@ Every scheduled task has three parts that matter to an analyst, and each answers
 | Trigger | When, and how often? | `(Get-ScheduledTask name).Triggers` |
 | Principal | As whom, and with what rights? | `(Get-ScheduledTask name).Principal` |
 
-The action is the one to read first. It is the program and the arguments, so a task that runs `powershell.exe` with `-WindowStyle Hidden` and an address in its command is telling you, in its own words, that it reaches out somewhere quietly.
+The **action** is the one to read first. It is the program and the arguments, so a task that runs `powershell.exe` with `-WindowStyle Hidden` and an address in its command is telling you, in its own words, that it reaches out somewhere quietly.
 
 The trigger tells you how persistent it is. A task that runs once at boot comes back after every restart. A task that repeats every few minutes comes back even if someone kills it, which is how a beacon keeps checking in.
 
@@ -47,7 +47,7 @@ A task leaves evidence in two places when it runs. Sysmon records the process it
 
 That parent is useful twice over. It confirms the process came from a task rather than from someone typing it, and it means any PowerShell whose parent is svchost.exe and whose command line holds an outside address deserves a look, even if you have not found the task yet.
 
-The Security log can record task creation too, as event 4698, "A scheduled task was created", but only when Other Object Access Events auditing is turned on. Many networks never enable it, so the task itself and Sysmon are often all you have.
+The Security log can record task creation too, as **event 4698**, "A scheduled task was created", but only when Other Object Access Events auditing is turned on. Many networks never enable it, so the task itself and Sysmon are often all you have.
 
 ```check
 prompt: Sysmon shows powershell.exe with a hidden window, started by svchost.exe, every 15 minutes. What started it?

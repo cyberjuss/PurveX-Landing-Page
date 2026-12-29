@@ -8,7 +8,7 @@ why: Attackers collect what they can quietly first. Guessing against the firm's 
 ### Reconnaissance
 <!-- art: search -->
 
-Reconnaissance is the attacker's research phase. Before they send anything, they want to know who works at the firm, how usernames and email addresses are formed, which systems face the internet and what software those systems run. The better their research, the more convincing their phishing email and the fewer guesses they need later.
+**Reconnaissance** is the attacker's research phase. Before they send anything, they want to know who works at the firm, how usernames and email addresses are formed, which systems face the internet and what software those systems run. The better their research, the more convincing their phishing email and the fewer guesses they need later.
 
 Analysts split reconnaissance into two kinds, and the difference decides whether you can ever see it:
 
@@ -26,7 +26,7 @@ Active: Scanning PurveX's public addresses for open ports | Trying made-up accou
 
 ### What a SOC Can See
 
-The active reconnaissance that reaches a domain controller usually shows up as failed sign-ins. An attacker who has a list of likely usernames needs to know which ones are real, and the cheapest way to find out is to try them. Windows records each failure as event 4625, and the event says why the sign-in failed.
+The active reconnaissance that reaches a domain controller usually shows up as failed sign-ins. An attacker who has a list of likely usernames needs to know which ones are real, and the cheapest way to find out is to try them. Windows records each failure as **event 4625**, and the event says why the sign-in failed.
 
 That reason is the whole point. A failure against a name that does not exist is reported differently from a failure against a real account with the wrong password. So without any special tooling, a Security log can tell you when someone is checking which names exist, which is reconnaissance, rather than guessing passwords for names they already know, which is an attempt to get in.
 
@@ -38,7 +38,7 @@ Here is what to look for:
 
 ### Discovery: Reconnaissance From the Inside
 
-There is a second kind of research you will meet constantly, and it happens after the attacker is already in. Once they control one account, they ask the domain itself who the administrators are, which machines exist and which groups matter. ATT&CK files this under the Discovery tactic rather than Reconnaissance, because the attacker is now working from inside the network.
+There is a second kind of research you will meet constantly, and it happens after the attacker is already in. Once they control one account, they ask the domain itself who the administrators are, which machines exist and which groups matter. ATT&CK files this under the **Discovery** tactic rather than Reconnaissance, because the attacker is now working from inside the network.
 
 Commands such as `net group "Domain Admins" /domain` and `nltest /dclist:` are ordinary tools that administrators also use, which is exactly why they are useful to attackers. What gives them away is context, a Finance user's account running them, from a workstation, at a strange hour. Process logging, such as Sysmon on your domain controller, records each command with the account that ran it and the program that started it, so you can judge that context.
 
