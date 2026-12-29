@@ -310,7 +310,7 @@ export const CASE_WEEK1: SocCaseDef = {
   scene: { signal: "Thousands of directory objects read", by: "Defender flagged the volume" },
   chain: { stages: KILL_CHAIN, at: 0 },
   tactic: { name: "Discovery", id: "TA0007" },
-  eventLabel: "4662",
+  eventLabel: "Security 4662",
   linePrompt: "read  ",
   columnLabel: "Directory operation",
   whoLabel: "Account",
