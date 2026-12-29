@@ -5696,6 +5696,9 @@ a.ax-path__row:active, a.ax-curriculum__row:active, a.dr-home:active { transform
   --pc-code-text: #3730a3;
   --pc-good: #0f9f6e;
   --pc-bad: #d93a3f;
+  /* The must-not-miss underline: its own colour, distinct from the accent
+     (bold) and the code colour, so the emphasis marks read as a code. */
+  --pc-key: #b45309;
   --pc-top: 0px;
   position: fixed !important;
   inset: 0 !important;
@@ -5720,6 +5723,7 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-root {
   --pc-code-text: #c5d0ff;
   --pc-good: #6ee7b7;
   --pc-bad: #fca5a5;
+  --pc-key: #fcd34d;
 }
 .pc-backdrop {
   position: absolute;
@@ -5878,8 +5882,8 @@ html:has(.academy-bg[data-academy-theme="dark"]) .pc-backdrop { background: rgba
 .pc-text strong { font-weight: 680; color: var(--pc-accent); }
 .pc-text em { font-style: italic; color: var(--pc-text); }
 /* Underline for the one thing a student must not miss: offset off the baseline
-   and in the coach accent, so it reads as deliberate emphasis, not a link. */
-.pc-u { text-decoration: underline; text-decoration-color: var(--pc-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+   and in its own key colour, so it reads as deliberate emphasis, not a link. */
+.pc-u { color: var(--pc-key); text-decoration: underline; text-decoration-color: var(--pc-key); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .pc-code {
   display: inline; padding: 2px 6px; border: 1px solid var(--pc-line); background: var(--pc-bg-2);
   color: var(--pc-code-text); font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--ty-small);
