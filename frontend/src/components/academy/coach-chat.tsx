@@ -55,6 +55,7 @@ function spokenText(text: string) {
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
     .replace(/\*([^*\n]+)\*/g, "$1")
     .replace(/^\s*[-*•]\s+/gm, "")
     .replace(/\s+/g, " ")
@@ -70,10 +71,15 @@ function speak(text: string) {
   window.speechSynthesis.speak(say);
 }
 
+// Inline emphasis the Coach uses to mark what matters: **bold** and *italics*
+// for the key concept in a sentence, __underline__ for the one thing a student
+// must not miss, and `code` for commands, fields and values. The markers do not
+// overlap (** vs * vs __ vs `), so the split order is safe.
 function inline(text: string, key: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*\s][^*]*\*)/g).map((part, i) => {
     const k = `${key}-${i}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) return <strong key={k}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("__") && part.endsWith("__") && part.length > 4) return <u key={k} className="pc-u">{part.slice(2, -2)}</u>;
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) return <code key={k} className="pc-code">{part.slice(1, -1)}</code>;
     if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={k}>{part.slice(1, -1)}</em>;
     return <Fragment key={k}>{part}</Fragment>;
