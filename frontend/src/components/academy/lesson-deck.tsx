@@ -371,7 +371,7 @@ export function LessonDeck({
               })}
             <section
               data-slide={i}
-              className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap ? " lk__slide--activity" : ""}${
+              className={`lk__page${s.visual ? " lk__slide--media" : ""}${s.activity || s.recap || s.killchain !== undefined ? " lk__slide--activity" : ""}${
                 s.recap ? " lk__slide--recap" : ""
               }${s.question ? " lk__slide--question" : ""}${s.question && bannerImage ? " lk__page--qhero" : ""}`}
               style={
@@ -439,6 +439,11 @@ export function LessonDeck({
                 <div className="lk__body">
                   {s.recap ? (
                     <Recap items={s.recap} slides={total - 1} activities={slides.filter((x) => x.activity).length} where={label} />
+                  ) : s.killchain !== undefined ? (
+                    <div className="lk__killchain">
+                      {s.markdown && <SlideBody markdown={s.markdown} />}
+                      <KillChainMap at={s.killchain} />
+                    </div>
                   ) : s.activity ? (
                     <DragActivity activity={s.activity} />
                   ) : (
@@ -567,8 +572,6 @@ export function LessonDeck({
           <header className="lk__head">
             {slide.recap ? (
               <span className="rd-kicker">In 30 seconds</span>
-            ) : slide.killchain !== undefined ? (
-              <span className="rd-kicker">The kill chain</span>
             ) : slide.activity ? (
               <span className="rd-kicker">
                 {slide.activity.kind !== "choice" ? "Try it" : slide.activity.mode === "predict" ? "Predict first" : "Check yourself"}
@@ -582,7 +585,7 @@ export function LessonDeck({
               slide.title !== label && <span className="rd-kicker">{label}</span>
             )}
             <h2 className="lk__title">
-              {curlyQuotes(slide.recap ? `What ${label} taught you` : slide.killchain !== undefined ? "Where this week sits on the kill chain" : slide.activity ? label : slide.title)}
+              {curlyQuotes(slide.recap ? `What ${label} taught you` : slide.activity ? label : slide.title)}
               {slide.cont ? <span className="lk__cont"> (cont.)</span> : null}
             </h2>
           </header>
@@ -591,7 +594,10 @@ export function LessonDeck({
             {slide.recap ? (
               <Recap items={slide.recap} slides={total - 1} activities={slides.filter((s) => s.activity).length} where={label} />
             ) : slide.killchain !== undefined ? (
-              <KillChainMap at={slide.killchain} />
+              <div className="lk__killchain">
+                {slide.markdown && <SlideBody markdown={slide.markdown} />}
+                <KillChainMap at={slide.killchain} />
+              </div>
             ) : slide.activity ? (
               <DragActivity activity={slide.activity} />
             ) : (
