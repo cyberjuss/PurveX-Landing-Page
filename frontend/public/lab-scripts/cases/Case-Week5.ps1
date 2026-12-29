@@ -70,12 +70,21 @@ $startedAt = (Get-Date).ToUniversalTime()
 #    a real updater, pointing at the payload. Sysmon records this as event 13.
 New-ItemProperty -Path $runKeyPath -Name $runKey -Value $payloadPath -PropertyType String -Force -ErrorAction SilentlyContinue | Out-Null
 
-# 2) Service -- installed, not started. The install alone is Security event 4697.
-sc.exe create $service binPath= "`"$payloadPath`"" start= demand DisplayName= "Edge Sync Service" 2>$null | Out-Null
+# 2) Service -- installed and left DISABLED. The install alone is Security event
+#    4697, which fires regardless of start type. Disabled (not demand) matters for
+#    safety: a service runs as LocalSystem and this one's binary sits under a
+#    user-writable profile path, so a startable service there would be a standing
+#    privilege-escalation path (overwrite the file, start the service, run as
+#    SYSTEM). Disabled cannot be started, so the install record is produced with no
+#    such path left behind. The payload is inert anyway and -Undo removes it all.
+sc.exe create $service binPath= "`"$payloadPath`"" start= disabled DisplayName= "Edge Sync Service" 2>$null | Out-Null
 
-# 3) Scheduled task -- created at logon, pointing at the same payload. The
-#    creation is Security event 4698. It never runs: the payload is inert.
+# 3) Scheduled task -- created at logon, pointing at the same payload, then left
+#    disabled. The creation is Security event 4698 (fires on create); disabling it
+#    means it never launches the profile-path binary at a logon. The payload is
+#    inert, and -Undo removes the task.
 schtasks.exe /Create /TN $task /TR "`"$payloadPath`"" /SC ONLOGON /RL LIMITED /F 2>$null | Out-Null
+schtasks.exe /Change /TN $task /DISABLE 2>$null | Out-Null
 
 # Let Sysmon and the Security log flush before reading back the burst time.
 Start-Sleep -Seconds 8
