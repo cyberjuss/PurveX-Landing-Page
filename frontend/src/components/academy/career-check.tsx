@@ -29,6 +29,12 @@ const SOURCES: { id: ResumeSource; label: string }[] = [
   { id: "portfolio", label: "From portfolio" },
 ];
 
+// Which track's phrasing each role's resume uses. Mirrors TRACK_FOR_ROLE in
+// academy-proof, kept local so the large proof catalog stays out of this bundle.
+type Track = "soc" | "help" | "sys";
+const TRACK_OF: Record<RoleId, Track> = { "help-desk": "help", sysadmin: "sys", "soc-analyst": "soc", "cyber-analyst": "soc", "ir-analyst": "soc" };
+const TRACK_NAME: Record<Track, string> = { soc: "SOC Analyst", help: "Help Desk", sys: "Sysadmin" };
+
 const SCAN_STEPS = ["Reading your resume like an ATS", "Matching the posting's keywords", "Checking recruiter and Harvard rules", "Writing stronger bullets"];
 const gradeSteps = (roles: string) => ["Reading your resume like an ATS", `Pulling live postings for ${roles}`, "Counting the skills employers ask for", "Grading your bullets, format and proof"];
 
@@ -648,6 +654,17 @@ export function CareerCheck({
   const [dragging, setDragging] = useState(false);
   const [saveToo, setSaveToo] = useState(!hasResume);
   const [role, setRole] = useState<RoleId>(goalRoles[0] ?? initialRole ?? "soc-analyst");
+  // The distinct tracks the student targets, each with a role to render as. A
+  // help-desk and a SOC goal read as two different resumes, so the student picks
+  // which the portfolio renders rather than having both voices mixed into one.
+  const trackChoices = useMemo(() => {
+    const seen = new Map<Track, RoleId>();
+    for (const r of goalRoles) {
+      const t = TRACK_OF[r];
+      if (t && !seen.has(t)) seen.set(t, r);
+    }
+    return [...seen.entries()].map(([track, roleId]) => ({ track, roleId, label: TRACK_NAME[track] }));
+  }, [goalRoles]);
   const [mode, setMode] = useState<CareerMode>("grade");
   // The grade's live postings and the skills they ask for; null until they land, or when none could be read.
   const [market, setMarket] = useState<CareerMarket | null>(null);
@@ -1185,6 +1202,20 @@ export function CareerCheck({
             </div>
           )}
           </div>
+
+          {source === "portfolio" && trackChoices.length > 1 && (
+            <div className="cc-target">
+              <span className="cc-label" id={`${ids}-render`}>Render as</span>
+              <div className="cc-srcs" role="group" aria-labelledby={`${ids}-render`}>
+                {trackChoices.map((c) => (
+                  <button key={c.track} type="button" aria-pressed={TRACK_OF[role] === c.track} onClick={() => setRole(c.roleId)}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+              <small className="cc-help">Your labs read as one role, not a mix. Switch to re-voice every bullet.</small>
+            </div>
+          )}
 
           {source === "file" && file && onSaveResume && (
             <label className="cc-check">

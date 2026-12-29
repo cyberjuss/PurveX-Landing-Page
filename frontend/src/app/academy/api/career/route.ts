@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { roleLabel, ROLES, type RoleId } from "@/lib/academy-certs";
-import { PROOF_GROUP_ORDER, type StarPart } from "@/lib/academy-proof";
+import { PROOF_GROUP_ORDER, TRACK_FOR_ROLE, type StarPart } from "@/lib/academy-proof";
 import { loadProofData, type ProofData } from "@/lib/academy-proof-data";
 import { readFile } from "@/lib/academy-proof-store";
 import { loadRoleBrief } from "@/lib/academy-store";
@@ -64,15 +64,20 @@ function verifiedFacts(data: ProofData): string[] {
 }
 
 /** The resume built straight from the portfolio, for students with no file yet. No model needed. */
-function portfolioDoc(data: ProofData): ResumeDoc | null {
+// roleId renders the resume as that role: each item carries a phrasing per track,
+// so one choice re-voices the whole document. The student picks it from the roles
+// they target; left out, it falls back to the role Goals leads with.
+function portfolioDoc(data: ProofData, roleId?: RoleId): ResumeDoc | null {
   const s = data.settings;
   const name = s?.displayName?.trim();
   if (!name) return null;
+  const track = roleId ? TRACK_FOR_ROLE[roleId] : data.track;
+  const roleName = roleId ? roleLabel(roleId) : data.roleName;
   const contact = [s?.contactEmail, s?.location, s?.linkedinUrl, s?.githubUrl, s?.websiteUrl, s?.slug ? `purvex.io/p/${s.slug}` : ""].filter((x): x is string => Boolean(x));
-  const bullets = PROOF_GROUP_ORDER.flatMap((g) => data.items.filter((i) => i.group === g)).map((i) => text(i.bullets[data.track]));
+  const bullets = PROOF_GROUP_ORDER.flatMap((g) => data.items.filter((i) => i.group === g)).map((i) => text(i.bullets[track]));
   const certs = [...data.certs, ...(s?.extraCerts ?? []).map((c) => ({ name: c.name, status: c.status }))].map((c) => `${c.name} (${c.status})`);
   const sections: ResumeDoc["sections"] = [
-    { heading: "Summary", entries: [], lines: [s?.headline ?? (data.roleName ? `Entry-level ${data.roleName} candidate with hands-on, verified lab work.` : "")].filter(Boolean) },
+    { heading: "Summary", entries: [], lines: [s?.headline ?? (roleName ? `Entry-level ${roleName} candidate with hands-on, verified lab work.` : "")].filter(Boolean) },
     { heading: "Skills", entries: [], lines: data.skills.map((g) => `${g.group}: ${g.items.join(", ")}`) },
     { heading: "Projects", entries: [{ title: "Hands-on security lab", org: "PurveX Range", where: "Remote", dates: "", bullets: bullets.slice(0, 8) }], lines: [] },
     { heading: "Certifications", entries: [], lines: certs },
@@ -173,6 +178,9 @@ export async function POST(request: Request) {
     if (left === null) return NextResponse.json({ error: OUT_OF_CHATS }, { status: 429 });
     const verified = verifiedFacts(data);
     const roleId = role as RoleId;
+    // The portfolio renders as the role the student chose, but only one they
+    // actually target. Anything else falls back to the role Goals leads with.
+    const portfolioRole = data.roles.length === 0 || data.roles.includes(roleId) ? roleId : undefined;
     // The goal roles from Goals, up to three; the role picked here when Goals has none.
     const goalRoles = mode === "grade" ? (data.roles.length ? data.roles.slice(0, 3) : [roleId]) : [];
     const marketP = mode === "grade" ? marketSearch(apiKey, goalRoles).catch(() => null) : null;
@@ -186,7 +194,7 @@ export async function POST(request: Request) {
         let graded = false;
         try {
           const [doc, brief] = await Promise.all([
-            source === "portfolio" ? Promise.resolve(portfolioDoc(data)) : readResume(apiKey, { pdf }),
+            source === "portfolio" ? Promise.resolve(portfolioDoc(data, portfolioRole)) : readResume(apiKey, { pdf }),
             loadRoleBrief(roleId).catch(() => null),
           ]);
           if (!doc) {
