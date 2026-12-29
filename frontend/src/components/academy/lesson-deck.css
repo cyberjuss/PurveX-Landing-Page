@@ -988,6 +988,55 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
   padding: 0 1px;
 }
 
+/* ==== Callout / note ====
+   A square-cornered aside that breaks the reading up with a tip, a caution or
+   a "why this matters" pull-out, so a section is not three paragraphs in a
+   row. Two ways in for an author. A markdown blockquote (> ...) renders as a
+   plain accent note with no label. A raw <aside class="lk-note"> gives a typed
+   one: add is-warn or is-key for the flavour, and an opening
+   <p class="lk-note__tag">LABEL</p> for the heading row. Filled, railed and
+   square, so it reads as part of the console and not a floating web quote. */
+.lk__prose blockquote,
+.lk__prose .lk-note {
+  display: grid;
+  gap: 7px;
+  margin: 4px 0;
+  padding: 14px 16px 15px 17px;
+  border: 1px solid var(--rd-line);
+  border-left: 3px solid var(--rd-accent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--rd-accent) 8%, transparent), transparent 55%),
+    color-mix(in srgb, var(--rd-ink) 3%, var(--rd-surface));
+}
+.lk__prose blockquote > *,
+.lk__prose .lk-note > * { margin: 0; }
+.lk__prose blockquote p,
+.lk__prose .lk-note p { font-size: 0.95em; line-height: 1.6; color: var(--rd-ink); }
+/* The label row: a short uppercase tag in the rail's colour. */
+.lk__prose .lk-note__tag {
+  font-family: var(--font-display, inherit);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
+/* Caution flavour: the warn colour on rail and tag. */
+.lk__prose .lk-note.is-warn {
+  border-left-color: var(--rd-warn);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--rd-warn) 11%, transparent), transparent 55%),
+    color-mix(in srgb, var(--rd-ink) 3%, var(--rd-surface));
+}
+.lk__prose .lk-note.is-warn .lk-note__tag { color: var(--rd-warn); }
+/* Key-point flavour: a heavier accent fill, for the one thing to carry out. */
+.lk__prose .lk-note.is-key {
+  border-left-width: 4px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--rd-accent) 14%, transparent), transparent 60%),
+    color-mix(in srgb, var(--rd-ink) 3%, var(--rd-surface));
+}
+
 /* ==== Match rows (drag-activity.tsx, layout "match") ==== */
 .lkd__rows { display: flex; flex-direction: column; gap: 8px; }
 .lkd__row {
