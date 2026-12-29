@@ -972,18 +972,20 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                             <td className="sm-mono">{DEMO.host}</td>
                             <td>{revealed ? <span className="sm-mono">{c}</span> : <span className="sm-seal-bar" style={{ width: `${Math.min(c.length, 26)}ch` }} aria-label="Sealed until you find it" />}</td>
                             <td>
-                              <span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> Recorded</span>
-                              {revealed && (
-                                <button
-                                  type="button"
-                                  className="sm-why"
-                                  onClick={() => askCoach(`What does \`${c}\` do, and why would it show up in a ${DEMO.tactic.name.toLowerCase()} burst on ${DEMO.host}?`)}
-                                  title="Ask Coach what this does"
-                                  aria-label={`Ask Coach what ${c} does`}
-                                >
-                                  <Bot size={13} />
-                                </button>
-                              )}
+                              <span className="sm-status">
+                                <span className="sm-pill sm-pill--good"><Check size={11} strokeWidth={3} /> Recorded</span>
+                                {revealed && (
+                                  <button
+                                    type="button"
+                                    className="sm-why"
+                                    onClick={() => askCoach(`What does \`${c}\` do, and why would it show up in a ${DEMO.tactic.name.toLowerCase()} burst on ${DEMO.host}?`)}
+                                    title="Ask Coach what this does"
+                                    aria-label={`Ask Coach what ${c} does`}
+                                  >
+                                    <Bot size={13} />
+                                  </button>
+                                )}
+                              </span>
                             </td>
                           </tr>
                         ) : (

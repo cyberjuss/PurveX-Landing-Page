@@ -251,6 +251,7 @@
 .sm-table tr.is-new td { animation: sm-row 900ms var(--ax-ease); }
 @keyframes sm-row { from { background: color-mix(in srgb, var(--rd-accent) 16%, transparent); } to { background: transparent; } }
 .sm-table .dim td { color: var(--rd-ink-3); }
+.sm-table td:nth-child(4) { overflow-wrap: anywhere; }
 .sm-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; font-size: var(--ty-micro); font-weight: 600; border: 1px solid var(--rd-line); color: var(--rd-ink-3); white-space: nowrap; }
 .sm-pill--good { color: var(--rd-good); border-color: color-mix(in srgb, var(--rd-good) 40%, transparent); background: color-mix(in srgb, var(--rd-good) 8%, transparent); }
 .sm-ic { display: inline-flex; color: var(--rd-ink-3); }
@@ -723,7 +724,8 @@ button.sm-frow:hover { transform: translateX(2px); }
    find out, so it has to read as a button before it is touched. Colour is the
    quiet ink until then, so a column of them does not outshout the status they
    sit next to. */
-.sm-why { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 8px; vertical-align: middle; border: 1px solid var(--rd-line); background: transparent; color: var(--rd-ink-3); cursor: pointer; transition: color var(--ax-dur-fast), border-color var(--ax-dur-fast), background var(--ax-dur-fast); }
+.sm-status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sm-why { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; vertical-align: middle; border: 1px solid var(--rd-line); background: transparent; color: var(--rd-ink-3); cursor: pointer; transition: color var(--ax-dur-fast), border-color var(--ax-dur-fast), background var(--ax-dur-fast); }
 .sm-table tr:hover .sm-why { color: var(--rd-ink-2); }
 .sm-why:hover, .sm-why:focus-visible { border-color: var(--rd-accent); color: var(--rd-accent); background: color-mix(in srgb, var(--rd-accent) 10%, transparent); }
 
