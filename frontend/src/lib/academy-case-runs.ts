@@ -77,6 +77,20 @@ export async function saveCaseRun(userId: string, week: number, record: CaseRunR
   return !error;
 }
 
+/** Forget a student's stored run for a week, so the case opens unplanted again.
+ *  Paired with the pod-side -Undo so the console and the lab agree the case is
+ *  torn down. Best effort; true when no row remains. */
+export async function deleteCaseRun(userId: string, week: number): Promise<boolean> {
+  if (!supabaseAdmin) return false;
+  const { error } = await supabaseAdmin
+    .from("academy_case_runs")
+    .delete()
+    .eq("user_id", userId)
+    .eq("week", week);
+  if (error) console.error("[case-runs] delete failed", error.message);
+  return !error;
+}
+
 export async function loadCaseRun(userId: string, week: number): Promise<CaseRun | null> {
   if (!supabaseAdmin) return null;
   const { data, error } = await supabaseAdmin

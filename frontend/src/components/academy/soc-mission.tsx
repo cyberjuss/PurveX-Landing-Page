@@ -915,12 +915,26 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       running ? (
                         <div className="sm-term__run">
                           <p className="sm-term__empty">
-                            Running the session on {DEMO.host}. The script signs in as the actor, runs the reads, then waits for the
-                            domain controller to audit them, so this takes about a minute.
+                            Running the session on {DEMO.host}. The script runs the activity, then waits for the
+                            domain controller to audit it, so this takes about a minute.
                           </p>
+                          <ol className="sm-runsteps" aria-hidden>
+                            {[`Connecting to ${DEMO.host}`, "Running the session", "Recording telemetry"].map((label, i) => {
+                              const stageIdx = runSecs < 6 ? 0 : runSecs < 22 ? 1 : 2;
+                              const state = i < stageIdx ? "is-done" : i === stageIdx ? "is-now" : "";
+                              return (
+                                <li key={label} className={`sm-runstep ${state}`}>
+                                  <span className="sm-runstep__i">
+                                    {i < stageIdx ? <Check size={12} strokeWidth={3} /> : i === stageIdx ? <Loader2 size={12} className="sm-spin" /> : <span className="sm-runstep__dot" />}
+                                  </span>
+                                  <span className="sm-runstep__t">{label}</span>
+                                </li>
+                              );
+                            })}
+                          </ol>
                           <div className="sm-runbar" aria-hidden><i style={{ width: `${Math.min(95, (runSecs / 55) * 100)}%` }} /></div>
                           <p className="sm-term__meta">
-                            <span>{runSecs < 55 ? "Working" : "Nearly there"}</span>
+                            <span className="sm-runstat"><i aria-hidden />{runSecs < 55 ? "Working" : "Nearly there"}</span>
                             <span>{runSecs}s of about 55s</span>
                           </p>
                         </div>
