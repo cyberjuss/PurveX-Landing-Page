@@ -73,6 +73,28 @@ const WEEK3: CaseRunRecord = {
   ...stamp,
 };
 
+const WEEK4: CaseRunRecord = {
+  week: 4, variant: "R-1072-E1", actor: "sam.whitfield", host: "DC01",
+  commands: ["explorer.exe -> rundll32.exe update.dll,Start", "rundll32.exe -> powershell.exe -enc <base64>", "powershell.exe -> GET http://185.244.25.17/msupdate.exe  (named in the decoded command)", "msupdate.exe written to %TEMP%"],
+  tactic: "Execution", tacticId: "TA0002", burstStart: "08:12",
+  flags: {
+    f1: ["sam.whitfield", "samwhitfield"], f2: ["powershell.exe", "powershell"], f3: ["185.244.25.17", "1852442517"], f4: ["msupdate.exe", "msupdateexe"], f5: ["explorer.exe", "explorer"],
+    f6: ["update.dll", "updatedll"], f7: ["-enc", "enc", "encodedcommand", "-encodedcommand"], f8: ["%temp%", "temp"], f9: ["1"], f10: ["execution", "TA0002"],
+  },
+  ...stamp,
+};
+
+const WEEK7: CaseRunRecord = {
+  week: 7, variant: "R-1076-A1", actor: "svc-reports", host: "DC01",
+  commands: ["Sysmon 10: msupdate.exe -> lsass.exe  (0x1410, handle only)", "4662: replication read requested by svc-reports  (1131f6aa, no secrets)", "Staged: C:\\PurveX\\Staging\\finance-export.7z", "-> mega-sync.io  (upload, loopback-mapped)"],
+  tactic: "Exfiltration", tacticId: "TA0010", burstStart: "11:03",
+  flags: {
+    f1: ["msupdate.exe", "msupdateexe"], f2: ["4662"], f3: ["finance-export.7z", "financeexport7z"], f4: ["mega-sync.io", "megasyncio"], f5: ["lsass.exe", "lsass"],
+    f6: ["svc-reports", "svcreports"], f7: ["10"], f8: ["staging", "purvexstaging"], f9: ["7z"], f10: ["exfiltration", "TA0010", "exfil"],
+  },
+  ...stamp,
+};
+
 // Week 1 still writes the pre-flags shape. It must keep validating and grading.
 const WEEK1_LEGACY: CaseRunRecord = {
   week: 1, variant: "R-1073-C", actor: "a.lindqvist", host: "DC01",
@@ -82,7 +104,7 @@ const WEEK1_LEGACY: CaseRunRecord = {
   ...stamp,
 };
 
-const flagMapWeeks: Array<[string, CaseRunRecord]> = [["week 0", WEEK0], ["week 2", WEEK2], ["week 3", WEEK3], ["week 5", WEEK5]];
+const flagMapWeeks: Array<[string, CaseRunRecord]> = [["week 0", WEEK0], ["week 2", WEEK2], ["week 3", WEEK3], ["week 4", WEEK4], ["week 5", WEEK5], ["week 7", WEEK7]];
 
 console.log("--- the record each plant emits is readable ---");
 for (const [name, rec] of flagMapWeeks) {
