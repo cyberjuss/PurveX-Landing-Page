@@ -1019,7 +1019,7 @@ export const CASE_WEEK7: SocCaseDef = {
   triageIncident: "INC-1080",
   severity: "Critical",
   msgs: {
-    replay: <p>Range has the last of what they did with the access, the part the whole chain was building toward. Replay it on DC01 so all of it lands in Sentinel. The details are sealed. Tying the credential theft, the replication and the data leaving into one account of events is the job, so it is yours.</p>,
+    replay: <p>Range has the last thing they did with the access they built, the payoff the whole chain was leading to. Replay it on DC01 so every event lands in Sentinel. The accounts and the destination are sealed. Pulling the credential theft, the replication and the exfiltration into one account of what happened is the job here, so it is yours.</p>,
     hunt: <p>Everything is in Sentinel. Ten answers in all, from what dumped LSASS through to the tactic it completes. Tie the credential theft, the replication and the exfil into one objective.</p>,
     detect: (v) => <p>So <strong>{v.answers.f1[0]}</strong> read LSASS, <strong>{v.account}</strong> ran a DCSync for the domain&apos;s hashes, and the client data left as <span className="sm-mono">{v.answers.f3[0]}</span> to {v.answers.f4[0]}. Build me a rule that catches a DCSync from anything that is not a domain controller, without paging us when DC02 replicates.</p>,
     triage: <><p>Your rule caught a second replication request, from <strong>svc-sql</strong>. That is another service account in their hands, so disabling the first would not have stopped them. This runs deeper than one login.</p><p>Work the incident and tell me whether both pulled the same data.</p></>,
