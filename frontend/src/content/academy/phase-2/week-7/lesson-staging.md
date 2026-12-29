@@ -8,7 +8,7 @@ why: Staging is the step between finding data and taking it. It is often the las
 ### Staging and Exfiltration
 <!-- art: move -->
 
-Attackers rarely send stolen files one by one. They gather them first, in a place they can reach easily, and usually compress them into one archive. ATT&CK calls the gathering Data Staged (T1074), with Local Data Staging (T1074.001) for a folder on one system. Compressing it is Archive Collected Data (T1560).
+Attackers rarely send stolen files one by one. They gather them first, in a place they can reach easily, and usually compress them into one archive. ATT&CK calls the gathering **Data Staged** (T1074), with Local Data Staging (T1074.001) for a folder on one system. Compressing it is Archive Collected Data (T1560).
 
 Staging tends to happen in predictable places:
 
@@ -16,7 +16,7 @@ Staging tends to happen in predictable places:
 - **The attacker's own foothold**, the host where their implant runs
 - **Names chosen to look routine**, such as export, backup or archive
 
-Then comes Exfiltration (TA0010). The most common routes are the C2 channel itself, Exfiltration Over C2 Channel (T1041), and an ordinary cloud storage service, Exfiltration to Cloud Storage (T1567.002). Both use traffic the firm already allows, which is why staged data is so much easier to catch than data in transit.
+Then comes **Exfiltration** (TA0010). The most common routes are the C2 channel itself, Exfiltration Over C2 Channel (T1041), and an ordinary cloud storage service, Exfiltration to Cloud Storage (T1567.002). Both use traffic the firm already allows, which is why staged data is so much easier to catch than data in transit.
 
 ```check
 prompt: A file named staged-export.zip appears on the IT share. Nobody in IT made it. Which technique does it suggest?

@@ -34,7 +34,7 @@ When most alerts turn out to be nothing, people stop reading them carefully. Tha
 
 ### Shift Handover
 
-A SOC runs day and night, so cases outlive shifts. The handover is the moment a case is most likely to be dropped, because the person who understood it is going home. A good handover covers, for every open case:
+A SOC runs day and night, so cases outlive shifts. The **handover** is the moment a case is most likely to be dropped, because the person who understood it is going home. A good handover covers, for every open case:
 
 - **Where it stands:** the verdict so far, and how sure you are
 - **What is waiting:** a call-back not yet returned, a result not yet in

@@ -8,7 +8,7 @@ why: Telling "the rule was wrong" from "the rule was right, and it was fine" mat
 ### Triage
 <!-- art: radar -->
 
-Triage is the word hospitals use for deciding who needs a doctor first. In a SOC it means the same thing, deciding quickly and with evidence what an alert is and how urgently it needs a person. A busy SOC can receive more alerts in a shift than anyone could investigate fully. Triage makes sure the dangerous ones are not stuck waiting behind the harmless ones.
+**Triage** is the word hospitals use for deciding who needs a doctor first. In a SOC it means the same thing, deciding quickly and with evidence what an alert is and how urgently it needs a person. A busy SOC can receive more alerts in a shift than anyone could investigate fully. Triage makes sure the dangerous ones are not stuck waiting behind the harmless ones.
 
 Every alert ends up in one of these buckets:
 
@@ -42,7 +42,7 @@ A single wrong-password failure is low on both. A client list copied to a person
 
 ### Escalation
 
-Escalating means handing a case to someone with more authority or skill, and at Tier 1 it is one of the most important things you do. It is not an admission that you could not cope. It is how the SOC gets the right person onto the right problem in time.
+**Escalating** means handing a case to someone with more authority or skill, and at Tier 1 it is one of the most important things you do. It is not an admission that you could not cope. It is how the SOC gets the right person onto the right problem in time.
 
 Escalate when any of these is true:
 

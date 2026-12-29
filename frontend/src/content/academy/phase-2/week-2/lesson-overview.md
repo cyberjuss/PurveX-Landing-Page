@@ -12,7 +12,7 @@ why: Weaponization leaves no trace on your network. What you get instead is the 
 
 ### Overview
 
-Last week the attacker learned who works at PurveX and which names are real. Weaponization is what they do with that research. They build the thing they intend to send. That might be a document that runs code when it is opened, a program dressed up as a PDF, or an exploit for a flaw in software the firm uses.
+Last week the attacker learned who works at PurveX and which names are real. **Weaponization** is what they do with that research. They build the thing they intend to send. That might be a document that runs code when it is opened, a program dressed up as a PDF, or an exploit for a flaw in software the firm uses.
 
 All of it happens on the attacker's side, so there is nothing for your logs to catch while it is being built. That does not leave you powerless, though, because a finished weapon can be studied. When the mail gateway catches a suspicious attachment, or another firm publishes what hit them, an analyst can work out what it is, fingerprint it, and make sure the next copy is recognized on arrival.
 

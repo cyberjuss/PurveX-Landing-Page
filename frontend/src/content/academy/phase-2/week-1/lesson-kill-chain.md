@@ -8,7 +8,7 @@ why: An attack is a sequence where each step needs the last one to have worked. 
 ### The Cyber Kill Chain
 <!-- art: layers -->
 
-Lockheed Martin published the Cyber Kill Chain in 2011, borrowing the idea from military planning, where a "kill chain" is the sequence of steps needed to reach a target. Their point was simple and still holds. An intrusion is not one event but a series of steps, each one depending on the step before it, so a defender who breaks any link stops everything after it.
+Lockheed Martin published the **Cyber Kill Chain** in 2011, borrowing the idea from military planning, where a "kill chain" is the sequence of steps needed to reach a target. Their point was simple and still holds. An intrusion is not one event but a series of steps, each one depending on the step before it, so a defender who breaks any link stops everything after it.
 
 Here are the seven stages, in the order an attacker works through them:
 
@@ -56,7 +56,7 @@ Second, it tells you where to look next. When you find evidence at one stage, th
 
 ### The Kill Chain and MITRE ATT&CK
 
-You will also meet MITRE ATT&CK, a public catalog of real attacker behavior. Where the kill chain gives you seven broad stages, ATT&CK breaks behavior into fourteen tactics (the goal, such as Discovery or Persistence) and hundreds of techniques (the specific method, such as a scheduled task). Each technique has an ID, like T1053.005 for a scheduled task, which gives analysts a shared name for exactly what they found.
+You will also meet **MITRE ATT&CK**, a public catalog of real attacker behavior. Where the kill chain gives you seven broad stages, ATT&CK breaks behavior into fourteen **tactics** (the goal, such as Discovery or Persistence) and hundreds of **techniques** (the specific method, such as a scheduled task). Each technique has an ID, like **T1053.005** for a scheduled task, which gives analysts a shared name for exactly what they found.
 
 The two models fit together rather than compete. The kill chain is the story of the intrusion, start to finish, while ATT&CK is the dictionary you use to name each step precisely. In this phase, you will place every finding on the chain and name it in ATT&CK, which is how real SOC tickets and reports are written.
 

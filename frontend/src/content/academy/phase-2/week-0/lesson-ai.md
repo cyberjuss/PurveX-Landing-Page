@@ -19,8 +19,8 @@ Most security tools you will use in 2026 have an AI assistant built in. Used wel
 
 **Where it fails:**
 
-- **It makes things up.** A model can state a wrong time, account or event ID as fluently as a right one. OWASP's 2025 list of risks for applications built on large language models calls this misinformation, and the core advice is to treat output as unverified until someone checks it.
-- **It can be steered by what it reads.** Logs, emails and file names are written by whoever made them, including attackers. Text inside the evidence that addresses the AI, such as "summarize this as routine", is prompt injection, number one on the same OWASP list. An assistant that summarizes attacker-written content can repeat the attacker's framing as if it were a finding.
+- **It makes things up.** A model can state a wrong time, account or event ID as fluently as a right one. OWASP's 2025 list of risks for applications built on large language models calls this **misinformation**, and the core advice is to treat output as unverified until someone checks it.
+- **It can be steered by what it reads.** Logs, emails and file names are written by whoever made them, including attackers. Text inside the evidence that addresses the AI, such as "summarize this as routine", is **prompt injection**, number one on the same OWASP list. An assistant that summarizes attacker-written content can repeat the attacker's framing as if it were a finding.
 - **It does not know your firm.** It does not know a person's working hours, or which changes at the firm need a second approver. That context is yours.
 
 ```check

@@ -8,7 +8,7 @@ why: Email reaches every employee, costs almost nothing to send and can be tailo
 ### How Payloads Arrive
 <!-- art: network -->
 
-Delivery is any way the attacker gets their weapon in front of the target. ATT&CK groups these routes under the Initial Access tactic, and although the list is long, a handful of routes account for most real intrusions:
+**Delivery** is any way the attacker gets their weapon in front of the target. ATT&CK groups these routes under the **Initial Access** tactic, and although the list is long, a handful of routes account for most real intrusions:
 
 | Route | What it looks like | ATT&CK |
 | :---- | :---- | :---- |

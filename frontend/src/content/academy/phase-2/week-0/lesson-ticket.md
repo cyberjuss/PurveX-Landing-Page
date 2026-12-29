@@ -8,7 +8,7 @@ why: The test of a ticket is simple. Can the next person act on it without findi
 ### Writing the Ticket
 <!-- art: ticket -->
 
-The ticket is the only part of your investigation most people will ever see. Tier 2 reads it to decide what to do next. The next shift reads it to carry on. An auditor may read it months later, and you will read it yourself when the same thing happens again. If the work is not in the ticket, as far as the SOC is concerned it did not happen.
+The ticket is the only part of your investigation most people will ever see. Tier 2 reads it to decide what to do next. The next shift reads it to carry on. An auditor may read it months later, and you will read it yourself when the same thing happens again. If the work is not in the ticket, as far as the SOC is concerned **it did not happen**.
 
 A good investigation note has the same shape every time:
 

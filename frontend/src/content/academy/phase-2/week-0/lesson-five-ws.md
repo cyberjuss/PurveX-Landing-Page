@@ -8,7 +8,7 @@ why: Investigations start with the concrete facts and work toward meaning. Jumpi
 ### The Five Ws
 <!-- art: detective -->
 
-Journalists have used five questions for over a century to make sure a story is complete, covering who, what, when, where and why. They work just as well for an alert, because an investigation is a story you have to prove. A ticket that answers all five is one Tier 2 can act on without calling you back.
+Journalists have used five questions for over a century to make sure a story is complete, covering **who, what, when, where and why**. They work just as well for an alert, because an investigation is a story you have to prove. A ticket that answers all five is one Tier 2 can act on without calling you back.
 
 | Question | What it asks | Where the evidence usually is |
 | :---- | :---- | :---- |

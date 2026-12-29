@@ -12,9 +12,9 @@ why: In 2026 much of the first read of an alert is done by AI. What stays with t
 
 ### Overview
 
-In Phase 1 you learned the firm you protect, built its domain controller and worked its help desk. That work taught you what normal looks like at PurveX Financial. Phase 2 is about the other side of the desk. An attacker has picked the firm. Your job, as a Tier 1 analyst in the security operations center (SOC), is to notice them, work out how far they got and stop them going further.
+In Phase 1 you learned the firm you protect, built its domain controller and worked its help desk. That work taught you what normal looks like at PurveX Financial. Phase 2 is about the other side of the desk. An attacker has picked the firm. Your job, as a **Tier 1 analyst** in the **security operations center (SOC)**, is to notice them, work out how far they got and stop them going further.
 
-Before you follow an intrusion through the Cyber Kill Chain, this week sets up the job itself. Every week after this one hands you an alert and a lab full of evidence. You work each one the same way. Ask the right questions, check the answers against the evidence, decide what it means, and write it down so the next person can act on it.
+Before you follow an intrusion through the **Cyber Kill Chain**, this week sets up the job itself. Every week after this one hands you an alert and a lab full of evidence. You work each one the same way. Ask the right questions, check the answers against the evidence, decide what it means, and write it down so the next person can act on it.
 
 We will cover:
 

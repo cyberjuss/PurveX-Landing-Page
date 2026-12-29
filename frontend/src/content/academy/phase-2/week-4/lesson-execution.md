@@ -8,7 +8,7 @@ why: Exploitation often shows up as an ordinary program with an unusual parent. 
 ### From Delivery to Execution
 <!-- art: bug -->
 
-Exploitation means the attacker's input has finally done something on a PurveX system. There are three broad ways that happens, and each leaves a different kind of evidence:
+**Exploitation** means the attacker's input has finally done something on a PurveX system. There are three broad ways that happens, and each leaves a different kind of evidence:
 
 | Way in | What happens | ATT&CK |
 | :---- | :---- | :---- |
@@ -25,7 +25,7 @@ The first two leave process evidence, because something new starts running. The 
 
 ### Reading the Process Chain
 
-When a file runs, Sysmon records the new process with its parent. Normal software has predictable parents. A document opened by a person has Word or Acrobat as its process, started by Explorer. So when the process chain contains a step that no normal work would take, that step is often the exploitation itself.
+When a file runs, Sysmon records the new process with its **parent**. Normal software has predictable parents. A document opened by a person has Word or Acrobat as its process, started by Explorer. So when the process chain contains a step that no normal work would take, that step is often the exploitation itself.
 
 These parent and child pairs deserve a second look:
 
@@ -50,7 +50,7 @@ why: A document that starts a shell has crossed from being delivered to being ex
 
 ### Why Credentials Dominate
 
-Firms like PurveX filter email hard and patch often, so attackers increasingly skip malware and go straight for passwords. A working password needs no exploit, triggers no antivirus and lets the attacker use the firm's own tools, which is called living off the land.
+Firms like PurveX filter email hard and patch often, so attackers increasingly skip malware and go straight for passwords. A working password needs no exploit, triggers no antivirus and lets the attacker use the firm's own tools, which is called **living off the land**.
 
 That changes where you look. Instead of hunting for a strange program, you hunt for a sign-in that does not fit:
 

@@ -10,7 +10,7 @@ why: One default setting does half the attacker's work for them. The real extens
 
 Windows decides what to do with a file from its last extension, the letters after the final dot. File Explorer hides that extension by default for file types it recognizes, which is meant to make names tidier. It also means that a file named Summary.pdf.exe is displayed as Summary.pdf, and if the attacker gives it a PDF icon as well, nothing on screen says it is a program.
 
-This trick is common enough to have its own ATT&CK sub-technique, Masquerading: Double File Extension (T1036.007). These are the variations you will meet:
+This trick is common enough to have its own ATT&CK sub-technique, **Masquerading: Double File Extension** (T1036.007). These are the variations you will meet:
 
 - **Double extension**, such as Invoice_0923.pdf.exe, relying on the hidden last extension
 - **A borrowed icon**, so a program shows a PDF or Word icon
@@ -30,7 +30,7 @@ why: The display is tidied for convenience, and attackers exploit the tidying. A
 
 ### Mark of the Web
 
-Windows has one more safety net for files from outside. When a browser or a mail program saves a file from the internet, it attaches a small hidden note to it, called the Mark of the Web. The note lives in an alternate data stream named Zone.Identifier, and it records that the file came from the internet zone. Windows and Office read it and show a warning, or block macros, before the file opens.
+Windows has one more safety net for files from outside. When a browser or a mail program saves a file from the internet, it attaches a small hidden note to it, called the **Mark of the Web**. The note lives in an **alternate data stream** named **Zone.Identifier**, and it records that the file came from the internet zone. Windows and Office read it and show a warning, or block macros, before the file opens.
 
 The note is easy to lose, though, and attackers know how:
 

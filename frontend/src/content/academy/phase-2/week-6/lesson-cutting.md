@@ -16,7 +16,7 @@ A good containment of C2 has three properties:
 - **Layered**, so it blocks the address and removes whatever let the traffic out in the first place
 - **Recorded**, so every change is in the ticket and can be undone or repeated elsewhere
 
-That is why the usual first move is a firewall block, not a deletion. A block rule for the destination stops every check-in at once, from every process on the host, whatever the attacker has installed. The task and the files stay where they are as evidence.
+That is why the usual first move is a **firewall block, not a deletion**. A block rule for the destination stops every check-in at once, from every process on the host, whatever the attacker has installed. The task and the files stay where they are as evidence.
 
 ### A Scoped Block
 

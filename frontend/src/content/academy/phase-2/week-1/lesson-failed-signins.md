@@ -8,7 +8,7 @@ why: Event 4625 always means "a sign-in failed". The status fields inside say wh
 ### Reading a Failed Sign-In
 <!-- art: badge -->
 
-Every failed sign-in on your domain controller writes event 4625 to the Security log. The event list only shows the ID and time, so the useful part is inside, in the fields Windows fills in when it records the failure. You will read these fields constantly in this phase, so it is worth learning them once, properly.
+Every failed sign-in on your domain controller writes **event 4625** to the Security log. The event list only shows the ID and time, so the useful part is inside, in the fields Windows fills in when it records the failure. You will read these fields constantly in this phase, so it is worth learning them once, properly.
 
 These are the fields that matter most:
 
@@ -19,7 +19,7 @@ These are the fields that matter most:
 | Status and Sub Status | Why it failed |
 | Workstation Name and Source Network Address | Where the attempt came from |
 
-Most of the investigation lives in the Sub Status code. The Status field usually just says "the sign-in failed" in general terms, while the Sub Status gives the specific reason.
+Most of the investigation lives in the **Sub Status** code. The Status field usually just says "the sign-in failed" in general terms, while the Sub Status gives the specific reason.
 
 ### The Status Codes Worth Knowing
 
