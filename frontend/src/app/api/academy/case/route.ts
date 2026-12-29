@@ -38,10 +38,10 @@ export const maxDuration = 120;
 //
 // Only weeks with a live plant are accepted; the rest stay in preview.
 
-// Weeks 0, 2 and 5 have plant scripts and pass the offline contract check, but
-// go live only once their scripts are signed (npm run sign:lab-script) and each
-// has run on a real pod. Until then the pod would refuse the unsigned download.
-const LIVE_WEEKS = new Set<number>([1]);
+// Weeks 0, 2, 3 and 5 have plant scripts, are hashed into the trust manifest
+// (npm run sign:lab-script) and pass the offline contract check, so they join
+// week 1 as live. A pod refuses any case script whose hash is not in that manifest.
+const LIVE_WEEKS = new Set<number>([0, 1, 2, 3, 5]);
 
 type Body = { week?: unknown; action?: unknown; answers?: unknown };
 
