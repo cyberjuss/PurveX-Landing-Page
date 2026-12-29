@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAcademyUnlocked } from "@/lib/academy-auth";
 import { roleLabel, ROLES, type RoleId } from "@/lib/academy-certs";
-import { PROOF_GROUP_ORDER, TRACK_FOR_ROLE, type StarPart } from "@/lib/academy-proof";
+import { PROOF_GROUP_ORDER, TRACK_FOR_ROLE, type ProofGroup, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { loadProofData, type ProofData } from "@/lib/academy-proof-data";
 import { readFile } from "@/lib/academy-proof-store";
 import { loadRoleBrief } from "@/lib/academy-store";
@@ -63,10 +63,31 @@ function verifiedFacts(data: ProofData): string[] {
   return data.items.slice(0, 14).map((i) => `${i.title}: ${i.actions.join("; ")}`);
 }
 
+// Which skill areas belong to which track, so a portfolio shows the work that
+// fits the role, not every item re-voiced. A foundational task can fit more than
+// one track, which is how shared work lands in both portfolios.
+const GROUP_TRACKS: Record<ProofGroup, Track[]> = {
+  "Identity and Access Management (IAM)": ["help", "sys"],
+  "Systems Administration": ["help", "sys"],
+  "Security Monitoring": ["soc"],
+  "Incident Response": ["soc"],
+  "Networking and Infrastructure": ["soc", "sys"],
+  "Data Integrity and Cryptography": ["soc", "help", "sys"],
+};
+
+// An item belongs to a track if it was earned there (SOC Center work is SOC,
+// home-lab work is the help-desk/sysadmin foundation) or if its skill area fits
+// that track. So SOC Center cases stay in the SOC portfolio, lab hardening shows
+// in Help Desk, and a security-monitoring lab task appears in both.
+function itemInTrack(item: WorkItem, track: Track): boolean {
+  const earned: Track = item.from === "Live shift" ? "soc" : "help";
+  return earned === track || (GROUP_TRACKS[item.group]?.includes(track) ?? true);
+}
+
 /** The resume built straight from the portfolio, for students with no file yet. No model needed. */
 // roleId renders the resume as that role: each item carries a phrasing per track,
-// so one choice re-voices the whole document. The student picks it from the roles
-// they target; left out, it falls back to the role Goals leads with.
+// and the work is filtered to what fits the role. The student picks it from the
+// roles they target; left out, it falls back to the role Goals leads with.
 function portfolioDoc(data: ProofData, roleId?: RoleId): ResumeDoc | null {
   const s = data.settings;
   const name = s?.displayName?.trim();
@@ -74,7 +95,7 @@ function portfolioDoc(data: ProofData, roleId?: RoleId): ResumeDoc | null {
   const track = roleId ? TRACK_FOR_ROLE[roleId] : data.track;
   const roleName = roleId ? roleLabel(roleId) : data.roleName;
   const contact = [s?.contactEmail, s?.location, s?.linkedinUrl, s?.githubUrl, s?.websiteUrl, s?.slug ? `purvex.io/p/${s.slug}` : ""].filter((x): x is string => Boolean(x));
-  const bullets = PROOF_GROUP_ORDER.flatMap((g) => data.items.filter((i) => i.group === g)).map((i) => text(i.bullets[track]));
+  const bullets = PROOF_GROUP_ORDER.flatMap((g) => data.items.filter((i) => i.group === g && itemInTrack(i, track))).map((i) => text(i.bullets[track]));
   const certs = [...data.certs, ...(s?.extraCerts ?? []).map((c) => ({ name: c.name, status: c.status }))].map((c) => `${c.name} (${c.status})`);
   const sections: ResumeDoc["sections"] = [
     { heading: "Summary", entries: [], lines: [s?.headline ?? (roleName ? `Entry-level ${roleName} candidate with hands-on, verified lab work.` : "")].filter(Boolean) },
