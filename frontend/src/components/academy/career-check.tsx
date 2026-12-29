@@ -1197,7 +1197,7 @@ export function CareerCheck({
               <span className="cc-label" id={`${ids}-render`}>Render as</span>
               <div className="cc-srcs" role="group" aria-labelledby={`${ids}-render`}>
                 {trackChoices.map((c) => (
-                  <button key={c.track} type="button" aria-pressed={TRACK_OF_ROLE[role] === c.track} onClick={() => setRole(c.roleId)}>
+                  <button key={c.track} type="button" aria-pressed={(TRACK_OF_ROLE[role] === "sys" ? "help" : TRACK_OF_ROLE[role]) === c.track} onClick={() => setRole(c.roleId)}>
                     {c.label}
                   </button>
                 ))}
