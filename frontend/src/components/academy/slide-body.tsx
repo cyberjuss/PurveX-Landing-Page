@@ -242,13 +242,17 @@ function shape(list: Tokens.List): Block | null {
   return null;
 }
 
-// About two to three lines of slide prose. A paragraph longer than this is
-// cut at sentence ends into pieces of roughly this size.
-const CHUNK_CHARS = 200;
+// A full authored paragraph of reading prose, three to five sentences. The
+// lessons are written to flow one sentence into the next, so a paragraph is
+// kept whole up to this size and only a genuinely oversized one is cut. An
+// earlier value of 200 split ordinary paragraphs into two or three stacked
+// fragments, which read as butchered short blurbs instead of one flowing
+// paragraph. The split, when it happens, still falls only between sentences.
+const CHUNK_CHARS = 520;
 
-// Splits a long paragraph into short pieces so a slide never shows a wall of
-// text. Cuts only between sentences, never inside a code span, and never
-// while a **bold** run is still open.
+// Splits an oversized paragraph into a few pieces so one slide never shows a
+// wall of text. Cuts only between sentences, never inside a code span, and
+// never while a **bold** run is still open.
 export function chunkParagraph(raw: string): string[] {
   const text = raw.trim();
   if (text.length <= CHUNK_CHARS * 1.2) return [text];
