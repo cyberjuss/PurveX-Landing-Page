@@ -101,8 +101,9 @@ export const CASE_DEMO: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: { name: "Noor", role: "Tier 2 lead", initial: "N" },
   brief: [
-    <>Defender flagged a finance account enumerating the domain from DC01 late this morning. I need to know whether this is a user exploring the system or someone mapping our environment.</>,
-    <>The alert gave us a summary but not the full process telemetry, so we will replay the session in your lab first. Then here is what I need from you:</>,
+    <>A finance account ran a burst of domain lookups from DC01 late this morning, the kind that maps accounts, groups and trusts in under two minutes. Defender flagged it, but only as a summary.</>,
+    <>Finance has no reason to enumerate the domain. This is either someone poking around or someone drawing a map before they move, and I need to know which before they come back with a plan.</>,
+    <>Replay the session in your lab first. Then here is what I need from you:</>,
   ],
   briefTasks: [
     <>Find out who did it and what they ran</>,
