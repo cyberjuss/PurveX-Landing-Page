@@ -975,8 +975,13 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
    its own build step, and bold terms carry a soft marker so the eye lands
    on them first. */
 .lk__flow { gap: 15px; }
-.lk__flow .lk__prose { max-width: 70ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.68; }
-.lk__flow > .lk-build:first-child .lk__prose { font-size: clamp(18.5px, 1.6vw, 23px); line-height: 1.5; color: var(--rd-ink); }
+.lk__flow .lk__prose { max-width: 70ch; font-size: clamp(17.5px, 1.4vw, 21px); line-height: 1.66; }
+/* The first block of a section reads as a lead through a touch more contrast,
+   at the same size as the prose around it. An earlier rule also bumped its
+   font size, so every section opened with one oversized paragraph that then
+   dropped a step down to the body size, which read as inconsistent rather than
+   deliberate. */
+.lk__flow > .lk-build:first-child .lk__prose { color: var(--rd-ink); }
 .lk__prose strong {
   color: var(--rd-ink);
   background: linear-gradient(transparent 58%, color-mix(in srgb, var(--rd-accent) 22%, transparent) 58%);
@@ -1850,8 +1855,7 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 }
 :is(.lk.is-full, .lk:fullscreen) .lk__body > .lk__art { position: static; width: 100%; max-width: min(560px, 62vh); justify-self: center; }
 :is(.lk.is-full, .lk:fullscreen) .lk__prose { max-width: 74ch; font-size: clamp(17px, 1.3vw, 24px); line-height: 1.6; }
-:is(.lk.is-full, .lk:fullscreen) .lk__flow .lk__prose { max-width: 70ch; font-size: clamp(17px, 1.3vw, 24px); }
-:is(.lk.is-full, .lk:fullscreen) .lk__flow > .lk-build:first-child .lk__prose { font-size: clamp(19px, 1.55vw, 28px); }
+:is(.lk.is-full, .lk:fullscreen) .lk__flow .lk__prose { max-width: 70ch; font-size: clamp(17.5px, 1.35vw, 24px); }
 :is(.lk.is-full, .lk:fullscreen) .lk__slide--media .lk__body,
 :is(.lk.is-full, .lk:fullscreen) .lk__slide--activity .lk__body { grid-template-columns: minmax(0, 1fr); align-content: center; }
 :is(.lk.is-full, .lk:fullscreen) .lk__slide--media .lk__prose > :is(p, ul, ol) { max-width: 80ch; }
