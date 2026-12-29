@@ -18,6 +18,11 @@ Exploitation means the attacker's input has finally done something on a PurveX s
 
 The first two leave process evidence, because something new starts running. The third leaves sign-in evidence, because nothing runs at first, since the attacker simply signs in as somebody real. That third route is the hardest to see, since a successful sign-in with the right password looks exactly like the account's owner.
 
+<aside class="lk-note is-key">
+<p class="lk-note__tag">Carry this</p>
+<p>On an execution alert the first question is not what ran, but what started it. A document editor launching a shell is the tell, and the parent process is where you find it.</p>
+</aside>
+
 ### Reading the Process Chain
 
 When a file runs, Sysmon records the new process with its parent. Normal software has predictable parents. A document opened by a person has Word or Acrobat as its process, started by Explorer. So when the process chain contains a step that no normal work would take, that step is often the exploitation itself.
@@ -28,6 +33,11 @@ These parent and child pairs deserve a second look:
 - **A PDF reader starting anything that is not a PDF reader**
 - **A program running from a user's Downloads or Temp folder** with a document's name
 - **Explorer starting a file with a double extension**, such as Summary.pdf.exe
+
+<aside class="lk-note is-warn">
+<p class="lk-note__tag">Before you escalate</p>
+<p>A trusted tool with an odd parent is a lead, not a verdict. Help desk scripts and software updaters light up these same pairs, so confirm the activity has no business reason before you call it an intrusion.</p>
+</aside>
 
 ```check
 prompt: Sysmon shows excel.exe started cmd.exe, which started powershell.exe with a long encoded command. Where in the kill chain is this?
