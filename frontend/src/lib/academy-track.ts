@@ -33,15 +33,29 @@ export const GROUP_TRACKS: Record<ProofGroup, Track[]> = {
 // in Help Desk, and a security-monitoring lab task appears in both.
 export function itemInTrack(item: Pick<WorkItem, "from" | "group">, track: Track): boolean {
   const earned: Track = item.from === "Live shift" ? "soc" : "help";
-  return earned === track || (GROUP_TRACKS[item.group]?.includes(track) ?? true);
+  if (earned === track) return true;
+  const fit = GROUP_TRACKS[item.group] ?? [];
+  if (fit.length === 0) return true;
+  // The portfolio toggle is Help Desk or SOC Analyst only, so sysadmin-fit work
+  // sits under Help Desk alongside its own.
+  if (track === "help") return fit.includes("help") || fit.includes("sys");
+  return fit.includes(track);
 }
 
-/** The distinct tracks a student targets, each with a role to render as and a label. */
+/**
+ * The portfolio tracks a student targets. The toggle is Help Desk or SOC Analyst
+ * only, so a sysadmin goal folds into Help Desk. Each choice carries a role to
+ * render as, preferring a role whose own track matches the bucket.
+ */
 export function trackChoicesFor(roles: RoleId[]): { track: Track; roleId: RoleId; label: string }[] {
   const seen = new Map<Track, RoleId>();
   for (const r of roles) {
-    const t = TRACK_OF_ROLE[r];
-    if (t && !seen.has(t)) seen.set(t, r);
+    const raw = TRACK_OF_ROLE[r];
+    if (!raw) continue;
+    const track: Track = raw === "sys" ? "help" : raw;
+    const existing = seen.get(track);
+    // Prefer a help-desk role over a sysadmin one so the "Help Desk" voice matches the label.
+    if (!existing || (raw === track && TRACK_OF_ROLE[existing] !== track)) seen.set(track, r);
   }
   return [...seen.entries()].map(([track, roleId]) => ({ track, roleId, label: TRACK_NAME[track] }));
 }

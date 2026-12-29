@@ -144,7 +144,8 @@ export function ProofPublicView({
     shots: shotsFor(it.job).map((s) => ({ src: shotSrc(s.id), caption: s.caption })),
   }));
   const trackChoices = trackChoicesFor(data.roles ?? []);
-  const defaultTrack = data.track ?? "soc";
+  // The toggle is Help Desk or SOC Analyst only, so a sysadmin default folds into Help Desk.
+  const defaultTrack = data.track === "sys" ? "help" : data.track ?? "soc";
 
   const actions = (
     <>
