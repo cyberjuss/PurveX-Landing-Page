@@ -12,6 +12,7 @@ import { AcademyIntake } from "@/components/academy/academy-intake";
 import { AcademyProgressProvider } from "@/components/academy/academy-progress";
 import { clearSavedLocal, forgetLocalUnless, getSaved, openSaved, SAVED_LOADED_EVENT, updateSaved } from "@/lib/academy-saved-client";
 import { AcademySidebar } from "@/components/academy/academy-sidebar";
+import { DRILL_PATH } from "@/components/academy/drill-card";
 import { AcademySignIn } from "@/components/academy/academy-sign-in";
 import { AcademyWelcome, takeAcademyWelcome } from "@/components/academy/academy-welcome";
 import { UnlockForm } from "./unlock-form";
@@ -89,7 +90,7 @@ export function AcademyShell({ phases, children, unlocked }: { phases: PhaseDef[
   // phase or a lesson, where it's a real jump-around tool rather than a
   // second copy of the page you're looking at.
   const isReadiness = pathname === READINESS_PATH;
-  const isDrill = pathname === "/range/drill";
+  const isDrill = pathname === DRILL_PATH;
   const isHome = pathname === "/range";
   // A week's page: /range/phase-1/week-2 and the like, not the section index.
   const isLesson = /^\/range\/[^/]+\/[^/]+$/.test(pathname);
