@@ -21,7 +21,7 @@ Most SOCs organize that work in tiers:
 | Tier 3 | Threat hunter or senior analyst | Looking for attacks no alert has caught, and the hardest cases |
 | Engineering | Detection engineer | Writing and tuning the rules that create alerts in the first place |
 
-NIST, the US standards body, publishes a widely used guide to this work. Its April 2025 revision, SP 800-61 Rev. 3, places incident response inside three functions of its Cybersecurity Framework, Detect, Respond and Recover. Tier 1 lives mostly in Detect, with the first steps of Respond.
+NIST, the US standards body, publishes a widely used guide to this work. Its April 2025 revision, SP 800-61 Rev. 3, ties incident response to all six functions of its Cybersecurity Framework 2.0. The active response runs through Detect, Respond and Recover, and Tier 1 lives mostly in Detect, with the first steps of Respond.
 
 At PurveX you sit at Tier 1. Riley Grant, the Tier 2 lead, is who you escalate to, and Marcus Lee in Threat Intel is who you ask about attackers and their tools.
 
@@ -38,7 +38,7 @@ That has changed the Tier 1 job, not removed it. The repetitive part, reading ra
 Two large surveys from 2025 show both sides of this:
 
 - **ISC2's 2025 workforce study** found AI was the most pressing skills need security professionals reported, named by 41% of them. Most also expect AI to create more specialized skills (73%) and to call for more strategic thinking (72%).
-- **The SANS 2025 SOC survey** found AI tools at the bottom of SOC teams' satisfaction ratings. It also found 42% of SOCs were using them "out of the box", with no customization for their own environment.
+- **The SANS 2025 SOC survey** found AI tools at the bottom of SOC teams' satisfaction ratings. It also found that of the SOCs using AI tools, 42% ran them "out of the box", with no customization for their own environment.
 
 So AI is now part of the job, and so is knowing when not to trust it.
 
