@@ -16,6 +16,22 @@ import { LessonBanner } from "./lesson-banner";
 import { BannerGlyph, type BannerIdentity } from "./banner-glyphs";
 import "./lesson-deck.css";
 
+// The week's question is usually a scene-setter sentence and then the actual
+// question. Pull the setup onto a quieter lead line above the big question, so
+// the hero reads as one clean editorial headline instead of a wall of bold.
+// One split, at the first sentence end a space follows, so an abbreviation or a
+// decimal inside the setup is never mistaken for the boundary.
+function questionText(q: string): ReactNode {
+  const cut = /^([^]*?[.!?])\s+([^]+)$/.exec(q.trim());
+  if (!cut) return curlyQuotes(q);
+  return (
+    <>
+      <span className="lk-question__lead">{curlyQuotes(cut[1])}</span>
+      {curlyQuotes(cut[2])}
+    </>
+  );
+}
+
 /** Fired as the reader moves through a deck: { label, index, total }. */
 export const DECK_PROGRESS_EVENT = "lesson-deck-progress";
 
@@ -375,7 +391,7 @@ export function LessonDeck({
                       <span className="rd-kicker">
                         <HelpCircle aria-hidden /> The week&apos;s question
                       </span>
-                      <p className={`lk-question__text${s.question.length > 60 ? " is-long" : ""}`}>{curlyQuotes(s.question)}</p>
+                      <p className={`lk-question__text${s.question.length > 60 ? " is-long" : ""}`}>{questionText(s.question)}</p>
                       {path.length > 0 && (
                         <ol className="lk-question__path" aria-label="This week walks through">
                           {path.map((t, j) => (
@@ -529,7 +545,7 @@ export function LessonDeck({
                 <span className="rd-kicker">
                   <HelpCircle aria-hidden /> The week&apos;s question
                 </span>
-                <p className={`lk-question__text${slide.question.length > 60 ? " is-long" : ""}`}>{curlyQuotes(slide.question)}</p>
+                <p className={`lk-question__text${slide.question.length > 60 ? " is-long" : ""}`}>{questionText(slide.question)}</p>
                 {path.length > 0 && (
                   <ol className="lk-question__path" aria-label="This week walks through">
                     {path.map((t, i) => (

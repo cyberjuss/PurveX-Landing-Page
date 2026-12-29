@@ -1594,6 +1594,18 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
   animation: lk-build var(--ax-dur-slow) var(--ax-ease) 160ms both;
 }
 .lk-question__text.is-long { max-width: 24ch; font-size: clamp(26px, 3vw, 38px); line-height: 1.12; }
+/* The scene-setter sentence, quieter and lighter above the big question, so the
+   headline has one voice for the setup and one for the ask. Sized in em so it
+   tracks whatever size the question itself lands at. */
+.lk-question__lead {
+  display: block;
+  margin: 0 0 0.45em;
+  font-size: 0.58em;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  color: var(--rd-ink-2);
+}
 
 /* Where the section goes: its first headings, numbered, on one hairline. */
 .lk-question__path { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; width: 100%; max-width: 520px; margin: 4px 0 0; padding: 0; list-style: none; box-shadow: inset 1px 0 0 var(--rd-line); }
@@ -1686,8 +1698,9 @@ button.lk__art { padding: 0; width: 100%; font: inherit; color: var(--rd-accent)
 .lk__page--qhero .lk-question__art { display: none; }
 /* The photo hero gives the question the whole width, so let it run wider and
    larger instead of stacking into a tall narrow column. */
-.lk__page--qhero .lk-question__text { color: #fff; max-width: min(92%, 34ch); font-size: clamp(26px, 3.2vw, 42px); line-height: 1.14; }
-.lk__page--qhero .lk-question__text.is-long { max-width: min(94%, 46ch); font-size: clamp(23px, 2.7vw, 34px); line-height: 1.2; }
+.lk__page--qhero .lk-question__text { color: #fff; max-width: min(92%, 30ch); font-size: clamp(27px, 3.3vw, 44px); line-height: 1.12; }
+.lk__page--qhero .lk-question__text.is-long { max-width: min(92%, 32ch); font-size: clamp(25px, 2.9vw, 37px); line-height: 1.16; }
+.lk__page--qhero .lk-question__lead { color: rgba(255, 255, 255, 0.72); }
 .lk__page--qhero .lk-question .rd-kicker { color: var(--tab-accent, #c7bcff); }
 .lk__page--qhero .lk-question__path li { color: rgba(255, 255, 255, 0.84); }
 .lk__page--qhero .lk-question__path { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.2); }
