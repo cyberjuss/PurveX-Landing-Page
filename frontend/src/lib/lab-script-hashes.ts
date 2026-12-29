@@ -8,11 +8,17 @@
 //
 // npm run check:lab-script fails if this file and the scripts disagree.
 
-export const LAB_SCRIPT_VERSION = 46;
+export const LAB_SCRIPT_VERSION = 47;
 
 export const LAB_SCRIPT_HASHES: Record<string, string> = {
-  "Build-Environment.ps1": "739337dda210a8ecf4fd7757ececfedefe86028b6ae43709398fe50b9b94918f",
+  "Build-Environment.ps1": "4b20a063d95a345cdb1a0e77b2a854f10bf74b142522481c7097c092417a58da",
+  "cases/Case-Week0.ps1": "4cf7b400ca0de93e5660a800c5e12c346765a3f3e0b473b64339ad51de5c0e99",
   "cases/Case-Week1.ps1": "650e576add06b0adaa1fcd1d621104e74172d2a8e2fb045a639b7ebc5f6f00e8",
+  "cases/Case-Week2.ps1": "a1c8a9ae637477307f2bf7de4197954d269aaff9954de1e6fa1b2b9c8b15f8d1",
+  "cases/Case-Week3.ps1": "123a000b893f5a30edb33dcf992094d3994d9ff8dd389dfce0b3b07c04647097",
+  "cases/Case-Week4.ps1": "22a1e6aaf4dfbed154d97b1307afa1f7162f0d176b18736e6c7d5ccb60c099f7",
+  "cases/Case-Week5.ps1": "8599b9a649cb9ca3cf2bcf25725104c5abf4b5fd3d054976093298162bac501e",
+  "cases/Case-Week7.ps1": "2467a177351600d68226421b6083129a28a8d2cd5edff06618eb3312afa42252",
   "incidents/Incident-AccessRequest.ps1": "e00bbcd8721e003b150d2a27ec056e4421002ff227be40cad20080e348938bff",
   "incidents/Incident-AdminPSO.ps1": "e9b341b0c36a2145e51d171148ffbdfe00363931a5232e1a9381023aaf40f7ce",
   "incidents/Incident-ApprovedChange.ps1": "798d3f544fb6df3805b8380995d8accfe5c81f38c2e43670332768a5b4f2db1a",

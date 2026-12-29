@@ -50,9 +50,16 @@ function New-BurstPassword {
     "Pvx-" + (-join ((48..57) + (65..90) + (97..122) | Get-Random -Count 16 | ForEach-Object { [char]$_ })) + "-9k"
 }
 
-if ($Undo) {
+# Everything this plant leaves behind, reversed in one place: the attribution
+# task, any leftover write scripts, the actor (deleted if the plant created it,
+# else reset to baseline) and the planted files. Used by -Undo and, as a
+# self-clean, at the head of every plant so a re-open starts from a clean host.
+function Invoke-CaseCleanup {
     Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
     schtasks.exe /Delete /TN $taskName /F 2>$null | Out-Null
+    # Any write script a prior run left behind if it was interrupted mid-plant.
+    Get-ChildItem -LiteralPath $stateDir -Filter "w0-*.ps1" -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
     if (Test-Path $marker) {
         $state = $null
         try { $state = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json } catch { }
@@ -77,11 +84,18 @@ if ($Undo) {
     }
     foreach ($f in $files) { Remove-Item -LiteralPath (Join-Path $finance $f) -Force -ErrorAction SilentlyContinue }
     Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+}
+
+if ($Undo) {
+    Invoke-CaseCleanup
     return
 }
 
 # --- plant -----------------------------------------------------------------
+# Self-clean first: reverse any prior plant so a re-open never stacks files,
+# re-creates a duplicate task, or leaves the actor in an unknown state.
 if (-not (Test-Path $stateDir)) { New-Item -ItemType Directory -Path $stateDir -Force | Out-Null }
+Invoke-CaseCleanup
 if (-not (Test-Path $finance))  { New-Item -ItemType Directory -Path $finance -Force | Out-Null }
 
 $nb  = (Get-ADDomain).NetBIOSName

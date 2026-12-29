@@ -994,7 +994,7 @@ export const CASE_WEEK7: SocCaseDef = {
   ],
   queries: [
     { t: "13:04", q: 'SecurityEvent | where EventID == 10 and EventData has "lsass.exe"' },
-    { t: "13:08", q: 'SecurityEvent | where EventID == 4662 and Properties has "1131f6ad"' },
+    { t: "13:08", q: 'SecurityEvent | where EventID == 4662 and Properties has_any ("1131f6aa", "1131f6ad")' },
     { t: "13:12", q: 'SecurityEvent | where EventID == 11 and EventData has_any (".7z", ".zip", ".rar")' },
   ],
   rule: {

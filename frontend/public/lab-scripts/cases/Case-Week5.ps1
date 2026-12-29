@@ -39,19 +39,45 @@ $profileDir = "C:\Users\$actor\AppData\Roaming\Microsoft\Edge"
 $payloadPath = Join-Path $profileDir $payload
 $runKeyPath  = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
 
-if ($Undo) {
+# Everything this plant leaves behind, reversed in one place: the Run key, the
+# scheduled task, the service (stopped then deleted), the payload and the marker,
+# plus the profile folders the plant had to create (removed only if still empty).
+# Used by -Undo and, as a self-clean, at the head of every plant. The self-clean
+# matters here: sc.exe create silently no-ops if the service already exists, so a
+# re-open without it would not re-fire the 4697 install event the case grades.
+function Invoke-CaseCleanup {
     try { Remove-ItemProperty -Path $runKeyPath -Name $runKey -Force -ErrorAction SilentlyContinue } catch { }
     schtasks.exe /Delete /TN $task /F 2>$null | Out-Null
     # Stop first in case a later build ever makes it runnable; today it never starts.
     sc.exe stop $service 2>$null | Out-Null
     sc.exe delete $service 2>$null | Out-Null
     Remove-Item -LiteralPath $payloadPath -Force -ErrorAction SilentlyContinue
+    # Walk the Edge profile path up and remove each level the plant created, but
+    # only while it is empty, so a real profile is never touched.
+    foreach ($p in @(
+        $profileDir,
+        "C:\Users\$actor\AppData\Roaming\Microsoft",
+        "C:\Users\$actor\AppData\Roaming",
+        "C:\Users\$actor\AppData",
+        "C:\Users\$actor")) {
+        if (Test-Path $p) {
+            $kids = @(Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue)
+            if ($kids.Count -eq 0) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue } else { break }
+        }
+    }
     Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+}
+
+if ($Undo) {
+    Invoke-CaseCleanup
     return
 }
 
 # --- plant -----------------------------------------------------------------
+# Self-clean first: delete any prior service, task, Run key and payload so the
+# install events fire again on a re-open and nothing stacks.
 if (-not (Test-Path $stateDir))   { New-Item -ItemType Directory -Path $stateDir -Force | Out-Null }
+Invoke-CaseCleanup
 if (-not (Test-Path $profileDir)) { New-Item -ItemType Directory -Path $profileDir -Force | Out-Null }
 
 # The inert payload. Never executed; the mechanisms only ever point at it.
