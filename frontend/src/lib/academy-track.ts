@@ -27,29 +27,32 @@ export const GROUP_TRACKS: Record<ProofGroup, Track[]> = {
   "Data Integrity and Cryptography": ["soc", "help", "sys"],
 };
 
-// An item belongs to a track if it was earned there (SOC Center work is SOC,
-// home-lab work is the help-desk/sysadmin foundation) or if its skill area fits
-// that track. So SOC Center cases stay in the SOC portfolio, lab hardening shows
-// in Help Desk, and a security-monitoring lab task appears in both.
-export function itemInTrack(item: Pick<WorkItem, "from" | "group">, track: Track): boolean {
-  const earned: Track = item.from === "Live shift" ? "soc" : "help";
-  if (earned === track) return true;
-  const fit = GROUP_TRACKS[item.group] ?? [];
-  if (fit.length === 0) return true;
-  // The portfolio toggle is Help Desk or SOC Analyst only, so sysadmin-fit work
-  // sits under Help Desk alongside its own.
+// An item belongs to a track when its skill area fits that track. SOC Center
+// work lives in Security Monitoring and Incident Response, lab work in IAM and
+// Systems Administration, and shared areas (networking, cryptography) fit both.
+// The toggle is Help Desk or SOC Analyst only, so sysadmin-fit work sits under
+// Help Desk alongside its own.
+export function itemInTrack(item: Pick<WorkItem, "group">, track: Track): boolean {
+  const fit = GROUP_TRACKS[item.group] ?? ["soc", "help", "sys"];
   if (track === "help") return fit.includes("help") || fit.includes("sys");
   return fit.includes(track);
 }
 
 /**
- * The portfolio tracks a student can show, by where their work was earned:
- * SOC Center work unlocks SOC Analyst, lab work unlocks Help Desk. The toggle
- * shows only when they have both, which is the real "render it either way" case.
+ * The portfolio tracks a student can show, by the work they have done. A strictly
+ * SOC skill area (Security Monitoring, Incident Response) unlocks SOC Analyst; a
+ * foundation area with no SOC (IAM, Systems Administration) unlocks Help Desk. The
+ * toggle shows only when they have both, the real "render it either way" case.
  */
-export function trackChoicesForItems(items: Pick<WorkItem, "from">[]): { track: Track; label: string }[] {
-  const hasSoc = items.some((it) => it.from === "Live shift");
-  const hasHelp = items.some((it) => it.from !== "Live shift");
+export function trackChoicesForItems(items: Pick<WorkItem, "group">[]): { track: Track; label: string }[] {
+  const hasSoc = items.some((it) => {
+    const fit = GROUP_TRACKS[it.group];
+    return fit?.length === 1 && fit[0] === "soc";
+  });
+  const hasHelp = items.some((it) => {
+    const fit = GROUP_TRACKS[it.group];
+    return fit !== undefined && !fit.includes("soc");
+  });
   const out: { track: Track; label: string }[] = [];
   if (hasHelp) out.push({ track: "help", label: TRACK_NAME.help });
   if (hasSoc) out.push({ track: "soc", label: TRACK_NAME.soc });
