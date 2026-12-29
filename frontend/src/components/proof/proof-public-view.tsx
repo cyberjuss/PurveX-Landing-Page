@@ -3,7 +3,7 @@ import { ClipScroller } from "@/components/proof/clip-scroller";
 import { ProofWork, type WorkCard } from "@/components/proof/proof-work";
 import { ProofPrintButton } from "@/components/proof/proof-print-button";
 import { certStatusText, SHOTS_PER_ITEM } from "@/lib/academy-proof";
-import { trackChoicesFor } from "@/lib/academy-track";
+import { trackChoicesForItems } from "@/lib/academy-track";
 import { groupIcon } from "@/lib/academy-proof-icons";
 import { badgeInitials, TIER_LABEL } from "@/lib/academy-competencies";
 import { RankEmblem } from "@/components/academy/rank-emblem";
@@ -143,9 +143,10 @@ export function ProofPublicView({
     featured: featured.includes(it.job),
     shots: shotsFor(it.job).map((s) => ({ src: shotSrc(s.id), caption: s.caption })),
   }));
-  const trackChoices = trackChoicesFor(data.roles ?? []);
-  // The toggle is Help Desk or SOC Analyst only, so a sysadmin default folds into Help Desk.
-  const defaultTrack = data.track === "sys" ? "help" : data.track ?? "soc";
+  // Offer the toggle by the work the student has done, not by their target role:
+  // SOC Center work unlocks SOC Analyst, lab work unlocks Help Desk, both show the toggle.
+  const trackChoices = trackChoicesForItems(workCards);
+  const defaultTrack = trackChoices.some((c) => c.track === "soc") ? "soc" : "help";
 
   const actions = (
     <>

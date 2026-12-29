@@ -43,6 +43,20 @@ export function itemInTrack(item: Pick<WorkItem, "from" | "group">, track: Track
 }
 
 /**
+ * The portfolio tracks a student can show, by where their work was earned:
+ * SOC Center work unlocks SOC Analyst, lab work unlocks Help Desk. The toggle
+ * shows only when they have both, which is the real "render it either way" case.
+ */
+export function trackChoicesForItems(items: Pick<WorkItem, "from">[]): { track: Track; label: string }[] {
+  const hasSoc = items.some((it) => it.from === "Live shift");
+  const hasHelp = items.some((it) => it.from !== "Live shift");
+  const out: { track: Track; label: string }[] = [];
+  if (hasHelp) out.push({ track: "help", label: TRACK_NAME.help });
+  if (hasSoc) out.push({ track: "soc", label: TRACK_NAME.soc });
+  return out;
+}
+
+/**
  * The portfolio tracks a student targets. The toggle is Help Desk or SOC Analyst
  * only, so a sysadmin goal folds into Help Desk. Each choice carries a role to
  * render as, preferring a role whose own track matches the bucket.
