@@ -852,7 +852,7 @@ button.lkd__card:hover { border-color: var(--rd-accent); }
   color: var(--hue, var(--rd-accent));
   border: 0;
   background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--hue, var(--rd-accent)) 38%, transparent), color-mix(in srgb, var(--hue, var(--rd-accent)) 12%, transparent) 70%);
-  border-radius: 16px;
+  border-radius: 0;
 }
 .lk-ico svg { width: 28px; height: 28px; }
 .lk-tiles__text { font-weight: 600; }
