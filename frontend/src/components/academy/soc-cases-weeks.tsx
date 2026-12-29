@@ -135,17 +135,18 @@ export const CASE_WEEK0: SocCaseDef = {
     flag("f10", "Technique", "A file named like a vendor notice but saved as plain text: which MITRE ATT&CK technique is that?", "Giving a file a name that makes it look like legitimate work is one named technique.", "The name is doing the lying: it reads like a vendor remittance, but it is a plain text file. Disguising something to look like ordinary work is one named technique. Which one?", () => <>Maps to Masquerading, under Defense Evasion</>),
   ],
   queries: [
-    { t: "06:12", q: "Event | where EventID == 11 | where TimeGenerated > ago(12h)" },
-    { t: "06:14", q: 'Event | where EventID == 11 and RenderedDescription has "Shares\\\\Finance"' },
-    { t: "06:16", q: 'Event | where EventID == 11 and UserName has "{last}" | sort by TimeGenerated asc' },
+    { t: "06:12", q: "SecurityEvent | where EventID == 11 | where TimeGenerated > ago(12h)" },
+    { t: "06:14", q: 'SecurityEvent | where EventID == 11 and EventData has "Shares\\\\Finance"' },
+    { t: "06:16", q: 'SecurityEvent | where EventID == 11 and EventData has "{last}" | sort by TimeGenerated asc' },
   ],
   rule: {
     name: "Files written to Finance out of hours",
-    kql: `Event
-| where Source == "Microsoft-Windows-Sysmon" and EventID == 11
-| where RenderedDescription has @"Shares\\Finance"
+    kql: `SecurityEvent
+| where EventID == 11
+| where EventData has @"Shares\Finance"
 | where hourofday(TimeGenerated) !between (7 .. 19)
-| summarize Files = count() by UserName, Computer, bin(TimeGenerated, 10m)`,
+| extend User = extract(@'User">([^<]+)', 1, EventData)
+| summarize Files = count() by User, Computer, bin(TimeGenerated, 10m)`,
   },
   replayAccount: "omar.haddad",
   replayMsg: "Writing a new file to the Finance share on DC01 as omar.haddad at 01:14…",
@@ -262,18 +263,18 @@ export const CASE_WEEK2: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does building a weapon like this map to?", "Preparing tooling before an attack is one named tactic.", "The attacker has not run anything on a victim yet. They have built the weapon. Assembling tooling and infrastructure sits under one tactic. Which one?", () => <>Maps to Resource Development</>),
   ],
   queries: [
-    { t: "08:42", q: "Event | where EventID == 11 | where TimeGenerated > ago(4h)" },
-    { t: "08:44", q: 'Event | where EventID == 11 and RenderedDescription has "WealthManagement"' },
-    { t: "08:47", q: 'Event | where EventID == 11 | extend Hash = extract(@"SHA256=(\\w+)", 1, RenderedDescription) | project TimeGenerated, Hash' },
+    { t: "08:42", q: "SecurityEvent | where EventID == 11 | where TimeGenerated > ago(4h)" },
+    { t: "08:44", q: 'SecurityEvent | where EventID == 11 and EventData has "WealthManagement"' },
+    { t: "08:47", q: 'SecurityEvent | where EventID == 11 | extend Hash = extract(@"SHA256=(\\w+)", 1, EventData) | project TimeGenerated, Hash' },
   ],
   rule: {
     name: "Shortcut in a mounted image launching a LOLBin",
-    kql: `Event
-| where Source == "Microsoft-Windows-Sysmon" and EventID == 11
-| extend File = extract(@"TargetFilename: (.*)", 1, RenderedDescription)
+    kql: `SecurityEvent
+| where EventID == 11
+| extend File = extract(@'TargetFilename">([^<]+)', 1, EventData)
 | where File endswith ".lnk"
-| where RenderedDescription has_any ("rundll32", "regsvr32", "mshta", "powershell")
-| where RenderedDescription has_any (".iso", ".img", ".vhd")`,
+| where EventData has_any ("rundll32", "regsvr32", "mshta", "powershell")
+| where EventData has_any (".iso", ".img", ".vhd")`,
   },
   replayAccount: "MailGateway.exe",
   replayMsg: "Saving a new container attachment to the Wealth Management share…",
@@ -695,14 +696,14 @@ export const CASE_WEEK5: SocCaseDef = {
   ],
   queries: [
     { t: "10:04", q: "SecurityEvent | where EventID in (4697, 4698) | where TimeGenerated > ago(24h)" },
-    { t: "10:07", q: 'Event | where EventID == 13 and RenderedDescription has "CurrentVersion\\\\Run"' },
+    { t: "10:07", q: 'SecurityEvent | where EventID == 13 and EventData has "CurrentVersion\\\\Run"' },
     { t: "10:10", q: "SecurityEvent | where EventID == 4697 | project TimeGenerated, SubjectUserName, Computer" },
   ],
   rule: {
     name: "Autostart pointing into a user profile",
     kql: `union
   (SecurityEvent | where EventID == 4697 | extend Path = extract(@'ServiceFileName">([^<]+)', 1, EventData)),
-  (Event | where EventID == 13 and RenderedDescription has @"CurrentVersion\\Run" | extend Path = extract(@"Details: (.*)", 1, RenderedDescription))
+  (SecurityEvent | where EventID == 13 and EventData has @"CurrentVersion\Run" | extend Path = extract(@'Details">([^<]+)', 1, EventData))
 | where Path has_any (@"\\AppData\\", @"\\Users\\Public\\", @"\\ProgramData\\")
 | project TimeGenerated, EventID, Path, Computer`,
   },
