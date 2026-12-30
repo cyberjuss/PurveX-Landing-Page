@@ -8,7 +8,7 @@ why: The extension decides what opens a file, and the name is entirely in the at
 ### A File's Real Type
 <!-- art: transform -->
 
-A file's name is a label anyone can write. Its contents, though, nearly always start with a few fixed bytes that announce the format, because the programs that read each format expect them there. Analysts call these the file's **signature**, or its **magic bytes**, and reading them is the quickest way to find out what a file really is.
+A file's name is a label anyone can write. Its contents nearly always start with a few fixed bytes that announce the format, because the programs that read each format expect them there. Analysts call these the file's **signature**, or its **magic bytes**, and reading them is the quickest way to find out what a file really is.
 
 These are the signatures you will meet most often:
 
@@ -20,7 +20,7 @@ These are the signatures you will meet most often:
 | D0 CF 11 E0 | (not readable) | An older Office document (.doc, .xls) |
 | 89 50 4E 47 | .PNG | A PNG image |
 
-So a file named Q3_Summary.pdf that starts with MZ is a program pretending to be a document, whatever its icon shows. You read the first bytes with `Format-Hex` in PowerShell, which shows each byte as hex alongside the text it spells.
+So a file named Q3_Summary.pdf that starts with MZ is a program pretending to be a document, whatever its icon shows. Reading the first bytes with `Format-Hex` in PowerShell shows each byte as hex alongside the text it spells.
 
 ```match
 prompt: Match each file's first bytes to what it really is.
@@ -33,9 +33,9 @@ D0 CF 11 E0 = An older Office document
 
 ### Hashes: A File's Fingerprint
 
-Once you know what a file is, you want a way to recognize it again. A **hash** does that. You met hashing in Phase 1, Week 2. A hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
+Once you know what a file is, you want a way to recognize it again. A **hash** does that. Hashing first came up in Phase 1, Week 2. A hash function turns any file into a short fixed-length value, the same file always gives the same value, and changing a single byte gives a completely different one.
 
-That makes a hash the standard way to share a sample without sharing the file. You can paste a SHA-256 hash into a threat intelligence service and see whether anyone else has met it, add it to a block list so every copy is stopped, or search the firm's machines for it.
+That makes a hash the standard way to share a sample without sharing the file. A SHA-256 hash can be pasted into a threat intelligence service to see whether anyone else has met it, added to a block list so every copy is stopped, or searched for across the firm's machines.
 
 - **SHA-256** is the one to use and share. MD5 and SHA-1 still appear in older reports, but both are broken for security use.
 - **A match proves it is the same file.** No match proves nothing, because changing one byte changes the hash.
@@ -53,7 +53,7 @@ That makes a hash the standard way to share a sample without sharing the file. Y
 </div>
 
 ```check
-prompt: Threat Intel shares the SHA-256 of a malicious attachment. You search the firm's file shares and find no match. What can you conclude?
+prompt: Threat Intel shares the SHA-256 of a malicious attachment. A search of the firm's file shares finds no match. What can you conclude?
 level: 2
 * That exact file is not on the shares, but a slightly changed copy could be :: A hash only matches an identical file. One changed byte gives a different hash.
 The firm is safe from this attacker :: The attacker can change one byte and send a copy with a new hash.

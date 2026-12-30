@@ -54,9 +54,9 @@ Escalate when any of these is true:
 A good escalation is short and complete, covering what you found, the evidence, what you have already done and what you think should happen next. Escalating early with a clear note is rarely the wrong call. Escalating late, or with "something looks weird", often is.
 
 ```check
-prompt: A real Wealth Management account copied 4,000 client records to a folder named Personal at 22:00, the night before its owner's last day. You have not reached the owner. What do you do?
+prompt: A real Wealth Management account copied 4,000 client records to a folder named Personal at 22:00, the night before its owner's last day. The owner is not reachable yet. What do you do?
 level: 2
-* Escalate now, with the evidence, and say what is still unconfirmed :: Client data is at risk and the owner leaves tomorrow. You do not need to prove theft to escalate a case this serious.
+* Escalate now, with the evidence, and say what is still unconfirmed :: Client data is at risk and the owner leaves tomorrow. Proving theft is not required to escalate a case this serious.
 Wait until you have reached the owner and can say for sure :: By then the owner may be gone, and the copy with them. Escalate with what you have.
 Close it, because the account is real :: A real account is exactly what an attacker who has stolen one would use.
 why: Escalation is decided by impact and urgency, not by certainty. Say clearly what is proven and what is not, and let Tier 2 decide with you.

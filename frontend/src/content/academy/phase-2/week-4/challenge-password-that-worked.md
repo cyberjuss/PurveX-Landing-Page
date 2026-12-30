@@ -250,7 +250,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Kerberoasting, T1558.003. With the account disabled and its SPN gone, the domain controller has no ticket to hand out for it, so there is nothing to crack. You disabled rather than deleted, so the account and its history are still there for the investigation, and IT can reverse it in seconds if something turns out to depend on it.</p>
+<p>Kerberoasting, T1558.003. With the account disabled and its SPN gone, the domain controller has no ticket to hand out for it, so there is nothing to crack. Disabling rather than deleting keeps the account and its history for the investigation, and IT can reverse it in seconds if something turns out to depend on it.</p>
 </div>
 <div>
 <span>What to do</span>

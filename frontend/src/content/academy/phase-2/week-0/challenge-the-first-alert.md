@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The First Alert</h3>
 <p class="ad-brief__ask">Can you work one alert from the first question to a ticket nobody has to ask you about?</p>
-<p>At 6:10 AM Defender flagged a file written overnight to the Finance share, and the SOC Assistant has already summarized it. Riley Grant, the Tier 2 lead, wants it worked properly before Accounts Payable starts the day. You'll work in your own lab, with PowerShell.</p>
+<p>At 6:10 AM Defender flagged a file written overnight to the Finance share, and the SOC Assistant has already summarized it. Riley Grant, the Tier 2 lead, wants it worked properly before Accounts Payable starts the day. The work is in your own lab, with PowerShell.</p>
 <ul>
 <li>What the file is, when it was written and which account wrote it</li>
 <li>Whether the AI summary's facts hold up against the evidence</li>

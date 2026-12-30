@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>What They Built</h3>
 <p class="ad-brief__ask">Can you work out what a caught attachment really is, without ever running it?</p>
-<p>The mail gateway stopped an attachment on its way to Wealth Management and saved a copy to <code>C:\PurveX\Shares\WealthManagement</code> for analysis. Marcus Lee in Threat Intel wants it examined before anyone touches it. You'll work in your own lab with PowerShell, plus two public lookups.</p>
+<p>The mail gateway stopped an attachment on its way to Wealth Management and saved a copy to <code>C:\PurveX\Shares\WealthManagement</code> for analysis. Marcus Lee in Threat Intel wants it examined before anyone touches it. The work is in your own lab with PowerShell, plus two public lookups.</p>
 <ul>
 <li>What the file really is, whatever its name says</li>
 <li>A fingerprint the firm can block on</li>
@@ -45,7 +45,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>The file starts with 58 35 4F 21, which is neither %PDF nor MZ. So the name lies twice. It is not a PDF, and despite ending in .exe it is not a working Windows program either. You learned that without opening it, which is the whole point of reading signatures first.</p>
+<p>The file starts with 58 35 4F 21, which is neither %PDF nor MZ. So the name lies twice. It is not a PDF, and despite ending in .exe it is not a working Windows program either. All of that comes out without opening it, which is the whole point of reading signatures first.</p>
 </div>
 </div>
 </div>

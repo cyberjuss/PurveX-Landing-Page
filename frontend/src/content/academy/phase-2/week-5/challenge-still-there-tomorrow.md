@@ -247,7 +247,7 @@
 </div>
 <div>
 <span>Why it matters</span>
-<p>Account Manipulation, T1098. Removing the membership takes away the admin rights at once and can be undone in seconds if Ezra turns out to have a good reason. The account and its history stay for the investigation. You have now contained one of the two ways back in, and kept the other under watch on purpose, which is a decision a lead makes, not an accident.</p>
+<p>Account Manipulation, T1098. Removing the membership takes away the admin rights at once and can be undone in seconds if Ezra turns out to have a good reason. The account and its history stay for the investigation. That contains one of the two ways back in, and keeps the other under watch on purpose, which is a decision a lead makes, not an accident.</p>
 </div>
 <div>
 <span>What to do</span>
