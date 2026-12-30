@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Gauge } from "lucide-react";
 import type { RoleId } from "@/lib/academy-certs";
+import type { Track } from "@/lib/academy-proof";
 import { CareerCheck } from "@/components/academy/career-check";
 import { SidePanel } from "@/components/academy/side-panel";
 
@@ -15,6 +16,8 @@ type Props = {
   role: RoleId | null;
   /** The target roles from Goals, which the grade measures against. */
   goalRoles: RoleId[];
+  /** The one track the portfolio renders as, so the resume matches it. */
+  portfolioTrack: Track;
   hasResume: boolean;
   /** Saves a PDF as the portfolio resume, the same as Your details does. */
   onSaveResume?: (file: File) => Promise<boolean>;
@@ -24,7 +27,7 @@ const noop = () => () => {};
 const onClient = () => true;
 const onServer = () => false;
 
-export function CareerPanel({ role, goalRoles, hasResume, onSaveResume }: Props) {
+export function CareerPanel({ role, goalRoles, portfolioTrack, hasResume, onSaveResume }: Props) {
   const [open, setOpen] = useState(false);
   const fabRef = useRef<HTMLButtonElement>(null);
   // document.body exists only in the browser.
@@ -47,7 +50,7 @@ export function CareerPanel({ role, goalRoles, hasResume, onSaveResume }: Props)
         )}
 
       <SidePanel open={open} title="Resume check" wide onClose={close}>
-        <CareerCheck role={role} goalRoles={goalRoles} hasResume={hasResume} onSaveResume={onSaveResume} />
+        <CareerCheck role={role} goalRoles={goalRoles} portfolioTrack={portfolioTrack} hasResume={hasResume} onSaveResume={onSaveResume} />
       </SidePanel>
     </>
   );
