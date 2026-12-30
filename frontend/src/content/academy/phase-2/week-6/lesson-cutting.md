@@ -1,5 +1,5 @@
 ```predict
-prompt: You find a beacon. You delete the task straight away. What could go wrong?
+prompt: A beacon turns up, and you delete the task straight away. What could go wrong?
 * The attacker notices the beacon has stopped, and switches to another way in you have not found yet :: A sudden silence tells them they have been seen. Containment works best when it is complete and quick.
 Nothing, the attacker is out :: Only if this was their only way in, which you rarely know at this point.
 why: Cutting C2 is a decision about timing as well as technique. Teams first learn what they can from the channel, then cut every known path at once.
@@ -26,13 +26,13 @@ A scoped outbound block names exactly one direction, one action and one remote a
 New-NetFirewallRule -DisplayName "INC-1075 Beacon Block" -Direction Outbound -Action Block -RemoteAddress 203.0.113.91 -Group "PurveX Lab"
 ```
 
-The name carries the ticket number, so anyone who finds the rule later knows why it exists. Windows Firewall applies Block rules ahead of Allow rules, so this block wins even while an allow rule for the same address is still enabled. You still turn the allow rule off, because leaving it in place means one deleted block is enough to reopen the line.
+The name carries the ticket number, so anyone who finds the rule later knows why it exists. Windows Firewall applies Block rules ahead of Allow rules, so this block wins even while an allow rule for the same address is still enabled. Still turn the allow rule off, because leaving it in place means one deleted block is enough to reopen the line.
 
 ```check
 prompt: Why put the ticket number in the block rule's name?
 level: 1
 * So anyone who finds the rule later knows why it exists and where the evidence is :: A rule nobody can explain is the next person's mystery, or the next attacker's disguise.
-Because Windows requires it :: Windows accepts any name. It is a team habit, not a requirement.
+Windows requires it :: Windows accepts any name. It is a team habit, not a requirement.
 So the rule runs faster :: The name has no effect on how the rule works.
 why: Every change made during an incident should lead back to its ticket. That is how a firm audits its own response.
 ```

@@ -69,8 +69,8 @@ auditpol /set /subcategory:"Directory Service Access" /success:enable
 ```check
 prompt: Why do defenders turn on Directory Service Access auditing before they need it?
 level: 2
-* Because a DCSync that happens while it is off leaves nothing to find afterwards :: Auditing only records from the moment it is enabled. It cannot recover the past.
-Because it stops DCSync from working :: Auditing records attacks. It does not block them.
-Because it is required to use Active Directory :: AD works without it. That is why it is so often left off.
+* A DCSync that happens while it is off leaves nothing to find afterwards :: Auditing only records from the moment it is enabled. It cannot recover the past.
+It stops DCSync from working :: Auditing records attacks. It does not block them.
+It is required to use Active Directory :: AD works without it. That is why it is so often left off.
 why: Detection has to be in place before the attack. An analyst's job includes making sure the evidence will exist next time.
 ```

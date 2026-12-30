@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>The Rebalance Summary</h3>
 <p class="ad-brief__ask">Can you work out how the attachment reached the firm, when, and what would have stopped it?</p>
-<p>Sam Whitfield in Wealth Management reported an email with a "Q3 rebalance summary" attached, and the gateway's copy is on the Wealth Management share. You already know what the file is. Riley Grant wants the delivery itself investigated, in your own lab and from the message headers.</p>
+<p>Sam Whitfield in Wealth Management reported an email with a "Q3 rebalance summary" attached, and the gateway's copy is on the Wealth Management share. The file itself is already known. Riley Grant wants the delivery investigated, in your own lab and from the message headers.</p>
 <ul>
 <li>The file's real name and when it landed</li>
 <li>Whether there are other copies</li>

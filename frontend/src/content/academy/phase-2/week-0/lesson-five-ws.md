@@ -1,7 +1,7 @@
 ```predict
 prompt: An alert says "Unusual file activity on the Finance share." Which question should you answer first?
 * What exactly happened: which file, and what changed :: Until you know what the alert is about, every other question has nothing to attach to.
-Why the attacker did it :: Why usually comes last. You cannot judge intent until you know what happened, when and by whom.
+Why the attacker did it :: Why usually comes last, and intent is impossible to judge until you know what happened, when and by whom.
 why: Investigations start with the concrete facts and work toward meaning. Jumping to why is how analysts end up defending a story instead of the evidence.
 ```
 

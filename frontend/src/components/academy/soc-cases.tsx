@@ -168,7 +168,7 @@ export const CASE_DEMO: SocCaseDef = {
   ],
   flags: [
     { id: "f1", name: "Actor", q: "Which account ran the discovery commands?", hint: "Filter Sysmon process events (Event ID 1) to the last hour and look at the user on each one.", coach: "Start with every process event from the last hour. Which column tells you who started each process? If one name keeps showing up next to commands like whoami and net group, ask yourself whether that account has any reason to run them.", log: (v) => <>Actor identified: <b>{v.account}</b></> },
-    { id: "f2", name: "Activity volume", q: "How many distinct discovery commands did that account run during the burst?", hint: "Use summarize with dcount() on the command line, grouped by account, within a short time bin.", coach: "You found the account. Now, does the question ask for all of its events, or only the different commands? Which KQL function counts unique values? Try it on that account in a short time window and check the number against what you see in the rows.", log: (v) => <>{v.commands.length} distinct commands in one burst</> },
+    { id: "f2", name: "Activity volume", q: "How many distinct discovery commands did that account run during the burst?", hint: "Use summarize with dcount() on the command line, grouped by account, within a short time bin.", coach: "The account is found. Now, does the question ask for all of its events, or only the different commands? Which KQL function counts unique values? Try it on that account in a short time window and check the number against what you see in the rows.", log: (v) => <>{v.commands.length} distinct commands in one burst</> },
     { id: "f3", name: "First command", q: "Which command ran first?", hint: "Sort that account's events by TimeGenerated ascending and take the first one.", coach: "First means earliest. Which column holds the time of each event, and which direction do you need to sort it so the oldest one comes to the top?", log: (v) => <>First command: <b>{v.commands[0]}</b></> },
     { id: "f4", name: "Command scope", q: "In the net group command line, which switch directs the query to a domain controller?", hint: "Read the full CommandLine field of the net group event. The switch appears at the end.", coach: "Open the net group event and read the whole command line, not just the command name. Which part tells Windows to ask a domain controller instead of the local machine?", log: () => <>Queries sent to the domain controller</> },
     { id: "f5", name: "Host", q: "Which host did the account run the commands on?", hint: "Read the Computer field on the process events.", coach: "Every process event names the machine it ran on. Which host do all these discovery commands share? It is the one you would least want a finance account poking at.", log: () => <>All run on <b>DC01</b>, a domain controller</> },
@@ -229,23 +229,23 @@ export const CASE_DEMO: SocCaseDef = {
       nudge: "Noor's core question is whether this is a user exploring the system or someone mapping the environment. Keep it in mind at every step.",
       prompts: ["What should I look for first?", "What is domain discovery?"],
       replies: [
-        "Before you look at any logs: what would a curious finance clerk run on a domain controller, and what would someone mapping the network run? Write down two or three differences. You'll test them against your own telemetry in step 3.",
+        "Before you look at any logs: what would a curious finance clerk run on a domain controller, and what would someone mapping the network run? Write down two or three differences. Step 3 tests them against your own telemetry.",
         "Discovery is an attacker asking the network to describe itself: who the users are, which groups have power, which domains trust each other. When you find the commands in step 3, ask which of those questions each one answers.",
       ],
     },
     2: {
-      nudge: "You won't see the account or the commands here, just as you wouldn't see an attacker's screen. Your logs are the only witness, and you'll question them in step 3.",
+      nudge: "The account and the commands stay hidden here, just as an attacker's screen would. Your logs are the only witness, and you'll question them in step 3.",
       prompts: ["My events aren't appearing", "Why are the details hidden?"],
       replies: [
         "Did every command finish without an error in PowerShell? Then trace the path the event takes: Sysmon on DC01, the monitoring agent, then your workspace. Which can you check from the Defender portal?",
-        "You never watch the attacker type. You see only what Sysmon recorded and Sentinel kept, and the account and commands are sealed. Which field do you check first to find who ran them?",
+        "Nobody watches the attacker type. The logs show only what Sysmon recorded and Sentinel kept, and the account and commands are sealed. Which field do you check first to find who ran them?",
       ],
     },
     3: {
       prompts: ["Which table should I query?", "How do I count distinct commands?", "I'm stuck on a flag"],
       replies: [
         "Sysmon process creation is Event ID 1. Which table does your workspace send Windows events to? Run a query for the last hour, look at the columns you get back, and tell me which one holds the user.",
-        "You already know how to group rows by account. What happens if you count unique command lines instead of all rows? Try it inside a short time bin and see whether one account stands out.",
+        "Grouping rows by account is familiar by now. What happens if you count unique command lines instead of all rows? Try it inside a short time bin and see whether one account stands out.",
         "Tell me what you've run so far and what came back. What did you expect to see that wasn't there?",
       ],
     },
@@ -271,7 +271,7 @@ export const CASE_DEMO: SocCaseDef = {
       prompts: ["Is my summary clear enough?", "Which decision fits?"],
       replies: [
         "Read your summary as if you'd just come on shift. In two lines, can you tell who did what, on which host, and when? What would you still need to ask?",
-        "Go back to Noor's question: exploring, or mapping the domain? You now have two accounts running the same pattern. Which decision follows from that, and what did you check to rule out an approved change?",
+        "Go back to Noor's question: exploring, or mapping the domain? Two accounts are now running the same pattern. Which decision follows from that, and what did you check to rule out an approved change?",
       ],
     },
   },
@@ -300,7 +300,7 @@ export const CASE_WEEK1: SocCaseDef = {
   person: { name: "Riley Grant", role: "Tier 2 lead", initial: "R" },
   brief: [
     <>Defender flagged a single account reading an unusual amount of the directory from one workstation this morning. Before the directory team&apos;s stand-up I need to know what it is. Someone with a legitimate reason, or someone mapping the domain to plan their next move.</>,
-    <>You will run the enumeration in your own lab first, so that there is real telemetry to work from.</>,
+    <>The enumeration runs in your own lab first, so that there is real telemetry to work from.</>,
   ],
   briefTasks: [
     <>Find who ran it, from where, and how much of the directory they read</>,
@@ -392,7 +392,7 @@ export const CASE_WEEK1: SocCaseDef = {
     { id: "f6", name: "Session target", q: "Which host did the account query for its logged-on sessions?", hint: "Find the SAMR session-enumeration read and note the host it was aimed at.", coach: "One read is not an LDAP query at all. It asks a host who is signed in right now, so an attacker learns where the admins are. Which machine did it ask?", log: (v) => <>Asked <b>{v.answers.f6[0]}</b> who was logged on</> },
     { id: "f7", name: "Audit event", q: "Which Windows Security event ID records each directory-object read?", hint: "It is the directory-service access event you filtered on at the start of the hunt.", coach: "Every read of a directory object is audited on the domain controller under one event ID, and you have been filtering on it since the first query. What is its number?", log: () => <>Directory reads audited as event 4662</> },
     { id: "f8", name: "Sign-in event", q: "Which event ID ties the reads back to a sign-in so you can find the workstation?", hint: "It is the successful-logon event you joined to the reads to recover the source host.", coach: "The reads name the account but not the machine. To get the workstation you lean on the successful-logon event. Which event ID records a successful sign-in?", log: () => <>Reads tied to sign-in event 4624</> },
-    { id: "f9", name: "Burst start", q: "At what time did the enumeration begin? Give it as hh:mm.", hint: "Sort the account's reads ascending and read the clock time on the first one.", coach: "You already sorted the reads to find the first object, so read the clock on that same earliest row. That is when the sweep began.", log: (v) => <>Burst began at <b>{v.answers.f9[0]}</b></> },
+    { id: "f9", name: "Burst start", q: "At what time did the enumeration begin? Give it as hh:mm.", hint: "Sort the account's reads ascending and read the clock time on the first one.", coach: "The reads are already sorted to find the first object, so read the clock on that same earliest row. That is when the sweep began.", log: (v) => <>Burst began at <b>{v.answers.f9[0]}</b></> },
     { id: "f10", name: "Tactic", q: "Which MITRE ATT&CK tactic does this activity map to?", hint: "Reading users, groups, computers and trusts to learn the environment is one named tactic.", coach: "Step back from the single reads and name the goal. Learning the shape of the environment before making a move is one tactic in the framework. Which one?", log: () => <>Mapped to the Discovery tactic</> },
   ],
   queries: [
@@ -446,15 +446,15 @@ export const CASE_WEEK1: SocCaseDef = {
       prompts: ["What should I look for first?", "Why would anyone read the whole directory?"],
       replies: [
         "Before you open any logs, establish what normal looks like: how much of the directory does an ordinary user read in a day? That volume is what flagged this.",
-        "Because the directory is a map. Who the admins are, which computers exist, which domains are trusted, who is logged in where. An attacker with one foothold reads all of it to plan the next step without touching anything loud. Which of those would you expect to see in the logs?",
+        "The directory is a map. Who the admins are, which computers exist, which domains are trusted, who is logged in where. An attacker with one foothold reads all of it to plan the next step without touching anything loud. Which of those would you expect to see in the logs?",
       ],
     },
     2: {
-      nudge: "You won't see the tool here, just as you wouldn't see the attacker's screen. The directory's own access log is the only witness, and you'll question it in step 3.",
+      nudge: "The tool stays hidden here, just as the attacker's screen would. The directory's own access log is the only witness, and you'll question it in step 3.",
       prompts: ["My events aren't appearing", "Why are the details hidden?"],
       replies: [
         "Every read of a directory object is audited on the domain controller as event 4662, then the agent sends it to your workspace. Which of those two places can you check first?",
-        "You never watch the tool run. You see only what the domain controller recorded, and the account and host are sealed. Which field do you read first?",
+        "Nobody watches the tool run. The log shows only what the domain controller recorded, and the account and host are sealed. Which field do you read first?",
       ],
     },
     3: {

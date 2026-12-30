@@ -13,7 +13,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} | ForEach-Object {
 } | Format-Table -AutoSize
 ```
 
-The middle line is the part worth understanding. Every Windows event stores its fields as XML, and that line reads each field into a table by name, so `$d.SubStatus` is the Sub Status and `$d.TargetUserName` is the account that was tried. You will reuse that pattern for every event ID in this phase.
+The middle line is the part worth understanding. Every Windows event stores its fields as XML, and that line reads each field into a table by name, so `$d.SubStatus` is the Sub Status and `$d.TargetUserName` is the account that was tried. That pattern comes back for every event ID in this phase.
 
 ### Sysmon
 
@@ -40,7 +40,7 @@ Get-WinEvent -LogName 'Microsoft-Windows-Sysmon/Operational' -FilterXPath '*[Sys
 <details class="lk-answer">
 <summary>What you should see</summary>
 
-An event whose Image is `C:\Windows\System32\whoami.exe`, whose ParentImage is `powershell.exe`, and whose User is the account you are signed in as. You have just produced a piece of evidence and found it again, which is the loop this whole phase runs on.
+An event whose Image is `C:\Windows\System32\whoami.exe`, whose ParentImage is `powershell.exe`, and whose User is the account you are signed in as. That is a piece of evidence produced and then found again, which is the loop this whole phase runs on.
 
 </details>
 

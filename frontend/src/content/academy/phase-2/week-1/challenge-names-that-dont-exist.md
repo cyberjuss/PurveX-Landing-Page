@@ -2,7 +2,7 @@
 <p class="rd-kicker">Briefing</p>
 <h3>Names That Don't Exist</h3>
 <p class="ad-brief__ask">Can you tell someone mapping the firm's accounts from someone guessing their passwords?</p>
-<p>Overnight, Defender flagged a cluster of failed sign-ins on the domain controller. Riley Grant, the Tier 2 lead, wants to know what they are before the morning stand-up. You'll work in your own lab, in the Security log and Sysmon.</p>
+<p>Overnight, Defender flagged a cluster of failed sign-ins on the domain controller. Riley Grant, the Tier 2 lead, wants to know what they are before the morning stand-up. The work is in your own lab, in the Security log and Sysmon.</p>
 <ul>
 <li>Which names were tried, and whether any of them are real</li>
 <li>What the failure codes say about the attacker's knowledge</li>
@@ -75,7 +75,7 @@
 </div>
 <p class="ad-guess__feedback"></p>
 <div class="ad-miss" data-guess="0xC000006D|C000006D">That is the Status field, which only says the sign-in failed. Riley wants the reason, which is in Sub Status.</div>
-<div class="ad-miss" data-guess="0xC000006A|C000006A">That code means the account exists and the password was wrong. You have opened one of the other batch. Pick a failure for a name that is not in the directory.</div>
+<div class="ad-miss" data-guess="0xC000006A|C000006A">That code means the account exists and the password was wrong. That is one of the other batch. Pick a failure for a name that is not in the directory.</div>
 <div class="ad-flag">
 <div class="ad-break">
 <div>

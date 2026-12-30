@@ -32,13 +32,13 @@ why: The display is tidied for convenience, and attackers exploit the tidying. A
 
 Windows has one more safety net for files from outside. When a browser or a mail program saves a file from the internet, it attaches a small hidden note to it, called the **Mark of the Web**. The note lives in an **alternate data stream** named **Zone.Identifier**, and it records that the file came from the internet zone. Windows and Office read it and show a warning, or block macros, before the file opens.
 
-The note is easy to lose, though, and attackers know how:
+The note is easy to lose, and attackers know how:
 
 - **Copying through some routes**, such as a script or a gateway saving the file onto a share, creates a new file without the note
 - **Containers** such as some archive tools and disk images have not always passed the note on to the files inside
 - **Files created locally** never had one in the first place
 
-So the absence of a warning tells you very little. You check for the note yourself with `Get-Item -LiteralPath file -Stream *`, which lists every stream a file has. An ordinary local file has just one, called :$DATA. A file carrying the Mark of the Web also has Zone.Identifier.
+So the absence of a warning tells you very little. Check for the note yourself with `Get-Item -LiteralPath file -Stream *`, which lists every stream a file has. An ordinary local file has just one, called :$DATA. A file carrying the Mark of the Web also has Zone.Identifier.
 
 <div class="pv-ref">
 <p class="pv-ref__term">Is this file disguised?</p>

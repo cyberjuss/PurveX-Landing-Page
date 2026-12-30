@@ -31,7 +31,7 @@ The biggest change to this job in the last few years is AI. Security tools now s
 
 That has changed the Tier 1 job, not removed it. The repetitive part, reading raw fields and copying them between screens, is increasingly done for you. What is left is the part that needs a person:
 
-- **Checking.** An assistant can misread a time, name the wrong account or miss the detail that makes an alert serious. You confirm its claims against the evidence before you rely on them.
+- **Checking.** An assistant can misread a time, name the wrong account or miss the detail that makes an alert serious. Confirm its claims against the evidence before relying on them.
 - **Deciding.** Whether an alert is real, how serious it is and who needs to know are judgment calls, and the SOC holds a person responsible for them.
 - **Owning.** The analyst stays with a case until it is resolved or properly handed over, rather than processing one alert and moving on.
 

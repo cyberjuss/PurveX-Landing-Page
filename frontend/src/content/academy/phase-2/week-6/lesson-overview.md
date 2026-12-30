@@ -7,7 +7,7 @@
 prompt: An attacker has a task on a server that runs every 15 minutes. How do they give it new instructions?
 * The task reaches out to a server the attacker controls and asks :: Firewalls usually let traffic out more freely than in, so implants call home rather than wait to be called.
 The attacker connects in to the server whenever they want :: Inbound connections from the internet are usually blocked. Calling out gets past that.
-why: Command and Control is the channel an attacker uses to steer what they installed. Because it has to cross the network edge, it is also one of the best places to catch them.
+why: Command and Control is the channel an attacker uses to steer what they installed. Having to cross the network edge makes it one of the best places to catch them.
 ```
 
 ### Overview

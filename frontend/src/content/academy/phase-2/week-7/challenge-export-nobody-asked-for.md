@@ -48,7 +48,7 @@
 <div class="ad-mission" data-id="aoo-02" data-attempts="0">
 <span class="ad-mission__num">Ticket 02 · Apply it · File Types · High · PowerShell · INC-1076</span>
 <h4>Is It Really a Zip?</h4>
-<p><strong>Riley Grant · Tier 2 Lead · 8:15 AM</strong><br>"Before anyone opens it, tell me what it is. You know by now that names lie."</p>
+<p><strong>Riley Grant · Tier 2 Lead · 8:15 AM</strong><br>"Before anyone opens it, tell me what it is. Names lie, as you know by now."</p>
 <p><strong>Task:</strong> Read the file's first bytes with Format-Hex.<br>Report the first two bytes as hex, with no spaces.</p>
 <div class="ad-guess">
 <input type="text" class="ad-guess__input" aria-label="Answer for Is It Really a Zip?" placeholder="four hex characters" autocomplete="off" autocapitalize="off" spellcheck="false">
