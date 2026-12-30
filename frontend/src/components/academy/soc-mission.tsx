@@ -1072,7 +1072,6 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
               <section>
                 {head(3)}
                 {noor(T[2], DEMO.msgs.hunt)}
-                <p className="sm-lead">Open your workspace in the Microsoft Defender portal and query your logs with KQL. Each answer comes from your own telemetry, so no two students share the same flags.</p>
                 {nudge}
                 <div className="sm-ctf">
                   <div className="sm-ctf__row">
