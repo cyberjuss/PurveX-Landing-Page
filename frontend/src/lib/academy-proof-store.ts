@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes, randomUUID } from "crypto";
-import type { ExtraCert } from "@/lib/academy-proof";
+import type { ExtraCert, Track } from "@/lib/academy-proof";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { logError } from "@/lib/error-log";
 
@@ -42,6 +42,8 @@ export type ProofSettings = {
   clearance?: string | null;
   /** Certifications added on the portfolio, beyond the ones in Goals. */
   extraCerts?: ExtraCert[];
+  /** The one track the public portfolio renders as, when the student has work in both. */
+  portfolioTrack?: Track | null;
   credentialId: string;
   updatedAt: string;
 };
@@ -75,6 +77,7 @@ function fromRow(r: Record<string, unknown>): ProofSettings {
     workAuth: typeof r.work_auth === "string" ? r.work_auth : null,
     clearance: typeof r.clearance === "string" ? r.clearance : null,
     extraCerts: Array.isArray(r.extra_certs) ? (r.extra_certs as ExtraCert[]) : [],
+    portfolioTrack: r.portfolio_track === "soc" || r.portfolio_track === "help" || r.portfolio_track === "sys" ? r.portfolio_track : null,
     credentialId: String(r.credential_id),
     updatedAt: String(r.updated_at ?? ""),
   };
@@ -128,10 +131,16 @@ export async function saveProofSettings(userId: string, s: ProofSettings): Promi
       work_auth: s.workAuth ?? null,
       clearance: s.clearance ?? null,
       extra_certs: s.extraCerts ?? [],
+      portfolio_track: s.portfolioTrack ?? null,
       credential_id: s.credentialId,
       updated_at: s.updatedAt,
     };
     let { error } = await supabaseAdmin.from("academy_public_profiles").upsert(row);
+    // Until the migration adds portfolio_track, save everything else.
+    if (error && /portfolio_track/.test(error.message)) {
+      delete row.portfolio_track;
+      ({ error } = await supabaseAdmin.from("academy_public_profiles").upsert(row));
+    }
     // Until academy.sql adds the eligibility columns, save everything else.
     if (error && /work_auth|clearance/.test(error.message)) {
       delete row.work_auth;

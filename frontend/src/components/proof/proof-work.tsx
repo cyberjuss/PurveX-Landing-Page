@@ -1,14 +1,10 @@
-"use client";
-
-import { useState } from "react";
 import { ProofGallery } from "@/components/proof/proof-gallery";
 import { itemInTrack } from "@/lib/academy-track";
 import type { ProofGroup, Track } from "@/lib/academy-proof";
 
-// The "Hands-on experience" list on the public portfolio, with a live toggle
-// when the student targets more than one track. Each item is placed by where it
-// was earned and the skill area it fits, so a SOC portfolio shows SOC Center
-// work and a Help Desk portfolio shows the lab work, with shared work in both.
+// The "Hands-on experience" list on the public portfolio. When the student has
+// chosen a track (they have work in both SOC and Help Desk), the list shows only
+// the work that fits that role, by skill area, with shared work included.
 
 export type WorkCard = {
   job: string;
@@ -21,30 +17,11 @@ export type WorkCard = {
   shots: { src: string; caption: string }[];
 };
 
-export function ProofWork({
-  items,
-  trackChoices,
-  defaultTrack,
-}: {
-  items: WorkCard[];
-  trackChoices: { track: Track; label: string }[];
-  defaultTrack: Track;
-}) {
-  const [track, setTrack] = useState<Track>(defaultTrack);
-  const multi = trackChoices.length > 1;
-  const shown = multi ? items.filter((it) => itemInTrack(it, track)) : items;
+export function ProofWork({ items, track }: { items: WorkCard[]; track: Track | null }) {
+  const shown = track ? items.filter((it) => itemInTrack(it, track)) : items;
 
   return (
     <>
-      {multi && (
-        <div className="pp-tracks" role="group" aria-label="Portfolio role">
-          {trackChoices.map((c) => (
-            <button key={c.track} type="button" aria-pressed={track === c.track} onClick={() => setTrack(c.track)}>
-              {c.label}
-            </button>
-          ))}
-        </div>
-      )}
       <ul className="pp-jobs">
         {shown.map((it) => (
           <li key={it.job} className={it.shots.length ? "has-shots" : ""}>

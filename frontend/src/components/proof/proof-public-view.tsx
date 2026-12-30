@@ -143,10 +143,13 @@ export function ProofPublicView({
     featured: featured.includes(it.job),
     shots: shotsFor(it.job).map((s) => ({ src: shotSrc(s.id), caption: s.caption })),
   }));
-  // Offer the toggle by the work the student has done, not by their target role:
-  // SOC Center work unlocks SOC Analyst, lab work unlocks Help Desk, both show the toggle.
-  const trackChoices = trackChoicesForItems(workCards);
-  const defaultTrack = trackChoices.some((c) => c.track === "soc") ? "soc" : "help";
+  // The student picks one track to show when they have work in both (SOC Center
+  // unlocks SOC Analyst, lab work unlocks Help Desk). With work in only one, show
+  // it all. Unchosen but spanning both, fall back to their goal track.
+  const choices = trackChoicesForItems(workCards);
+  const goalTrack: "soc" | "help" = data.track === "soc" ? "soc" : "help";
+  const chosen = settings.portfolioTrack === "sys" ? "help" : settings.portfolioTrack;
+  const shownTrack = choices.length > 1 ? (chosen ?? goalTrack) : null;
 
   const actions = (
     <>
@@ -252,7 +255,7 @@ export function ProofPublicView({
             {data.items.some((it) => it.verified) && " Tasks marked Verified by PurveX were confirmed in a lab PurveX built, not self-reported."}
             {data.lastLabCheck && ` Last checked ${day(data.lastLabCheck)}.`}
           </p>
-          <ProofWork items={workCards} trackChoices={trackChoices} defaultTrack={defaultTrack} />
+          <ProofWork items={workCards} track={shownTrack} />
         </section>
 
         {clips.length > 0 && (
