@@ -1046,7 +1046,6 @@ export const CASE_WEEK7: SocCaseDef = {
     why: "What is a DCSync, and why dump LSASS first?",
     whyReply: "Dumping LSASS gives them a privileged account's credentials, and with those they can pretend to be a domain controller and ask the real one to replicate, which hands over every password hash. Only domain controllers should ever ask. Which event shows that request?",
     where: "Sysmon and the Security log on DC01",
-    huntNudge: "Start with the handle to LSASS, then the replication request, then the archive and where it went.",
     table: "Which events show these three steps?",
     tableReply: "Sysmon Event ID 10 is a process opening a handle to another; 4662 records directory access with the replication GUID; Event ID 11 shows the archive being written. Which field on each tells you who or what did it?",
     countReply: "Follow the thread, not a count: the process that read LSASS, the account that replicated, and the upload that followed the archive. What ties them to one actor?",
