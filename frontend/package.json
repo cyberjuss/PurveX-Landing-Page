@@ -31,6 +31,7 @@
     "check:verify-pull:live": "npx -y tsx --tsconfig scripts/shift-live/tsconfig.json scripts/shift-live/verify-pull.ts",
     "check:lab-health": "npx -y tsx --tsconfig scripts/lab-health-check/tsconfig.json scripts/lab-health-check/check.ts",
     "notify:phase": "npx -y tsx --tsconfig scripts/notify-phase/tsconfig.json scripts/notify-phase/notify.ts",
+    "backfill:azure": "npx -y tsx --tsconfig scripts/azure-backfill/tsconfig.json scripts/azure-backfill/backfill.ts",
     "pods:repair": "npx -y tsx --tsconfig scripts/shift-live/tsconfig.json scripts/shift-live/repair-all.ts",
     "discord:setup": "npx -y tsx scripts/discord/setup.ts",
     "check:shift": "npx -y tsx --tsconfig scripts/shift-check/tsconfig.json scripts/shift-check/check.ts && npx -y tsx --tsconfig scripts/shift-check/tsconfig.json scripts/shift-check/questions.ts && npx -y tsx --tsconfig scripts/shift-check/tsconfig.json scripts/shift-check/simulate.ts",

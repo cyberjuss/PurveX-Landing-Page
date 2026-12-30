@@ -1,0 +1,18 @@
+# Terraform state can contain secrets and machine-specific data. Never commit it.
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.log
+
+# Provider plugins and lock-local dirs.
+.terraform/
+.terraform.tfstate.lock.info
+
+# Variable files may hold subscription ids, SP secrets, emails. Keep them local.
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Plan output files.
+*.tfplan

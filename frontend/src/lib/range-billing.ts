@@ -1,9 +1,24 @@
 import "server-only";
+import { after } from "next/server";
 import type Stripe from "stripe";
 import { syncDiscordRole } from "@/lib/academy-discord-roles";
+import { ensureStudentWorkspace } from "@/lib/academy-azure";
 import { stopHostedLabIfLapsed } from "@/lib/academy-hosted";
 import { PAYING } from "@/lib/range-plan";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+
+// A student who just became (or came back as) paying gets their own Azure
+// workspace + Sentinel. Provisioned out of band so a slow or failing ARM call
+// never holds up the webhook or makes Stripe retry it: ensureStudentWorkspace
+// is idempotent and never throws, and the whole thing is a no-op when Azure
+// provisioning is not configured. Named so both pay paths read the same.
+function provisionWorkspace(userId: string, email: string | null): void {
+  after(() =>
+    ensureStudentWorkspace(userId, email).catch((err) =>
+      console.error("[range-billing] workspace provisioning failed:", err instanceof Error ? err.message : err)
+    )
+  );
+}
 
 // The Stripe side of Range Pro ($49/month). Writes academy_subscriptions,
 // which lib/range-plan.ts reads on every gated request. Nothing else in the
@@ -194,6 +209,7 @@ export async function handleRangeCheckout(stripe: Stripe, session: Stripe.Checko
   // The Discord Pro role, for a student who already linked their account.
   // Never throws, so Discord being down cannot fail the payment.
   if (wrote) await syncDiscordRole(userId);
+  if (wrote) provisionWorkspace(userId, session.customer_details?.email || session.customer_email || null);
   return wrote;
 }
 
@@ -242,6 +258,11 @@ export async function handleRangeSubscriptionChange(subscription: Stripe.Subscri
   // The Discord Pro role follows the same entitlement, so a renewal keeps it,
   // and a subscription that has ended takes it away. Never throws.
   if (wrote) await syncDiscordRole(userId);
+
+  // A reactivation (lapsed, now paying again) provisions the workspace if it
+  // was never made. Idempotent, so a plain renewal that already has one is a
+  // cheap no-op. A non-paying status never provisions.
+  if (wrote && PAYING.has(subscription.status)) provisionWorkspace(userId, null);
 
   return wrote;
 }

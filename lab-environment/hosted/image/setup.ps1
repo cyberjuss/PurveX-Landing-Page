@@ -103,6 +103,64 @@ if ($stage -eq "1") {
         powercfg.exe /hibernate on
         Say "tuned for speed"
 
+        # --- telemetry: Sysmon + Azure Arc agent, baked into the image ----------
+        # The cases are investigated from the student's own Sentinel workspace, so
+        # the domain controller has to ship two things: the Windows Security log
+        # (captured by the Azure Monitor Agent through the data collection rule)
+        # and Sysmon's richer process/network/file/registry/DNS events. Sysmon and
+        # a config are installed here; the Arc agent is installed but NOT connected
+        # (connecting needs a per-student token that only exists at first boot, and
+        # no reusable secret is ever baked into the image). The Monitor Agent
+        # arrives later as an Arc extension once the data collection rule is bound.
+        #
+        # The config logs the exact event IDs the answer keys look for -- process
+        # create (1), network connect (3), file create (11), registry set (13) and
+        # DNS query (22) -- and nothing else, so a student's workspace stays cheap.
+        try {
+            $sysDir = "$dir\sysmon"
+            New-Item -ItemType Directory -Path $sysDir -Force | Out-Null
+            $cfg = @'
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <EventFiltering>
+    <RuleGroup groupRelation="or"><ProcessCreate onmatch="exclude" /></RuleGroup>
+    <RuleGroup groupRelation="or"><NetworkConnect onmatch="exclude" /></RuleGroup>
+    <RuleGroup groupRelation="or"><FileCreate onmatch="exclude" /></RuleGroup>
+    <RuleGroup groupRelation="or"><RegistryEvent onmatch="exclude" /></RuleGroup>
+    <RuleGroup groupRelation="or"><DnsQuery onmatch="exclude" /></RuleGroup>
+    <!-- Handle opened to LSASS: credential-theft detection (Week 7). Scoped to
+         lsass so this stays cheap rather than logging every process access. -->
+    <RuleGroup groupRelation="or">
+      <ProcessAccess onmatch="include"><TargetImage condition="end with">lsass.exe</TargetImage></ProcessAccess>
+    </RuleGroup>
+    <ProcessTerminate onmatch="include" />
+    <ImageLoad onmatch="include" />
+    <CreateRemoteThread onmatch="include" />
+    <RawAccessRead onmatch="include" />
+    <FileCreateStreamHash onmatch="include" />
+    <PipeEvent onmatch="include" />
+    <WmiEvent onmatch="include" />
+  </EventFiltering>
+</Sysmon>
+'@
+            Set-Content -LiteralPath "$sysDir\sysmon-config.xml" -Value $cfg -Encoding UTF8
+            Invoke-WebRequest -Uri "https://download.sysinternals.com/files/Sysmon.zip" -OutFile "$sysDir\Sysmon.zip" -UseBasicParsing
+            Expand-Archive -LiteralPath "$sysDir\Sysmon.zip" -DestinationPath $sysDir -Force
+            & "$sysDir\Sysmon64.exe" -accepteula -i "$sysDir\sysmon-config.xml"
+            Say "installed Sysmon with the case telemetry config"
+        }
+        catch { Say "could not install Sysmon: $($_.Exception.Message)" }
+
+        try {
+            # The Connected Machine agent only. Each lab runs `azcmagent connect`
+            # on first boot with its own short-lived onboarding token.
+            Invoke-WebRequest -Uri "https://aka.ms/AzureConnectedMachineAgent" -OutFile "$dir\AzureConnectedMachineAgent.msi" -UseBasicParsing
+            $p = Start-Process msiexec.exe -ArgumentList "/i `"$dir\AzureConnectedMachineAgent.msi`" /qn /l*v `"$dir\arc-install.log`"" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "msiexec exited $($p.ExitCode)" }
+            Say "installed the Azure Arc agent (not connected; each lab connects on first boot)"
+        }
+        catch { Say "could not install the Azure Arc agent: $($_.Exception.Message)" }
+
         Remove-Item -Path $stageFile -Force
         Say "IMAGE READY: resetting EC2Launch so each lab runs its own first-boot script, then shutting down"
         Stop-Transcript
