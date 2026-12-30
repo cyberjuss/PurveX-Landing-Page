@@ -963,7 +963,7 @@ export const CASE_WEEK7: SocCaseDef = {
   workspace: "ws-soc-4821",
   person: RILEY,
   brief: [
-    <>Every week since the recon was building to last night. They used the access they spent a month earning and went for what they came for.</>,
+    <>Every week since the recon was building to last night. The threat actor we have tracked all along used the access they spent a month earning and went for what they came for.</>,
     <>They tore the credentials out of the domain controller&apos;s memory, made it hand over its password database, packed the finance data into one archive, and shipped it out. Credentials and client data, gone. This is the report leadership reads, so I need the whole chain, end to end.</>,
     <>Replay the activity in your lab and work it in Sentinel. Then here is what I need from you:</>,
   ],
