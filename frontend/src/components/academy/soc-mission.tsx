@@ -891,7 +891,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 <div className="sm-term">
                   <div className="sm-term__bar">
                     <span className="sm-term__dots" aria-hidden><i /><i /><i /></span>
-                    <span className="sm-term__title">{running ? <>Session on {DEMO.host} · running</> : pending ? <>Session on {DEMO.host} · not run yet</> : <>Recorded session · {DEMO.host} · {DEMO.sealTitle}</>}</span>
+                    <span className="sm-term__title">{running ? <>Session in question · {DEMO.host} · running</> : pending ? <>Session in question · {DEMO.host} · not run yet</> : <>Recorded session · {DEMO.host} · {DEMO.sealTitle}</>}</span>
                     {!pending && seen >= V.commands.length && (
                       <button type="button" className="sm-seal-toggle" onClick={() => setRevealed((r) => !r)} aria-pressed={revealed}>
                         {revealed ? <><EyeOff size={12} /> Hide</> : <><Eye size={12} /> Reveal</>}
@@ -928,8 +928,9 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                       running ? (
                         <div className="sm-term__run">
                           <p className="sm-term__empty">
-                            Running the session on {DEMO.host}. The script runs the activity, then waits for the
-                            domain controller to audit it, so this takes about a minute.
+                            Replaying the session in question on {DEMO.host}. It runs the activity a potential threat
+                            actor, or the account itself, took, then waits for the domain controller to audit it, so
+                            this takes about a minute.
                           </p>
                           <ol className="sm-runsteps" aria-hidden>
                             {[`Connecting to ${DEMO.host}`, "Running the session", "Recording telemetry"].map((label, i) => {
@@ -953,7 +954,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                         </div>
                       ) : (
                         <p className="sm-term__empty">
-                          Nothing has run on {DEMO.host} yet. Press Run on {DEMO.host} to execute the session, then hunt it in Defender.
+                          The session in question has not run on {DEMO.host} yet. Press Run on {DEMO.host} to replay it, then hunt it in Defender.
                         </p>
                       )
                     ) : V.commands.map((c, i) => {
