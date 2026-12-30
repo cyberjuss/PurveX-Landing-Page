@@ -8,7 +8,8 @@ import { ROLES, type RoleId } from "@/lib/academy-certs";
 import { applyChanges, byFit, CAREER_AREAS, type CareerAreaId, JOB_WINDOWS, LETTER_LINE, letterGrade, postedLabel, resumeText, type CareerBullet, type CareerGrade, type CareerJob, type CareerMarket, type CareerMode, type JobWindow, type Letter, type ResumeDoc, type ResumeSource } from "@/lib/career-check-shared";
 import { aliasesOf, docText, hasSkill, isCert, isJobTitle, jobFit, jobTargets, norm, scoreResume, skillsIn } from "@/lib/career-ats";
 import { useAcademyGoals } from "@/components/academy/academy-account";
-import { TRACK_OF_ROLE, trackChoicesFor } from "@/lib/academy-track";
+import { TRACK_NAME, trackChoicesFor } from "@/lib/academy-track";
+import type { Track } from "@/lib/academy-proof";
 import "./career-check.css";
 
 // Resume check, two tools on one resume:
@@ -634,12 +635,15 @@ function CopyLine({ text }: { text: string }) {
 export function CareerCheck({
   role: initialRole,
   goalRoles = [],
+  portfolioTrack,
   hasResume,
   onSaveResume,
 }: {
   role: RoleId | null;
   /** The target roles picked in Goals: what Grade measures against. */
   goalRoles?: RoleId[];
+  /** The one track the portfolio renders as. The portfolio resume follows it. */
+  portfolioTrack: Track;
   hasResume: boolean;
   /** Saves the chosen PDF as the portfolio resume. Returns false when it did not save. */
   onSaveResume?: (file: File) => Promise<boolean>;
@@ -650,10 +654,14 @@ export function CareerCheck({
   const [dragging, setDragging] = useState(false);
   const [saveToo, setSaveToo] = useState(!hasResume);
   const [role, setRole] = useState<RoleId>(goalRoles[0] ?? initialRole ?? "soc-analyst");
-  // The distinct tracks the student targets, each with a role to render as. A
-  // help-desk and a SOC goal read as two different resumes, so the student picks
-  // which the portfolio renders rather than having both voices mixed into one.
+  // The distinct tracks the student targets, each with a role to render as.
   const trackChoices = useMemo(() => trackChoicesFor(goalRoles), [goalRoles]);
+  // The portfolio renders as one saved track (set in the editor), so the portfolio
+  // resume uses that role too instead of its own picker. Fall back to a default role.
+  const renderRole: RoleId = useMemo(
+    () => trackChoices.find((c) => c.track === portfolioTrack)?.roleId ?? (portfolioTrack === "soc" ? "soc-analyst" : "help-desk"),
+    [trackChoices, portfolioTrack],
+  );
   const [mode, setMode] = useState<CareerMode>("grade");
   // The grade's live postings and the skills they ask for; null until they land, or when none could be read.
   const [market, setMarket] = useState<CareerMarket | null>(null);
@@ -733,7 +741,7 @@ export function CareerCheck({
     const form = new FormData();
     form.set("source", source);
     form.set("mode", mode);
-    form.set("role", role);
+    form.set("role", source === "portfolio" ? renderRole : role);
     form.set("day", localDay());
     if (mode === "scan" && jd.trim() && !aim) form.set("jobDescription", jd.trim());
     if (mode === "scan" && aim) {
@@ -800,7 +808,7 @@ export function CareerCheck({
       const res = await academyFetch("/academy/api/career?op=rewrite", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...req, role }),
+        body: JSON.stringify({ ...req, role: source === "portfolio" ? renderRole : role }),
         signal: AbortSignal.timeout(55_000),
       });
       const body = (await res.json().catch(() => ({}))) as { bullets?: CareerBullet[]; error?: string };
@@ -1192,17 +1200,10 @@ export function CareerCheck({
           )}
           </div>
 
-          {source === "portfolio" && trackChoices.length > 1 && (
+          {source === "portfolio" && (
             <div className="cc-target">
-              <span className="cc-label" id={`${ids}-render`}>Render as</span>
-              <div className="cc-srcs" role="group" aria-labelledby={`${ids}-render`}>
-                {trackChoices.map((c) => (
-                  <button key={c.track} type="button" aria-pressed={(TRACK_OF_ROLE[role] === "sys" ? "help" : TRACK_OF_ROLE[role]) === c.track} onClick={() => setRole(c.roleId)}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-              <small className="cc-help">Each shows the work that fits the role, in that role&apos;s voice. SOC Center cases go to the SOC portfolio, your lab work to Help Desk, and shared work to both.</small>
+              <span className="cc-label">Rendered as</span>
+              <small className="cc-help">Your portfolio renders as {TRACK_NAME[portfolioTrack]}, so this resume matches it. Change the role under Portfolio role in Your details.</small>
             </div>
           )}
 

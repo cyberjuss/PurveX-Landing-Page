@@ -179,9 +179,9 @@ export async function POST(request: Request) {
     if (left === null) return NextResponse.json({ error: OUT_OF_CHATS }, { status: 429 });
     const verified = verifiedFacts(data);
     const roleId = role as RoleId;
-    // The portfolio renders as the role the student chose, but only one they
-    // actually target. Anything else falls back to the role Goals leads with.
-    const portfolioRole = data.roles.length === 0 || data.roles.includes(roleId) ? roleId : undefined;
+    // The portfolio renders as the track the student saved on their profile, which
+    // the client sends as this role, so render as it directly.
+    const portfolioRole = roleId;
     // The goal roles from Goals, up to three; the role picked here when Goals has none.
     const goalRoles = mode === "grade" ? (data.roles.length ? data.roles.slice(0, 3) : [roleId]) : [];
     const marketP = mode === "grade" ? marketSearch(apiKey, goalRoles).catch(() => null) : null;

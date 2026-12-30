@@ -75,7 +75,6 @@ type Data = {
   locked?: boolean;
 };
 
-const TRACKS: Track[] = ["soc", "help", "sys"];
 const plain = (parts: StarPart[]) => parts.map((p) => p[1]).join(" ");
 // Items keep their newest-first order inside each group; groups the student
 // has no work in yet are left out, the same way the Skills section already drops them.
@@ -167,8 +166,8 @@ export function ProofEditor() {
     const t = window.setTimeout(() => setNote(null), note.bad ? 7000 : 3500);
     return () => window.clearTimeout(t);
   }, [note]);
-  const [track, setTrack] = useState<Track>("soc");
-  // The one track the public portfolio renders as, when the student has both.
+  // The one track everything renders as (portfolio, resume bullets, task preview),
+  // saved to the profile. Seeded from the saved choice or the student's goal.
   const [portfolioTrack, setPortfolioTrack] = useState<Track>("soc");
   // Tasks and resume bullets open in the side panel, so the page stays a short list.
   const [panel, setPanel] = useState<"tasks" | "bullets" | "skills" | "clips" | null>(null);
@@ -215,7 +214,6 @@ export function ProofEditor() {
       return next;
     });
     if (mode === "first") {
-      setTrack(body.track);
       const saved = body.settings.portfolioTrack;
       setPortfolioTrack(saved ?? (body.track === "sys" ? "help" : body.track));
     }
@@ -437,6 +435,13 @@ export function ProofEditor() {
   if (data.locked) return <PortfolioLocked items={data.items} />;
 
   const { settings, items } = data;
+  // The track the student presents as, with a toggle wherever they'd expect one
+  // (Portfolio role, resume bullets, task preview). All of them save this one choice.
+  const portfolioChoices = trackChoicesForItems(items);
+  const pickTrack = (t: Track) => {
+    setPortfolioTrack(t);
+    save({ portfolioTrack: t }, "Portfolio role saved");
+  };
   const clips = data.clips ?? [];
   // The portfolio has something to show employers once there is either a
   // verified fix or a recorded challenge -- clips alone are enough to open the
@@ -465,13 +470,15 @@ export function ProofEditor() {
             { label: "In portfolio", value: items.length },
           ]}
         />
-        <div className="pf-seg" role="group" aria-label="Role">
-          {TRACKS.map((t) => (
-            <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
-              {TRACK_LABEL[t]}
-            </button>
-          ))}
-        </div>
+        {portfolioChoices.length > 1 && (
+          <div className="pf-seg" role="group" aria-label="Role">
+            {portfolioChoices.map((c) => (
+              <button key={c.track} type="button" aria-pressed={portfolioTrack === c.track} disabled={busy} onClick={() => pickTrack(c.track)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
         <ul className="pf-todo">
           {todo.map((t) => (
             <li key={t.job} className={t.locked ? "pf-todo--locked" : ""}>
@@ -481,7 +488,7 @@ export function ProofEditor() {
                     <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
                   </svg>
                 )}
-                {taskLabel(t.bullets[track])}
+                {taskLabel(t.bullets[portfolioTrack])}
                 <small>{t.locked ? "Locked · resolve it in a live shift" : t.where}</small>
               </span>
               <Link href={t.href} className="pf-btn">
@@ -718,24 +725,15 @@ export function ProofEditor() {
                 </select>
               </label>
             </div>
-            {trackChoicesForItems(items).length > 1 && (
+            {portfolioChoices.length > 1 && (
               <div className="pf-file">
                 <div>
                   <b>Portfolio role</b>
-                  <small>You have SOC Center and Help Desk work · Employers see the version you pick here</small>
+                  <small>You have SOC Center and Help Desk work · Your portfolio, resume and bullets all render as the version you pick here</small>
                 </div>
                 <div className="pf-seg" role="group" aria-label="Portfolio role">
-                  {trackChoicesForItems(items).map((c) => (
-                    <button
-                      key={c.track}
-                      type="button"
-                      aria-pressed={portfolioTrack === c.track}
-                      disabled={busy}
-                      onClick={() => {
-                        setPortfolioTrack(c.track);
-                        save({ portfolioTrack: c.track }, "Portfolio role saved");
-                      }}
-                    >
+                  {portfolioChoices.map((c) => (
+                    <button key={c.track} type="button" aria-pressed={portfolioTrack === c.track} disabled={busy} onClick={() => pickTrack(c.track)}>
                       {c.label}
                     </button>
                   ))}
@@ -851,7 +849,7 @@ export function ProofEditor() {
           </section>
 
           {/* Only a floating button on the page; the tool opens in the side panel. */}
-          <CareerPanel role={data.role ?? null} goalRoles={data.roles ?? []} hasResume={Boolean(settings.resumePath)} onSaveResume={(file) => uploadFile("resume", file)} />
+          <CareerPanel role={data.role ?? null} goalRoles={data.roles ?? []} portfolioTrack={portfolioTrack} hasResume={Boolean(settings.resumePath)} onSaveResume={(file) => uploadFile("resume", file)} />
 
           <section className="pf-sec">
             <PanelCard icon={FileText} title="Resume bullets" count={items.length} sub="Ready-to-copy bullets from your verified lab work, with the change and its impact" onOpen={() => setPanel("bullets")} />
@@ -864,23 +862,25 @@ export function ProofEditor() {
                 stats={[
                   { label: "Bullets", value: items.length, tone: "good" },
                   { label: "Skill groups", value: byGroup(items).length },
-                  { label: "Written for", value: TRACK_LABEL[track] },
+                  { label: "Written for", value: TRACK_LABEL[portfolioTrack] },
                 ]}
               />
-              <div className="pf-seg" role="group" aria-label="Role">
-                {TRACKS.map((t) => (
-                  <button key={t} type="button" aria-pressed={track === t} onClick={() => setTrack(t)}>
-                    {TRACK_LABEL[t]}
-                  </button>
-                ))}
-              </div>
+              {portfolioChoices.length > 1 && (
+                <div className="pf-seg" role="group" aria-label="Role">
+                  {portfolioChoices.map((c) => (
+                    <button key={c.track} type="button" aria-pressed={portfolioTrack === c.track} disabled={busy} onClick={() => pickTrack(c.track)}>
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="sp-legend" aria-label="Bullet parts">
                 <span className="pf-s--s"><i /> Situation</span>
                 <span className="pf-s--t"><i /> Task</span>
                 <span className="pf-s--a"><i /> Action</span>
                 <span className="pf-s--r"><i /> Result</span>
               </div>
-              <div key={track} className="pf-bgroups">
+              <div key={portfolioTrack} className="pf-bgroups">
                 {byGroup(items).map((g) => {
                   const GroupIcon = groupIcon(g.group);
                   return (
@@ -893,14 +893,14 @@ export function ProofEditor() {
                         {g.items.map((it) => (
                           <li key={it.job}>
                             <p>
-                              {it.bullets[track].map(([k, text], i) => (
+                              {it.bullets[portfolioTrack].map(([k, text], i) => (
                                 <span key={i} className={`pf-s pf-s--${k}`}>
                                   {text}
-                                  {i < it.bullets[track].length - 1 ? " " : ""}
+                                  {i < it.bullets[portfolioTrack].length - 1 ? " " : ""}
                                 </span>
                               ))}
                             </p>
-                            <CopyBtn text={plain(it.bullets[track])} onDone={(ok) => say(ok ? "Bullet copied" : "Select the text and copy it")} />
+                            <CopyBtn text={plain(it.bullets[portfolioTrack])} onDone={(ok) => say(ok ? "Bullet copied" : "Select the text and copy it")} />
                           </li>
                         ))}
                       </ul>
