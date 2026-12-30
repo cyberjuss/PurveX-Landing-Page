@@ -204,6 +204,10 @@ export async function PUT(request: Request) {
     workAuth,
     clearance,
     extraCerts,
+    portfolioTrack:
+      body.portfolioTrack === "soc" || body.portfolioTrack === "help" || body.portfolioTrack === "sys"
+        ? body.portfolioTrack
+        : prev?.portfolioTrack ?? null,
     credentialId: prev?.credentialId || newCredentialId(),
     updatedAt: new Date().toISOString(),
   };

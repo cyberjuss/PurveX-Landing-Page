@@ -7,6 +7,7 @@ import { BadgeCheck, Camera, Check, Copy, FileText, Inbox, ListTodo, Loader2, Lo
 import { academyFetch } from "@/lib/academy-client";
 import { AVAILABILITY, CERT_STATUS_LABEL, CLEARANCE, WORK_AUTH, CERT_SUGGESTIONS, certStatusText, openTasks, PROOF_GROUP_ORDER, SHOTS_FEATURED_MAX, SHOTS_PER_ITEM, TRACK_LABEL, type ExtraCert, type StarPart, type Track, type WorkItem } from "@/lib/academy-proof";
 import { groupIcon } from "@/lib/academy-proof-icons";
+import { trackChoicesForItems } from "@/lib/academy-track";
 import { CHALLENGE_LABELS, MISSION_CATALOG, missionHref } from "@/lib/academy-missions";
 import { isLockedHref } from "@/lib/academy-locks";
 import { useAcademyGoals } from "@/components/academy/academy-account";
@@ -45,6 +46,7 @@ type Settings = {
   workAuth?: string | null;
   clearance?: string | null;
   extraCerts?: ExtraCert[];
+  portfolioTrack?: Track | null;
   credentialId: string;
 };
 type Shot = { id: string; job: string; caption: string };
@@ -166,6 +168,8 @@ export function ProofEditor() {
     return () => window.clearTimeout(t);
   }, [note]);
   const [track, setTrack] = useState<Track>("soc");
+  // The one track the public portfolio renders as, when the student has both.
+  const [portfolioTrack, setPortfolioTrack] = useState<Track>("soc");
   // Tasks and resume bullets open in the side panel, so the page stays a short list.
   const [panel, setPanel] = useState<"tasks" | "bullets" | "skills" | "clips" | null>(null);
   const closePanel = useCallback(() => setPanel(null), []);
@@ -210,7 +214,11 @@ export function ProofEditor() {
       for (const k of CONTACT_KEYS) next[k] = pick(k, cur[k]);
       return next;
     });
-    if (mode === "first") setTrack(body.track);
+    if (mode === "first") {
+      setTrack(body.track);
+      const saved = body.settings.portfolioTrack;
+      setPortfolioTrack(saved ?? (body.track === "sys" ? "help" : body.track));
+    }
   }, []);
 
   const load = useCallback(async (mode: "reset" | "keep" = "keep") => apply(await fetchData(), mode), [apply, fetchData]);
@@ -710,6 +718,30 @@ export function ProofEditor() {
                 </select>
               </label>
             </div>
+            {trackChoicesForItems(items).length > 1 && (
+              <div className="pf-file">
+                <div>
+                  <b>Portfolio role</b>
+                  <small>You have SOC Center and Help Desk work · Employers see the version you pick here</small>
+                </div>
+                <div className="pf-seg" role="group" aria-label="Portfolio role">
+                  {trackChoicesForItems(items).map((c) => (
+                    <button
+                      key={c.track}
+                      type="button"
+                      aria-pressed={portfolioTrack === c.track}
+                      disabled={busy}
+                      onClick={() => {
+                        setPortfolioTrack(c.track);
+                        save({ portfolioTrack: c.track }, "Portfolio role saved");
+                      }}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="pf-file">
               <div>
                 <b>Resume</b>
