@@ -156,6 +156,24 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     }
   }, [weekNum, toVariant]);
 
+  // Clean up a run: undo what the plant left on the pod and forget the stored
+  // record, so the console goes back to "not run yet" and the student can run it
+  // fresh. Returns null on success, or a sentence the console shows.
+  const reset = useCallback(async (): Promise<string | null> => {
+    try {
+      const p = await post({ week: weekNum, action: "undo" });
+      const data = (await p.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (p.ok) {
+        setRecord(null);
+        return null;
+      }
+      if (p.status === 401) return "Your session has expired. Sign in again, then try.";
+      return data.error ?? "Could not clean up the run right now.";
+    } catch {
+      return "Could not reach Range. Check your connection and try again.";
+    }
+  }, [weekNum]);
+
   // Pick up a run from an earlier sitting if there is one, then hand over to the
   // lab effect, which opens the console once the machines are up. Nothing runs
   // on the lab here: that is the student's to press in step 2.
@@ -305,6 +323,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
         onExit={back}
         onHuntComplete={grade}
         onReplay={replay}
+        onReset={reset}
         initialVariant={record ? toVariant(record) : null}
       />
     );

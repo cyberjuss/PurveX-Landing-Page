@@ -8,7 +8,7 @@ import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperti
 import {
   ArrowLeft, ArrowRight, BookOpen, Bot, Check, Circle, Clock, Compass, Database, ExternalLink, Eye, EyeOff, FileText,
   Fingerprint, Flag, Gavel, Lightbulb, LifeBuoy, ListOrdered, Loader2, MessageSquare, Moon, Play, Plus, Radio, RotateCw, Route, Search, Send, Server,
-  Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trophy, User, X, Zap, type LucideIcon,
+  Shield, ShieldCheck, Shuffle, Siren, Sparkles, Sun, Target, Terminal, Trash2, Trophy, User, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { persistPortalFlag } from "@/lib/academy-client";
 import { CaseFace, CoachFace } from "./case-face";
@@ -103,7 +103,7 @@ function KqlInline({ code }: { code: string }) {
  * Sentinel back end exists, Case 1 on sample data, with the steps that would
  * wait on the student's lab simulated by a labelled button and nothing saved.
  */
-export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
+export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, onReset, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; onReset?: () => Promise<string | null>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
   const DEMO = caseDef;
   const VARIANTS = caseDef.variants;
   const P = caseDef.person;
@@ -155,6 +155,7 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // and nothing from it reaches the screen before the real one lands.
   const [liveVariant, setLiveVariant] = useState<CaseVariant | null>(initialVariant ?? null);
   const [running, setRunning] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [runErr, setRunErr] = useState("");
   // When a genuine run came back, so the recorded session can show its own
   // wall-clock provenance rather than reading like the written sample. Only set
@@ -481,6 +482,29 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
       setWatching(true);
     } finally {
       setRunning(false);
+    }
+  };
+
+  // Clean up the run: undo what it planted on the lab and forget the record, so
+  // step 2 goes back to "not run yet" and the student can run it again fresh.
+  const doReset = async () => {
+    if (!onReset || resetting) return;
+    setResetting(true);
+    setRunErr("");
+    try {
+      const err = await onReset();
+      if (err) {
+        setRunErr(err);
+        return;
+      }
+      setLiveVariant(null);
+      setRanAt(null);
+      setSeen(0);
+      setWatching(false);
+      setRevealed(false);
+      setTimeline([caseDef.timelineSeed(VARIANTS[variant]), { t: "", e: "" }]);
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -902,16 +926,27 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                         type="button"
                         className="sm-seal-toggle"
                         onClick={runReplay}
-                        disabled={building}
+                        disabled={building || resetting}
                         title={onReplay ? `Run the session on ${DEMO.host} again. The first run stays in your logs.` : "Play the session again"}
                       >
                         <RotateCw size={12} /> Run again
                       </button>
                     )}
+                    {onReset && !pending && !running && seen >= V.commands.length && !done.has(2) && (
+                      <button
+                        type="button"
+                        className="sm-seal-toggle"
+                        onClick={doReset}
+                        disabled={resetting || building}
+                        title={`Clean up this run: undo what it planted on ${DEMO.host} and clear the record, so you can run it fresh.`}
+                      >
+                        {resetting ? <><Loader2 size={12} className="sm-spin" /> Resetting</> : <><Trash2 size={12} /> Reset</>}
+                      </button>
+                    )}
                     {!pending && !running && seen >= V.commands.length ? (
                       <span className="sm-ran"><Check size={13} strokeWidth={3} /> Ran {V.commands.length} of {V.commands.length}</span>
                     ) : (
-                      <button type="button" className="sm-run" onClick={runReplay} disabled={watching || running || building}>
+                      <button type="button" className="sm-run" onClick={runReplay} disabled={watching || running || building || resetting}>
                         {running ? <><Loader2 size={13} className="sm-spin" /> Running on {DEMO.host}</> : watching ? <><Loader2 size={13} className="sm-spin" /> Running</> : <><Play size={13} /> Run on {DEMO.host}</>}
                       </button>
                     )}
