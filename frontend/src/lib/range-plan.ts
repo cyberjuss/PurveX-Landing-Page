@@ -1,5 +1,5 @@
 import "server-only";
-import { cohortAccessExpiry, isAcademyAdmin } from "@/lib/academy-classes";
+import { cohortAccess, isAcademyAdmin } from "@/lib/academy-classes";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { AcademyStudent } from "@/lib/academy-student";
 
@@ -91,13 +91,15 @@ export async function rangeEntitlement(student: AcademyStudent | null): Promise<
     };
   }
 
-  // A cohort seat, which is Pro for 12 weeks from the student's join date, then
-  // runs out. until carries when, so the UI can count it down and the student
-  // drops to free after. Checked last because it is the only one of the three
+  // A cohort seat. A sponsored class (a partner like GovTech paying per seat)
+  // is Pro with no clock -- until stays null, so the UI shows no countdown and
+  // the student keeps access until the class is un-sponsored. A free cohort is
+  // Pro for 12 weeks from join, with until carrying when it runs out so the UI
+  // can count it down. Checked last because it is the only one of the three
   // that always costs a query.
-  const cohortEnds = await cohortAccessExpiry(student.id).catch(() => null);
-  if (cohortEnds && cohortEnds.getTime() > Date.now()) {
-    return { plan: "pro", source: "class", until: cohortEnds.toISOString(), canceled: false };
+  const cohort = await cohortAccess(student.id).catch(() => null);
+  if (cohort?.member && (cohort.sponsored || (cohort.until && cohort.until.getTime() > Date.now()))) {
+    return { plan: "pro", source: "class", until: cohort.sponsored ? null : cohort.until!.toISOString(), canceled: false };
   }
 
   return FREE;

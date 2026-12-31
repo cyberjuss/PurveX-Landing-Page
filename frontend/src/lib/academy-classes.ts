@@ -6,7 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 // /academy/instructor. Admins (ACADEMY_ADMIN_EMAILS) create classes and see
 // every class. Supabase when configured; per-process memory otherwise.
 
-export type AcademyClass = { id: string; code: string; name: string; instructorEmail: string; createdAt: string };
+export type AcademyClass = { id: string; code: string; name: string; instructorEmail: string; createdAt: string; sponsored: boolean };
 export type ClassMember = { userId: string; email: string | null; name: string | null; joinedAt: string };
 
 const memoryClasses = new Map<string, AcademyClass>();
@@ -26,6 +26,7 @@ const fromRow = (r: Record<string, unknown>): AcademyClass => ({
   name: String(r.name),
   instructorEmail: String(r.instructor_email),
   createdAt: String(r.created_at),
+  sponsored: Boolean(r.sponsored),
 });
 
 export async function findClassByCode(input: string): Promise<AcademyClass | null> {
@@ -63,7 +64,7 @@ function makeCode(name: string) {
 
 export async function createClass(name: string, instructorEmail: string): Promise<AcademyClass | null> {
   for (let tries = 0; tries < 3; tries++) {
-    const cls: AcademyClass = { id: crypto.randomUUID(), code: makeCode(name), name, instructorEmail: lower(instructorEmail), createdAt: new Date().toISOString() };
+    const cls: AcademyClass = { id: crypto.randomUUID(), code: makeCode(name), name, instructorEmail: lower(instructorEmail), createdAt: new Date().toISOString(), sponsored: false };
     if (!supabaseAdmin) {
       if ([...memoryClasses.values()].some((c) => c.code === cls.code)) continue;
       memoryClasses.set(cls.id, cls);
@@ -145,33 +146,64 @@ export async function deleteClass(classId: string): Promise<boolean> {
 export const COHORT_ACCESS_WEEKS = 12;
 const COHORT_ACCESS_MS = COHORT_ACCESS_WEEKS * 7 * 86_400_000;
 
-/** When a student's cohort access runs out: COHORT_ACCESS_WEEKS after they
- *  joined their class. Null when they are on no roster. Uses the earliest join
- *  if somehow on more than one, so moving classes never extends the clock. */
-export async function cohortAccessExpiry(userId: string): Promise<Date | null> {
-  let joined: string | null = null;
+/** A student's cohort standing, from their earliest class membership.
+ *  - `member` false: on no roster, so no cohort access at all.
+ *  - `sponsored` true: their class is paid for by a partner (GovTech), so they
+ *    are Pro with no clock -- `until` is null and access ends only when the
+ *    class is un-sponsored (then the daily sweeps reclaim their resources).
+ *  - otherwise a free cohort: Pro until COHORT_ACCESS_WEEKS after they joined,
+ *    carried in `until`. The earliest join is used, so moving classes never
+ *    extends the clock. */
+export type CohortAccess = { member: boolean; sponsored: boolean; until: Date | null };
+
+export async function cohortAccess(userId: string): Promise<CohortAccess> {
+  const none: CohortAccess = { member: false, sponsored: false, until: null };
   if (supabaseAdmin) {
     const { data, error } = await supabaseAdmin
       .from("academy_class_members")
-      .select("joined_at")
+      .select("joined_at, academy_classes(sponsored)")
       .eq("user_id", userId)
       .order("joined_at", { ascending: true })
       .limit(1)
       .maybeSingle();
     if (error) {
-      console.error("cohort expiry lookup failed", error.message);
-      return null;
+      console.error("cohort access lookup failed", error.message);
+      return none;
     }
-    joined = data?.joined_at ?? null;
-  } else {
-    for (const list of memoryMembers.values()) {
-      for (const m of list) {
-        if (m.userId === userId && (!joined || m.joinedAt < joined)) joined = m.joinedAt;
+    if (!data?.joined_at) return none;
+    const rel = (data as { academy_classes?: unknown }).academy_classes;
+    const clsRow = Array.isArray(rel) ? rel[0] : rel;
+    const sponsored = Boolean((clsRow as { sponsored?: unknown } | undefined)?.sponsored);
+    return { member: true, sponsored, until: sponsored ? null : new Date(new Date(data.joined_at).getTime() + COHORT_ACCESS_MS) };
+  }
+  let joined: string | null = null;
+  let classId: string | null = null;
+  for (const [cid, list] of memoryMembers) {
+    for (const m of list) {
+      if (m.userId === userId && (!joined || m.joinedAt < joined)) {
+        joined = m.joinedAt;
+        classId = cid;
       }
     }
   }
-  if (!joined) return null;
-  return new Date(new Date(joined).getTime() + COHORT_ACCESS_MS);
+  if (!joined) return none;
+  const sponsored = Boolean(classId && memoryClasses.get(classId)?.sponsored);
+  return { member: true, sponsored, until: sponsored ? null : new Date(new Date(joined).getTime() + COHORT_ACCESS_MS) };
+}
+
+/** Turn a class's partner sponsorship on or off. On keeps every roster member
+ *  Pro with no expiry; off lets the daily sweeps reclaim their labs and Sentinel
+ *  workspaces on the next run. */
+export async function setClassSponsored(classId: string, sponsored: boolean): Promise<boolean> {
+  const mem = memoryClasses.get(classId);
+  if (mem) memoryClasses.set(classId, { ...mem, sponsored });
+  if (!supabaseAdmin) return Boolean(mem);
+  const { error } = await supabaseAdmin.from("academy_classes").update({ sponsored }).eq("id", classId);
+  if (error) {
+    console.error("academy_classes sponsored update failed", error.message);
+    return false;
+  }
+  return true;
 }
 
 /** Every roster seat across all classes, for the expiry cron. */

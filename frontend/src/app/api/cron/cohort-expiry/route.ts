@@ -1,6 +1,6 @@
 import { hasCronSecret } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
-import { allClassMembers, COHORT_ACCESS_WEEKS } from "@/lib/academy-classes";
+import { allClassMembers, cohortAccess } from "@/lib/academy-classes";
 import { cohortEndingEmail } from "@/lib/academy-emails";
 import { markEmailOnce } from "@/lib/academy-email-log";
 import { sendEmail } from "@/lib/email";
@@ -10,12 +10,13 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const DAY = 86_400_000;
-const WINDOW_MS = COHORT_ACCESS_WEEKS * 7 * DAY;
 
-// Vercel Cron, daily: a cohort seat is free for 12 weeks, then the student is
-// prompted by email to get Pro or stay free. One email about a week before it
-// lapses, one once it has, each sent at most once per student. A student who
-// already pays is never prompted.
+// Vercel Cron, daily: a free cohort seat is Pro for 12 weeks, then the student
+// is prompted by email to get Pro or stay free. One email about a week before
+// it lapses, one once it has, each sent at most once per student. A student who
+// already pays is never prompted, and a sponsored class (a partner paying per
+// seat, e.g. GovTech) has no 12-week clock, so its students are never prompted
+// either -- cohortAccess returns no expiry for them and they are skipped.
 export async function GET(request: Request) {
   if (!hasCronSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -34,7 +35,11 @@ export async function GET(request: Request) {
 
   for (const m of await allClassMembers()) {
     if (!m.email) continue;
-    const daysLeft = (new Date(m.joinedAt).getTime() + WINDOW_MS - now) / DAY;
+    // Sponsored-class students have no expiry (until is null), so there is
+    // nothing to prompt them about. A free cohort carries its real end here.
+    const access = await cohortAccess(m.userId).catch(() => null);
+    if (!access?.until) continue;
+    const daysLeft = (access.until.getTime() - now) / DAY;
     // Outside the two notification windows: nothing to do.
     if (daysLeft > 7 || daysLeft < -3) continue;
     // Already paying keeps Pro, so there is nothing to prompt them about.

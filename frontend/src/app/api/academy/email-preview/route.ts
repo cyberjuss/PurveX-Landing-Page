@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const t = url.searchParams.get("t") ?? "welcome";
   const o = url.origin;
-  const cls = { id: "sample", code: "GOVTECH-M4PONI", name: "Govtech Academy", instructorEmail: "instructor@school.edu", createdAt: new Date().toISOString() };
+  const cls = { id: "sample", code: "GOVTECH-M4PONI", name: "Govtech Academy", instructorEmail: "instructor@school.edu", createdAt: new Date().toISOString(), sponsored: true };
   const student = { name: "Justin Duru", email: "justin@example.com" };
 
   // One entry per template. Add a template here and ?t=<key> renders it.
