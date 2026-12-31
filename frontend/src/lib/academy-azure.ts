@@ -2,6 +2,12 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { loadStudentWorkspace, patchStudentWorkspace, type StudentWorkspace } from "@/lib/academy-store";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { sendEmail } from "@/lib/email";
+import { sentinelInviteEmail } from "@/lib/academy-emails";
+
+// Where the branded invite email links back to. Reuses the hosted-lab sync
+// origin, falling back to production, so the email never points nowhere.
+const siteOrigin = () => (process.env.HOSTED_LAB_SYNC_URL || "https://purvex.io").replace(/\/+$/, "");
 
 // The per-student Azure side of the Sentinel pipeline, provisioned by ARM and
 // Graph REST calls straight from Range's server. The Terraform module in
@@ -289,16 +295,26 @@ export async function ensureStudentWorkspace(userId: string, emailHint?: string 
       const invite = await arm(graph, "POST", "https://graph.microsoft.com/v1.0/invitations", {
         invitedUserEmailAddress: email,
         inviteRedirectUrl: c.inviteRedirect,
-        sendInvitationMessage: true,
+        // Microsoft's own invitation email is suppressed. Range sends its own
+        // branded invite below, with the redeem link, so the student gets one
+        // on-brand email instead of a generic security notice.
+        sendInvitationMessage: false,
       });
       if (invite.ok) {
-        const b = invite.body as { id?: string; status?: string; invitedUser?: { id?: string } };
+        const b = invite.body as { id?: string; status?: string; invitedUser?: { id?: string }; inviteRedeemUrl?: string };
         guestObjectId = b.invitedUser?.id ?? null;
         await patchStudentWorkspace(userId, email, {
           guestInviteId: b.id ?? null,
           guestInviteStatus: b.status ?? "sent",
           guestUserObjectId: guestObjectId,
         });
+        // The redeem URL is a credential: email it to the invited address only,
+        // and never store or log it. A send failure is best-effort, the same as
+        // the invite itself.
+        if (b.inviteRedeemUrl) {
+          const mail = sentinelInviteEmail({ name: null, email }, b.inviteRedeemUrl, siteOrigin());
+          await sendEmail(email, mail.subject, mail.html).catch(() => false);
+        }
       } else {
         console.error("[academy-azure] guest invite failed", invite.status);
       }

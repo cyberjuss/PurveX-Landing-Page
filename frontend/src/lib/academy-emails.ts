@@ -249,6 +249,26 @@ export function studentJoinedEmail(className: string, studentName: string, o: st
   return { subject: `${studentName} joined ${className}`, html };
 }
 
+/** Sent to a Pro student once their per-student Microsoft Sentinel workspace is
+ *  provisioned. Carries the Entra B2B redeem link, so Microsoft's own generic
+ *  invitation email is suppressed and this branded one is the only invite the
+ *  student gets. The redeem link is a credential, so it goes to the invited
+ *  address only and is never logged or shown in the UI. */
+export function sentinelInviteEmail(student: Named, redeemUrl: string, o: string): Built {
+  const url = base(o);
+  const html =
+    pre("Your own Microsoft Sentinel workspace is ready to query.") +
+    h("Your Sentinel workspace is ready") +
+    greet(student.name) +
+    p("Your Range Pro plan now includes your own Microsoft Sentinel workspace. Your lab ships its logs straight there, so you hunt real telemetry in the same console a SOC analyst uses on the job.") +
+    p("One click sets up your access. After that, open Microsoft Sentinel, pick the log-purvex workspace, and run your first query.") +
+    button(redeemUrl, "Set up your Sentinel access") +
+    p('<strong style="display:block;margin-top:4px;">Two quick things.</strong> Accept the access on the first screen, and switch your directory to PurveX if Azure asks. Your workspace is the only one you will see.') +
+    fallback(redeemUrl, "Or paste this into your browser:") +
+    note(`This link is just for you, so please do not forward it. Once you are in, everything else lives at <a href="${url}/range" style="color:${ACCENT};text-decoration:underline;">your Range</a>.`);
+  return { subject: "Your Microsoft Sentinel workspace is ready", html };
+}
+
 /** Standalone signup confirmation (used by /api/academy/signup). */
 export function signupConfirmEmail(actionLink: string): Built {
   const html =
