@@ -147,7 +147,7 @@ export function cohortEndingEmail(student: Named, ended: boolean, o: string): Bu
         ? "Your 12 weeks with the class are up, so your cloud lab, PurveX Coach and Proof Profile publishing are paused for now. You can turn them back on any time."
         : "You are about a week from the end of your 12 weeks with the class. After that your cloud lab, PurveX Coach and Proof Profile publishing pause unless you continue on Range Pro."
     ) +
-    p("Range Pro is $49 a month and keeps all of it: your own cloud lab in a browser tab, the coach that reads your lab, and a Proof Profile any employer can verify.") +
+    p("Range Pro is $79 a month and keeps all of it: your own Microsoft Sentinel workspace, your cloud lab in a browser tab, the coach that reads your lab, and a Proof Profile any employer can verify.") +
     button(`${url}/range/upgrade`, "Get Range Pro") +
     p("Prefer to stay free? You keep every lesson, every case, the Ticket Queue and the daily drill. Nothing you have finished goes away.") +
     note("Cancel in one click, any time.") +
@@ -163,11 +163,11 @@ export function trialEndingEmail(student: Named, until: Date, o: string): Built 
   const url = base(o);
   const when = until.toLocaleDateString(undefined, { dateStyle: "long" });
   const html =
-    pre(`Your trial ends ${when}. $49 bills then unless you cancel.`) +
+    pre(`Your trial ends ${when}. $79 bills then unless you cancel.`) +
     h(`Your Range Pro trial ends ${when}`) +
     greet(student.name) +
     p(
-      `Your free trial ends ${when}. After that, $49 bills to the card on file and you carry on with everything Pro: your own cloud lab, PurveX Coach, and a Proof Profile you can publish.`
+      `Your free trial ends ${when}. After that, $79 bills to the card on file and you carry on with everything Pro: your own Microsoft Sentinel workspace, your cloud lab, PurveX Coach, and a Proof Profile you can publish.`
     ) +
     p("Want to keep it? Nothing to do. It continues on its own.") +
     button(`${url}/range/upgrade`, "Manage billing or cancel") +

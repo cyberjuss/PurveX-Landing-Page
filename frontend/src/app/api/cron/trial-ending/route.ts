@@ -12,7 +12,7 @@ const DAY = 86_400_000;
 
 type TrialRow = { user_id: string; email: string | null; current_period_end: string | null };
 
-// Vercel Cron, daily: a Range Pro trial is 3 days and auto-charges $49 unless
+// Vercel Cron, daily: a Range Pro trial is 3 days and auto-charges $79 unless
 // the student cancels first. One email, about a day before the card is
 // charged, sent at most once per student -- so the charge that follows it is
 // never the first they hear of it.

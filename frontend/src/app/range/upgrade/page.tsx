@@ -12,7 +12,7 @@ import type { User } from "@supabase/supabase-js";
 // Deliberately a real route under /range rather than a page under /academy.
 // next.config.ts rewrites /range/:path* to /academy/:path*, and everything
 // under /academy renders inside AcademyShell, which asks for a class
-// passcode before it shows anything. Someone who wants to pay us $49 should
+// passcode before it shows anything. Someone who wants to pay us $79 should
 // not have to find an instructor first -- a real route wins over the
 // rewrite (same trick as /range/join) and skips that gate entirely.
 
@@ -23,7 +23,7 @@ import type { User } from "@supabase/supabase-js";
 // works.
 const BUILT_IN_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL || "";
 const BUILT_IN_DIRECT_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_LINK_URL_DIRECT || "";
-// Annual plan ($29/mo billed yearly). Its own Payment Link so an annual pick
+// Annual plan ($790/yr, 2 months free). Its own Payment Link so an annual pick
 // never charges the monthly price. When unset, annual checkout shows the
 // "not configured" notice rather than falling back to the monthly link.
 const BUILT_IN_ANNUAL_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL_LINK_URL || "";
@@ -34,6 +34,7 @@ const BUILT_IN_ANNUAL_LINK_URL = process.env.NEXT_PUBLIC_STRIPE_RANGE_PRO_ANNUAL
 const METERS: { Icon: LucideIcon; label: string; values: [string, string] }[] = [
   { Icon: BookOpen, label: "Lessons and challenges", values: ["All", "All"] },
   { Icon: Monitor, label: "Lab on your own PC", values: ["Unlimited", "Unlimited"] },
+  { Icon: ShieldCheck, label: "Your own Microsoft Sentinel workspace", values: ["—", "Included"] },
   { Icon: Cloud, label: "Cloud lab hours / week", values: ["—", "20"] },
   { Icon: Bot, label: "AI Coach messages / day", values: ["—", "20"] },
   { Icon: Radio, label: "Live shift", values: ["—", "Weekly"] },
@@ -248,7 +249,7 @@ function UpgradeContent() {
             Monthly
           </button>
           <button type="button" className={`up-bill__opt${wantAnnual ? " is-on" : ""}`} onClick={() => setWantAnnual(true)} aria-pressed={wantAnnual}>
-            Annual <span className="up-bill__save">Save 40%</span>
+            Annual <span className="up-bill__save">2 months free</span>
           </button>
         </div>
 
@@ -260,12 +261,12 @@ function UpgradeContent() {
               <strong>Pro</strong>
               <p className="up-tier__for">The shortest road from learning this to being hired for it</p>
               <p className="up-tier__price">
-                {wantAnnual && <span className="up-tier__was">$49</span>}
-                {wantAnnual ? "$29" : "$49"}
+                {wantAnnual && <span className="up-tier__was">$79</span>}
+                {wantAnnual ? "$66" : "$79"}
                 <i>/month</i>
               </p>
               <p className="up-tier__bill">
-                {wantAnnual ? "$348 billed yearly after 3 free days · save $240 a year" : "Billed monthly after 3 free days"}
+                {wantAnnual ? "$790 billed yearly after 3 free days · save $158 a year" : "Billed monthly after 3 free days"}
               </p>
               <button type="button" onClick={() => checkout("trial")} disabled={pending !== null} className="up-tier__cta">
                 {pending === "trial" ? (
@@ -284,7 +285,7 @@ function UpgradeContent() {
                   never offers a button that 503s. */}
               {directLinkUrl ? (
                 <button type="button" onClick={() => checkout("direct")} disabled={pending !== null} className="up-tier__secondary">
-                  {pending === "direct" ? "Opening checkout…" : `Skip the trial, pay ${wantAnnual ? "$348" : "$49"} now`}
+                  {pending === "direct" ? "Opening checkout…" : `Skip the trial, pay ${wantAnnual ? "$790" : "$79"} now`}
                 </button>
               ) : null}
               {error ? (

@@ -326,9 +326,9 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "How much does it cost?",
     a: (
       <>
-        A free track is available for as long as you need it. The paid plan is $49 per month and adds a cloud
-        lab in your browser, a live shift each week, and an AI coach that reviews your work. Schools and teams
-        can arrange a guided cohort.{" "}
+        A free track is available for as long as you need it. The paid plan is $79 per month and adds your own
+        Microsoft Sentinel workspace, a cloud lab in your browser, a live shift each week, and an AI coach that
+        reviews your work. Schools and teams can arrange a guided cohort.{" "}
         <Link href="/cybersecurity-training#pricing">See full pricing</Link>.
       </>
     ),

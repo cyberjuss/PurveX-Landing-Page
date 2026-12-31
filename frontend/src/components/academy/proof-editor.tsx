@@ -595,7 +595,7 @@ export function ProofEditor() {
                   <b>Publishing your portfolio is part of Range Pro</b>
                   <p className="pf-blockers__p">
                     Keep building it here for free · Pro adds the public link and a credential employers can check{" "}
-                    <a href="/range/upgrade">Get Pro for $49 a month</a>
+                    <a href="/range/upgrade">Get Pro for $79 a month</a>
                   </p>
                 </div>
               )}
@@ -1091,7 +1091,7 @@ function PortfolioLocked({ items }: { items: WorkItem[] }) {
           <a className="pf-btn pf-btn--primary" href="/range/upgrade">
             Get Pro free for 3 days
           </a>
-          <span>$49 a month after the trial · Cancel in one click</span>
+          <span>$79 a month after the trial · Cancel in one click</span>
         </div>
       </section>
     </div>
