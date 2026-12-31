@@ -22,6 +22,7 @@ import {
   stopHostedLab,
 } from "@/lib/academy-hosted";
 import { LabUsageUnreadableError, PodSlotsUnreadableError } from "@/lib/academy-store";
+import { bindDcrToArcMachine } from "@/lib/academy-azure";
 import { isRangePro, proRequired } from "@/lib/range-plan";
 import { getAcademyStudent } from "@/lib/academy-student";
 
@@ -57,6 +58,29 @@ function sweep() {
   after(() =>
     Promise.all([stopDueHostedLabs(), stopOrphanedHostedLabs()])
       .then(() => undefined)
+      .catch(() => undefined)
+  );
+}
+
+// The student's DCR binds to their Arc machine only after the pod has booted
+// and registered, so the bind is attempted lazily off the status poll rather
+// than at launch. bindDcrToArcMachine is a no-op once bound, before the machine
+// exists, or when Azure provisioning is off; this just keeps it from running on
+// every 60s poll. Users bound this process are dropped entirely, and the rest
+// are rate-limited so a never-provisioned (or never-booted) lab is not retried
+// each poll. Never blocks the response.
+const bound = new Set<string>();
+const lastBindAttempt = new Map<string, number>();
+function tryBindDcr(userId: string, hasPod: boolean) {
+  if (!hasPod || bound.has(userId)) return;
+  const now = Date.now();
+  if (now - (lastBindAttempt.get(userId) ?? 0) < 2 * 60_000) return;
+  lastBindAttempt.set(userId, now);
+  after(() =>
+    bindDcrToArcMachine(userId)
+      .then((done) => {
+        if (done) bound.add(userId);
+      })
       .catch(() => undefined)
   );
 }
@@ -127,7 +151,11 @@ export async function GET(request: Request) {
   if (!canUseHostedLab(student.email)) return NextResponse.json({ available: false, notEnabled: true });
   sweep();
   try {
-    return NextResponse.json(await statusPayload(student.id));
+    const payload = await statusPayload(student.id);
+    // Bind the DCR to the Arc machine once the pod exists. "none" means there
+    // is no instance, so there is no machine to bind to yet.
+    tryBindDcr(student.id, payload.state !== "none");
+    return NextResponse.json(payload);
   } catch {
     return NextResponse.json({ available: true, state: "none", error: "Could not reach your lab · Try again in a minute" });
   }

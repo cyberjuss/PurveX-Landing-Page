@@ -997,3 +997,111 @@ export async function saveHelpRequest(userId: string, req: HelpRequest) {
     .insert({ user_id: userId, topic: req.topic, message: req.message, context: req.context, emailed: req.emailed, created_at: at });
   if (error) console.error("academy_help_requests insert failed", error.message);
 }
+
+// The Azure side of a student's lab: their own Log Analytics workspace,
+// Sentinel, the data collection rule and the Entra guest invite. One row per
+// student, written only by the provisioning path (lib/academy-azure.ts) on the
+// service-role key. See supabase/migrations/0003_student_workspaces.sql.
+export type StudentWorkspace = {
+  userId: string;
+  email: string | null;
+  status: "pending" | "provisioning" | "active" | "error";
+  workspaceResourceId: string | null;
+  workspaceCustomerId: string | null;
+  dcrResourceId: string | null;
+  dceResourceId: string | null;
+  arcResourceName: string | null;
+  guestInviteId: string | null;
+  guestInviteStatus: string | null;
+  guestUserObjectId: string | null;
+  roleAssignmentName: string | null;
+  provisionedAt: string | null;
+  dcrBoundAt: string | null;
+  lastError: string | null;
+};
+
+type StudentWorkspaceDbRow = {
+  user_id: string;
+  email: string | null;
+  status: string;
+  workspace_resource_id: string | null;
+  workspace_customer_id: string | null;
+  dcr_resource_id: string | null;
+  dce_resource_id: string | null;
+  arc_resource_name: string | null;
+  guest_invite_id: string | null;
+  guest_invite_status: string | null;
+  guest_user_object_id: string | null;
+  role_assignment_name: string | null;
+  provisioned_at: string | null;
+  dcr_bound_at: string | null;
+  last_error: string | null;
+};
+
+function fromWorkspaceRow(row: StudentWorkspaceDbRow): StudentWorkspace {
+  return {
+    userId: row.user_id,
+    email: row.email,
+    status: (["pending", "provisioning", "active", "error"].includes(row.status) ? row.status : "pending") as StudentWorkspace["status"],
+    workspaceResourceId: row.workspace_resource_id,
+    workspaceCustomerId: row.workspace_customer_id,
+    dcrResourceId: row.dcr_resource_id,
+    dceResourceId: row.dce_resource_id,
+    arcResourceName: row.arc_resource_name,
+    guestInviteId: row.guest_invite_id,
+    guestInviteStatus: row.guest_invite_status,
+    guestUserObjectId: row.guest_user_object_id,
+    roleAssignmentName: row.role_assignment_name,
+    provisionedAt: row.provisioned_at,
+    dcrBoundAt: row.dcr_bound_at,
+    lastError: row.last_error,
+  };
+}
+
+export async function loadStudentWorkspace(userId: string): Promise<StudentWorkspace | null> {
+  if (!supabaseAdmin) return null;
+  const { data, error } = await supabaseAdmin
+    .from("student_workspaces")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) {
+    console.error("student_workspaces read failed", error.message);
+    return null;
+  }
+  return data ? fromWorkspaceRow(data as StudentWorkspaceDbRow) : null;
+}
+
+/** Upserts only the columns named in `patch`, leaving the rest of the row as it
+ *  was, so a provisioning run can record each resource as it is created and a
+ *  re-run never erases what an earlier run already stored. */
+export async function patchStudentWorkspace(
+  userId: string,
+  email: string | null,
+  patch: Partial<Omit<StudentWorkspace, "userId" | "email">>
+): Promise<void> {
+  if (!supabaseAdmin) return;
+  const map: Record<keyof Omit<StudentWorkspace, "userId" | "email">, string> = {
+    status: "status",
+    workspaceResourceId: "workspace_resource_id",
+    workspaceCustomerId: "workspace_customer_id",
+    dcrResourceId: "dcr_resource_id",
+    dceResourceId: "dce_resource_id",
+    arcResourceName: "arc_resource_name",
+    guestInviteId: "guest_invite_id",
+    guestInviteStatus: "guest_invite_status",
+    guestUserObjectId: "guest_user_object_id",
+    roleAssignmentName: "role_assignment_name",
+    provisionedAt: "provisioned_at",
+    dcrBoundAt: "dcr_bound_at",
+    lastError: "last_error",
+  };
+  const row: Record<string, unknown> = { user_id: userId, updated_at: new Date().toISOString() };
+  if (email !== null) row.email = email;
+  for (const [k, v] of Object.entries(patch)) {
+    const col = map[k as keyof typeof map];
+    if (col) row[col] = v;
+  }
+  const { error } = await supabaseAdmin.from("student_workspaces").upsert(row, { onConflict: "user_id" });
+  if (error) console.error("student_workspaces upsert failed", error.message);
+}

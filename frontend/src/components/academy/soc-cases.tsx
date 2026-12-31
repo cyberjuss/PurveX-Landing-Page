@@ -179,14 +179,14 @@ export const CASE_DEMO: SocCaseDef = {
     { id: "f10", name: "Trust query", q: "Which built-in command did the account use to query the domain's trusts and controllers?", hint: "One command in the burst is neither net nor whoami. It asks about domain trust relationships.", coach: "Most of the commands start with net or whoami. One does not. Which program did they use to ask about the domain's trusts and its controllers?", log: () => <>Used <b>nltest</b> to map the trusts</> },
   ],
   queries: [
-    { t: "14:02", q: "SecurityEvent | where EventID == 1 | where TimeGenerated > ago(1h)" },
-    { t: "14:04", q: 'SecurityEvent | where EventID == 1 | extend User = extract(@\'User">([^<]+)\', 1, EventData) | summarize count() by User' },
-    { t: "14:07", q: 'SecurityEvent | where EventID == 1 and EventData has "{last}" | sort by TimeGenerated asc' },
+    { t: "14:02", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 1 | where TimeGenerated > ago(1h)' },
+    { t: "14:04", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 1 | extend User = extract(@\'User">([^<]+)\', 1, EventData) | summarize count() by User' },
+    { t: "14:07", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 1 and EventData has "{last}" | sort by TimeGenerated asc' },
   ],
   rule: {
     name: "Discovery burst by one account",
-    kql: `SecurityEvent
-| where EventID == 1
+    kql: `Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 1
 | extend Cmd = extract(@'CommandLine">([^<]+)', 1, EventData)
 | extend User = extract(@'User">([^<]+)', 1, EventData)
 | where Cmd has_any ("whoami", "systeminfo", "hostname", "ipconfig", "net user", "net group", "net localgroup", "net view", "net share", "nltest", "dsquery", "arp")

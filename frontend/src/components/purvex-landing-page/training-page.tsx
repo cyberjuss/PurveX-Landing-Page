@@ -146,12 +146,13 @@ const TIERS: {
   },
   {
     name: "Pro",
-    price: "$49",
+    price: "$79",
     per: "/month",
     trial: "Free for your first 3 days",
     forWho: "The shortest road from learning this to being hired for it",
     listHead: "Everything in Explore, plus",
     perks: [
+      "Your own Microsoft Sentinel workspace, fed by your lab's real logs",
       "A cloud lab in a browser tab, with a Windows domain built for you",
       "An AI Coach that reads your lab and never hands you the answer",
       "Resume check and job match",
@@ -338,14 +339,14 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
             Monthly
           </button>
           <button type="button" className={`tp-bill__opt${annual ? " is-on" : ""}`} aria-pressed={annual} onClick={() => setAnnual(true)}>
-            Annual <span className="tp-bill__save">Save 40%</span>
+            Annual <span className="tp-bill__save">2 months free</span>
           </button>
         </div>
         <ul className="tp-tiers" data-r>
           {TIERS.map((t, n) => {
             const isPro = t.name === "Pro";
             const proAnnual = isPro && annual;
-            const price = proAnnual ? "$29" : t.price;
+            const price = proAnnual ? "$66" : t.price;
             const href = proAnnual ? "/range/upgrade?checkout=1&plan=annual" : t.href;
             const cta = (
               <>
@@ -359,12 +360,12 @@ export default function TrainingPage({ outline }: { outline: CourseOutline }) {
                 <strong>{t.name}</strong>
                 <p className="tp-tier__for">{t.forWho}</p>
                 <span className="tp-tier__price">
-                  {proAnnual && <del className="tp-tier__was">$49</del>}
+                  {proAnnual && <del className="tp-tier__was">$79</del>}
                   {price}
                   {t.per && <i>{t.per}</i>}
                 </span>
                 <p className="tp-tier__bill">
-                  {proAnnual ? "$348 billed yearly · save $240 a year" : t.trial ?? (n === 0 ? "No card needed" : "Priced per seat for your cohort")}
+                  {proAnnual ? "$790 billed yearly · save $158 a year" : t.trial ?? (n === 0 ? "No card needed" : "Priced per seat for your cohort")}
                 </p>
                 {href.startsWith("http") ? (
                   <a href={href} target="_blank" rel="noreferrer" className="tp-tier__cta">{cta}</a>

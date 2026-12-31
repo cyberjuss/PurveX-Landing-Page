@@ -470,7 +470,7 @@ export function CoachChat() {
               <li>20 questions a day, more as you finish drills</li>
             </ul>
             <a href="/range/upgrade" className="pc-pro__cta">
-              Get Pro · $49 a month
+              Get Pro · $79 a month
             </a>
           </div>
         )}

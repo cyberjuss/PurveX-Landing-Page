@@ -147,7 +147,7 @@ export function cohortEndingEmail(student: Named, ended: boolean, o: string): Bu
         ? "Your 12 weeks with the class are up, so your cloud lab, PurveX Coach and Proof Profile publishing are paused for now. You can turn them back on any time."
         : "You are about a week from the end of your 12 weeks with the class. After that your cloud lab, PurveX Coach and Proof Profile publishing pause unless you continue on Range Pro."
     ) +
-    p("Range Pro is $49 a month and keeps all of it: your own cloud lab in a browser tab, the coach that reads your lab, and a Proof Profile any employer can verify.") +
+    p("Range Pro is $79 a month and keeps all of it: your own Microsoft Sentinel workspace, your cloud lab in a browser tab, the coach that reads your lab, and a Proof Profile any employer can verify.") +
     button(`${url}/range/upgrade`, "Get Range Pro") +
     p("Prefer to stay free? You keep every lesson, every case, the Ticket Queue and the daily drill. Nothing you have finished goes away.") +
     note("Cancel in one click, any time.") +
@@ -163,11 +163,11 @@ export function trialEndingEmail(student: Named, until: Date, o: string): Built 
   const url = base(o);
   const when = until.toLocaleDateString(undefined, { dateStyle: "long" });
   const html =
-    pre(`Your trial ends ${when}. $49 bills then unless you cancel.`) +
+    pre(`Your trial ends ${when}. $79 bills then unless you cancel.`) +
     h(`Your Range Pro trial ends ${when}`) +
     greet(student.name) +
     p(
-      `Your free trial ends ${when}. After that, $49 bills to the card on file and you carry on with everything Pro: your own cloud lab, PurveX Coach, and a Proof Profile you can publish.`
+      `Your free trial ends ${when}. After that, $79 bills to the card on file and you carry on with everything Pro: your own Microsoft Sentinel workspace, your cloud lab, PurveX Coach, and a Proof Profile you can publish.`
     ) +
     p("Want to keep it? Nothing to do. It continues on its own.") +
     button(`${url}/range/upgrade`, "Manage billing or cancel") +
@@ -247,6 +247,26 @@ export function studentJoinedEmail(className: string, studentName: string, o: st
     button(`${url}/range/instructor`, "Open your class") +
     note("You can follow their progress any time on your dashboard.");
   return { subject: `${studentName} joined ${className}`, html };
+}
+
+/** Sent to a Pro student once their per-student Microsoft Sentinel workspace is
+ *  provisioned. Carries the Entra B2B redeem link, so Microsoft's own generic
+ *  invitation email is suppressed and this branded one is the only invite the
+ *  student gets. The redeem link is a credential, so it goes to the invited
+ *  address only and is never logged or shown in the UI. */
+export function sentinelInviteEmail(student: Named, redeemUrl: string, o: string): Built {
+  const url = base(o);
+  const html =
+    pre("Your own Microsoft Sentinel workspace is ready to query.") +
+    h("Your Sentinel workspace is ready") +
+    greet(student.name) +
+    p("Your Range Pro plan now includes your own Microsoft Sentinel workspace. Your lab ships its logs straight there, so you hunt real telemetry in the same console a SOC analyst uses on the job.") +
+    p("One click sets up your access. After that, open Microsoft Sentinel, pick the log-purvex workspace, and run your first query.") +
+    button(redeemUrl, "Set up your Sentinel access") +
+    p('<strong style="display:block;margin-top:4px;">Two quick things.</strong> Accept the access on the first screen, and switch your directory to PurveX if Azure asks. Your workspace is the only one you will see.') +
+    fallback(redeemUrl, "Or paste this into your browser:") +
+    note(`This link is just for you, so please do not forward it. Once you are in, everything else lives at <a href="${url}/range" style="color:${ACCENT};text-decoration:underline;">your Range</a>.`);
+  return { subject: "Your Microsoft Sentinel workspace is ready", html };
 }
 
 /** Standalone signup confirmation (used by /api/academy/signup). */

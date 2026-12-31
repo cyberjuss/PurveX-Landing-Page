@@ -136,14 +136,14 @@ export const CASE_WEEK0: SocCaseDef = {
     flag("f10", "Technique", "A file named like a vendor notice but saved as plain text: which MITRE ATT&CK technique is that?", "Giving a file a name that makes it look like legitimate work is one named technique.", "The name is doing the lying: it reads like a vendor remittance, but it is a plain text file. Disguising something to look like ordinary work is one named technique. Which one?", () => <>Maps to Masquerading, under Defense Evasion</>),
   ],
   queries: [
-    { t: "06:12", q: "SecurityEvent | where EventID == 11 | where TimeGenerated > ago(12h)" },
-    { t: "06:14", q: 'SecurityEvent | where EventID == 11 and EventData has "Shares\\\\Finance"' },
-    { t: "06:16", q: 'SecurityEvent | where EventID == 11 and EventData has "{last}" | sort by TimeGenerated asc' },
+    { t: "06:12", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 | where TimeGenerated > ago(12h)' },
+    { t: "06:14", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 and EventData has "Shares\\\\Finance"' },
+    { t: "06:16", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 and EventData has "{last}" | sort by TimeGenerated asc' },
   ],
   rule: {
     name: "Files written to Finance out of hours",
-    kql: `SecurityEvent
-| where EventID == 11
+    kql: `Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 11
 | where EventData has @"Shares\Finance"
 | where hourofday(TimeGenerated) !between (7 .. 19)
 | extend User = extract(@'User">([^<]+)', 1, EventData)
@@ -265,14 +265,14 @@ export const CASE_WEEK2: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does building a weapon like this map to?", "Preparing tooling before an attack is one named tactic.", "The attacker has not run anything on a victim yet. They have built the weapon. Assembling tooling and infrastructure sits under one tactic. Which one?", () => <>Maps to Resource Development</>),
   ],
   queries: [
-    { t: "08:42", q: "SecurityEvent | where EventID == 11 | where TimeGenerated > ago(4h)" },
-    { t: "08:44", q: 'SecurityEvent | where EventID == 11 and EventData has "WealthManagement"' },
-    { t: "08:47", q: 'SecurityEvent | where EventID == 11 and EventData has ".lnk" | extend Target = extract(@\'CommandLine">([^<]+)\', 1, EventData) | project TimeGenerated, Target' },
+    { t: "08:42", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 | where TimeGenerated > ago(4h)' },
+    { t: "08:44", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 and EventData has "WealthManagement"' },
+    { t: "08:47", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 and EventData has ".lnk" | extend Target = extract(@\'CommandLine">([^<]+)\', 1, EventData) | project TimeGenerated, Target' },
   ],
   rule: {
     name: "Shortcut in a mounted image launching a LOLBin",
-    kql: `SecurityEvent
-| where EventID == 11
+    kql: `Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 11
 | extend File = extract(@'TargetFilename">([^<]+)', 1, EventData)
 | where File endswith ".lnk"
 | where EventData has_any ("rundll32", "regsvr32", "mshta", "powershell")
@@ -409,14 +409,14 @@ export const CASE_WEEK3: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does getting a file onto a victim's machine map to?", "The first foothold on a target is one named tactic.", "This is the attacker's way in, the first file to land on a real victim. Getting that foothold sits under one tactic. Which one?", () => <>Maps to Initial Access</>),
   ],
   queries: [
-    { t: "09:22", q: 'SecurityEvent | where EventID in (11, 15) | where EventData has ".iso"' },
-    { t: "09:25", q: 'SecurityEvent | where EventID == 15 | extend Url = extract(@"HostUrl=(\\S+)", 1, EventData)' },
-    { t: "09:28", q: 'SecurityEvent | where EventID == 11 and EventData has ".iso" | summarize dcount(Computer)' },
+    { t: "09:22", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID in (11, 15) | where EventData has ".iso"' },
+    { t: "09:25", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 15 | extend Url = extract(@"HostUrl=(\\S+)", 1, EventData)' },
+    { t: "09:28", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 and EventData has ".iso" | summarize dcount(Computer)' },
   ],
   rule: {
     name: "Disk image written by a browser",
-    kql: `SecurityEvent
-| where EventID == 11
+    kql: `Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 11
 | extend File = extract(@'TargetFilename">([^<]+)', 1, EventData)
 | extend Writer = extract(@'Image">([^<]+)', 1, EventData)
 | where File matches regex @"\\.(iso|img|vhd)$"
@@ -555,14 +555,14 @@ export const CASE_WEEK4: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does running the payload map to?", "Getting code to actually run on the host is one named tactic.", "The weapon was built and delivered in earlier cases. Here it finally runs. Code running on the host sits under one tactic. Which one?", () => <>Maps to Execution</>),
   ],
   queries: [
-    { t: "11:02", q: "SecurityEvent | where EventID == 1 | where TimeGenerated > ago(1h)" },
-    { t: "11:05", q: 'SecurityEvent | where EventID == 1 and EventData has "rundll32.exe"' },
-    { t: "11:08", q: 'SecurityEvent | where EventID == 1 and EventData has "powershell" and EventData has "-enc"' },
+    { t: "11:02", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 1 | where TimeGenerated > ago(1h)' },
+    { t: "11:05", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 1 and EventData has "rundll32.exe"' },
+    { t: "11:08", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 1 and EventData has "powershell" and EventData has "-enc"' },
   ],
   rule: {
     name: "Trusted binary launching encoded PowerShell",
-    kql: `SecurityEvent
-| where EventID == 1
+    kql: `Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 1
 | extend Parent = extract(@'ParentImage">([^<]+)', 1, EventData)
 | extend Cmd = extract(@'CommandLine">([^<]+)', 1, EventData)
 | where Parent has_any ("rundll32.exe", "regsvr32.exe", "mshta.exe")
@@ -701,14 +701,14 @@ export const CASE_WEEK5: SocCaseDef = {
   ],
   queries: [
     { t: "10:04", q: "SecurityEvent | where EventID in (4697, 4698) | where TimeGenerated > ago(24h)" },
-    { t: "10:07", q: 'SecurityEvent | where EventID == 13 and EventData has "CurrentVersion\\\\Run"' },
+    { t: "10:07", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 13 and EventData has "CurrentVersion\\\\Run"' },
     { t: "10:10", q: "SecurityEvent | where EventID == 4697 | project TimeGenerated, SubjectUserName, Computer" },
   ],
   rule: {
     name: "Autostart pointing into a user profile",
     kql: `union
   (SecurityEvent | where EventID == 4697 | extend Path = extract(@'ServiceFileName">([^<]+)', 1, EventData)),
-  (SecurityEvent | where EventID == 13 and EventData has @"CurrentVersion\Run" | extend Path = extract(@'Details">([^<]+)', 1, EventData))
+  (Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 13 and EventData has @"CurrentVersion\Run" | extend Path = extract(@'Details">([^<]+)', 1, EventData))
 | where Path has_any (@"\\AppData\\", @"\\Users\\Public\\", @"\\ProgramData\\")
 | project TimeGenerated, EventID, Path, Computer`,
   },
@@ -846,22 +846,22 @@ export const CASE_WEEK6: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does calling home for orders map to?", "A foothold talking to its operator is one named tactic.", "Both channels exist so the operator can send orders and receive data. A payload talking to its controller sits under one tactic. Which one?", () => <>Maps to Command and Control</>),
   ],
   queries: [
-    { t: "11:04", q: "SecurityEvent | where EventID == 3 | where TimeGenerated > ago(24h)" },
-    { t: "11:07", q: 'SecurityEvent | where EventID == 3 | extend Dst = extract(@\'DestinationIp">([^<]+)\', 1, EventData), Port = extract(@\'DestinationPort">([^<]+)\', 1, EventData) | summarize count() by Dst, Port' },
-    { t: "11:10", q: 'SecurityEvent | where EventID == 22 | extend QueryName = extract(@\'QueryName">([^<]+)\', 1, EventData) | summarize count() by QueryName | where count_ > 200' },
+    { t: "11:04", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 3 | where TimeGenerated > ago(24h)' },
+    { t: "11:07", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 3 | extend Dst = extract(@\'DestinationIp">([^<]+)\', 1, EventData), Port = extract(@\'DestinationPort">([^<]+)\', 1, EventData) | summarize count() by Dst, Port' },
+    { t: "11:10", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 22 | extend QueryName = extract(@\'QueryName">([^<]+)\', 1, EventData) | summarize count() by QueryName | where count_ > 200' },
   ],
   rule: {
     name: "Beacon with jitter or DNS fallback",
-    kql: `let web = SecurityEvent
-| where EventID == 3
+    kql: `let web = Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 3
 | extend Dst = extract(@'DestinationIp">([^<]+)', 1, EventData)
 | where isnotempty(Dst) and not(ipv4_is_private(Dst))
 | sort by Dst asc, TimeGenerated asc
 | extend GapSec = iff(prev(Dst) == Dst, datetime_diff("second", TimeGenerated, prev(TimeGenerated)), long(null))
 | summarize Calls = count(), GapSpreadSec = stdev(GapSec) by Dst, bin(TimeGenerated, 6h)
 | where Calls >= 20;
-let dns = SecurityEvent
-| where EventID == 22
+let dns = Event
+| where Source == "Microsoft-Windows-Sysmon" and EventID == 22
 | extend QueryName = extract(@'QueryName">([^<]+)', 1, EventData)
 | summarize Q = count() by QueryName, bin(TimeGenerated, 6h)
 | where Q >= 200;
@@ -1000,9 +1000,9 @@ export const CASE_WEEK7: SocCaseDef = {
     flag("f10", "Tactic", "Which MITRE ATT&CK tactic does sending the data out map to?", "Getting stolen data off the network is one named tactic.", "This is the whole point of the intrusion: the data leaving for an outside host. Moving it off the network sits under one tactic. Which one?", () => <>Maps to Exfiltration</>),
   ],
   queries: [
-    { t: "13:04", q: 'SecurityEvent | where EventID == 10 and EventData has "lsass.exe"' },
+    { t: "13:04", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 10 and EventData has "lsass.exe"' },
     { t: "13:08", q: 'SecurityEvent | where EventID == 4662 and Properties has_any ("1131f6aa", "1131f6ad")' },
-    { t: "13:12", q: 'SecurityEvent | where EventID == 11 and EventData has_any (".7z", ".zip", ".rar")' },
+    { t: "13:12", q: 'Event | where Source == "Microsoft-Windows-Sysmon" and EventID == 11 and EventData has_any (".7z", ".zip", ".rar")' },
   ],
   rule: {
     name: "Replication request from a non-DC account",

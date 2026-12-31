@@ -1,0 +1,416 @@
+import "server-only";
+import { randomUUID } from "crypto";
+import { loadStudentWorkspace, patchStudentWorkspace, type StudentWorkspace } from "@/lib/academy-store";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { sendEmail } from "@/lib/email";
+import { sentinelInviteEmail } from "@/lib/academy-emails";
+
+// Where the branded invite email links back to. Reuses the hosted-lab sync
+// origin, falling back to production, so the email never points nowhere.
+const siteOrigin = () => (process.env.HOSTED_LAB_SYNC_URL || "https://purvex.io").replace(/\/+$/, "");
+
+// The per-student Azure side of the Sentinel pipeline, provisioned by ARM and
+// Graph REST calls straight from Range's server. The Terraform module in
+// lab-environment/hosted/azure/ is the source of truth for the resource shapes
+// below (workspace, Sentinel onboarding, the data collection rule and its two
+// log routes); this file is how those same resources get created per student at
+// runtime, without running Terraform from a serverless function.
+//
+// Two service principals are in play and kept apart. The onboarding SP (see
+// mintArcToken in academy-hosted.ts) only registers a machine into the resource
+// group, and only its short-lived token ever reaches a pod. The provisioning SP
+// here holds workspace, DCR and role-assignment rights on the resource group
+// plus guest-invite rights in the directory, and its secret lives only in this
+// server's env. Nothing from this file touches a pod.
+
+// Pinned so a new default API version cannot change a request's shape under us.
+const API = {
+  workspace: "2023-09-01",
+  sentinel: "2023-11-01",
+  tables: "2022-10-01",
+  dcr: "2023-03-11",
+  dcra: "2023-03-11",
+  role: "2022-04-01",
+  machine: "2023-10-03-preview",
+};
+
+// Well-known "Microsoft Sentinel Reader" role definition id. Scoped to the
+// student's own workspace, so the guest can read their logs and nothing else.
+const SENTINEL_READER_ROLE = "8d289c81-5878-46d4-8554-54e1e3d8b5cb";
+
+const ARM = "https://management.azure.com";
+
+function azureCfg() {
+  const e = Object.fromEntries(
+    Object.entries(process.env)
+      .filter(([k]) => k.startsWith("HOSTED_LAB_"))
+      .map(([k, v]) => [k, (v ?? "").trim()])
+  );
+  return {
+    // Reused from the Arc onboarding block: the same tenant, subscription,
+    // resource group and region the pods register into.
+    tenantId: e.HOSTED_LAB_ARC_TENANT_ID || "",
+    subscriptionId: e.HOSTED_LAB_ARC_SUBSCRIPTION_ID || "",
+    resourceGroup: e.HOSTED_LAB_ARC_RESOURCE_GROUP || "",
+    location: e.HOSTED_LAB_ARC_LOCATION || "eastus",
+    // The provisioning SP. Separate credentials from the onboarding SP above.
+    clientId: e.HOSTED_LAB_AZURE_PROV_CLIENT_ID || "",
+    clientSecret: e.HOSTED_LAB_AZURE_PROV_CLIENT_SECRET || "",
+    // The shared data collection endpoint from azure/shared, as a full ARM id.
+    dceId: e.HOSTED_LAB_AZURE_DCE_ID || "",
+    dailyQuotaGb: Math.max(0.1, Number(e.HOSTED_LAB_AZURE_DAILY_QUOTA_GB) || 1),
+    retentionDays: Math.max(7, Number(e.HOSTED_LAB_AZURE_RETENTION_DAYS) || 30),
+    sentinelRoleId: e.HOSTED_LAB_AZURE_SENTINEL_ROLE_ID || SENTINEL_READER_ROLE,
+    inviteRedirect: e.HOSTED_LAB_AZURE_INVITE_REDIRECT || "https://portal.azure.com",
+  };
+}
+
+type AzureCfg = ReturnType<typeof azureCfg>;
+
+/** Every field the provisioning calls need. Guards the whole file: an unset or
+ *  half-set env means provisioning is simply off, same as the Arc block. */
+function configured(c: AzureCfg): boolean {
+  return Boolean(c.tenantId && c.subscriptionId && c.resourceGroup && c.clientId && c.clientSecret && c.dceId);
+}
+
+const short = (userId: string) => userId.replace(/-/g, "").slice(0, 8);
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Mints an app-only token for one of Azure's REST surfaces. Returns null on any
+ *  failure, so a caller treats a token problem the same as "not configured"
+ *  rather than throwing into a webhook or a status poll. */
+async function mintToken(c: AzureCfg, resource: "arm" | "graph"): Promise<string | null> {
+  const scope = resource === "arm" ? `${ARM}/.default` : "https://graph.microsoft.com/.default";
+  try {
+    const res = await fetch(`https://login.microsoftonline.com/${c.tenantId}/oauth2/v2.0/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: c.clientId,
+        client_secret: c.clientSecret,
+        scope,
+      }),
+    });
+    if (!res.ok) {
+      console.error(`[academy-azure] ${resource} token endpoint returned`, res.status);
+      return null;
+    }
+    const data = (await res.json()) as { access_token?: string };
+    return data.access_token ?? null;
+  } catch (err) {
+    console.error("[academy-azure] token mint threw", err instanceof Error ? `${err.name}: ${err.message}` : err);
+    return null;
+  }
+}
+
+/** The provisioning SP's ARM token. Exported for the backfill script, which
+ *  only needs to know provisioning is reachable before it starts a long run. */
+export async function mintProvisioningToken(): Promise<string | null> {
+  const c = azureCfg();
+  if (!configured(c)) return null;
+  return mintToken(c, "arm");
+}
+
+type ArmResult = { ok: boolean; status: number; body: unknown };
+
+async function arm(token: string, method: string, url: string, body?: unknown): Promise<ArmResult> {
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    let parsed: unknown = null;
+    const text = await res.text();
+    if (text) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
+    }
+    return { ok: res.ok, status: res.status, body: parsed };
+  } catch (err) {
+    console.error("[academy-azure] ARM request threw", method, err instanceof Error ? err.message : err);
+    return { ok: false, status: 0, body: null };
+  }
+}
+
+function wsResourceId(c: AzureCfg, userId: string): string {
+  return `/subscriptions/${c.subscriptionId}/resourceGroups/${c.resourceGroup}/providers/Microsoft.OperationalInsights/workspaces/log-purvex-${short(userId)}`;
+}
+
+function dcrResourceId(c: AzureCfg, userId: string): string {
+  return `/subscriptions/${c.subscriptionId}/resourceGroups/${c.resourceGroup}/providers/Microsoft.Insights/dataCollectionRules/dcr-purvex-${short(userId)}`;
+}
+
+function machineResourceId(c: AzureCfg, arcName: string): string {
+  return `/subscriptions/${c.subscriptionId}/resourceGroups/${c.resourceGroup}/providers/Microsoft.HybridCompute/machines/${arcName}`;
+}
+
+/** The DCR body. Two routes, identical to the Terraform module: the Security
+ *  channel streams to the SecurityEvent table, and the Sysmon Operational log
+ *  plus the System log stream to the Event table. Built-in streams, so no
+ *  custom table or transform is needed. */
+function dcrBody(c: AzureCfg, workspaceResourceId: string) {
+  return {
+    location: c.location,
+    properties: {
+      dataCollectionEndpointId: c.dceId,
+      streamDeclarations: {},
+      dataSources: {
+        windowsEventLogs: [
+          {
+            name: "security-channel",
+            streams: ["Microsoft-SecurityEvent"],
+            xPathQueries: ["Security!*"],
+          },
+          {
+            name: "sysmon-and-system",
+            streams: ["Microsoft-Event"],
+            xPathQueries: ["Microsoft-Windows-Sysmon/Operational!*", "System!*"],
+          },
+        ],
+      },
+      destinations: {
+        logAnalytics: [{ name: "student-ws", workspaceResourceId }],
+      },
+      dataFlows: [
+        { streams: ["Microsoft-SecurityEvent"], destinations: ["student-ws"] },
+        { streams: ["Microsoft-Event"], destinations: ["student-ws"] },
+      ],
+    },
+  };
+}
+
+/** A DCR cannot route to a table that is not in the workspace yet: the PUT
+ *  fails with InvalidOutputTable. A fresh workspace has no SecurityEvent or
+ *  Event table until something creates it, so create each standard table by
+ *  name (the Tables API provisions Azure's built-in schema). Idempotent, and
+ *  the PUT is async, so confirm the table is queryable before returning so the
+ *  DCR that follows does not race ahead of it. */
+async function ensureTable(c: AzureCfg, token: string, wsId: string, name: string): Promise<boolean> {
+  await arm(token, "PUT", `${ARM}${wsId}/tables/${name}?api-version=${API.tables}`, {
+    properties: { totalRetentionInDays: c.retentionDays, schema: { name } },
+  });
+  for (let i = 0; i < 6; i++) {
+    const g = await arm(token, "GET", `${ARM}${wsId}/tables/${name}?api-version=${API.tables}`);
+    if (g.ok) return true;
+    await sleep(3000);
+  }
+  return false;
+}
+
+type EnsureResult = { ok: boolean; status: StudentWorkspace["status"]; detail?: string };
+
+/** Creates (or confirms) a student's workspace, Sentinel onboarding, DCR, guest
+ *  invite and Sentinel Reader role. Idempotent: every call PUTs the same
+ *  resources, and anything already recorded is reused rather than remade. Never
+ *  throws; a failure lands in the row's status/last_error and is returned. A
+ *  null return means provisioning is not configured, so the caller does nothing.
+ */
+export async function ensureStudentWorkspace(userId: string, emailHint?: string | null): Promise<EnsureResult | null> {
+  const c = azureCfg();
+  if (!configured(c)) return null;
+
+  const existing = await loadStudentWorkspace(userId);
+  // Already fully provisioned. The DCR-to-machine binding is a separate step
+  // (bindDcrToArcMachine) that only works once the pod has booted, so "active"
+  // here does not depend on it.
+  if (existing?.status === "active" && existing.workspaceResourceId && existing.dcrResourceId) {
+    return { ok: true, status: "active" };
+  }
+
+  const email = emailHint ?? existing?.email ?? (await lookupEmail(userId));
+  const arcName = existing?.arcResourceName ?? `casefile-${short(userId)}`;
+  await patchStudentWorkspace(userId, email, { status: "provisioning", arcResourceName: arcName, dceResourceId: c.dceId });
+
+  const token = await mintToken(c, "arm");
+  if (!token) {
+    await patchStudentWorkspace(userId, email, { status: "error", lastError: "could not mint ARM token" });
+    return { ok: false, status: "error", detail: "token" };
+  }
+
+  // Workspace.
+  const wsId = wsResourceId(c, userId);
+  const ws = await arm(token, "PUT", `${ARM}${wsId}?api-version=${API.workspace}`, {
+    location: c.location,
+    properties: {
+      sku: { name: "PerGB2018" },
+      retentionInDays: c.retentionDays,
+      workspaceCapping: { dailyQuotaGb: c.dailyQuotaGb },
+    },
+    tags: { purvex: "student-lab", student: userId },
+  });
+  if (!ws.ok) {
+    const detail = `workspace PUT ${ws.status}`;
+    await patchStudentWorkspace(userId, email, { status: "error", lastError: detail });
+    return { ok: false, status: "error", detail };
+  }
+  const customerId = (ws.body as { properties?: { customerId?: string } })?.properties?.customerId ?? null;
+  await patchStudentWorkspace(userId, email, { workspaceResourceId: wsId, workspaceCustomerId: customerId });
+
+  // Sentinel onboarding on that workspace. A 409 means it is already onboarded.
+  const onboard = await arm(
+    token,
+    "PUT",
+    `${ARM}${wsId}/providers/Microsoft.SecurityInsights/onboardingStates/default?api-version=${API.sentinel}`,
+    { properties: {} }
+  );
+  if (!onboard.ok && onboard.status !== 409) {
+    const detail = `sentinel onboard ${onboard.status}`;
+    await patchStudentWorkspace(userId, email, { status: "error", lastError: detail });
+    return { ok: false, status: "error", detail };
+  }
+
+  // The destination tables must exist before the DCR routes to them.
+  for (const table of ["SecurityEvent", "Event"]) {
+    if (!(await ensureTable(c, token, wsId, table))) {
+      const detail = `table ${table} not ready`;
+      await patchStudentWorkspace(userId, email, { status: "error", lastError: detail });
+      return { ok: false, status: "error", detail };
+    }
+  }
+
+  // Data collection rule.
+  const dcrId = dcrResourceId(c, userId);
+  const dcr = await arm(token, "PUT", `${ARM}${dcrId}?api-version=${API.dcr}`, dcrBody(c, wsId));
+  if (!dcr.ok) {
+    const detail = `dcr PUT ${dcr.status}`;
+    await patchStudentWorkspace(userId, email, { status: "error", lastError: detail });
+    return { ok: false, status: "error", detail };
+  }
+  await patchStudentWorkspace(userId, email, { dcrResourceId: dcrId });
+
+  // Entra B2B guest invite, so the student can sign in to their own workspace.
+  // Skipped when a prior run already created the guest, so a re-run never sends
+  // a second invitation. Best-effort: a workspace with no guest yet is still a
+  // working workspace, so an invite failure does not fail the whole run.
+  let guestObjectId = existing?.guestUserObjectId ?? null;
+  if (!guestObjectId && email) {
+    const graph = await mintToken(c, "graph");
+    if (graph) {
+      const invite = await arm(graph, "POST", "https://graph.microsoft.com/v1.0/invitations", {
+        invitedUserEmailAddress: email,
+        inviteRedirectUrl: c.inviteRedirect,
+        // Microsoft's own invitation email is suppressed. Range sends its own
+        // branded invite below, with the redeem link, so the student gets one
+        // on-brand email instead of a generic security notice.
+        sendInvitationMessage: false,
+      });
+      if (invite.ok) {
+        const b = invite.body as { id?: string; status?: string; invitedUser?: { id?: string }; inviteRedeemUrl?: string };
+        guestObjectId = b.invitedUser?.id ?? null;
+        await patchStudentWorkspace(userId, email, {
+          guestInviteId: b.id ?? null,
+          guestInviteStatus: b.status ?? "sent",
+          guestUserObjectId: guestObjectId,
+        });
+        // The redeem URL is a credential: email it to the invited address only,
+        // and never store or log it. A send failure is best-effort, the same as
+        // the invite itself.
+        if (b.inviteRedeemUrl) {
+          const mail = sentinelInviteEmail({ name: null, email }, b.inviteRedeemUrl, siteOrigin());
+          await sendEmail(email, mail.subject, mail.html).catch(() => false);
+        }
+      } else {
+        console.error("[academy-azure] guest invite failed", invite.status);
+      }
+    }
+  }
+
+  // Sentinel Reader for that guest, scoped to this workspace only. A freshly
+  // invited guest takes a few seconds to replicate before a role assignment
+  // accepts it as a principal, which returns a 400/403/404 until it lands, so
+  // retry a handful of times within the run. A 409 means the assignment is
+  // already there. Any other status is a real error that waiting will not fix.
+  let roleOk = false;
+  if (guestObjectId) {
+    const name = existing?.roleAssignmentName ?? randomUUID();
+    for (let attempt = 0; attempt < 4 && !roleOk; attempt++) {
+      if (attempt > 0) await sleep(5000);
+      const role = await arm(
+        token,
+        "PUT",
+        `${ARM}${wsId}/providers/Microsoft.Authorization/roleAssignments/${name}?api-version=${API.role}`,
+        {
+          properties: {
+            roleDefinitionId: `/subscriptions/${c.subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/${c.sentinelRoleId}`,
+            principalId: guestObjectId,
+            principalType: "User",
+          },
+        }
+      );
+      if (role.ok || role.status === 409) {
+        roleOk = true;
+        await patchStudentWorkspace(userId, email, { roleAssignmentName: name });
+      } else if (![400, 403, 404].includes(role.status)) {
+        console.error("[academy-azure] role assignment failed", role.status);
+        break;
+      }
+    }
+    if (!roleOk) console.error("[academy-azure] sentinel reader not applied yet; a later run retries");
+  }
+
+  // "active" only once the student can actually read their workspace: the guest
+  // exists and holds Sentinel Reader. If the invite or its read access is not in
+  // place yet, stay 'provisioning' so the next run (a later Pro event, or the
+  // backfill) retries just those steps. The workspace, Sentinel and DCR are
+  // already done and every call is idempotent, so a re-run is cheap. When there
+  // is no email to invite, there is nothing more this can do, so it is active.
+  const settled = email ? Boolean(guestObjectId) && roleOk : true;
+  if (settled) {
+    await patchStudentWorkspace(userId, email, { status: "active", provisionedAt: new Date().toISOString(), lastError: null });
+    return { ok: true, status: "active" };
+  }
+  const pending = !guestObjectId ? "guest invite pending" : "sentinel reader role pending";
+  await patchStudentWorkspace(userId, email, { status: "provisioning", lastError: pending });
+  return { ok: true, status: "provisioning", detail: pending };
+}
+
+/** Binds the student's DCR to their Arc machine, which only exists once the pod
+ *  has booted and registered. A no-op when already bound, when the workspace was
+ *  never provisioned, or when the machine is not there yet (so a later poll
+ *  retries). Never throws. */
+export async function bindDcrToArcMachine(userId: string): Promise<boolean> {
+  const c = azureCfg();
+  if (!configured(c)) return false;
+
+  const row = await loadStudentWorkspace(userId);
+  if (!row || row.dcrBoundAt || !row.dcrResourceId || !row.arcResourceName) return false;
+
+  const token = await mintToken(c, "arm");
+  if (!token) return false;
+
+  const machineId = machineResourceId(c, row.arcResourceName);
+  // The machine only shows up after the pod's first boot connects it. A 404
+  // here is the normal "not booted yet" case, so leave the row unbound and let
+  // the next poll try again.
+  const machine = await arm(token, "GET", `${ARM}${machineId}?api-version=${API.machine}`);
+  if (!machine.ok) return false;
+
+  const assoc = await arm(
+    token,
+    "PUT",
+    `${ARM}${machineId}/providers/Microsoft.Insights/dataCollectionRuleAssociations/casefile-dcr?api-version=${API.dcra}`,
+    { properties: { dataCollectionRuleId: row.dcrResourceId } }
+  );
+  if (!assoc.ok && assoc.status !== 409) {
+    console.error("[academy-azure] DCR association failed", assoc.status);
+    return false;
+  }
+  await patchStudentWorkspace(userId, row.email, { dcrBoundAt: new Date().toISOString() });
+  return true;
+}
+
+async function lookupEmail(userId: string): Promise<string | null> {
+  if (!supabaseAdmin) return null;
+  const { data } = await supabaseAdmin
+    .from("academy_subscriptions")
+    .select("email")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return (data?.email as string | undefined) ?? null;
+}

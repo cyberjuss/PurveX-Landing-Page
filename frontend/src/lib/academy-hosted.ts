@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID } from "crypto";
 import {
   DescribeInstancesCommand,
   DescribeSecurityGroupsCommand,
@@ -113,7 +113,81 @@ function cfg() {
      *  since this long ago is pure cost. 0 turns reclaiming off. */
     idleDays: Math.max(0, Number(e.HOSTED_LAB_IDLE_DAYS) || 21),
     emails: (e.HOSTED_LAB_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+    /** Azure Arc onboarding. When every field is set, each pod connects to Azure
+     *  Arc on first boot so its logs reach the student's own Sentinel workspace.
+     *  The client secret lives here, in Range's server env, and never touches a
+     *  pod: Range mints a short-lived onboarding token with it and passes only
+     *  that token into the first-boot script. Unset means pods build exactly as
+     *  before, with no Arc step. */
+    arc: {
+      tenantId: e.HOSTED_LAB_ARC_TENANT_ID || "",
+      subscriptionId: e.HOSTED_LAB_ARC_SUBSCRIPTION_ID || "",
+      clientId: e.HOSTED_LAB_ARC_CLIENT_ID || "",
+      clientSecret: e.HOSTED_LAB_ARC_CLIENT_SECRET || "",
+      resourceGroup: e.HOSTED_LAB_ARC_RESOURCE_GROUP || "",
+      location: e.HOSTED_LAB_ARC_LOCATION || "eastus",
+    },
   };
+}
+
+/** Arc onboarding values that reach a pod. Note what is NOT here: the client
+ *  secret. Only the short-lived token travels into the first-boot script, so a
+ *  student who is administrator on the pod and reads its UserData gets a token
+ *  that expires within the hour and can do nothing but onboard a machine to one
+ *  resource group. */
+export type ArcOnboard = {
+  token: string;
+  tenantId: string;
+  subscriptionId: string;
+  resourceGroup: string;
+  location: string;
+  resourceName: string;
+  studentId: string;
+  correlationId: string;
+};
+
+/** Mints a short-lived Azure AD access token for `azcmagent connect`, using the
+ *  Arc onboarding service principal. Returns null when Arc is not configured or
+ *  the token call fails, so the pod simply builds without the Arc step rather
+ *  than failing to launch. The service principal should hold only the "Azure
+ *  Connected Machine Onboarding" role, scoped to the student resource group, so
+ *  this token's blast radius is one RG and onboarding alone. */
+async function mintArcToken(userId: string): Promise<ArcOnboard | null> {
+  const a = cfg().arc;
+  if (!a.tenantId || !a.subscriptionId || !a.clientId || !a.clientSecret || !a.resourceGroup) return null;
+  try {
+    const res = await fetch(`https://login.microsoftonline.com/${a.tenantId}/oauth2/v2.0/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: a.clientId,
+        client_secret: a.clientSecret,
+        // The onboarding token is an ARM token; azcmagent accepts it for connect.
+        scope: "https://management.azure.com/.default",
+      }),
+    });
+    if (!res.ok) {
+      console.error("mintArcToken: token endpoint returned", res.status);
+      return null;
+    }
+    const data = (await res.json()) as { access_token?: string };
+    if (!data.access_token) return null;
+    return {
+      token: data.access_token,
+      tenantId: a.tenantId,
+      subscriptionId: a.subscriptionId,
+      resourceGroup: a.resourceGroup,
+      location: a.location,
+      // One Arc machine per student, named so the DCR/workspace plumbing can find it.
+      resourceName: `casefile-${userId.slice(0, 8)}`,
+      studentId: userId,
+      correlationId: randomUUID(),
+    };
+  } catch (err) {
+    console.error("mintArcToken: threw", err instanceof Error ? `${err.name}: ${err.message}` : err);
+    return null;
+  }
 }
 
 /** A span of hours as a student would say it: minutes below an hour, and at
@@ -406,7 +480,7 @@ export function verifyDownloaded(pathVar: string, published: string): string {
 
 /** PowerShell EC2 runs once, on the lab's first boot. Builds PurveX Financial
  *  and installs the same sync task a self-hosted lab gets. */
-export function firstBootScript(key: string, password: string, url: string): string {
+export function firstBootScript(key: string, password: string, url: string, arc?: ArcOnboard | null): string {
   return [
     "<powershell>",
     '$dir = "C:\\ProgramData\\PurveX"',
@@ -487,12 +561,43 @@ export function firstBootScript(key: string, password: string, url: string): str
     "} catch {",
     '  Write-Host "lab build failed: $($_.Exception.Message)"',
     "}",
+    // Onboard to Azure Arc so the domain controller ships its Security log and
+    // Sysmon events to the student's own Sentinel workspace. Only a short-lived
+    // onboarding token reaches the pod -- never a reusable secret -- and the
+    // token can do nothing but register a machine into one resource group. The
+    // data collection rule is bound to the machine by tag (Azure Policy), which
+    // deploys the Azure Monitor Agent and starts collection; nothing here needs
+    // the agent or a workspace key. A failure only skips telemetry: the lab is
+    // still built and still syncs to Range over HTTPS.
+    ...arcLines(arc),
     // Last, so nothing else in first boot runs across a Kerberos key change. The
     // sync that follows talks to Range over HTTPS and does not use Kerberos.
     ...rekeyLines(),
     "Stop-Transcript",
     "</powershell>",
   ].join("\r\n");
+}
+
+/** The Azure Arc connect step for first boot, or nothing when Arc is not
+ *  configured. The token is the only secret that reaches the pod and it is
+ *  short-lived and onboarding-scoped (see {@link mintArcToken}). */
+function arcLines(arc?: ArcOnboard | null): string[] {
+  if (!arc) return [];
+  const azcm = '"$env:ProgramFiles\\AzureConnectedMachineAgent\\azcmagent.exe"';
+  return [
+    "try {",
+    `  if (Test-Path ${azcm}) {`,
+    // --access-token: an AAD token Range minted, so no secret is stored here.
+    // --tags carry the student id, which the data collection rule binds on.
+    `    & ${azcm} connect --access-token ${ps(arc.token)} --tenant-id ${ps(arc.tenantId)} --subscription-id ${ps(arc.subscriptionId)} --resource-group ${ps(arc.resourceGroup)} --location ${ps(arc.location)} --resource-name ${ps(arc.resourceName)} --correlation-id ${ps(arc.correlationId)} --cloud AzureCloud --tags ${ps(`student=${arc.studentId},casefile=lab`)}`,
+    '    Write-Host "Azure Arc connect finished"',
+    "  } else {",
+    '    Write-Host "Azure Arc agent is not installed on this image; skipping telemetry onboarding"',
+    "  }",
+    "} catch {",
+    '  Write-Host "Azure Arc connect failed: $($_.Exception.Message)"',
+    "}",
+  ];
 }
 
 /** Thrown when every pod security group is taken. Raising var.pod_slots in
@@ -733,6 +838,11 @@ async function launch(userId: string, sessionMs: number): Promise<HostedLabRow> 
 
   const key = await createLabKey(userId);
   const password = newPassword();
+  // Minted per launch; null when Arc is not configured, so the pod builds as
+  // before. The token is short-lived and onboarding-scoped, so it being inside
+  // the (student-readable) UserData is bounded: it expires within the hour and
+  // can only register a machine into the one resource group.
+  const arc = await mintArcToken(userId);
   const tags = (role: string) => [
     { Key: "Name", Value: `casefile-${role}-${userId.slice(0, 8)}` },
     { Key: "casefile-lab", Value: "true" },
@@ -747,7 +857,7 @@ async function launch(userId: string, sessionMs: number): Promise<HostedLabRow> 
       MaxCount: 1,
       SubnetId: c.subnet,
       SecurityGroupIds: [securityGroup],
-      UserData: Buffer.from(firstBootScript(key, password, c.syncUrl)).toString("base64"),
+      UserData: Buffer.from(firstBootScript(key, password, c.syncUrl, arc)).toString("base64"),
       // Never throttled to 20% CPU. Costs a little more only under long heavy load.
       CreditSpecification: { CpuCredits: "unlimited" },
       // Stop keeps memory on disk, so the lab resumes with the student's windows still open.
