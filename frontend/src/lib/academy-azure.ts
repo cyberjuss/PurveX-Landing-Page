@@ -473,10 +473,23 @@ export async function teardownStudentWorkspace(userId: string): Promise<EnsureRe
   }
 
   // The Entra B2B guest. Removing the user object revokes their sign-in to the
-  // tenant outright, not just this workspace.
+  // tenant outright, not just this workspace. Unlike the deletes above, this one
+  // is checked: the provisioning SP needs Graph user-delete rights
+  // (User.ReadWrite.All), and without them this returns 403. A swallowed 403
+  // used to leave a guest behind on every teardown with no trace, so a failure
+  // here is surfaced and the guest handle is kept (the costly resources are
+  // already gone, so the account is still "deprovisioned" -- the note just says
+  // a dangling guest remains to be reaped once the grant is in place).
+  let guestNote: string | null = null;
+  let keepGuest = false;
   if (row.guestUserObjectId) {
     const graph = await mintToken(c, "graph");
-    if (graph) await arm(graph, "DELETE", `https://graph.microsoft.com/v1.0/users/${row.guestUserObjectId}`);
+    const del = graph ? await arm(graph, "DELETE", `https://graph.microsoft.com/v1.0/users/${row.guestUserObjectId}`) : null;
+    if (!del || !gone(del)) {
+      guestNote = `teardown: guest ${row.guestUserObjectId} not deleted${del ? ` (${del.status})` : " (no graph token)"}`;
+      keepGuest = true;
+      console.error("[workspace-teardown]", guestNote);
+    }
   }
 
   await patchStudentWorkspace(userId, row.email, {
@@ -485,12 +498,13 @@ export async function teardownStudentWorkspace(userId: string): Promise<EnsureRe
     workspaceCustomerId: null,
     dcrResourceId: null,
     dcrBoundAt: null,
-    guestInviteId: null,
-    guestInviteStatus: null,
-    guestUserObjectId: null,
     roleAssignmentName: null,
     provisionedAt: null,
-    lastError: null,
+    // Keep the guest handles when the delete failed, so the dangling account can
+    // be found and reaped later; otherwise clear them. lastError carries why.
+    ...(keepGuest
+      ? { lastError: guestNote }
+      : { guestInviteId: null, guestInviteStatus: null, guestUserObjectId: null, lastError: null }),
   });
   return { ok: true, status: "deprovisioned" };
 }
