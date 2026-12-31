@@ -512,6 +512,15 @@ async function lookupEmail(userId: string): Promise<string | null> {
 const SWEEP_SANITY_MIN = 4;
 const SWEEP_SANITY_SHARE = 0.5;
 
+/** The mass-purge guard, pulled out so it can be tested without Azure or a DB
+ *  (the same reason shouldStopIdle was extracted in academy-hosted.ts). Returns
+ *  false when one run finds an improbable share of workspaces reading non-Pro --
+ *  a Supabase outage reads as "nobody is Pro" -- so the sweep tears nothing down.
+ *  True on a normal trickle of genuine lapses. */
+export function shouldRunWorkspaceSweep(lapsed: number, live: number): boolean {
+  return !(lapsed >= SWEEP_SANITY_MIN && lapsed > live * SWEEP_SANITY_SHARE);
+}
+
 /** The daily safety net for workspaces, the mirror of the hosted-lab lapsed-pro
  *  sweep (academy-hosted.ts). Every workspace that still holds Azure resources,
  *  checked against the real entitlement from every source; any account with no
@@ -540,7 +549,7 @@ export async function teardownLapsedWorkspaces(): Promise<{ removed: number; lap
     }
   }
 
-  if (lapsed.length >= SWEEP_SANITY_MIN && lapsed.length > live.length * SWEEP_SANITY_SHARE) {
+  if (!shouldRunWorkspaceSweep(lapsed.length, live.length)) {
     const skipped = `refused: ${lapsed.length}/${live.length} workspaces read as non-Pro in one run`;
     console.error("[workspace-sweep]", skipped, "-- entitlement reads look unhealthy, tearing nothing down");
     return { removed: 0, lapsed: lapsed.length, skipped };

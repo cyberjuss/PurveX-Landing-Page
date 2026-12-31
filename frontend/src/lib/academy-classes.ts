@@ -156,6 +156,14 @@ const COHORT_ACCESS_MS = COHORT_ACCESS_WEEKS * 7 * 86_400_000;
  *    extends the clock. */
 export type CohortAccess = { member: boolean; sponsored: boolean; until: Date | null };
 
+/** The pure part: given the earliest join and whether the class is sponsored,
+ *  what access does the student have? Sponsored means no clock (until null),
+ *  otherwise 12 weeks from joining. Separated so the rule can be checked without
+ *  a database. */
+export function cohortAccessFrom(joinedAt: string, sponsored: boolean): CohortAccess {
+  return { member: true, sponsored, until: sponsored ? null : new Date(new Date(joinedAt).getTime() + COHORT_ACCESS_MS) };
+}
+
 export async function cohortAccess(userId: string): Promise<CohortAccess> {
   const none: CohortAccess = { member: false, sponsored: false, until: null };
   if (supabaseAdmin) {
@@ -174,7 +182,7 @@ export async function cohortAccess(userId: string): Promise<CohortAccess> {
     const rel = (data as { academy_classes?: unknown }).academy_classes;
     const clsRow = Array.isArray(rel) ? rel[0] : rel;
     const sponsored = Boolean((clsRow as { sponsored?: unknown } | undefined)?.sponsored);
-    return { member: true, sponsored, until: sponsored ? null : new Date(new Date(data.joined_at).getTime() + COHORT_ACCESS_MS) };
+    return cohortAccessFrom(data.joined_at, sponsored);
   }
   let joined: string | null = null;
   let classId: string | null = null;
@@ -188,7 +196,7 @@ export async function cohortAccess(userId: string): Promise<CohortAccess> {
   }
   if (!joined) return none;
   const sponsored = Boolean(classId && memoryClasses.get(classId)?.sponsored);
-  return { member: true, sponsored, until: sponsored ? null : new Date(new Date(joined).getTime() + COHORT_ACCESS_MS) };
+  return cohortAccessFrom(joined, sponsored);
 }
 
 /** Turn a class's partner sponsorship on or off. On keeps every roster member
