@@ -1105,3 +1105,19 @@ export async function patchStudentWorkspace(
   const { error } = await supabaseAdmin.from("student_workspaces").upsert(row, { onConflict: "user_id" });
   if (error) console.error("student_workspaces upsert failed", error.message);
 }
+
+/** Every workspace that still holds live Azure resources, for the daily sweep
+ *  that tears down the ones whose account is no longer Pro. Deprovisioned rows
+ *  are already empty, so they are left out. */
+export async function listLiveStudentWorkspaces(): Promise<Array<{ userId: string; email: string | null }>> {
+  if (!supabaseAdmin) return [];
+  const { data, error } = await supabaseAdmin
+    .from("student_workspaces")
+    .select("user_id, email")
+    .neq("status", "deprovisioned");
+  if (error) {
+    console.error("student_workspaces list failed", error.message);
+    return [];
+  }
+  return (data as Array<{ user_id: string; email: string | null }>).map((r) => ({ userId: r.user_id, email: r.email }));
+}

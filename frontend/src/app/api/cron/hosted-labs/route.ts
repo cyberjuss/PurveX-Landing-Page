@@ -7,6 +7,7 @@ import {
   stopHostedLabsForLapsedPro,
   stopOrphanedHostedLabs,
 } from "@/lib/academy-hosted";
+import { teardownLapsedWorkspaces } from "@/lib/academy-azure";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -41,5 +42,13 @@ export async function GET(request: Request) {
     console.error("lapsed-pro sweep failed", err instanceof Error ? err.message : err);
     return 0;
   });
-  return NextResponse.json({ stopped, orphans, reaped, lapsed });
+  // The same lapsed-pro net, for the Azure side: a cohort seat runs out on a
+  // clock no webhook fires for, so this daily sweep is the only thing that ever
+  // tears the Sentinel workspace down and stops its ingestion bill. Separate
+  // from the lab sweep above because a student can have one without the other.
+  const workspaces = await teardownLapsedWorkspaces().catch((err) => {
+    console.error("workspace sweep failed", err instanceof Error ? err.message : err);
+    return { removed: 0, lapsed: 0 };
+  });
+  return NextResponse.json({ stopped, orphans, reaped, lapsed, workspaces });
 }

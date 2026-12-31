@@ -1,9 +1,10 @@
 import "server-only";
 import { randomUUID } from "crypto";
-import { loadStudentWorkspace, patchStudentWorkspace, type StudentWorkspace } from "@/lib/academy-store";
+import { listLiveStudentWorkspaces, loadStudentWorkspace, patchStudentWorkspace, type StudentWorkspace } from "@/lib/academy-store";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { sentinelInviteEmail } from "@/lib/academy-emails";
+import { isRangePro } from "@/lib/range-plan";
 
 // Where the branded invite email links back to. Reuses the hosted-lab sync
 // origin, falling back to production, so the email never points nowhere.
@@ -502,4 +503,57 @@ async function lookupEmail(userId: string): Promise<string | null> {
     .eq("user_id", userId)
     .maybeSingle();
   return (data?.email as string | undefined) ?? null;
+}
+
+// Below this share of a run reading as non-Pro, a sweep is normal daily attrition;
+// at or above it (and at least SWEEP_SANITY_MIN accounts), the entitlement reads
+// are assumed to be failing -- a Supabase outage reads as "nobody is Pro" -- and
+// the run tears nothing down. Teardown force-purges, so there is no undo to lean on.
+const SWEEP_SANITY_MIN = 4;
+const SWEEP_SANITY_SHARE = 0.5;
+
+/** The daily safety net for workspaces, the mirror of the hosted-lab lapsed-pro
+ *  sweep (academy-hosted.ts). Every workspace that still holds Azure resources,
+ *  checked against the real entitlement from every source; any account with no
+ *  Pro left is torn down, so a cohort seat running out -- a clock no webhook ever
+ *  fires for -- or a cancel whose webhook was missed stops costing ingestion.
+ *
+ *  Fail-safe twice over: an entitlement check that throws leaves that workspace
+ *  alone, and a run that finds an improbable share of workspaces suddenly non-Pro
+ *  tears nothing down and logs for a human, rather than mass-purging on an outage.
+ */
+export async function teardownLapsedWorkspaces(): Promise<{ removed: number; lapsed: number; skipped?: string }> {
+  const c = azureCfg();
+  if (!configured(c)) return { removed: 0, lapsed: 0 };
+  const live = await listLiveStudentWorkspaces();
+  if (!live.length) return { removed: 0, lapsed: 0 };
+
+  // Decide first, act second. Only positive evidence of "no longer Pro" counts;
+  // a check that errors keeps the workspace.
+  const lapsed: string[] = [];
+  for (const { userId, email } of live) {
+    try {
+      const pro = await isRangePro({ id: userId, email: email ?? (await lookupEmail(userId)), name: null });
+      if (!pro) lapsed.push(userId);
+    } catch (err) {
+      console.error("[workspace-sweep] entitlement check failed, keeping", userId, err instanceof Error ? err.message : err);
+    }
+  }
+
+  if (lapsed.length >= SWEEP_SANITY_MIN && lapsed.length > live.length * SWEEP_SANITY_SHARE) {
+    const skipped = `refused: ${lapsed.length}/${live.length} workspaces read as non-Pro in one run`;
+    console.error("[workspace-sweep]", skipped, "-- entitlement reads look unhealthy, tearing nothing down");
+    return { removed: 0, lapsed: lapsed.length, skipped };
+  }
+
+  let removed = 0;
+  for (const userId of lapsed) {
+    try {
+      const r = await teardownStudentWorkspace(userId);
+      if (r?.status === "deprovisioned") removed++;
+    } catch (err) {
+      console.error("[workspace-sweep] teardown failed", userId, err instanceof Error ? err.message : err);
+    }
+  }
+  return { removed, lapsed: lapsed.length };
 }

@@ -22,7 +22,7 @@ import {
   stopHostedLab,
 } from "@/lib/academy-hosted";
 import { LabUsageUnreadableError, PodSlotsUnreadableError } from "@/lib/academy-store";
-import { bindDcrToArcMachine } from "@/lib/academy-azure";
+import { bindDcrToArcMachine, ensureStudentWorkspace } from "@/lib/academy-azure";
 import { isRangePro, proRequired } from "@/lib/range-plan";
 import { getAcademyStudent } from "@/lib/academy-student";
 
@@ -178,7 +178,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
   try {
-    if (action === "start") await startHostedLab(student.id);
+    if (action === "start") {
+      await startHostedLab(student.id);
+      // A cohort student reaches a lab start without a Stripe webhook ever having
+      // fired, so this is the only moment their Sentinel workspace gets built.
+      // Out of band and idempotent: a paying student already has one (a cheap
+      // no-op), and a slow ARM call never holds up the lab start. The pod takes
+      // ~20 min to boot before it tries to bind to the DCR, so provisioning
+      // kicked off here has a head start on the bind.
+      after(() =>
+        ensureStudentWorkspace(student.id, student.email).catch((err) =>
+          console.error("lazy workspace provision failed", student.id, err instanceof Error ? err.message : err)
+        )
+      );
+    }
     // Not awaited. stopPod makes up to a handful of sequential AWS calls --
     // one describe plus up to two stop attempts (hibernate, then a plain
     // fallback) per machine in the pod -- and that chain, on top of the
