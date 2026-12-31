@@ -2,9 +2,9 @@ import "server-only";
 import { after } from "next/server";
 import type Stripe from "stripe";
 import { syncDiscordRole } from "@/lib/academy-discord-roles";
-import { ensureStudentWorkspace } from "@/lib/academy-azure";
+import { ensureStudentWorkspace, teardownStudentWorkspace } from "@/lib/academy-azure";
 import { stopHostedLabIfLapsed } from "@/lib/academy-hosted";
-import { PAYING } from "@/lib/range-plan";
+import { isRangePro, PAYING } from "@/lib/range-plan";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // A student who just became (or came back as) paying gets their own Azure
@@ -18,6 +18,30 @@ function provisionWorkspace(userId: string, email: string | null): void {
       console.error("[range-billing] workspace provisioning failed:", err instanceof Error ? err.message : err)
     )
   );
+}
+
+// The mirror of provisionWorkspace: a student who is no longer Pro loses their
+// workspace, guest access and the ingestion bill that comes with them. Run out
+// of band for the same reason, and only after the caller has confirmed no Pro
+// remains from any source (a comp or class seat can outlive a paid sub).
+function deprovisionWorkspace(userId: string): void {
+  after(() =>
+    teardownStudentWorkspace(userId).catch((err) =>
+      console.error("[range-billing] workspace teardown failed:", err instanceof Error ? err.message : err)
+    )
+  );
+}
+
+/** The email on the student's subscription row, for the entitlement check that
+ *  gates teardown. */
+async function emailForUser(userId: string): Promise<string | null> {
+  if (!supabaseAdmin) return null;
+  const { data } = await supabaseAdmin
+    .from("academy_subscriptions")
+    .select("email")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return (data?.email as string | undefined) ?? null;
 }
 
 // The Stripe side of Range Pro ($79/month, or $790/year). Writes academy_subscriptions,
@@ -253,6 +277,14 @@ export async function handleRangeSubscriptionChange(subscription: Stripe.Subscri
     await stopHostedLabIfLapsed(userId).catch((err) =>
       console.error("[range-billing] lapsed-pro lab stop failed:", err instanceof Error ? err.message : err)
     );
+
+    // Delete the Sentinel workspace the moment the account has no Pro left from
+    // any source, so a cancelled student stops costing ingestion at once. The
+    // guard is deliberately fail-safe: if the entitlement check errors we assume
+    // still-Pro and keep the workspace, since deleting one wrongly is far worse
+    // than carrying it one more cycle. A comp or class seat keeps it alive.
+    const stillPro = await isRangePro({ id: userId, email: await emailForUser(userId), name: null }).catch(() => true);
+    if (!stillPro) deprovisionWorkspace(userId);
   }
 
   // The Discord Pro role follows the same entitlement, so a renewal keeps it,

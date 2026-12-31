@@ -405,6 +405,95 @@ export async function bindDcrToArcMachine(userId: string): Promise<boolean> {
   return true;
 }
 
+/** Tears down a student's Azure footprint when they are no longer Pro from any
+ *  source: deletes the Sentinel Reader role, removes the Entra guest (which
+ *  revokes sign-in entirely), drops the DCR and its Arc association, and
+ *  permanently deletes the workspace so ingestion billing stops now rather than
+ *  lingering through the 14-day soft-delete window. Every step is best-effort
+ *  and a 404 counts as already gone, so a half-finished earlier run completes
+ *  cleanly. The row is kept for audit but every resource handle is cleared, so a
+ *  later re-subscribe provisions from scratch instead of reusing dead ids.
+ *  Returns null when provisioning is not configured. Never throws. */
+export async function teardownStudentWorkspace(userId: string): Promise<EnsureResult | null> {
+  const c = azureCfg();
+  if (!configured(c)) return null;
+
+  const row = await loadStudentWorkspace(userId);
+  if (!row || (!row.workspaceResourceId && !row.guestUserObjectId && !row.dcrResourceId)) {
+    // Nothing was ever provisioned (or it is already gone). Record the terminal
+    // state so a status read is unambiguous, then stop.
+    if (row && row.status !== "deprovisioned") {
+      await patchStudentWorkspace(userId, row.email, { status: "deprovisioned", lastError: null });
+    }
+    return { ok: true, status: "deprovisioned" };
+  }
+
+  const token = await mintToken(c, "arm");
+  if (!token) {
+    await patchStudentWorkspace(userId, row.email, { lastError: "teardown: could not mint ARM token" });
+    return { ok: false, status: "error", detail: "token" };
+  }
+
+  // A delete that returns 200/202/204, succeeds, or 404 (already gone) is fine.
+  const gone = (r: ArmResult) => r.ok || [200, 202, 204, 404].includes(r.status);
+
+  // Scoped Sentinel Reader on the workspace. (Deleting the workspace would drop
+  // it too, but removing it first revokes read access even if the workspace
+  // delete is slow or the guest is comped elsewhere.)
+  if (row.workspaceResourceId && row.roleAssignmentName) {
+    await arm(
+      token,
+      "DELETE",
+      `${ARM}${row.workspaceResourceId}/providers/Microsoft.Authorization/roleAssignments/${row.roleAssignmentName}?api-version=${API.role}`
+    );
+  }
+
+  // The DCR -> Arc machine association, then the DCR itself.
+  if (row.arcResourceName && row.dcrBoundAt) {
+    await arm(
+      token,
+      "DELETE",
+      `${ARM}${machineResourceId(c, row.arcResourceName)}/providers/Microsoft.Insights/dataCollectionRuleAssociations/casefile-dcr?api-version=${API.dcra}`
+    );
+  }
+  if (row.dcrResourceId) {
+    await arm(token, "DELETE", `${ARM}${row.dcrResourceId}?api-version=${API.dcr}`);
+  }
+
+  // The workspace, forced so it is purged now (billing stops) instead of sitting
+  // recoverable for 14 days. A failure here is the one worth surfacing: it means
+  // we may still be paying for ingestion, so leave the row in error to retry.
+  if (row.workspaceResourceId) {
+    const del = await arm(token, "DELETE", `${ARM}${row.workspaceResourceId}?api-version=${API.workspace}&force=true`);
+    if (!gone(del)) {
+      await patchStudentWorkspace(userId, row.email, { status: "error", lastError: `teardown: workspace delete ${del.status}` });
+      return { ok: false, status: "error", detail: `workspace ${del.status}` };
+    }
+  }
+
+  // The Entra B2B guest. Removing the user object revokes their sign-in to the
+  // tenant outright, not just this workspace.
+  if (row.guestUserObjectId) {
+    const graph = await mintToken(c, "graph");
+    if (graph) await arm(graph, "DELETE", `https://graph.microsoft.com/v1.0/users/${row.guestUserObjectId}`);
+  }
+
+  await patchStudentWorkspace(userId, row.email, {
+    status: "deprovisioned",
+    workspaceResourceId: null,
+    workspaceCustomerId: null,
+    dcrResourceId: null,
+    dcrBoundAt: null,
+    guestInviteId: null,
+    guestInviteStatus: null,
+    guestUserObjectId: null,
+    roleAssignmentName: null,
+    provisionedAt: null,
+    lastError: null,
+  });
+  return { ok: true, status: "deprovisioned" };
+}
+
 async function lookupEmail(userId: string): Promise<string | null> {
   if (!supabaseAdmin) return null;
   const { data } = await supabaseAdmin

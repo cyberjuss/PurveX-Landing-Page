@@ -1005,7 +1005,7 @@ export async function saveHelpRequest(userId: string, req: HelpRequest) {
 export type StudentWorkspace = {
   userId: string;
   email: string | null;
-  status: "pending" | "provisioning" | "active" | "error";
+  status: "pending" | "provisioning" | "active" | "error" | "deprovisioned";
   workspaceResourceId: string | null;
   workspaceCustomerId: string | null;
   dcrResourceId: string | null;
@@ -1042,7 +1042,7 @@ function fromWorkspaceRow(row: StudentWorkspaceDbRow): StudentWorkspace {
   return {
     userId: row.user_id,
     email: row.email,
-    status: (["pending", "provisioning", "active", "error"].includes(row.status) ? row.status : "pending") as StudentWorkspace["status"],
+    status: (["pending", "provisioning", "active", "error", "deprovisioned"].includes(row.status) ? row.status : "pending") as StudentWorkspace["status"],
     workspaceResourceId: row.workspace_resource_id,
     workspaceCustomerId: row.workspace_customer_id,
     dcrResourceId: row.dcr_resource_id,
