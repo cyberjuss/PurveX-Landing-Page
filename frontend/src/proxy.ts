@@ -51,13 +51,6 @@ export default function proxy(request: NextRequest) {
   }
 
   const nonce = makeNonce();
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-  const res = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
 
   // Relax CSP in dev so Next.js dev runtime (inline bootstraps, ws) can run.
   const csp = isDev
@@ -105,7 +98,23 @@ export default function proxy(request: NextRequest) {
   // The labs' Python worker gets its own, tighter policy: it may load the
   // self-hosted Pyodide files and compile WebAssembly, and nothing else.
   const workerCsp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
-  res.headers.set("Content-Security-Policy", request.nextUrl.pathname === "/lab-python-worker.js" ? workerCsp : csp);
+  const cspValue = request.nextUrl.pathname === "/lab-python-worker.js" ? workerCsp : csp;
+
+  // Next.js auto-applies the nonce to every framework script (chunk loaders,
+  // hydration data) by reading the CSP header back off the *request* during
+  // rendering -- not the response. Setting it only on the response (as every
+  // online example shows) left every chunk unnoticed, so 'strict-dynamic'
+  // never had a first trusted script to bootstrap from and the whole site
+  // ran with no client JS at all. Both headers need the same nonce.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", cspValue);
+  const res = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+  res.headers.set("Content-Security-Policy", cspValue);
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");
