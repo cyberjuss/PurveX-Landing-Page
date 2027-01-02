@@ -135,6 +135,22 @@ resource "azurerm_monitor_data_collection_rule_association" "student" {
   data_collection_rule_id = azurerm_monitor_data_collection_rule.student.id
 }
 
+# Installs the Azure Monitor Agent on the student's Arc machine. The association
+# above only tells an agent which rule to use; without the agent installed it
+# binds to nothing and the workspace stays empty. Gated the same way as the
+# association (the machine only exists after first boot). Mirrors the runtime
+# path in frontend/src/lib/academy-azure.ts (bindDcrToArcMachine), which PUTs
+# this same extension before the association.
+resource "azurerm_arc_machine_extension" "ama" {
+  count                     = var.associate_machine ? 1 : 0
+  name                      = "AzureMonitorWindowsAgent"
+  location                  = var.location
+  arc_machine_id            = "${data.azurerm_resource_group.soc.id}/providers/Microsoft.HybridCompute/machines/${local.arc_name}"
+  publisher                 = "Microsoft.Azure.Monitor"
+  type                      = "AzureMonitorWindowsAgent"
+  automatic_upgrade_enabled = true
+}
+
 # ---- the student's read-only access to their own workspace ------------------
 
 resource "azuread_invitation" "student" {
