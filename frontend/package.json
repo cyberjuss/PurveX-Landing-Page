@@ -21,6 +21,7 @@
     "check:coach-usage": "npx -y tsx --tsconfig scripts/coach-usage/tsconfig.json scripts/coach-usage/check.ts",
     "check:grading": "npx -y tsx --tsconfig scripts/grading-check/tsconfig.json scripts/grading-check/check.ts",
     "check:case": "npx -y tsx --tsconfig scripts/case-check/tsconfig.json scripts/case-check/check.ts",
+    "check:case:live": "npx -y tsx --tsconfig scripts/case-live/tsconfig.json scripts/case-live/check.ts",
     "check:career": "npx -y tsx --tsconfig scripts/career-check/tsconfig.json scripts/career-check/check.ts",
     "check:quiz": "npx -y tsx --tsconfig scripts/quiz-check/tsconfig.json scripts/quiz-check/check.ts",
     "check:lab-script": "node scripts/check-lab-script.mjs",

@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { listLiveStudentWorkspaces, loadStudentWorkspace, patchStudentWorkspace, type StudentWorkspace } from "@/lib/academy-store";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
@@ -81,8 +81,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Mints an app-only token for one of Azure's REST surfaces. Returns null on any
  *  failure, so a caller treats a token problem the same as "not configured"
  *  rather than throwing into a webhook or a status poll. */
-async function mintToken(c: AzureCfg, resource: "arm" | "graph"): Promise<string | null> {
-  const scope = resource === "arm" ? `${ARM}/.default` : "https://graph.microsoft.com/.default";
+async function mintToken(c: AzureCfg, resource: "arm" | "graph" | "logs"): Promise<string | null> {
+  const scope =
+    resource === "arm"
+      ? `${ARM}/.default`
+      : resource === "logs"
+        ? "https://api.loganalytics.io/.default"
+        : "https://graph.microsoft.com/.default";
   try {
     const res = await fetch(`https://login.microsoftonline.com/${c.tenantId}/oauth2/v2.0/token`, {
       method: "POST",
@@ -579,4 +584,153 @@ export async function teardownLapsedWorkspaces(): Promise<{ removed: number; lap
     }
   }
   return { removed, lapsed: lapsed.length };
+}
+
+// ---- Build-a-detection (Phase 2) ----------------------------------------
+// A student authors a Sentinel scheduled analytics rule, we run it to show it
+// fires on the planted attack, and we deploy it as a real rule in THEIR
+// workspace. The provisioning SP does the write server-side; the student never
+// holds more than Sentinel Reader on their own workspace, and never a token.
+//
+// Account isolation is by construction: the workspace is always derived from
+// the session userId (wsResourceId / the stored customer id), never from
+// anything the student sends. Their input is only a query, a display name and a
+// severity, each validated before it reaches Azure.
+
+export type DetectionSeverity = "Informational" | "Low" | "Medium" | "High";
+const DETECTION_SEVERITIES: readonly DetectionSeverity[] = ["Informational", "Low", "Medium", "High"];
+const DETECTION_NAME_RE = /^[A-Za-z0-9 _-]{1,80}$/;
+const DETECTION_KQL_MAX = 8000;
+// A generous ceiling that still bounds what one student can create, so a bug or
+// abuse cannot fill a workspace with rules.
+const DETECTION_RULE_QUOTA = 25;
+
+export type DetectionInput = { name: string; kql: string; severity: DetectionSeverity };
+export type DetectionResult = { ok: boolean; status?: number; detail?: string; ruleId?: string };
+export type DetectionQueryResult =
+  | { ok: true; count: number; columns: string[]; rows: unknown[][] }
+  | { ok: false; status?: number; detail: string };
+
+/** A stable rule id per (student, rule name), so re-deploying the same name
+ *  updates that rule in place instead of piling up a new one each time. The
+ *  Sentinel alertRule name segment must be a GUID, so derive one from a hash. */
+function ruleIdFor(userId: string, name: string): string {
+  const h = createHash("sha256").update(`${userId}:${name.trim().toLowerCase()}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
+/** Validate and normalise student input once, for both run and deploy. */
+function validateDetection(input: Partial<DetectionInput>): { ok: true; value: DetectionInput } | { ok: false; detail: string } {
+  const name = (input.name ?? "").trim();
+  const kql = (input.kql ?? "").trim();
+  const severity = input.severity as DetectionSeverity;
+  if (!DETECTION_NAME_RE.test(name)) return { ok: false, detail: "Rule name must be 1-80 characters: letters, numbers, spaces, hyphen or underscore." };
+  if (!kql) return { ok: false, detail: "Write a query first." };
+  if (kql.length > DETECTION_KQL_MAX) return { ok: false, detail: `Query is too long (max ${DETECTION_KQL_MAX} characters).` };
+  if (!DETECTION_SEVERITIES.includes(severity)) return { ok: false, detail: "Pick a severity." };
+  return { ok: true, value: { name, kql, severity } };
+}
+
+function armErrorDetail(body: unknown, status: number, verb: string): string {
+  const message =
+    typeof body === "object" && body && "error" in body
+      ? (body as { error?: { message?: string } }).error?.message
+      : undefined;
+  return String(message ?? `${verb} failed (${status})`).slice(0, 300);
+}
+
+/** Run a student's KQL read-only against THEIR workspace and return what it
+ *  matches right now: the instant "does my detection catch the attack" check,
+ *  before or without deploying it. The Logs query API cannot modify anything
+ *  and is scoped to this one workspace's customer id, taken from the stored row
+ *  (provisioned for this userId) and never from the request. */
+export async function runDetectionQuery(userId: string, kql: string): Promise<DetectionQueryResult> {
+  const c = azureCfg();
+  if (!configured(c)) return { ok: false, detail: "Detections are not configured." };
+  const q = (kql ?? "").trim();
+  if (!q) return { ok: false, detail: "Write a query first." };
+  if (q.length > DETECTION_KQL_MAX) return { ok: false, detail: `Query is too long (max ${DETECTION_KQL_MAX} characters).` };
+
+  const row = await loadStudentWorkspace(userId);
+  if (!row?.workspaceCustomerId) return { ok: false, detail: "Your workspace is not ready yet. Start your lab first." };
+
+  const token = await mintToken(c, "logs");
+  if (!token) return { ok: false, detail: "Could not reach the logs service." };
+
+  const res = await arm(token, "POST", `https://api.loganalytics.io/v1/workspaces/${row.workspaceCustomerId}/query`, { query: q });
+  if (!res.ok) return { ok: false, status: res.status, detail: armErrorDetail(res.body, res.status, "query") };
+  const table = (res.body as { tables?: Array<{ columns?: Array<{ name?: string }>; rows?: unknown[][] }> })?.tables?.[0];
+  const columns = (table?.columns ?? []).map((col) => col.name ?? "");
+  const rows = table?.rows ?? [];
+  return { ok: true, count: rows.length, columns, rows };
+}
+
+/** The student's existing scheduled rules in their workspace, to bound the
+ *  per-student quota and back the console's rule list. */
+async function listDetectionRuleIds(token: string, wsId: string): Promise<string[]> {
+  const res = await arm(token, "GET", `${ARM}${wsId}/providers/Microsoft.SecurityInsights/alertRules?api-version=${API.sentinel}`);
+  if (!res.ok) return [];
+  const value = (res.body as { value?: Array<{ name?: string }> })?.value ?? [];
+  return value.map((r) => r.name).filter((n): n is string => typeof n === "string");
+}
+
+/** Deploy (or update) the student's authored rule as a real Sentinel scheduled
+ *  analytics rule in their own workspace. */
+export async function deployDetectionRule(userId: string, input: Partial<DetectionInput>): Promise<DetectionResult> {
+  const c = azureCfg();
+  if (!configured(c)) return { ok: false, detail: "Detections are not configured." };
+  const valid = validateDetection(input);
+  if (!valid.ok) return { ok: false, detail: valid.detail };
+  const { name, kql, severity } = valid.value;
+
+  const row = await loadStudentWorkspace(userId);
+  if (!row?.workspaceResourceId) return { ok: false, detail: "Your workspace is not ready yet. Start your lab first." };
+
+  const token = await mintToken(c, "arm");
+  if (!token) return { ok: false, detail: "Could not reach Azure." };
+
+  const wsId = wsResourceId(c, userId);
+  const ruleId = ruleIdFor(userId, name);
+
+  // Quota: count existing rules before creating a new one. Updating a name that
+  // already exists reuses its id, so it does not count against the ceiling.
+  const existing = await listDetectionRuleIds(token, wsId);
+  if (!existing.includes(ruleId) && existing.length >= DETECTION_RULE_QUOTA) {
+    return { ok: false, detail: `You already have ${DETECTION_RULE_QUOTA} rules. Delete one to add another.` };
+  }
+
+  const res = await arm(token, "PUT", `${ARM}${wsId}/providers/Microsoft.SecurityInsights/alertRules/${ruleId}?api-version=${API.sentinel}`, {
+    kind: "Scheduled",
+    properties: {
+      displayName: name,
+      description: "Authored in PurveX Range.",
+      enabled: true,
+      query: kql,
+      queryFrequency: "PT1H",
+      queryPeriod: "PT1H",
+      triggerOperator: "GreaterThan",
+      triggerThreshold: 0,
+      severity,
+      suppressionEnabled: false,
+      suppressionDuration: "PT1H",
+    },
+  });
+  if (!res.ok) return { ok: false, status: res.status, detail: armErrorDetail(res.body, res.status, "deploy") };
+  return { ok: true, status: res.status, ruleId };
+}
+
+/** Delete one of the student's rules from their own workspace. */
+export async function deleteDetectionRule(userId: string, ruleId: string): Promise<DetectionResult> {
+  const c = azureCfg();
+  if (!configured(c)) return { ok: false, detail: "Detections are not configured." };
+  if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(ruleId)) {
+    return { ok: false, detail: "Unknown rule." };
+  }
+  const row = await loadStudentWorkspace(userId);
+  if (!row?.workspaceResourceId) return { ok: false, detail: "Your workspace is not ready yet." };
+  const token = await mintToken(c, "arm");
+  if (!token) return { ok: false, detail: "Could not reach Azure." };
+  const wsId = wsResourceId(c, userId);
+  const res = await arm(token, "DELETE", `${ARM}${wsId}/providers/Microsoft.SecurityInsights/alertRules/${ruleId}?api-version=${API.sentinel}`);
+  return res.ok || res.status === 204 ? { ok: true } : { ok: false, status: res.status, detail: `delete failed (${res.status})` };
 }
