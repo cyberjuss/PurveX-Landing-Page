@@ -385,24 +385,50 @@ export async function bindDcrToArcMachine(userId: string): Promise<boolean> {
   if (!configured(c)) return false;
 
   const row = await loadStudentWorkspace(userId);
-  if (!row || row.dcrBoundAt || !row.dcrResourceId || !row.arcResourceName) return false;
+  if (!row || !row.dcrResourceId || !row.arcResourceName) return false;
 
   const token = await mintToken(c, "arm");
   if (!token) return false;
 
   const machineId = machineResourceId(c, row.arcResourceName);
   // The machine only shows up after the pod's first boot connects it. A 404
-  // here is the normal "not booted yet" case, so leave the row unbound and let
-  // the next poll try again.
+  // here is the normal "not booted yet" case (or the pod is stopped), so leave
+  // it for the next poll.
   const machine = await arm(token, "GET", `${ARM}${machineId}?api-version=${API.machine}`);
   if (!machine.ok) return false;
 
-  // Install the Azure Monitor Agent on the machine. This is the step that
-  // actually ships logs: the DCR association below only tells an agent which
-  // rule to use, so without the agent the association binds to nothing and the
-  // student's workspace stays empty. A PUT is idempotent; a 409 (HCRP409) means
-  // the extension is already installed or still installing, which is success
-  // here. Any other failure leaves the row unbound so the next poll retries.
+  // Bind the DCR to the machine, once. Idempotent PUT; a 409 means it is
+  // already there. dcrBoundAt records that this half is done so we do not
+  // re-PUT it on every poll.
+  if (!row.dcrBoundAt) {
+    const assoc = await arm(
+      token,
+      "PUT",
+      `${ARM}${machineId}/providers/Microsoft.Insights/dataCollectionRuleAssociations/casefile-dcr?api-version=${API.dcra}`,
+      { properties: { dataCollectionRuleId: row.dcrResourceId } }
+    );
+    if (!assoc.ok && assoc.status !== 409) {
+      console.error("[academy-azure] DCR association failed", assoc.status);
+      return false;
+    }
+    await patchStudentWorkspace(userId, row.email, { dcrBoundAt: new Date().toISOString() });
+  }
+
+  // Ensure the Azure Monitor Agent is installed and healthy. This is the step
+  // that actually ships logs: the association above only names the rule, so
+  // without the agent the workspace stays empty. Checked on every poll and NOT
+  // gated on dcrBoundAt, so a machine bound before this step existed -- or one
+  // whose agent was removed or whose install failed -- self-heals on its own,
+  // with no manual dcr_bound_at reset. Success is reported only once the
+  // extension reports Succeeded, so a half-finished install (for instance the
+  // pod going offline mid-install) keeps being retried rather than left as done.
+  const ext = await arm(token, "GET", `${ARM}${machineId}/extensions/AzureMonitorWindowsAgent?api-version=${API.machine}`);
+  const extState = (ext.body as { properties?: { provisioningState?: string } } | null)?.properties?.provisioningState;
+  if (ext.ok && extState === "Succeeded") return true;
+
+  // Absent, still creating, or failed: (re)issue the install. A 409 (HCRP409)
+  // means an install is already in progress, which is fine; any other failure
+  // is logged and left for the next poll.
   const ama = await arm(
     token,
     "PUT",
@@ -418,21 +444,9 @@ export async function bindDcrToArcMachine(userId: string): Promise<boolean> {
   );
   if (!ama.ok && ama.status !== 409) {
     console.error("[academy-azure] AMA extension install failed", ama.status);
-    return false;
   }
-
-  const assoc = await arm(
-    token,
-    "PUT",
-    `${ARM}${machineId}/providers/Microsoft.Insights/dataCollectionRuleAssociations/casefile-dcr?api-version=${API.dcra}`,
-    { properties: { dataCollectionRuleId: row.dcrResourceId } }
-  );
-  if (!assoc.ok && assoc.status !== 409) {
-    console.error("[academy-azure] DCR association failed", assoc.status);
-    return false;
-  }
-  await patchStudentWorkspace(userId, row.email, { dcrBoundAt: new Date().toISOString() });
-  return true;
+  // Not confirmed up yet: the next poll checks whether it reached Succeeded.
+  return false;
 }
 
 /** Tears down a student's Azure footprint when they are no longer Pro from any
