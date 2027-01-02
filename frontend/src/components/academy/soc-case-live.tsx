@@ -302,6 +302,29 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     [weekNum],
   );
 
+  // The write-up assistant: drafts the incident report from the student's own
+  // findings. Its own endpoint (not the case route), grounded server-side in
+  // this student's stored run for the week, so the facts are their lab's.
+  const draftReport = useCallback(
+    async (findings: Record<string, string>): Promise<{ draft?: string; error?: string }> => {
+      try {
+        const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : null;
+        const res = await fetch("/academy/api/report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: JSON.stringify({ week: weekNum, findings }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { draft?: string; error?: string };
+        if (res.ok && data.draft) return { draft: data.draft };
+        if (res.status === 401) return { error: "Your session has expired. Sign in again, then try." };
+        return { error: data.error || "Could not draft the report right now." };
+      } catch {
+        return { error: "Could not reach Range. Check your connection and try again." };
+      }
+    },
+    [weekNum],
+  );
+
   if (!mounted) return null;
   const host = document.querySelector<HTMLElement>(".academy-bg");
   if (!host || !weekNum || !caseDef) return null;
@@ -324,6 +347,7 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
         onHuntComplete={grade}
         onReplay={replay}
         onReset={reset}
+        onDraftReport={draftReport}
         initialVariant={record ? toVariant(record) : null}
       />
     );

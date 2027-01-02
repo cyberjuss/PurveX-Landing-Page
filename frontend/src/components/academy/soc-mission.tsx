@@ -103,7 +103,7 @@ function KqlInline({ code }: { code: string }) {
  * Sentinel back end exists, Case 1 on sample data, with the steps that would
  * wait on the student's lab simulated by a labelled button and nothing saved.
  */
-export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, onReset, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; onReset?: () => Promise<string | null>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
+export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, onReset, onDraftReport, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; onReset?: () => Promise<string | null>; onDraftReport?: (findings: Record<string, string>) => Promise<{ draft?: string; error?: string }>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
   const DEMO = caseDef;
   const VARIANTS = caseDef.variants;
   const P = caseDef.person;
@@ -207,6 +207,25 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   const [decision, setDecision] = useState<"" | "close" | "contain" | "escalate">("");
   const [escNote, setEscNote] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  // The write-up assistant: AI drafts the report from the student's own findings
+  // (their step-3 flag answers), they verify and sign off. Live mode only, and
+  // only when the handler is wired; preview and demo keep the blank form.
+  const [drafting, setDrafting] = useState(false);
+  const [draftErr, setDraftErr] = useState("");
+  const runDraft = async () => {
+    if (!onDraftReport || drafting) return;
+    setDrafting(true);
+    setDraftErr("");
+    try {
+      const r = await onDraftReport(guesses);
+      if (r.draft) setSummary(r.draft);
+      else setDraftErr(r.error || "Could not draft the report. Try again in a moment.");
+    } catch {
+      setDraftErr("Could not reach Range. Check your connection and try again.");
+    } finally {
+      setDrafting(false);
+    }
+  };
   // Coach
   const [coachOpen, setCoachOpen] = useState(false);
   // "How a case works": shown on a first visit, and again from Guide in the header.
@@ -1351,6 +1370,17 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 {!submitted ? (
                   <div className="sm-report">
                     <form onSubmit={(e) => { e.preventDefault(); if (reportReady) setSubmitted(true); }}>
+                      {live && onDraftReport && (
+                        <div className="sm-field">
+                          <div className="sm-actions" style={{ marginTop: 0 }}>
+                            <button type="button" className="sm-btn" disabled={drafting} onClick={runDraft}>
+                              {drafting ? <><Loader2 size={16} className="sm-spin" /> Drafting from your findings</> : <><Zap size={16} /> Draft from my findings</>}
+                            </button>
+                            <span className="sm-actions__note">A first pass from what you found. Read it, fix anything marked &ldquo;to confirm&rdquo;, and make it your own before you submit.</span>
+                          </div>
+                          {draftErr && <span className="sm-field__help">{draftErr}</span>}
+                        </div>
+                      )}
                       <label className="sm-field">
                         <span className="sm-field__label"><FileText size={15} /> Summary</span>
                         <span className="sm-field__help">What happened, who was involved and how confident you are.</span>
