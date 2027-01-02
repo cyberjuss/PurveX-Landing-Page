@@ -397,6 +397,30 @@ export async function bindDcrToArcMachine(userId: string): Promise<boolean> {
   const machine = await arm(token, "GET", `${ARM}${machineId}?api-version=${API.machine}`);
   if (!machine.ok) return false;
 
+  // Install the Azure Monitor Agent on the machine. This is the step that
+  // actually ships logs: the DCR association below only tells an agent which
+  // rule to use, so without the agent the association binds to nothing and the
+  // student's workspace stays empty. A PUT is idempotent; a 409 (HCRP409) means
+  // the extension is already installed or still installing, which is success
+  // here. Any other failure leaves the row unbound so the next poll retries.
+  const ama = await arm(
+    token,
+    "PUT",
+    `${ARM}${machineId}/extensions/AzureMonitorWindowsAgent?api-version=${API.machine}`,
+    {
+      location: c.location,
+      properties: {
+        publisher: "Microsoft.Azure.Monitor",
+        type: "AzureMonitorWindowsAgent",
+        enableAutomaticUpgrade: true,
+      },
+    }
+  );
+  if (!ama.ok && ama.status !== 409) {
+    console.error("[academy-azure] AMA extension install failed", ama.status);
+    return false;
+  }
+
   const assoc = await arm(
     token,
     "PUT",
