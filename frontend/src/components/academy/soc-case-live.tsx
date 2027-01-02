@@ -325,6 +325,48 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
     [weekNum],
   );
 
+  // Build-a-detection: run the student's KQL read-only against their own
+  // workspace, then deploy it as a real Sentinel scheduled rule. Both on the
+  // detection endpoint, which derives the workspace from the session user.
+  const runDetection = useCallback(
+    async (kql: string): Promise<{ ok: boolean; count?: number; detail?: string }> => {
+      try {
+        const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : null;
+        const res = await fetch("/academy/api/detection", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: JSON.stringify({ action: "run", kql }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; count?: number; detail?: string; error?: string };
+        if (res.ok && data.ok) return { ok: true, count: data.count ?? 0 };
+        if (res.status === 401) return { ok: false, detail: "Your session has expired. Sign in again, then try." };
+        return { ok: false, detail: data.detail || data.error || "Could not run the query right now." };
+      } catch {
+        return { ok: false, detail: "Could not reach your workspace. Try again in a moment." };
+      }
+    },
+    [],
+  );
+  const deployDetection = useCallback(
+    async (input: { name: string; kql: string; severity: string }): Promise<{ ok: boolean; detail?: string }> => {
+      try {
+        const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : null;
+        const res = await fetch("/academy/api/detection", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: JSON.stringify({ action: "deploy", ...input }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; detail?: string; error?: string };
+        if (res.ok && data.ok) return { ok: true };
+        if (res.status === 401) return { ok: false, detail: "Your session has expired. Sign in again, then try." };
+        return { ok: false, detail: data.detail || data.error || "Could not deploy the rule right now." };
+      } catch {
+        return { ok: false, detail: "Could not reach your workspace. Try again in a moment." };
+      }
+    },
+    [],
+  );
+
   if (!mounted) return null;
   const host = document.querySelector<HTMLElement>(".academy-bg");
   if (!host || !weekNum || !caseDef) return null;
@@ -348,6 +390,8 @@ export function SocCaseLive({ week, weekHref }: { week: string; weekHref: string
         onReplay={replay}
         onReset={reset}
         onDraftReport={draftReport}
+        onRunDetection={runDetection}
+        onDeployDetection={deployDetection}
         initialVariant={record ? toVariant(record) : null}
       />
     );

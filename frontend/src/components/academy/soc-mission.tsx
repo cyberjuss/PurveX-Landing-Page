@@ -103,7 +103,7 @@ function KqlInline({ code }: { code: string }) {
  * Sentinel back end exists, Case 1 on sample data, with the steps that would
  * wait on the student's lab simulated by a labelled button and nothing saved.
  */
-export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, onReset, onDraftReport, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; onReset?: () => Promise<string | null>; onDraftReport?: (findings: Record<string, string>) => Promise<{ draft?: string; error?: string }>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
+export function SocMission({ demo = false, preview = false, live = false, onExit, onNext, onHuntComplete, onReplay, onReset, onDraftReport, onRunDetection, onDeployDetection, initialVariant, caseDef = CASE_DEMO }: { demo?: boolean; preview?: boolean; live?: boolean; onExit?: () => void; onNext?: () => void; onHuntComplete?: (answers: Record<string, string>) => void; onReplay?: () => Promise<CaseVariant | string>; onReset?: () => Promise<string | null>; onDraftReport?: (findings: Record<string, string>) => Promise<{ draft?: string; error?: string }>; onRunDetection?: (kql: string) => Promise<{ ok: boolean; count?: number; detail?: string }>; onDeployDetection?: (input: { name: string; kql: string; severity: string }) => Promise<{ ok: boolean; detail?: string }>; initialVariant?: CaseVariant | null; caseDef?: SocCaseDef }) {
   const DEMO = caseDef;
   const VARIANTS = caseDef.variants;
   const P = caseDef.person;
@@ -194,6 +194,17 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
   // step 4
   const [ruleFound, setRuleFound] = useState(false);
   const [pipe, setPipe] = useState<Pipe>("idle");
+  // Live build-a-detection: the student authors a rule, runs it against their
+  // own workspace to see it fire, then deploys it as a real Sentinel rule. The
+  // query box is seeded from the case's starter rule for them to edit.
+  const [ruleName, setRuleName] = useState(caseDef.rule.name);
+  const [ruleKql, setRuleKql] = useState(caseDef.rule.kql);
+  const [ruleSeverity, setRuleSeverity] = useState("Medium");
+  const [runBusy, setRunBusy] = useState(false);
+  const [runRes, setRunRes] = useState<{ ok: boolean; count?: number; detail?: string } | null>(null);
+  const [deployBusy, setDeployBusy] = useState(false);
+  const [deployed, setDeployed] = useState(false);
+  const [deployMsg, setDeployMsg] = useState("");
   // step 5
   const [triaged, setTriaged] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -224,6 +235,33 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
       setDraftErr("Could not reach Range. Check your connection and try again.");
     } finally {
       setDrafting(false);
+    }
+  };
+  const liveDetect = live && Boolean(onRunDetection);
+  const runDetect = async () => {
+    if (!onRunDetection || runBusy) return;
+    setRunBusy(true);
+    setRunRes(null);
+    try {
+      setRunRes(await onRunDetection(ruleKql));
+    } catch {
+      setRunRes({ ok: false, detail: "Could not reach your workspace. Try again in a moment." });
+    } finally {
+      setRunBusy(false);
+    }
+  };
+  const deployDetect = async () => {
+    if (!onDeployDetection || deployBusy) return;
+    setDeployBusy(true);
+    setDeployMsg("");
+    try {
+      const r = await onDeployDetection({ name: ruleName, kql: ruleKql, severity: ruleSeverity });
+      if (r.ok) setDeployed(true);
+      else setDeployMsg(r.detail || "Could not deploy the rule.");
+    } catch {
+      setDeployMsg("Could not reach your workspace. Try again in a moment.");
+    } finally {
+      setDeployBusy(false);
     }
   };
   // Coach
@@ -1247,60 +1285,117 @@ export function SocMission({ demo = false, preview = false, live = false, onExit
                 {noor(T[3], DEMO.msgs.detect(V))}
                 <p className="sm-lead">{DEMO.ruleLead}</p>
                 {nudge}
-                {!ruleFound ? (
-                  <div className="sm-card sm-scan">
-                    <span className="sm-scan__ring" aria-hidden><i /></span>
-                    <span><strong>Scanning {DEMO.workspace} for new analytics rules</strong><span>No new rules since the mission started · last checked {T[3]}</span></span>
-                  </div>
-                ) : (
-                  <div className="sm-card sm-rule">
-                    <div className="sm-rule__head"><ShieldCheck size={17} className="sm-ic--good" /><span className="sm-rule__name">{DEMO.rule.name}</span><span className="sm-rule__meta">Scheduled · every 5 min · found {ruleAt}</span></div>
-                    <div className="sm-term"><pre><Kql code={DEMO.rule.kql} /></pre></div>
-                  </div>
-                )}
-                {ruleFound && (
-                  <div className="sm-sec">
-                    <h2 className="sm-sec__h"><Zap size={17} className="sm-ic--accent" /> Live test<small>{nodesDone} of {nodes.length} checks</small></h2>
-                    <div className="sm-card">
-                      <div className="sm-track">
-                        <div className="sm-track__line"><div className="sm-track__fill" style={{ width: `${(Math.min(nodesDone, nodes.length - 1) / (nodes.length - 1)) * 100}%` }} /></div>
-                        {nodes.map((n) => {
-                          const finished = pipeIdx >= PIPE_ORDER.indexOf(n.done);
-                          const running = pipe === n.at;
-                          const Icon = n.icon;
-                          return (
-                            <div key={n.at} className={`sm-node ${finished ? "sm-node--ok" : running ? "sm-node--run" : "sm-node--wait"}`}>
-                              <span className="sm-node__dot">{finished ? <Check size={18} strokeWidth={3} /> : running ? <Loader2 size={18} className="sm-spin" /> : <Icon size={17} />}</span>
-                              <span className="sm-node__t">{n.title}</span>
-                              <span className="sm-node__s">{n.sub}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className="sm-track__msg">
-                        {pipe === "pass" ? <Check size={15} className="sm-ic--good" /> : pipe === "idle" ? <Circle size={13} className="sm-ic" /> : <Loader2 size={15} className="sm-spin sm-ic--accent" />}
-                        {pipeMsg[pipe]}
+                {liveDetect ? (
+                  <>
+                    <div className="sm-sec">
+                      <h2 className="sm-sec__h"><ShieldCheck size={17} className="sm-ic--accent" /> Your detection rule</h2>
+                      <div className="sm-card">
+                        <label className="sm-field">
+                          <span className="sm-field__label">Rule name</span>
+                          <input className="sm-input" value={ruleName} maxLength={80} onChange={(e) => setRuleName(e.target.value)} />
+                        </label>
+                        <label className="sm-field">
+                          <span className="sm-field__label">Query (KQL)</span>
+                          <span className="sm-field__help">Seeded from the case. Edit it to catch the new variant and ignore the look-alike activity, then run it against your own workspace.</span>
+                          <textarea className="sm-input sm-textarea sm-input--mono" rows={9} spellCheck={false} value={ruleKql} onChange={(e) => setRuleKql(e.target.value)} />
+                        </label>
+                        <label className="sm-field">
+                          <span className="sm-field__label">Severity</span>
+                          <select className="sm-input" value={ruleSeverity} onChange={(e) => setRuleSeverity(e.target.value)}>
+                            <option>Informational</option>
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                          </select>
+                        </label>
                       </div>
                     </div>
-                    {pipe === "pass" && (
-                      <div className="sm-pass">
-                        <span className="sm-seal"><ShieldCheck size={28} /></span>
-                        <div><p className="sm-pass__t">Rule passed</p><p className="sm-pass__s">It detected the new variant and ignored the look-alike activity. It has been added to your portfolio.</p></div>
-                        <div className="sm-pass__stats">
-                          <div><b>1/1</b><span>Attacks detected</span></div>
-                          <div><b>0</b><span>False positives</span></div>
+                    {runRes && (
+                      <div className="sm-card">
+                        <div className="sm-track__msg">
+                          {runRes.ok ? <Check size={15} className="sm-ic--good" /> : <X size={15} className="sm-ic--bad" />}
+                          {runRes.ok
+                            ? `${runRes.count ?? 0} event${runRes.count === 1 ? "" : "s"} matched in your workspace${runRes.count ? "" : " · refine the query until it catches the attack"}`
+                            : runRes.detail}
                         </div>
                       </div>
                     )}
-                  </div>
+                    {deployed && (
+                      <div className="sm-pass">
+                        <span className="sm-seal"><ShieldCheck size={28} /></span>
+                        <div><p className="sm-pass__t">Rule deployed</p><p className="sm-pass__s">It is live in your Sentinel workspace as a scheduled analytics rule. It has been added to your portfolio.</p></div>
+                      </div>
+                    )}
+                    <div className="sm-actions">
+                      <button type="button" className="sm-btn" disabled={runBusy || !ruleKql.trim()} onClick={runDetect}>
+                        {runBusy ? <><Loader2 size={16} className="sm-spin" /> Running</> : <><Zap size={16} /> Run against my workspace</>}
+                      </button>
+                      <button type="button" className="sm-btn sm-btn--prim" disabled={deployBusy || !ruleKql.trim() || !ruleName.trim()} onClick={deployDetect}>
+                        {deployBusy ? <><Loader2 size={16} className="sm-spin" /> Deploying</> : <><ShieldCheck size={16} /> Deploy to my workspace</>}
+                      </button>
+                      {deployMsg && <span className="sm-actions__note">{deployMsg}</span>}
+                      {deployed && <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(4)}>Take the incident</button>}
+                      {deployed && upNext(4)}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {!ruleFound ? (
+                      <div className="sm-card sm-scan">
+                        <span className="sm-scan__ring" aria-hidden><i /></span>
+                        <span><strong>Scanning {DEMO.workspace} for new analytics rules</strong><span>No new rules since the mission started · last checked {T[3]}</span></span>
+                      </div>
+                    ) : (
+                      <div className="sm-card sm-rule">
+                        <div className="sm-rule__head"><ShieldCheck size={17} className="sm-ic--good" /><span className="sm-rule__name">{DEMO.rule.name}</span><span className="sm-rule__meta">Scheduled · every 5 min · found {ruleAt}</span></div>
+                        <div className="sm-term"><pre><Kql code={DEMO.rule.kql} /></pre></div>
+                      </div>
+                    )}
+                    {ruleFound && (
+                      <div className="sm-sec">
+                        <h2 className="sm-sec__h"><Zap size={17} className="sm-ic--accent" /> Live test<small>{nodesDone} of {nodes.length} checks</small></h2>
+                        <div className="sm-card">
+                          <div className="sm-track">
+                            <div className="sm-track__line"><div className="sm-track__fill" style={{ width: `${(Math.min(nodesDone, nodes.length - 1) / (nodes.length - 1)) * 100}%` }} /></div>
+                            {nodes.map((n) => {
+                              const finished = pipeIdx >= PIPE_ORDER.indexOf(n.done);
+                              const running = pipe === n.at;
+                              const Icon = n.icon;
+                              return (
+                                <div key={n.at} className={`sm-node ${finished ? "sm-node--ok" : running ? "sm-node--run" : "sm-node--wait"}`}>
+                                  <span className="sm-node__dot">{finished ? <Check size={18} strokeWidth={3} /> : running ? <Loader2 size={18} className="sm-spin" /> : <Icon size={17} />}</span>
+                                  <span className="sm-node__t">{n.title}</span>
+                                  <span className="sm-node__s">{n.sub}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="sm-track__msg">
+                            {pipe === "pass" ? <Check size={15} className="sm-ic--good" /> : pipe === "idle" ? <Circle size={13} className="sm-ic" /> : <Loader2 size={15} className="sm-spin sm-ic--accent" />}
+                            {pipeMsg[pipe]}
+                          </div>
+                        </div>
+                        {pipe === "pass" && (
+                          <div className="sm-pass">
+                            <span className="sm-seal"><ShieldCheck size={28} /></span>
+                            <div><p className="sm-pass__t">Rule passed</p><p className="sm-pass__s">It detected the new variant and ignored the look-alike activity. It has been added to your portfolio.</p></div>
+                            <div className="sm-pass__stats">
+                              <div><b>1/1</b><span>Attacks detected</span></div>
+                              <div><b>0</b><span>False positives</span></div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="sm-actions">
+                      {!ruleFound && sim && <button type="button" className="sm-btn sm-btn--demo" onClick={() => setRuleFound(true)}>{simTag}: I saved my rule</button>}
+                      {ruleFound && pipe === "idle" && <button type="button" className="sm-btn sm-btn--prim" onClick={() => setPipe("replay")}><Zap size={16} /> Run the live test</button>}
+                      {pipe === "pass" && <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(4)}>Take the incident</button>}
+                      {pipe === "pass" && upNext(4)}
+                      {!ruleFound && openDefender}
+                    </div>
+                  </>
                 )}
-                <div className="sm-actions">
-                  {!ruleFound && sim && <button type="button" className="sm-btn sm-btn--demo" onClick={() => setRuleFound(true)}>{simTag}: I saved my rule</button>}
-                  {ruleFound && pipe === "idle" && <button type="button" className="sm-btn sm-btn--prim" onClick={() => setPipe("replay")}><Zap size={16} /> Run the live test</button>}
-                  {pipe === "pass" && <button type="button" className="sm-btn sm-btn--prim" onClick={() => finish(4)}>Take the incident</button>}
-                  {pipe === "pass" && upNext(4)}
-                  {!ruleFound && openDefender}
-                </div>
               </section>
             )}
 
